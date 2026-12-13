@@ -9,7 +9,7 @@ import { detectVersionSequence } from '../src/version-extract';
 
 type PageSpec = { url: string; name: string; expected: string; html: string; source: '700' | '80'; histVersions: Set<string> };
 const bare = (v: string) => v.replace(/^v/i, '');
-const parts = (v: string) => bare(v).split(/[.+-]/)[0].split('.').map((x) => Number(x) || 0);
+const parts = (v: string) => bare(v).split(/[+-]/)[0].split('.').map((x) => Number(x) || 0);
 const compare = (a: string, b: string) => { const x = parts(a), y = parts(b); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0); return 0; };
 const matches = (a: string, b: string) => bare(a) === bare(b) || bare(a).startsWith(bare(b) + '.') || bare(b).startsWith(bare(a) + '.');
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -54,10 +54,10 @@ function featureRows(p: PageSpec, scored: Array<{ version: string; prob: number 
   const globalMax = [...valid].sort((a, b) => compare(a.version, b.version)).pop()?.version || '';
   const prod = productName(p.name), prodRe = prod ? new RegExp('(?:' + esc(prod) + ')[\\s-]*v?(\\d+(?:\\.\\d+){1,3})', 'gi') : null;
   const title = (p.html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '').replace(/<[^>]+>/g, ' ');
-  const pageType = /error|403 forbidden|404 not found/i.test(p.html) ? 'error'
-    : /download/i.test(p.html.slice(0, 30000)) ? 'download'
-    : /changelog|release|history|version/i.test(p.html.slice(0, 30000)) ? 'history'
-    : /news|blog/i.test(p.html.slice(0, 30000)) ? 'article' : 'page';
+  const pageType = /403 forbidden|404 not found/i.test(title) ? 'error'
+    : /download/i.test(p.url) ? 'download'
+    : /changelog|release|history|version|changes|whatsnew/i.test(p.url) ? 'history'
+    : /news|blog/i.test(p.url) ? 'article' : 'page';
   const seq = detectVersionSequence(p.html);
   const byMajor = new Map<number, typeof valid>();
   for (const s of valid) { const m = numeric(s.version)[0] || 0; if (!byMajor.has(m)) byMajor.set(m, []); byMajor.get(m)!.push(s); }
@@ -91,6 +91,9 @@ function featureRows(p: PageSpec, scored: Array<{ version: string; prob: number 
       product_anchor: anchor ? 1 : 0, title_product_anchor: titleAnchor ? 1 : 0, product_name_present: prod && (c?.contexts || []).some((x: any) => new RegExp('\\b' + esc(prod) + '\\b', 'i').test(x.text)) ? 1 : 0,
       same_major_path_match: dominantPath && paths.includes(dominantPath) ? 1 : 0, same_major_path_share: dominantPath && paths.includes(dominantPath) ? (pathCounts.get(dominantPath) || 0) / Math.max(group.length, 1) : 0,
       same_major_minor_count: new Set(group.map((x) => numeric(x.version).slice(0, 2).join('.'))).size, sequence_member: seq?.series.some((v) => matches(s.version, v)) ? 1 : 0, sequence_latest: seq && matches(s.version, seq.latest) ? 1 : 0, page_type_download: pageType === 'download' ? 1 : 0, page_type_history: pageType === 'history' ? 1 : 0, page_type_article: pageType === 'article' ? 1 : 0, page_type_error: pageType === 'error' ? 1 : 0,
+      is_prerelease: /(?:-(?:rc|alpha|beta|dev|pre|nightly|snapshot|canary)|\b(?:rc|alpha|beta)\d+)/i.test(bare(s.version)) ? 1 : 0,
+      os_context_penalty: (c?.contexts || []).some((x: any) => new RegExp('(?:android|ios|ipados|macos|os\\s*x|windows|win(?:32|64)?|linux|ubuntu|debian|python|node\\.?js|java|jdk|qt|gtk|webkit|chromium|gecko|requires?)\\s+v?' + esc(bare(s.version)), 'i').test(x.text)) ? 1 : 0,
+      latest_keyword_anchor: (c?.contexts || []).some((x: any) => /(?:latest|current|stable|released?|download)/i.test(x.text)) ? 1 : 0,
     };
     rows.push(row);
   }

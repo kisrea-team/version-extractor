@@ -28,7 +28,7 @@ export interface ExtractOutcome {
 
 export async function extractFromUrl(
   url: string,
-  opts: { token?: string; registryKey?: string; skipBrowser?: boolean; productName?: string | null; onLlm?: (info: { margin: number; answer: string | null }) => void } = {}
+  opts: { token?: string; registryKey?: string; skipBrowser?: boolean; skipChangelog?: boolean; productName?: string | null; onLlm?: (info: { margin: number; answer: string | null }) => void } = {}
 ): Promise<ExtractOutcome> {
   const source = await enrichSource(classifySource(url));
 
@@ -114,7 +114,7 @@ export async function extractFromUrl(
   // 用 box 对象而非 let + 闭包赋值——后者在部分 TS 版本下会被窄化到 never
   const auditBox: { last: AuditDecision | null } = { last: null };
   const onAudit = (d: AuditDecision) => { auditBox.last = d; };
-  let version = l3Version || (page.text ? await extractVersionWithLgb(page.text, { productName: opts.productName, onLlm: opts.onLlm, onAudit }) : null);
+  let version = l3Version || (page.text ? await extractVersionWithLgb(page.text, { productName: opts.productName, url, onLlm: opts.onLlm, onAudit }) : null);
   let neededBrowser = false;
 
   // L2 深度兜底（文档 three-tier-extractor.md P1/P2）：
@@ -188,9 +188,9 @@ export async function extractFromUrl(
       // 渲染后 DOM 用 LGB 归族重选（与 L1 同一选择器）——release-notes 页（chrome）
       // 的版本在正文版本列表里，启发式只扫 heading/nav 会选到旧版本 v95，而
       // LGB 归族能识别完整版本序列（v100~v151）选最大。启发式作 LGB 失败时的兜底。
-      const rendered = await fetchPageRendered(url);
+      const rendered = deep.text ? { status: 200, text: deep.text, error: undefined } : await fetchPageRendered(url);
       if (!rendered.error && rendered.text) {
-        const lgbRendered = await extractVersionWithLgb(rendered.text, { productName: opts.productName, onLlm: opts.onLlm, onAudit });
+        const lgbRendered = await extractVersionWithLgb(rendered.text, { productName: opts.productName, url, onLlm: opts.onLlm, onAudit });
         const re = (lgbRendered.version && lgbRendered.confidence !== 'low')
           ? lgbRendered
           : extractVersionFromHtml(rendered.text);
@@ -217,7 +217,9 @@ export async function extractFromUrl(
 
   // 日志：统一走 extractChangelog（内部含静态抓取 + 规则层 + 浏览器+Trafilatura 兜底）
   let changelog: ChangelogEntry | null = null;
-  if (source.type === 'github-releases') {
+  if (opts.skipChangelog) {
+    // 仅请求 version 字段时跳过日志提取
+  } else if (source.type === 'github-releases') {
     changelog = await extractChangelog(source, { token: opts.token, productName: opts.productName });
     // GitHub API 返回的 release/tag 版本回填：无注册表/无 HTML 版本时直接用 release tag，
     // 避免 version=null 触发慢速浏览器渲染（github.com/xxx/releases 纯链接场景）

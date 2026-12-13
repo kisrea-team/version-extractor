@@ -100,7 +100,7 @@ async function handleExtract(rawBody: string, res: import('node:http').ServerRes
   const start = Date.now();
   try {
     const out = await Promise.race([
-      extractFromUrl(url, { token: GITHUB_TOKEN, registryKey: parsed.registryKey, productName }),
+      extractFromUrl(url, { token: GITHUB_TOKEN, registryKey: parsed.registryKey, productName, skipChangelog: !fields.includes('changelog') }),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error('extract timeout')), EXTRACT_TIMEOUT_MS)),
     ]);
     const result: Record<string, unknown> = { url, elapsedMs: Date.now() - start };

@@ -3,7 +3,17 @@
 // 模型：data/lgb-filter.joblib（15 特征，43/51 验证）
 // 推理：调 scripts/lgb_predict.py 子进程（同 Trafilatura 模式）
 // 特征：14 个可从版本字符串重建，bert_prob 传 0
-import { spawn } from 'child_process';
+import { spawn, spawnSync } from 'child_process';
+
+const PYTHON_BIN = (() => {
+  for (const cand of ['python3', 'python']) {
+    try {
+      const r = spawnSync(cand, ['-c', 'import lightgbm, joblib'], { timeout: 10000 });
+      if (r.status === 0) return cand;
+    } catch { /* next */ }
+  }
+  return process.platform === 'win32' ? 'python' : 'python3';
+})();
 import { join } from 'path';
 import { collectCandidates as collectExportCandidates } from '../scripts/export-candidates';
 import { extractVersionFromHtml, compareVersions, detectVersionSequence } from './version-extract';
@@ -95,7 +105,7 @@ async function runPredict(mode: 'filter' | 'rank', rows: number[][]): Promise<an
   if (rows.length === 0) return mode === 'filter' ? { probs: [] } : { scores: [] };
   const script = join(process.cwd(), 'scripts', 'lgb_predict.py');
   return new Promise((resolve) => {
-    const child = spawn('python', [script], { windowsHide: true });
+    const child = spawn(PYTHON_BIN, [script], { windowsHide: true });
     let stdout = '';
     const timer = setTimeout(() => { child.kill(); resolve(null); }, 15000);
     child.stdout.on('data', (d) => { stdout += d; });
@@ -152,6 +162,7 @@ export function buildRankFeatureRows(
   scored: LgbResult[],
   candidates: LgbCandidate[],
   productName?: string | null,
+  url?: string | null,
 ): number[][] {
   const title = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '').replace(/<[^>]+>/g, ' ');
   // 与训练 build-train3 一致：全部有限概率候选都参与排序，不过滤 0.3。
@@ -161,6 +172,7 @@ export function buildRankFeatureRows(
   const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const productRe = product ? new RegExp(escapeRe(product) + '[\\s-]*v?(\\d+(?:\\.\\d+){1,3})', 'gi') : null;
   const sequence = detectVersionSequence(html);
+  const candMap = new Map(candidates.map((x) => [x.version, x]));
   const majorGroups = new Map<number, LgbResult[]>();
   for (const s of valid) {
     const major = rankVersionParts(s.version)[0] || 0;
@@ -168,7 +180,7 @@ export function buildRankFeatureRows(
     majorGroups.get(major)!.push(s);
   }
   return valid.map((s) => {
-    const c = candidates.find((x) => x.version === s.version);
+    const c = candMap.get(s.version);
     const base = s.version.replace(/^v/i, '').split(/[+-]/)[0];
     const nums = rankVersionParts(s.version);
     const major = nums[0] || 0;
@@ -186,11 +198,15 @@ export function buildRankFeatureRows(
     const paths = c?.paths || [];
     const pathCounts = new Map<string, number>();
     for (const member of group) {
-      const memberPaths = candidates.find((x) => x.version === member.version)?.paths || [];
+      const memberPaths = candMap.get(member.version)?.paths || [];
       for (const path of memberPaths) pathCounts.set(path, (pathCounts.get(path) || 0) + 1);
     }
     const dominantPath = [...pathCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
-    const pageType = /error|403 forbidden|404 not found/i.test(html) ? 'error' : /download/i.test(locationHrefForRank(html)) ? 'download' : /changelog|release|history|version/i.test(locationHrefForRank(html)) ? 'history' : /news|blog/i.test(locationHrefForRank(html)) ? 'article' : 'page';
+    const targetUrl = url || locationHrefForRank(html);
+    const pageType = /403 forbidden|404 not found/i.test(title) ? 'error'
+      : /download/i.test(targetUrl) ? 'download'
+      : /changelog|release|history|version|changes|whatsnew/i.test(targetUrl) ? 'history'
+      : /news|blog/i.test(targetUrl) ? 'article' : 'page';
     return [
       s.prob, s.version.startsWith('v') ? 1 : 0, base.split('.').length, (base.match(/\d/g) || []).length,
       nums[0] || 0, nums[1] || 0, nums[2] || 0, /^\d+(\.\d+){0,3}$/.test(base) ? 1 : 0,
@@ -208,6 +224,9 @@ export function buildRankFeatureRows(
       sequence && rankMatches(s.version, sequence.latest) ? 1 : 0,
       pageType === 'download' ? 1 : 0, pageType === 'history' ? 1 : 0,
       pageType === 'article' ? 1 : 0, pageType === 'error' ? 1 : 0,
+      /(?:-(?:rc|alpha|beta|dev|pre|nightly|snapshot|canary)|\b(?:rc|alpha|beta)\d+)/i.test(bare) ? 1 : 0,
+      contexts.some((x) => new RegExp('(?:android|ios|ipados|macos|os\\s*x|windows|win(?:32|64)?|linux|ubuntu|debian|python|node\\.?js|java|jdk|qt|gtk|webkit|chromium|gecko|requires?)\\s+v?' + escapeRe(bare), 'i').test(x.text)) ? 1 : 0,
+      contexts.some((x) => /(?:latest|current|stable|released?|download)/i.test(x.text)) ? 1 : 0,
     ];
   });
 }
@@ -519,10 +538,11 @@ export async function selectVersionByRankSeedDetailed(
   scored: LgbResult[],
   candidates: LgbCandidate[],
   productName?: string | null,
+  url?: string | null,
 ): Promise<RankSeedDetail | null> {
   const valid = scored.filter((s) => Number.isFinite(s.prob) && s.prob > 0.3 && !/^v?\d{4}[-.]\d{2}[-.]\d{2}$/.test(s.version));
   if (valid.length === 0) return null;
-  const rows = buildRankFeatureRows(html, valid, candidates, productName);
+  const rows = buildRankFeatureRows(html, valid, candidates, productName, url);
   const scores = await predictRankScores(rows);
   if (!scores) return null;
   const seedIndex = scores.reduce((best, score, index) => {
@@ -554,8 +574,9 @@ export async function selectVersionByRankSeed(
   scored: LgbResult[],
   candidates: LgbCandidate[],
   productName?: string | null,
+  url?: string | null,
 ): Promise<LgbResult | null> {
-  const d = await selectVersionByRankSeedDetailed(html, scored, candidates, productName);
+  const d = await selectVersionByRankSeedDetailed(html, scored, candidates, productName, url);
   return d?.result || null;
 }
 
@@ -564,7 +585,7 @@ export async function selectVersionByRankSeed(
 // LightGBM 不可用（python 缺失/超时）→ 回退现有启发式 extractVersionFromHtml。
 // opts.productName：调用方已知的产品名（如 "gimp"），用于"产品名 + 版本号"权威锚定，
 // 避免把页面里依赖库版本（GEGL/Mathjax）当主角。可靠且不依赖词表。
-export async function extractVersionWithLgb(html: string, opts: { versionRegex?: string | null; productName?: string | null; rank?: boolean; llm?: boolean; onLlm?: (info: { margin: number; answer: string | null }) => void; onAudit?: (d: AuditDecision) => void } = {}): Promise<VersionResult> {
+export async function extractVersionWithLgb(html: string, opts: { versionRegex?: string | null; productName?: string | null; url?: string | null; rank?: boolean; llm?: boolean; onLlm?: (info: { margin: number; answer: string | null }) => void; onAudit?: (d: AuditDecision) => void } = {}): Promise<VersionResult> {
   // 显式正则最高优先（与启发式一致）
   if (opts.versionRegex) {
     const re = new RegExp(opts.versionRegex);
@@ -621,7 +642,7 @@ export async function extractVersionWithLgb(html: string, opts: { versionRegex?:
   const scored = await predictCandidateVersions(candidates);
   // 选择：rank seed → 受限归族。rank 工件不可用/特征不匹配 → 回退旧归族。
   // 置信度用 rank margin：≥0.1 高置信；<0.1 触发 LLM（有产品名时）拿页面语境定夺。
-  const rankDetail = opts.rank === false ? null : await selectVersionByRankSeedDetailed(html, scored, candidates, opts.productName || null);
+  const rankDetail = opts.rank === false ? null : await selectVersionByRankSeedDetailed(html, scored, candidates, opts.productName || null, opts.url || null);
   let selected: LgbResult | null = null;
   let confidence: 'high' | 'medium' | 'low' = 'low';
   let llmTrace: AuditDecision['llm'] = null; // 审计用：LLM 是否触发/给了什么答案

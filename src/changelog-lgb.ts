@@ -22,7 +22,7 @@ function headerVersion(html: string): string | null {
 
 export async function extractChangelogWithTrafilatura(
   source: UpdateSource,
-  opts: { version?: string; pageHtml?: string; productName?: string | null } = {}
+  opts: { version?: string; pageHtml?: string; cleanedMd?: string; productName?: string | null } = {}
 ): Promise<ChangelogEntry | null> {
   if (!source.url) return null;
   const r = opts.pageHtml ? { text: opts.pageHtml, error: undefined } : await fetchPage(source.url, { timeout: 15000 });
@@ -32,18 +32,20 @@ export async function extractChangelogWithTrafilatura(
   // 列表/博客页：页面只有版本列表/文章索引，真实日志在详情页里。
   // 先跟随最新版本详情链接（postgresql /docs/release/18.4/、python 新闻文章、obsidian /changelog/...-v1.13.4/），
   // 再对详情页 Trafilatura 清洗——否则洗到的是列表首页简介（postgresql "archive of release notes"）。
+  let jumped = false;
   const latestLink = findLatestVersionLinkWithVersion(html, source.url) || findLatestChangelogDetailLink(html, source.url, opts.version);
   if (latestLink && latestLink.url !== source.url) {
     const detail = await fetchPage(latestLink.url, { timeout: 15000 });
     if (detail.text && !detail.error) {
       html = detail.text;
+      jumped = true;
       if (!opts.version) opts = { ...opts, version: latestLink.version };
     }
   }
 
-  // 1. Trafilatura 清洗整页正文；feed/JS 页常抽空（Draw Things、MarsCode）→
+  // 1. Trafilatura 清洗整页正文；未跳转详情页且上游已清洗时直接复用；feed/JS 页常抽空 →
   //    回退用候选上下文拼内容（版本提及 + 周边文本，feed 页有真实 changelog 文本）
-  let content = await cleanWithTrafilatura(html);
+  let content = (!jumped && opts.cleanedMd) ? opts.cleanedMd : await cleanWithTrafilatura(html);
   if (!content || content.length < 40) {
     const raw = collectExportCandidates(html);
     content = raw.map((c) => c.contexts[0]?.text || '').filter(Boolean).join('\n');

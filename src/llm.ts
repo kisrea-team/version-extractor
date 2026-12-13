@@ -29,7 +29,7 @@ function loadKeys(): string[] {
 let KEYS = loadKeys();
 let keyIndex = 0;
 function nextKey(): string | null {
-  if (KEYS.length === 0) return null;
+  if (KEYS.length === 0 && !loadModelbestKey()) return null;
   const k = KEYS[keyIndex % KEYS.length];
   keyIndex += 1;
   return k;

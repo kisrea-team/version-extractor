@@ -634,7 +634,7 @@ export async function extractChangelog(
         // ① Trafilatura 清洗整页正文（结构无关）→ ② 版本候选 + LightGBM 评分 → ③ 组装。
         // 纯文本 <pre>（nginx）/ JS 壳（python fallback）Trafilatura 提取失败 → 走下方规则层/浏览器兜底。
         const traEntry = await import('./changelog-lgb').then((m) =>
-          m.extractChangelogWithTrafilatura(source, { version: opts.version, pageHtml: r.text, productName: opts.productName })
+          m.extractChangelogWithTrafilatura(source, { version: opts.version, pageHtml: r.text, cleanedMd: md || undefined, productName: opts.productName })
         );
         // 非日志内容识别：下载清单/更新端点响应不是 changelog，宁可 null 也不入库
         if (traEntry && traEntry.content.length > 100 && !isNonChangelogContent(traEntry.content)) return traEntry;
