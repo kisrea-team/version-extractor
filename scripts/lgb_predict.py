@@ -24,11 +24,11 @@ def load_model(base, mode):
     return joblib.load(model_path)
 
 
-def enrich_rank_rows(base, rows, ctx_texts):
+def enrich_rank_rows(base, model, rows, ctx_texts):
     if not rows:
         return rows
-    # Already 43-dim pre-enriched rows
-    if len(rows[0]) >= 43:
+    expected_dim = getattr(model, 'n_features_in_', 49)
+    if len(rows[0]) >= expected_dim:
         return rows
     import joblib
     tfidf_path = os.path.join(base, '..', 'data', 'lgb-rank3-tfidf.joblib')
@@ -71,7 +71,7 @@ def main():
     try:
         model = load_model(base, mode)
         if mode == 'rank':
-            rank_rows = enrich_rank_rows(base, rows, ctx_texts)
+            rank_rows = enrich_rank_rows(base, model, rows, ctx_texts)
             scores = model.predict(rank_rows).tolist()
             if not all(isinstance(score, (int, float)) for score in scores):
                 raise ValueError('non-numeric rank score')

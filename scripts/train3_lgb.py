@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""训练页面内版本排序模型 (40 维结构特征 + 3 维轻量 TF-IDF 上下文特征 = 43 维)
+"""训练页面内版本排序模型 (40 维结构特征 + 6 维泛化归族特征 + 3 维轻量 TF-IDF 上下文特征 = 49 维)
 数据源: 人工精标 (data/human-with-ctx.jsonl) + Homebrew 银标 (data/silver-with-ctx.jsonl)
 产物:
   - data/lgb-rank3.joblib
@@ -28,7 +28,11 @@ FEATS_40 = [
     'page_type_download', 'page_type_history', 'page_type_article', 'page_type_error',
     'is_prerelease', 'os_context_penalty', 'latest_keyword_anchor',
 ]
-FEATS_43 = FEATS_40 + ['txt_prob', 'txt_rel', 'txt_rank']
+FEATS_FAMILY_6 = [
+    'same_scope_maj_cnt', 'next_major_same_path_cnt', 'is_same_path_latest',
+    'same_tag_cnt', 'same_prefix_cnt', 'is_same_prefix_latest',
+]
+FEATS_49 = FEATS_40 + FEATS_FAMILY_6 + ['txt_prob', 'txt_rel', 'txt_rank']
 
 
 def load_pages():
@@ -128,9 +132,9 @@ def main():
     h_te, h_va, h_tr = h_shuf[:n_te], h_shuf[n_te:n_te + n_va], h_shuf[n_te + n_va:]
 
     add_oof_tfidf(pages, h_tr + silver_urls, h_va + h_te, seed=42)
-    X_tr, y_tr, g_tr, w_tr = make_xy(pages, h_tr + silver_urls, FEATS_43, human_w=1.0)
-    X_va, _, _, _ = make_xy(pages, h_va, FEATS_43, human_w=1.0)
-    X_te, _, _, _ = make_xy(pages, h_te, FEATS_43, human_w=1.0)
+    X_tr, y_tr, g_tr, w_tr = make_xy(pages, h_tr + silver_urls, FEATS_49, human_w=1.0)
+    X_va, _, _, _ = make_xy(pages, h_va, FEATS_49, human_w=1.0)
+    X_te, _, _, _ = make_xy(pages, h_te, FEATS_49, human_w=1.0)
 
     eval_model = lgb.LGBMRanker(
         objective='lambdarank', n_estimators=160, learning_rate=0.05,
@@ -147,7 +151,7 @@ def main():
     # 2. 全量训练最终线上模型 (192 人工 + 2003 银标)
     all_urls = human_urls + silver_urls
     vec_full, clf_full = add_oof_tfidf(pages, all_urls, [], seed=101)
-    X_all, y_all, g_all, w_all = make_xy(pages, all_urls, FEATS_43, human_w=1.0)
+    X_all, y_all, g_all, w_all = make_xy(pages, all_urls, FEATS_49, human_w=1.0)
 
     final_model = lgb.LGBMRanker(
         objective='lambdarank', n_estimators=160, learning_rate=0.05,
@@ -158,9 +162,9 @@ def main():
     final_model.fit(X_all, y_all, group=g_all, sample_weight=w_all)
 
     joblib.dump(final_model, 'data/lgb-rank3.joblib')
-    joblib.dump(FEATS_43, 'data/lgb-rank3-cols.joblib')
+    joblib.dump(FEATS_49, 'data/lgb-rank3-cols.joblib')
     joblib.dump({'vectorizer': vec_full, 'clf': clf_full}, 'data/lgb-rank3-tfidf.joblib')
-    print("已保存线上模型: data/lgb-rank3.joblib, data/lgb-rank3-cols.joblib, data/lgb-rank3-tfidf.joblib")
+    print("已保存线上模型 (49维): data/lgb-rank3.joblib, data/lgb-rank3-cols.joblib, data/lgb-rank3-tfidf.joblib")
 
 
 if __name__ == '__main__':

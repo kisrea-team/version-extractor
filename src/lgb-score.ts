@@ -201,7 +201,21 @@ export function buildRankFeatureRows(
     if (!majorGroups.has(major)) majorGroups.set(major, []);
     majorGroups.get(major)!.push(s);
   }
-  return valid.map((s) => {
+  const famMeta = valid.map((s) => {
+    const c = candMap.get(s.version);
+    const base = s.version.replace(/^v/i, '').split(/[+-]/)[0];
+    return {
+      version: s.version,
+      major: rankVersionParts(s.version)[0] || 0,
+      seg: base.split('.').length,
+      yearish: /^\d{4}([.-]\d{1,2}){1,2}$/.test(base),
+      tag: c?.tag || null,
+      paths: new Set(c?.paths || []),
+      scopes: new Set(c?.scopes || []),
+      prefix: extractCandidatePrefix(s.version, c?.contexts || []),
+    };
+  });
+  return valid.map((s, idx) => {
     const c = candMap.get(s.version);
     const base = s.version.replace(/^v/i, '').split(/[+-]/)[0];
     const nums = rankVersionParts(s.version);
@@ -249,6 +263,41 @@ export function buildRankFeatureRows(
       /(?:-(?:rc|alpha|beta|dev|pre|nightly|snapshot|canary)|\b(?:rc|alpha|beta)\d+)/i.test(bare) ? 1 : 0,
       contexts.some((x) => new RegExp('(?:android|ios|ipados|macos|os\\s*x|windows|win(?:32|64)?|linux|ubuntu|debian|python|node\\.?js|java|jdk|qt|gtk|webkit|chromium|gecko|requires?)\\s+v?' + escapeRe(bare), 'i').test(x.text)) ? 1 : 0,
       contexts.some((x) => /(?:latest|current|stable|released?|download)/i.test(x.text)) ? 1 : 0,
+      ...(() => {
+        const a = famMeta[idx];
+        let sameScopeMajCnt = 0, nextMajSamePathCnt = 0;
+        let samePathCnt = 0, samePathHigher = 0;
+        let sameTagCnt = 0;
+        let samePrefCnt = 0, samePrefHigher = 0;
+        for (const b of famMeta) {
+          if (b.yearish !== a.yearish) continue;
+          const isHigher = rankVersionCompare(b.version, a.version) > 0;
+          let pathOverlap = false;
+          for (const p of a.paths) if (b.paths.has(p)) { pathOverlap = true; break; }
+          const sharePT = pathOverlap || !!(a.tag && b.tag && a.tag === b.tag);
+          if (b.major === a.major + 1 && Math.abs(a.seg - b.seg) <= 1 && sharePT) nextMajSamePathCnt++;
+          if (pathOverlap) {
+            samePathCnt++;
+            if (isHigher) samePathHigher++;
+          }
+          if (a.tag && b.tag === a.tag) sameTagCnt++;
+          if (a.prefix && b.prefix === a.prefix) {
+            samePrefCnt++;
+            if (isHigher) samePrefHigher++;
+          }
+          if (b.major === a.major) {
+            for (const sc of a.scopes) if (b.scopes.has(sc)) { sameScopeMajCnt++; break; }
+          }
+        }
+        return [
+          sameScopeMajCnt,
+          nextMajSamePathCnt,
+          samePathCnt > 0 && samePathHigher === 0 ? 1 : 0,
+          sameTagCnt,
+          samePrefCnt,
+          samePrefCnt > 0 && samePrefHigher === 0 ? 1 : 0,
+        ];
+      })(),
     ];
   });
 }
@@ -274,6 +323,24 @@ const PREFIX_STOP = new Set([
   'this', 'for', 'the', 'with', 'and', 'or', 'to', 'of', 'in', 'on', 'at', 'from', 'update', 'updated', 'updates',
   '版本', '下载', '更新',
 ]);
+
+function extractCandidatePrefix(version: string, contexts: Array<{ text: string; scope: string }>): string | null {
+  const b = version.replace(/^v/i, '');
+  const esc = b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`\\b([A-Za-z][A-Za-z0-9_-]{1,20})[\\s/_-]+v?${esc}(?![0-9.])`, 'i');
+  const counts = new Map<string, number>();
+  for (const ctx of contexts) {
+    const m = ctx.text.match(re);
+    if (m) {
+      const w = m[1].toLowerCase().replace(/[-_]+$/, '');
+      if (w.length >= 2 && !PREFIX_STOP.has(w) && !/^\d+$/.test(w)) {
+        counts.set(w, (counts.get(w) || 0) + 1);
+      }
+    }
+  }
+  if (counts.size === 0) return null;
+  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
+}
 
 // productPrefix（最高频前缀提取）已删除：验证无效，前缀不足以区分主角与依赖库。
 
@@ -508,7 +575,7 @@ export function selectVersionByFamily(scored: LgbResult[], candidates: LgbCandid
   for (const c of candidates) tagOf.set(c.version, c.tag || null);
   const pathsOf = new Map<string, string[]>();
   for (const c of candidates) pathsOf.set(c.version, c.paths || []);
-  const nodes = valid.map(s => numericNode(s, null, tagOf.get(s.version) || null, pathsOf.get(s.version) || []));
+  const nodes = valid.map(s => numericNode(s, extractCandidatePrefix(s.version, ctxOf.get(s.version) || []), tagOf.get(s.version) || null, pathsOf.get(s.version) || []));
   const families = buildNumericFamilies(nodes, scopesOf);
   // 产品前缀匹配：候选前缀 == 已知产品名，或候选上下文里紧邻出现产品名
   const pn = productName?.trim().toLowerCase();
@@ -577,19 +644,27 @@ export async function selectVersionByRankSeedDetailed(
   const sorted = [...scores].sort((a, b) => b - a);
   const margin = sorted.length > 1 ? sorted[0] - sorted[1] : 1;
   const scopesOf = new Map(candidates.map((c) => [c.version, new Set(c.scopes || [])]));
-  const tagOf = new Map(candidates.map((c) => [c.version, c.tag || null]));
-  const pathsOf = new Map(candidates.map((c) => [c.version, c.paths || []]));
-  const nodes = valid.map((s) => numericNode(s, null, tagOf.get(s.version) || null, pathsOf.get(s.version) || []));
-  const family = buildNumericFamilies(nodes, scopesOf).find((f) => f.nodes.some((n) => n.result.version === seed.version));
+  const pathsOf = new Map(candidates.map((c) => [c.version, new Set(c.paths || [])]));
   const seedScopes = scopesOf.get(seed.version) || new Set();
   const strongScope = seedScopes.has('download-link') || seedScopes.has('title') || seedScopes.has('structured') || seedScopes.has('heading');
+  const seedMajor = rankVersionParts(seed.version)[0] || 0;
+  const seedPaths = pathsOf.get(seed.version) || new Set();
+  const sameMajorCount = valid.filter((s) => (rankVersionParts(s.version)[0] || 0) === seedMajor).length;
+  const samePathCount = seedPaths.size > 0
+    ? valid.filter((s) => {
+        const ps = pathsOf.get(s.version);
+        if (!ps) return false;
+        for (const p of seedPaths) if (ps.has(p)) return true;
+        return false;
+      }).length
+    : 0;
+  const inMultiMemberLine = sameMajorCount > 1 || samePathCount > 1;
   // 强 seed：有强 scope 证据（下载/标题/heading/结构化）或在多成员版本线内。
-  // 强 seed 即使 margin 低（排名平票）也应信任 rank，不让 LLM 覆盖（Things v3.22）。
-  const strong = strongScope || (family ? family.nodes.length > 1 : false);
-  // 单点族且 seed 无强 scope 证据 → 极可能是孤立噪声（blender v330、redis v18.0），回退旧选择器
-  if (family && family.nodes.length === 1 && !strongScope) return null;
-  const result = family ? ([...family.nodes].sort(compareEvolution).pop()?.result || seed) : seed;
-  return { result, margin, strong };
+  const strong = strongScope || inMultiMemberLine;
+  // 孤立单点且无强 scope 证据 → 极可能是噪声，回退旧选择器
+  if (!inMultiMemberLine && !strongScope) return null;
+  // 49 维排序模型已内置归族特征，直接信任 seed，不再用后置归族最大值覆写（避免开发版/跨主版本污染）
+  return { result: seed, margin, strong };
 }
 
 export async function selectVersionByRankSeed(
