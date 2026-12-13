@@ -19,6 +19,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { createHash } from 'crypto';
 import { existsSync } from 'fs';
 import { extractFromUrl } from './pipeline';
+import { isBlockedHostname, validateTargetUrl } from './url-guard';
+export { isBlockedHostname, validateTargetUrl };
 
 const PORT = Number(process.env.PORT || 3000);
 const MAX_CONCURRENT = Number(process.env.MAX_CONCURRENT || 2);
@@ -28,28 +30,9 @@ const AUDIT_DB = process.env.AUDIT_DB === undefined ? 'data/audit.db' : process.
 
 const VALID_FIELDS = ['version', 'changelog'];
 let active = 0;
-
-function isBlockedHostname(hostname: string): boolean {
-  const host = hostname.toLowerCase().replace(/[\[\]]/g, '');
-  if (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host === '0.0.0.0' || host === '::' || host === '::1') return true;
-  const octets = host.split('.').map(Number);
-  if (octets.length === 4 && octets.every((n) => Number.isInteger(n) && n >= 0 && n <= 255)) {
-    const [a, b] = octets;
-    return a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254);
-  }
-  return false;
-}
-
-function validateTargetUrl(raw: string): string | null {
-  try {
-    const parsed = new URL(raw);
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
-    if (parsed.username || parsed.password || isBlockedHostname(parsed.hostname)) return null;
-    return parsed.href;
-  } catch {
-    return null;
-  }
-}
+const CACHE_TTL_MS = Number(process.env.EXTRACT_CACHE_TTL_MS || 5 * 60 * 1000);
+const resultCache = new Map<string, { expiresAt: number; payload: Record<string, unknown> }>();
+const inFlight = new Map<string, Promise<Record<string, unknown>>>();
 
 function sendJson(res: import('node:http').ServerResponse, status: number, body: unknown): void {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -93,12 +76,29 @@ async function handleExtract(rawBody: string, res: import('node:http').ServerRes
     return sendJson(res, 400, { error: `fields must be a non-empty array of [${VALID_FIELDS.join(', ')}]` });
   }
 
+  const cacheKey = JSON.stringify([url, fields.slice().sort(), parsed.registryKey || '', productName || '']);
+  const cached = CACHE_TTL_MS > 0 ? resultCache.get(cacheKey) : undefined;
+  if (cached && cached.expiresAt > Date.now()) {
+    return sendJson(res, 200, { ...cached.payload, cached: true, elapsedMs: 0 });
+  }
+
+  const existing = inFlight.get(cacheKey);
+  if (existing) {
+    try {
+      const shared = await existing;
+      return sendJson(res, 200, { ...shared, deduplicated: true });
+    } catch (e: any) {
+      const timeout = e?.message === 'extract timeout';
+      return sendJson(res, timeout ? 504 : 500, { url, error: timeout ? 'extract timeout' : String(e?.message || e) });
+    }
+  }
+
   if (active >= MAX_CONCURRENT) {
     return sendJson(res, 503, { error: `server busy (${active}/${MAX_CONCURRENT} running), retry later` });
   }
   active += 1;
   const start = Date.now();
-  try {
+  const task = (async () => {
     const out = await Promise.race([
       extractFromUrl(url, { token: GITHUB_TOKEN, registryKey: parsed.registryKey, productName, skipChangelog: !fields.includes('changelog') }),
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error('extract timeout')), EXTRACT_TIMEOUT_MS)),
@@ -106,11 +106,21 @@ async function handleExtract(rawBody: string, res: import('node:http').ServerRes
     const result: Record<string, unknown> = { url, elapsedMs: Date.now() - start };
     if (fields.includes('version')) result.version = out.version;
     if (fields.includes('changelog')) result.changelog = out.changelog;
+    if (CACHE_TTL_MS > 0) {
+      if (resultCache.size > 500) resultCache.clear();
+      resultCache.set(cacheKey, { expiresAt: Date.now() + CACHE_TTL_MS, payload: result });
+    }
+    return result;
+  })();
+  inFlight.set(cacheKey, task);
+  try {
+    const result = await task;
     sendJson(res, 200, result);
   } catch (e: any) {
     const timeout = e?.message === 'extract timeout';
     sendJson(res, timeout ? 504 : 500, { url, error: timeout ? 'extract timeout' : String(e?.message || e) });
   } finally {
+    inFlight.delete(cacheKey);
     active -= 1;
   }
 }

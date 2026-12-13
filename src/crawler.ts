@@ -123,11 +123,18 @@ async function blockHeavyResources(page: any): Promise<void> {
 
 export async function getBrowser(): Promise<any> {
   if (!browserPromise) {
-    const { chromium } = await import('playwright');
-    browserPromise = chromium.launch({
-      headless: true,
-      args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-blink-features=AutomationControlled',
-        '--js-flags=--max-old-space-size=256'],
+    browserPromise = (async () => {
+      const { chromium } = await import('playwright');
+      const browser = await chromium.launch({
+        headless: true,
+        args: ['--no-sandbox', '--disable-dev-shm-usage', '--disable-blink-features=AutomationControlled',
+          '--js-flags=--max-old-space-size=256'],
+      });
+      browser.on('disconnected', () => { browserPromise = null; });
+      return browser;
+    })().catch((err) => {
+      browserPromise = null;
+      throw err;
     });
   }
   return browserPromise;

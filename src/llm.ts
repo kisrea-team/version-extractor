@@ -5,6 +5,7 @@
 // NVIDIA diffusiongemma-26b-a4b-it，多 key 每次调用轮换一个；一次不通立刻换 modelbest
 // MiniCPM-V-4.6-1B 兜底。并行 12。
 import { readFileSync, existsSync } from 'fs';
+import { join } from 'path';
 import { cleanWithTrafilatura } from './trafilatura';
 
 const NV_BASE = 'https://integrate.api.nvidia.com/v1';
@@ -19,8 +20,9 @@ function loadKeys(): string[] {
   const fromEnv = (process.env.NVIDIA_KEYS || '').split(',').map((s) => s.trim()).filter(Boolean);
   if (fromEnv.length) return fromEnv;
   try {
-    if (existsSync('data/nvidia-keys.json')) {
-      const arr = JSON.parse(readFileSync('data/nvidia-keys.json', 'utf-8'));
+    const keyPath = join(process.cwd(), 'data', 'nvidia-keys.json');
+    if (existsSync(keyPath)) {
+      const arr = JSON.parse(readFileSync(keyPath, 'utf-8'));
       if (Array.isArray(arr) && arr.length) return arr.filter((k) => typeof k === 'string' && k.startsWith('nvapi-'));
     }
   } catch { /* ignore */ }
@@ -29,7 +31,7 @@ function loadKeys(): string[] {
 let KEYS = loadKeys();
 let keyIndex = 0;
 function nextKey(): string | null {
-  if (KEYS.length === 0 && !loadModelbestKey()) return null;
+  if (KEYS.length === 0) return null;
   const k = KEYS[keyIndex % KEYS.length];
   keyIndex += 1;
   return k;
@@ -38,7 +40,7 @@ function nextKey(): string | null {
 // modelbest key：env MODELBEST_KEY 或 data/modelbest-key.txt（gitignored，不提交）
 function loadModelbestKey(): string {
   if (process.env.MODELBEST_KEY) return process.env.MODELBEST_KEY.trim();
-  try { return readFileSync('data/modelbest-key.txt', 'utf-8').trim(); } catch { return ''; }
+  try { return readFileSync(join(process.cwd(), 'data', 'modelbest-key.txt'), 'utf-8').trim(); } catch { return ''; }
 }
 
 // 并行 12：批量 eval 并发跑，NVIDIA 一次不通立刻换 modelbest（小模型快），不靠串行拖稳定
@@ -138,23 +140,25 @@ export interface LlmCandidate { version: string; scopes?: string[]; contexts?: A
 export async function extractVersionWithLlm(
   html: string,
   productName: string,
-  opts: { timeout?: number; candidates?: LlmCandidate[] } = {}
+  opts: { timeout?: number; candidates?: LlmCandidate[]; preserveOrder?: boolean } = {}
 ): Promise<string | null> {
-  if (KEYS.length === 0) return null;
+  if (KEYS.length === 0 && !loadModelbestKey()) return null;
   const title = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   let prompt: string;
   if (opts.candidates && opts.candidates.length > 0) {
     // 按版本号降序：修 MongoDB/禅道/Thunderbird（正确版本是数字最大的）。
     // 注意：依赖/组件版本往往数字更大反而排前面，所以提示词里明确"最上面不一定是产品版本"。
     const cv = (v: string) => v.replace(/^v/i, '').split('.').map(Number);
-    const ordered = [...opts.candidates].sort((a, b) => {
-      const x = cv(a.version), y = cv(b.version);
-      for (let i = 0; i < 4; i += 1) {
-        const xi = x[i] || 0, yi = y[i] || 0;
-        if (xi !== yi) return yi - xi;
-      }
-      return 0;
-    });
+    const ordered = opts.preserveOrder
+      ? [...opts.candidates]
+      : [...opts.candidates].sort((a, b) => {
+          const x = cv(a.version), y = cv(b.version);
+          for (let i = 0; i < 4; i += 1) {
+            const xi = x[i] || 0, yi = y[i] || 0;
+            if (xi !== yi) return yi - xi;
+          }
+          return 0;
+        });
     // 每个候选选"最强上下文"并截版本号周围窗口，让版本归属词可见：
     //   ① 含产品名的上下文（release 标题 "Windsurf v3.6.27 August 1"）优先；
     //   ② 否则标题/下载/结构化 scope；
@@ -187,11 +191,11 @@ export async function extractVersionWithLlm(
   }
   // NVIDIA 一次不通（429/500/空内容）或超时 → 立刻换 modelbest 兜底
   try {
-    const v = await callNvidia(prompt, opts.timeout || 60000);
+    const v = await callNvidia(prompt, opts.timeout || 20000);
     if (v) return v;
   } catch { /* 超时/网络异常 → 换 modelbest */ }
   try {
-    return await callModelbest(prompt, opts.timeout || 60000);
+    return await callModelbest(prompt, opts.timeout || 20000);
   } catch {
     return null;
   }

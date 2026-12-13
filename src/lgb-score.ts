@@ -3,7 +3,17 @@
 // 模型：data/lgb-filter.joblib（15 特征，43/51 验证）
 // 推理：调 scripts/lgb_predict.py 子进程（同 Trafilatura 模式）
 // 特征：14 个可从版本字符串重建，bert_prob 传 0
-import { spawn, spawnSync } from 'child_process';
+import { spawn, spawnSync, type ChildProcessWithoutNullStreams } from 'child_process';
+import {
+  buildRankFeatureRows,
+  buildRankCtxTexts,
+  extractCandidatePrefix,
+  PREFIX_STOP,
+  rankVersionParts,
+  rankVersionCompare,
+  rankMatches,
+} from './rank-features';
+export { buildRankFeatureRows, buildRankCtxTexts, extractCandidatePrefix };
 
 const PYTHON_BIN = (() => {
   for (const cand of ['python3', 'python']) {
@@ -100,23 +110,97 @@ export interface LgbResult {
   prob: number; // 产品版本概率 [0,1]
 }
 
+// 常驻 Python 推理 Worker（按行 NDJSON 协议）：模型常驻内存，消除每次请求的冷启动开销。
+// 异常退出/超时自动销毁并在下次调用时重建；unref() 确保独立 CLI 脚本跑完可正常退出。
+let workerProc: ChildProcessWithoutNullStreams | null = null;
+let workerBuf = '';
+let workerChain: Promise<void> = Promise.resolve();
+let pendingResolve: ((line: string | null) => void) | null = null;
+
+function resetWorker(): void {
+  const proc = workerProc;
+  workerProc = null;
+  workerBuf = '';
+  if (pendingResolve) {
+    const fn = pendingResolve;
+    pendingResolve = null;
+    fn(null);
+  }
+  if (proc) {
+    try { proc.kill(); } catch { /* ignore */ }
+  }
+}
+
+export function closeLgbWorker(): void {
+  resetWorker();
+}
+
+function ensureWorker(): ChildProcessWithoutNullStreams {
+  if (workerProc && workerProc.exitCode === null && !workerProc.killed) return workerProc;
+  const script = join(process.cwd(), 'scripts', 'lgb_predict.py');
+  const child = spawn(PYTHON_BIN, [script, '--worker'], { windowsHide: true });
+  child.unref();
+  workerBuf = '';
+  child.stdout.on('data', (chunk: Buffer) => {
+    workerBuf += chunk.toString('utf-8');
+    let nl = workerBuf.indexOf('\n');
+    while (nl !== -1) {
+      const line = workerBuf.slice(0, nl);
+      workerBuf = workerBuf.slice(nl + 1);
+      if (pendingResolve) {
+        const fn = pendingResolve;
+        pendingResolve = null;
+        fn(line);
+      }
+      nl = workerBuf.indexOf('\n');
+    }
+  });
+  child.on('error', () => { if (workerProc === child) resetWorker(); });
+  child.on('close', () => { if (workerProc === child) resetWorker(); });
+  workerProc = child;
+  return child;
+}
+
 // 统一 Python 推理协议。模型缺失、超时或输出异常时返回 null，让调用方完整回退。
 async function runPredict(mode: 'filter' | 'rank', rows: number[][], ctxTexts?: string[]): Promise<any | null> {
   if (rows.length === 0) return mode === 'filter' ? { probs: [] } : { scores: [] };
-  const script = join(process.cwd(), 'scripts', 'lgb_predict.py');
-  return new Promise((resolve) => {
-    const child = spawn(PYTHON_BIN, [script], { windowsHide: true });
-    let stdout = '';
-    const timer = setTimeout(() => { child.kill(); resolve(null); }, 15000);
-    child.stdout.on('data', (d) => { stdout += d; });
-    child.on('error', () => { clearTimeout(timer); resolve(null); });
-    child.on('close', () => {
-      clearTimeout(timer);
-      try { resolve(JSON.parse(stdout)); } catch { resolve(null); }
+  const payload = JSON.stringify(ctxTexts ? { mode, rows, ctx_texts: ctxTexts } : { mode, rows }) + '\n';
+  let result: any | null = null;
+  const runOnce = async () => {
+    result = await new Promise<any | null>((resolve) => {
+      let settled = false;
+      const done = (val: any | null) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(val);
+      };
+      const timer = setTimeout(() => {
+        resetWorker();
+        done(null);
+      }, 15000);
+      try {
+        const child = ensureWorker();
+        pendingResolve = (line) => {
+          if (!line) return done(null);
+          try {
+            const parsed = JSON.parse(line);
+            done(parsed && !parsed.error ? parsed : null);
+          } catch {
+            done(null);
+          }
+        };
+        child.stdin.write(payload);
+      } catch {
+        resetWorker();
+        done(null);
+      }
     });
-    child.stdin.write(JSON.stringify(ctxTexts ? { mode, rows, ctx_texts: ctxTexts } : { mode, rows }));
-    child.stdin.end();
-  });
+  };
+  const next = workerChain.then(runOnce, runOnce);
+  workerChain = next.catch(() => {});
+  await next;
+  return result;
 }
 
 // 批量推理：构造候选级过滤特征 → 返回产品版本概率。
@@ -136,210 +220,6 @@ async function predictRankScoresInternal(rows: number[][], ctxTexts?: string[]):
   const parsed = await runPredict('rank', rows, ctxTexts);
   const scores = parsed?.scores;
   return Array.isArray(scores) && scores.length === rows.length && scores.every((x) => Number.isFinite(x)) ? scores : null;
-}
-
-function rankVersionParts(version: string): number[] {
-  const base = version.replace(/^v/i, '').split(/[+-]/)[0];
-  return (base.match(/\d+/g) || []).slice(0, 4).map(Number);
-}
-
-function rankVersionCompare(a: string, b: string): number {
-  const x = rankVersionParts(a), y = rankVersionParts(b);
-  for (let i = 0; i < 4; i += 1) {
-    if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) - (y[i] || 0);
-  }
-  return 0;
-}
-
-function rankMatches(a: string, b: string): boolean {
-  const x = a.replace(/^v/i, ''), y = b.replace(/^v/i, '');
-  return x === y || x.startsWith(y + '.') || y.startsWith(x + '.');
-}
-
-export function buildRankCtxTexts(
-  html: string,
-  scored: LgbResult[],
-  candidates: LgbCandidate[],
-  productName?: string | null,
-): string[] {
-  const title = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
-  const prod = (productName || '').trim();
-  const prodLow = prod.toLowerCase();
-  const candMap = new Map(candidates.map((x) => [x.version, x]));
-  const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
-  return scored.filter((s) => Number.isFinite(s.prob)).map((s) => {
-    const ctxs = candMap.get(s.version)?.contexts || [];
-    const best =
-      ctxs.find((x) => prodLow && x.text.toLowerCase().includes(prodLow)) ||
-      ctxs.find((x) => ['download-link', 'title', 'heading', 'structured'].includes(x.scope)) ||
-      ctxs[0];
-    const snippet = best ? `[${best.scope}] ${clean(best.text).slice(0, 140)}` : '';
-    return `Product: ${prod} | Title: ${title} | Candidate: ${s.version} | ${snippet}`;
-  });
-}
-
-// Runtime columns must stay in exactly the same order as scripts/train3_lgb.py.
-export function buildRankFeatureRows(
-  html: string,
-  scored: LgbResult[],
-  candidates: LgbCandidate[],
-  productName?: string | null,
-  url?: string | null,
-): number[][] {
-  const title = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '').replace(/<[^>]+>/g, ' ');
-  // 与训练 build-train3 一致：全部有限概率候选都参与排序，不过滤 0.3。
-  const valid = scored.filter((s) => Number.isFinite(s.prob));
-  const globalMax = [...valid].sort((a, b) => rankVersionCompare(a.version, b.version)).pop()?.version || '';
-  const product = productName?.trim() || '';
-  const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const productRe = product ? new RegExp(escapeRe(product) + '[\\s-]*v?(\\d+(?:\\.\\d+){1,3})', 'gi') : null;
-  const sequence = detectVersionSequence(html);
-  const candMap = new Map(candidates.map((x) => [x.version, x]));
-  const majorGroups = new Map<number, LgbResult[]>();
-  for (const s of valid) {
-    const major = rankVersionParts(s.version)[0] || 0;
-    if (!majorGroups.has(major)) majorGroups.set(major, []);
-    majorGroups.get(major)!.push(s);
-  }
-  const famMeta = valid.map((s) => {
-    const c = candMap.get(s.version);
-    const base = s.version.replace(/^v/i, '').split(/[+-]/)[0];
-    return {
-      version: s.version,
-      major: rankVersionParts(s.version)[0] || 0,
-      seg: base.split('.').length,
-      yearish: /^\d{4}([.-]\d{1,2}){1,2}$/.test(base),
-      tag: c?.tag || null,
-      paths: new Set(c?.paths || []),
-      scopes: new Set(c?.scopes || []),
-      prefix: extractCandidatePrefix(s.version, c?.contexts || []),
-    };
-  });
-  return valid.map((s, idx) => {
-    const c = candMap.get(s.version);
-    const base = s.version.replace(/^v/i, '').split(/[+-]/)[0];
-    const nums = rankVersionParts(s.version);
-    const major = nums[0] || 0;
-    const group = majorGroups.get(major) || [];
-    const sameMajorLatest = [...group].sort((a, b) => rankVersionCompare(a.version, b.version)).pop()?.version || '';
-    const higher = valid.filter((x) => rankVersionCompare(x.version, s.version) > 0).length;
-    const scopes = new Set(c?.scopes || []);
-    const contexts = c?.contexts || [];
-    const bare = s.version.replace(/^v/i, '');
-    const occurrence = (html.match(new RegExp('(?<![0-9.])' + escapeRe(bare) + '(?![0-9.])', 'gi')) || []).length;
-    const first = html.toLowerCase().indexOf(bare.toLowerCase());
-    const anchor = productRe ? [...html.matchAll(productRe)].some((m) => rankMatches(s.version, 'v' + m[1])) : false;
-    const titleAnchor = product ? new RegExp(escapeRe(product) + '[\\s-]*v?' + escapeRe(bare), 'i').test(title) : false;
-    const productPresent = product ? contexts.some((x) => new RegExp('\\b' + escapeRe(product) + '\\b', 'i').test(x.text)) : false;
-    const paths = c?.paths || [];
-    const pathCounts = new Map<string, number>();
-    for (const member of group) {
-      const memberPaths = candMap.get(member.version)?.paths || [];
-      for (const path of memberPaths) pathCounts.set(path, (pathCounts.get(path) || 0) + 1);
-    }
-    const dominantPath = [...pathCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '';
-    const targetUrl = url || locationHrefForRank(html);
-    const pageType = /403 forbidden|404 not found/i.test(title) ? 'error'
-      : /download/i.test(targetUrl) ? 'download'
-      : /changelog|release|history|version|changes|whatsnew/i.test(targetUrl) ? 'history'
-      : /news|blog/i.test(targetUrl) ? 'article' : 'page';
-    return [
-      s.prob, s.version.startsWith('v') ? 1 : 0, base.split('.').length, (base.match(/\d/g) || []).length,
-      nums[0] || 0, nums[1] || 0, nums[2] || 0, /^\d+(\.\d+){0,3}$/.test(base) ? 1 : 0,
-      /^\d{4}([.-]\d{1,2}){1,2}$/.test(base) ? 1 : 0, base.split('.').length === 1 ? 1 : 0,
-      scopes.has('download-link') ? 1 : 0, scopes.has('structured') ? 1 : 0, scopes.has('heading') ? 1 : 0,
-      scopes.has('visible') ? 1 : 0, scopes.has('noise') ? 1 : 0,
-      valid.length, group.length, higher, valid.length ? higher / valid.length : 0,
-      rankMatches(s.version, globalMax) ? 1 : 0, rankMatches(s.version, sameMajorLatest) ? 1 : 0,
-      occurrence, first >= 0 ? first / Math.max(html.length, 1) : 1, contexts.length, scopes.size,
-      anchor ? 1 : 0, titleAnchor ? 1 : 0, productPresent ? 1 : 0,
-      dominantPath && paths.includes(dominantPath) ? 1 : 0,
-      dominantPath && paths.includes(dominantPath) ? (pathCounts.get(dominantPath) || 0) / Math.max(group.length, 1) : 0,
-      new Set(group.map((x) => rankVersionParts(x.version).slice(0, 2).join('.'))).size,
-      sequence?.series.some((v) => rankMatches(s.version, v)) ? 1 : 0,
-      sequence && rankMatches(s.version, sequence.latest) ? 1 : 0,
-      pageType === 'download' ? 1 : 0, pageType === 'history' ? 1 : 0,
-      pageType === 'article' ? 1 : 0, pageType === 'error' ? 1 : 0,
-      /(?:-(?:rc|alpha|beta|dev|pre|nightly|snapshot|canary)|\b(?:rc|alpha|beta)\d+)/i.test(bare) ? 1 : 0,
-      contexts.some((x) => new RegExp('(?:android|ios|ipados|macos|os\\s*x|windows|win(?:32|64)?|linux|ubuntu|debian|python|node\\.?js|java|jdk|qt|gtk|webkit|chromium|gecko|requires?)\\s+v?' + escapeRe(bare), 'i').test(x.text)) ? 1 : 0,
-      contexts.some((x) => /(?:latest|current|stable|released?|download)/i.test(x.text)) ? 1 : 0,
-      ...(() => {
-        const a = famMeta[idx];
-        let sameScopeMajCnt = 0, nextMajSamePathCnt = 0;
-        let samePathCnt = 0, samePathHigher = 0;
-        let sameTagCnt = 0;
-        let samePrefCnt = 0, samePrefHigher = 0;
-        for (const b of famMeta) {
-          if (b.yearish !== a.yearish) continue;
-          const isHigher = rankVersionCompare(b.version, a.version) > 0;
-          let pathOverlap = false;
-          for (const p of a.paths) if (b.paths.has(p)) { pathOverlap = true; break; }
-          const sharePT = pathOverlap || !!(a.tag && b.tag && a.tag === b.tag);
-          if (b.major === a.major + 1 && Math.abs(a.seg - b.seg) <= 1 && sharePT) nextMajSamePathCnt++;
-          if (pathOverlap) {
-            samePathCnt++;
-            if (isHigher) samePathHigher++;
-          }
-          if (a.tag && b.tag === a.tag) sameTagCnt++;
-          if (a.prefix && b.prefix === a.prefix) {
-            samePrefCnt++;
-            if (isHigher) samePrefHigher++;
-          }
-          if (b.major === a.major) {
-            for (const sc of a.scopes) if (b.scopes.has(sc)) { sameScopeMajCnt++; break; }
-          }
-        }
-        return [
-          sameScopeMajCnt,
-          nextMajSamePathCnt,
-          samePathCnt > 0 && samePathHigher === 0 ? 1 : 0,
-          sameTagCnt,
-          samePrefCnt,
-          samePrefCnt > 0 && samePrefHigher === 0 ? 1 : 0,
-        ];
-      })(),
-    ];
-  });
-}
-
-// The current caller does not expose a URL, so page-type inference uses HTML markers.
-function locationHrefForRank(html: string): string { return html.slice(0, 200000); }
-
-// ── 前缀归族：过滤垃圾后按"产品前缀"归族，族内取最大版本 ──
-//
-// 为什么用前缀而非数值距离：
-//   DBSCAN/数值聚类（major*1e6+minor*1e3+patch）必然失败——版本空间非线性，
-//   go 的 1.25.12→1.26.0 数值距离 988000 却是相邻版本；eagle 的 v4.0→v22 数值更大却是不同东西
-//   （产品版本 vs 构建号）。"同族"只由上下文产品名定义：go1.26.5/go1.4.2 同族（前缀 go），
-//   nginx-1.31.3/nginx-0.8.55 同族（前缀 nginx，0.x/1.x 自动合一族），Eagle 4.0(标题) 与
-//   构建号序列 v20-v22 不同族。这就是"最大权重连通子图"的形态：边=共享产品前缀，
-//   连通分量=族，取总分最高的族，族内取最大版本。
-const PREFIX_STOP = new Set([
-  'os', 'osx', 'x', 'linux', 'mac', 'macos', 'windows', 'win', 'apple', 'intel', 'amd64', 'x86', 'x86_64', 'arm64', 'arm',
-  'version', 'ver', 'v', 'build', 'release', 'releases', 'download', 'downloads', 'stable', 'unstable', 'mainline', 'legacy',
-  'archived', 'archive', 'latest', 'current', 'new', 'old', 'all', 'featured', 'changes', 'change', 'changelog', 'blog',
-  'pgp', 'installer', 'install', 'file', 'files', 'source', 'sources', 'default', 'none', 'get', 'see', 'read',
-  'january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december',
-  'this', 'for', 'the', 'with', 'and', 'or', 'to', 'of', 'in', 'on', 'at', 'from', 'update', 'updated', 'updates',
-  '版本', '下载', '更新',
-]);
-
-function extractCandidatePrefix(version: string, contexts: Array<{ text: string; scope: string }>): string | null {
-  const b = version.replace(/^v/i, '');
-  const esc = b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const re = new RegExp(`\\b([A-Za-z][A-Za-z0-9_-]{1,20})[\\s/_-]+v?${esc}(?![0-9.])`, 'i');
-  const counts = new Map<string, number>();
-  for (const ctx of contexts) {
-    const m = ctx.text.match(re);
-    if (m) {
-      const w = m[1].toLowerCase().replace(/[-_]+$/, '');
-      if (w.length >= 2 && !PREFIX_STOP.has(w) && !/^\d+$/.test(w)) {
-        counts.set(w, (counts.get(w) || 0) + 1);
-      }
-    }
-  }
-  if (counts.size === 0) return null;
-  return [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0];
 }
 
 // productPrefix（最高频前缀提取）已删除：验证无效，前缀不足以区分主角与依赖库。
@@ -621,7 +501,7 @@ export function selectVersionByFamily(scored: LgbResult[], candidates: LgbCandid
 
 // 页面排序模型选择 seed；数值归族仅约束 seed 可到达的版本线，不能以族规模改选其他族。
 // 返回 null 表示排序工件不可用/特征不匹配，由调用方回退旧选择器。
-export interface RankSeedDetail { result: LgbResult; margin: number; strong: boolean; }
+export interface RankSeedDetail { result: LgbResult; margin: number; strong: boolean; topCandidates: Array<{ version: string; score: number }>; }
 export async function selectVersionByRankSeedDetailed(
   html: string,
   scored: LgbResult[],
@@ -663,8 +543,13 @@ export async function selectVersionByRankSeedDetailed(
   const strong = strongScope || inMultiMemberLine;
   // 孤立单点且无强 scope 证据 → 极可能是噪声，回退旧选择器
   if (!inMultiMemberLine && !strongScope) return null;
+  const topCandidates = valid
+    .map((v, i) => ({ version: v.version, score: scores[i], prob: v.prob }))
+    .sort((a, b) => (b.score !== a.score ? b.score - a.score : b.prob - a.prob))
+    .slice(0, 3)
+    .map(({ version, score }) => ({ version, score }));
   // 49 维排序模型已内置归族特征，直接信任 seed，不再用后置归族最大值覆写（避免开发版/跨主版本污染）
-  return { result: seed, margin, strong };
+  return { result: seed, margin, strong, topCandidates };
 }
 
 export async function selectVersionByRankSeed(
@@ -746,14 +631,18 @@ export async function extractVersionWithLgb(html: string, opts: { versionRegex?:
   let llmTrace: AuditDecision['llm'] = null; // 审计用：LLM 是否触发/给了什么答案
   if (rankDetail) {
     selected = rankDetail.result;
-    if (rankDetail.margin >= 0.1) {
+    if (rankDetail.margin >= 1.0) {
       confidence = 'high';
     } else if (opts.llm !== false && opts.productName) {
-      // 低 margin = rank 模型在两个候选间摇摆，交给纯文字 LLM 用候选清单判定
-      const llmCandidates = candidates
-        .filter((c) => scored.some((s) => s.version === c.version && Number.isFinite(s.prob) && s.prob > 0.3))
+      // Margin < 1.0 Top-3 路由：只把排序前 3 名及各自上下文交给 LLM 做轻量三选一
+      const topSet = rankDetail.topCandidates.length > 0
+        ? rankDetail.topCandidates.map((t) => t.version)
+        : [rankDetail.result.version];
+      const llmCandidates = topSet
+        .map((v) => candidates.find((c) => c.version === v))
+        .filter((c): c is LgbCandidate => Boolean(c))
         .map((c) => ({ version: c.version, scopes: c.scopes, contexts: c.contexts, prob: scored.find((s) => s.version === c.version)?.prob }));
-      const llmVer = await extractVersionWithLlm(html, opts.productName, { candidates: llmCandidates });
+      const llmVer = await extractVersionWithLlm(html, opts.productName, { candidates: llmCandidates, preserveOrder: true });
       opts.onLlm?.({ margin: rankDetail.margin, answer: llmVer }); // 暴露 LLM 判定结果（bench 测 LLM 准确性用）
       llmTrace = { triggered: true, margin: rankDetail.margin, answer: llmVer };
       if (llmVer) { selected = { version: llmVer, prob: 0.9 }; confidence = 'high'; }
