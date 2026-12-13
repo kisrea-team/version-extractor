@@ -101,7 +101,7 @@ export interface LgbResult {
 }
 
 // 统一 Python 推理协议。模型缺失、超时或输出异常时返回 null，让调用方完整回退。
-async function runPredict(mode: 'filter' | 'rank', rows: number[][]): Promise<any | null> {
+async function runPredict(mode: 'filter' | 'rank', rows: number[][], ctxTexts?: string[]): Promise<any | null> {
   if (rows.length === 0) return mode === 'filter' ? { probs: [] } : { scores: [] };
   const script = join(process.cwd(), 'scripts', 'lgb_predict.py');
   return new Promise((resolve) => {
@@ -114,7 +114,7 @@ async function runPredict(mode: 'filter' | 'rank', rows: number[][]): Promise<an
       clearTimeout(timer);
       try { resolve(JSON.parse(stdout)); } catch { resolve(null); }
     });
-    child.stdin.write(JSON.stringify({ mode, rows }));
+    child.stdin.write(JSON.stringify(ctxTexts ? { mode, rows, ctx_texts: ctxTexts } : { mode, rows }));
     child.stdin.end();
   });
 }
@@ -128,12 +128,12 @@ export async function predictCandidateVersions(candidates: LgbCandidate[]): Prom
   return candidates.map((c, i) => ({ version: c.version, prob: probs[i] && Number.isFinite(probs[i][1]) ? probs[i][1] : -1 }));
 }
 
-export async function predictRankScores(rows: number[][]): Promise<number[] | null> {
-  return predictRankScoresInternal(rows);
+export async function predictRankScores(rows: number[][], ctxTexts?: string[]): Promise<number[] | null> {
+  return predictRankScoresInternal(rows, ctxTexts);
 }
 
-async function predictRankScoresInternal(rows: number[][]): Promise<number[] | null> {
-  const parsed = await runPredict('rank', rows);
+async function predictRankScoresInternal(rows: number[][], ctxTexts?: string[]): Promise<number[] | null> {
+  const parsed = await runPredict('rank', rows, ctxTexts);
   const scores = parsed?.scores;
   return Array.isArray(scores) && scores.length === rows.length && scores.every((x) => Number.isFinite(x)) ? scores : null;
 }
@@ -154,6 +154,28 @@ function rankVersionCompare(a: string, b: string): number {
 function rankMatches(a: string, b: string): boolean {
   const x = a.replace(/^v/i, ''), y = b.replace(/^v/i, '');
   return x === y || x.startsWith(y + '.') || y.startsWith(x + '.');
+}
+
+export function buildRankCtxTexts(
+  html: string,
+  scored: LgbResult[],
+  candidates: LgbCandidate[],
+  productName?: string | null,
+): string[] {
+  const title = (html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const prod = (productName || '').trim();
+  const prodLow = prod.toLowerCase();
+  const candMap = new Map(candidates.map((x) => [x.version, x]));
+  const clean = (s: string) => s.replace(/\s+/g, ' ').trim();
+  return scored.filter((s) => Number.isFinite(s.prob)).map((s) => {
+    const ctxs = candMap.get(s.version)?.contexts || [];
+    const best =
+      ctxs.find((x) => prodLow && x.text.toLowerCase().includes(prodLow)) ||
+      ctxs.find((x) => ['download-link', 'title', 'heading', 'structured'].includes(x.scope)) ||
+      ctxs[0];
+    const snippet = best ? `[${best.scope}] ${clean(best.text).slice(0, 140)}` : '';
+    return `Product: ${prod} | Title: ${title} | Candidate: ${s.version} | ${snippet}`;
+  });
 }
 
 // Runtime columns must stay in exactly the same order as scripts/train3_lgb.py.
@@ -543,7 +565,8 @@ export async function selectVersionByRankSeedDetailed(
   const valid = scored.filter((s) => Number.isFinite(s.prob) && s.prob > 0.3 && !/^v?\d{4}[-.]\d{2}[-.]\d{2}$/.test(s.version));
   if (valid.length === 0) return null;
   const rows = buildRankFeatureRows(html, valid, candidates, productName, url);
-  const scores = await predictRankScores(rows);
+  const ctxTexts = buildRankCtxTexts(html, valid, candidates, productName);
+  const scores = await predictRankScores(rows, ctxTexts);
   if (!scores) return null;
   const seedIndex = scores.reduce((best, score, index) => {
     if (score !== scores[best]) return score > scores[best] ? index : best;

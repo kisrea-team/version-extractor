@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""训练页面内版本排序模型：每个 URL 一个 query，canonical=2、alias=1、历史/噪声=0。"""
+"""训练页面内版本排序模型 (40 维结构特征 + 3 维轻量 TF-IDF 上下文特征 = 43 维)
+数据源: 人工精标 (data/human-with-ctx.jsonl) + Homebrew 银标 (data/silver-with-ctx.jsonl)
+产物:
+  - data/lgb-rank3.joblib
+  - data/lgb-rank3-cols.joblib
+  - data/lgb-rank3-tfidf.joblib
+"""
 import json
-import hashlib
 from collections import defaultdict
 
 import joblib
 import lightgbm as lgb
 import numpy as np
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import KFold
 
-rows = [json.loads(line) for line in open('data/train3.jsonl', encoding='utf-8') if line.strip()]
-FEATS = [
+FEATS_40 = [
     'prob', 'has_v', 'n_seg', 'n_digits_total', 'major', 'minor', 'patch',
     'is_clean', 'is_yearish', 'is_short_major',
     'scope_dl', 'scope_structured', 'scope_heading', 'scope_visible', 'scope_noise',
@@ -21,162 +28,140 @@ FEATS = [
     'page_type_download', 'page_type_history', 'page_type_article', 'page_type_error',
     'is_prerelease', 'os_context_penalty', 'latest_keyword_anchor',
 ]
-
-missing = sorted({f for row in rows for f in FEATS if f not in row})
-if missing:
-    raise RuntimeError(f'缺少特征: {missing}')
-if any(not np.isfinite(float(row[f])) for row in rows for f in FEATS):
-    raise RuntimeError('训练特征包含非有限值')
-
-pages = defaultdict(list)
-for row in rows:
-    pages[row['url']].append(row)
-urls = sorted(pages)
-# 固定 URL 分组切分。80 不在 train3，因此不会与基准页泄漏。
-rng = np.random.RandomState(42)
-rng.shuffle(urls)
-n = len(urls)
-split = {
-    'train': urls[:int(n * 0.70)],
-    'val': urls[int(n * 0.70):int(n * 0.85)],
-    'test': urls[int(n * 0.85):],
-}
-
-for name, group_urls in split.items():
-    group_rows = [row for url in group_urls for row in pages[url]]
-    print(f"{name}: {len(group_urls)}页 / {len(group_rows)}候选 / canonical={sum(row['label'] == 2 for row in group_rows)}")
+FEATS_43 = FEATS_40 + ['txt_prob', 'txt_rel', 'txt_rank']
 
 
-def matrix(group_urls):
-    return np.asarray([[float(row[f]) for f in FEATS] for url in group_urls for row in pages[url]], dtype=float)
+def load_pages():
+    h_rows = [json.loads(l) for l in open('data/human-with-ctx.jsonl', encoding='utf-8') if l.strip()]
+    s_rows = [json.loads(l) for l in open('data/silver-with-ctx.jsonl', encoding='utf-8') if l.strip()]
+    pages = defaultdict(list)
+    for r in h_rows + s_rows:
+        pages[r['url']].append(r)
+    human_urls = sorted([u for u, q in pages.items() if q[0]['source'] != 'brew-silver'])
+    silver_urls = sorted([u for u, q in pages.items() if q[0]['source'] == 'brew-silver'])
+    return pages, human_urls, silver_urls
 
 
-def labels(group_urls):
-    return np.asarray([int(row['label']) if row['label'] in (1, 2) else 0 for url in group_urls for row in pages[url]], dtype=int)
+def make_xy(pages, urls, cols, human_w=1.0):
+    xs, ys, gs, ws = [], [], [], []
+    for u in urls:
+        q = pages[u]
+        gs.append(len(q))
+        w = human_w if q[0]['source'] != 'brew-silver' else 1.0
+        for r in q:
+            xs.append([float(r[c]) for c in cols])
+            ys.append(int(r['label']) if r['label'] in (1, 2) else 0)
+            ws.append(w)
+    return np.asarray(xs, dtype=np.float64), np.asarray(ys, dtype=np.int32), gs, np.asarray(ws, dtype=np.float64)
 
 
-def groups(group_urls):
-    return [len(pages[url]) for url in group_urls]
+def add_oof_tfidf(pages, train_urls, eval_urls, seed=42):
+    arr = np.array(train_urls)
+    kf = KFold(n_splits=5, shuffle=True, random_state=seed)
+    for itr, iva in kf.split(arr):
+        tr_tx = [r['ctx_text'] for u in arr[itr] for r in pages[u]]
+        tr_lb = [1 if r['label'] == 2 else 0 for u in arr[itr] for r in pages[u]]
+        vec = TfidfVectorizer(ngram_range=(1, 2), max_features=12000, sublinear_tf=True)
+        clf = LogisticRegression(max_iter=500, C=1.0)
+        clf.fit(vec.fit_transform(tr_tx), tr_lb)
 
-X_train, y_train = matrix(split['train']), labels(split['train'])
-X_val, y_val = matrix(split['val']), labels(split['val'])
-X_test, y_test = matrix(split['test']), labels(split['test'])
+        va_tx = [r['ctx_text'] for u in arr[iva] for r in pages[u]]
+        probs = clf.predict_proba(vec.transform(va_tx))[:, 1]
+        k = 0
+        for u in arr[iva]:
+            q = pages[u]
+            ps = probs[k:k + len(q)]
+            k += len(q)
+            mx = float(np.max(ps))
+            for r, p in zip(q, ps):
+                r['txt_prob'] = float(p)
+                r['txt_rel'] = float(p) - mx
+                r['txt_rank'] = sum(1 for x in ps if x > p) / max(len(q), 1)
 
-group_train, group_val, group_test = groups(split['train']), groups(split['val']), groups(split['test'])
+    full_tx = [r['ctx_text'] for u in train_urls for r in pages[u]]
+    full_lb = [1 if r['label'] == 2 else 0 for u in train_urls for r in pages[u]]
+    vec_full = TfidfVectorizer(ngram_range=(1, 2), max_features=12000, sublinear_tf=True)
+    clf_full = LogisticRegression(max_iter=500, C=1.0)
+    clf_full.fit(vec_full.fit_transform(full_tx), full_lb)
 
-model = lgb.LGBMRanker(
-    objective='lambdarank',
-    metric='ndcg',
-    ndcg_at=[1, 3, 5],
-    label_gain=[0, 1, 5],
-    n_estimators=500,
-    learning_rate=0.035,
-    num_leaves=15,
-    max_depth=5,
-    min_child_samples=10,
-    colsample_bytree=0.8,
-    subsample=0.8,
-    subsample_freq=1,
-    reg_lambda=2.0,
-    random_state=42,
-    verbosity=-1,
-    n_jobs=16,
-)
-model.fit(
-    X_train,
-    y_train,
-    group=group_train,
-    eval_set=[(X_val, y_val)],
-    eval_group=[group_val],
-    callbacks=[lgb.early_stopping(60, verbose=False)],
-)
+    for u in eval_urls:
+        q = pages[u]
+        ps = clf_full.predict_proba(vec_full.transform([r['ctx_text'] for r in q]))[:, 1]
+        mx = float(np.max(ps))
+        for r, p in zip(q, ps):
+            r['txt_prob'] = float(p)
+            r['txt_rel'] = float(p) - mx
+            r['txt_rank'] = sum(1 for x in ps if x > p) / max(len(q), 1)
 
-joblib.dump(model, 'data/lgb-rank3.joblib')
-joblib.dump(FEATS, 'data/lgb-rank3-cols.joblib')
-manifest = json.load(open('data/train3-manifest.json', encoding='utf-8'))
-artifact_meta = {
-    'model': 'lgb-rank3',
-    'objective': 'lambdarank',
-    'features': FEATS,
-    'train_pages': len(split['train']),
-    'val_pages': len(split['val']),
-    'test_pages': len(split['test']),
-    'train_manifest_pages': manifest.get('usablePages'),
-    'train_manifest_rows': manifest.get('rows'),
-    'manifest_hash': hashlib.sha256(json.dumps(manifest, sort_keys=True).encode()).hexdigest(),
-}
-json.dump(artifact_meta, open('data/lgb-rank3-meta.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+    return vec_full, clf_full
 
 
-def version_tuple(version):
-    values = []
-    for part in str(version).lstrip('vV').split('-')[0].split('+')[0].split('.')[:4]:
-        try:
-            values.append(int(part))
-        except ValueError:
-            values.append(0)
-    return tuple(values + [0] * (4 - len(values)))
-
-
-def is_hit(best, query_rows):
-    canonical = next(row for row in query_rows if row['label'] == 2)['version']
-    return str(best['version']).lstrip('vV') == str(canonical).lstrip('vV')
-
-
-def evaluate(group_urls, score_fn):
+def eval_qs(pages, urls, scores):
+    idx = 0
     hits = 0
-    total = 0
-    reciprocal = 0.0
-    ndcg1 = 0.0
-    for url in group_urls:
-        query_rows = pages[url]
-        scores = np.asarray(score_fn(query_rows), dtype=float)
-        order = np.argsort(-scores, kind='stable')
-        ranked = [query_rows[i] for i in order]
-        total += 1
-        if is_hit(ranked[0], query_rows):
+    mrr = 0.0
+    for u in urls:
+        q = pages[u]
+        sc = scores[idx:idx + len(q)]
+        idx += len(q)
+        order = np.argsort(-np.asarray(sc))
+        if q[order[0]]['label'] == 2:
             hits += 1
-            ndcg1 += 1.0
-        for index, row in enumerate(ranked, 1):
-            if row['label'] == 2:
-                reciprocal += 1.0 / index
+        for rk, i in enumerate(order, 1):
+            if q[i]['label'] == 2:
+                mrr += 1.0 / rk
                 break
-    return hits, total, reciprocal / max(total, 1), ndcg1 / max(total, 1)
+    return hits, len(urls), hits / max(len(urls), 1), mrr / max(len(urls), 1)
 
 
-def rank_scores(query_rows):
-    return model.predict(np.asarray([[float(row[f]) for f in FEATS] for row in query_rows], dtype=float))
+def main():
+    pages, human_urls, silver_urls = load_pages()
+    print(f"加载数据: 人工 {len(human_urls)} 页 | 银标 {len(silver_urls)} 页")
+
+    # 1. 严格留出验证
+    rng = np.random.RandomState(42)
+    h_shuf = list(human_urls)
+    rng.shuffle(h_shuf)
+    n_h = len(h_shuf)
+    n_te = int(0.15 * n_h)
+    n_va = int(0.15 * n_h)
+    h_te, h_va, h_tr = h_shuf[:n_te], h_shuf[n_te:n_te + n_va], h_shuf[n_te + n_va:]
+
+    add_oof_tfidf(pages, h_tr + silver_urls, h_va + h_te, seed=42)
+    X_tr, y_tr, g_tr, w_tr = make_xy(pages, h_tr + silver_urls, FEATS_43, human_w=1.0)
+    X_va, _, _, _ = make_xy(pages, h_va, FEATS_43, human_w=1.0)
+    X_te, _, _, _ = make_xy(pages, h_te, FEATS_43, human_w=1.0)
+
+    eval_model = lgb.LGBMRanker(
+        objective='lambdarank', n_estimators=160, learning_rate=0.05,
+        num_leaves=31, max_depth=6, min_child_samples=10,
+        colsample_bytree=0.8, subsample=0.8, subsample_freq=1,
+        reg_lambda=2.0, label_gain=[0, 1, 5], random_state=42, verbose=-1
+    )
+    eval_model.fit(X_tr, y_tr, group=g_tr, sample_weight=w_tr)
+    hv, nv, accv, mrrv = eval_qs(pages, h_va, eval_model.predict(X_va))
+    h, n, acc, mrr = eval_qs(pages, h_te, eval_model.predict(X_te))
+    print(f"留出人工验证 ({nv} 页): Top-1 = {hv}/{nv} ({accv*100:.1f}%) | MRR = {mrrv:.3f}")
+    print(f"留出人工测试 ({n} 页): Top-1 = {h}/{n} ({acc*100:.1f}%) | MRR = {mrr:.3f}")
+
+    # 2. 全量训练最终线上模型 (192 人工 + 2003 银标)
+    all_urls = human_urls + silver_urls
+    vec_full, clf_full = add_oof_tfidf(pages, all_urls, [], seed=101)
+    X_all, y_all, g_all, w_all = make_xy(pages, all_urls, FEATS_43, human_w=1.0)
+
+    final_model = lgb.LGBMRanker(
+        objective='lambdarank', n_estimators=160, learning_rate=0.05,
+        num_leaves=31, max_depth=6, min_child_samples=10,
+        colsample_bytree=0.8, subsample=0.8, subsample_freq=1,
+        reg_lambda=2.0, label_gain=[0, 1, 5], random_state=42, verbose=-1
+    )
+    final_model.fit(X_all, y_all, group=g_all, sample_weight=w_all)
+
+    joblib.dump(final_model, 'data/lgb-rank3.joblib')
+    joblib.dump(FEATS_43, 'data/lgb-rank3-cols.joblib')
+    joblib.dump({'vectorizer': vec_full, 'clf': clf_full}, 'data/lgb-rank3-tfidf.joblib')
+    print("已保存线上模型: data/lgb-rank3.joblib, data/lgb-rank3-cols.joblib, data/lgb-rank3-tfidf.joblib")
 
 
-def prob_scores(query_rows):
-    return np.asarray([row['prob'] for row in query_rows])
-
-
-def numeric_scores(query_rows):
-    return np.asarray([version_tuple(row['version']) for row in query_rows], dtype=float).dot(np.asarray([10**9, 10**6, 10**3, 1]))
-
-for name, group_urls in split.items():
-    learned = evaluate(group_urls, rank_scores)
-    prob = evaluate(group_urls, prob_scores)
-    numeric = evaluate(group_urls, numeric_scores)
-    print(f"\n=== {name} ===")
-    print(f"rank seed: {learned[0]}/{learned[1]} = {learned[0] / max(learned[1], 1) * 100:.1f}%  MRR={learned[2]:.3f}")
-    print(f"prob max:  {prob[0]}/{prob[1]} = {prob[0] / max(prob[1], 1) * 100:.1f}%  MRR={prob[2]:.3f}")
-    print(f"numeric max: {numeric[0]}/{numeric[1]} = {numeric[0] / max(numeric[1], 1) * 100:.1f}%  MRR={numeric[2]:.3f}")
-
-importance = sorted(zip(FEATS, model.feature_importances_), key=lambda item: -item[1])
-print('\n特征重要性 top20:', ', '.join(f'{name}={value}' for name, value in importance[:20]))
-
-with open('data/train3-test.jsonl', 'w', encoding='utf-8') as output:
-    for url in split['test']:
-        query_rows = pages[url]
-        scores = rank_scores(query_rows)
-        best = query_rows[int(np.argmax(scores))]
-        canonical = next(row for row in query_rows if row['label'] == 2)
-        output.write(json.dumps({
-            'url': url,
-            'expected': canonical['version'],
-            'learned': best['version'],
-            'seedScore': float(np.max(scores)),
-        }, ensure_ascii=False) + '\n')
-print(f'\n→ data/train3-test.jsonl（{len(split["test"])}页）')
+if __name__ == '__main__':
+    main()
