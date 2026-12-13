@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang='en-us'>
+<head>
+<title>entr(1)</title>
+<meta charset='utf-8'>
+<meta content='initial-scale=1.0, width=device-width' name='viewport'>
+<link href='../main.css' rel='stylesheet' type='text/css'>
+<link href='../fonts.css' rel='stylesheet' type='text/css'>
+<link href='../code.css' rel='stylesheet' type='text/css'>
+<style>
+  span.Prompt { color: #5d6d68; }
+</style>
+</head>
+<body>
+<h1 class='title'>
+<span style='color: #cab791;'>entr(1)</span>
+</h1>
+<p class='caption'>
+Run arbitrary commands when files change
+</p>
+<p class='first'>
+<a href='https://github.com/eradman/entr/'>overview</a>
+|
+<a href='code/entr-5.9.tar.gz'>download 5.9</a>
+|
+<a href='entr.1.html'>man page</a>
+</p>
+<!--
+img#packages{:src=>"https://repology.org/badge/vertical-allrepos/entr.svg"}
+-->
+<h2>Examples</h2>
+<p class='first'>
+Rebuild project if sources change
+</p>
+<pre>
+ls | entr make
+</pre>
+<p class='first'>
+Rebuild project and run tests if the build was successful
+</p>
+<pre>
+ls | entr <span class="Special">-s</span> <span class="Statement">'</span><span class="Constant">make &amp;&amp; make test</span><span class="Statement">'</span>
+</pre>
+<p class='first'>
+<em>hint:</em>
+<a href='https://github.com/ggreer/the_silver_searcher'>ag</a>
+and
+<a href='http://beyondgrep.com/'>ack</a>
+offer many advantages over utilities such as
+<code>find(1)</code>
+or
+<code>ls(1)</code>
+in that they recognize files by their contents and are smart enough to
+skip directories such as
+<code>.git</code>
+</p>
+<h2>Status Filters</h2>
+<p class='first'>
+<code>entr</code>
+allows custom status messages to be displayed by writing a
+<a href='status-filters.html'>status filters</a>
+in
+<code>awk(1)</code>.
+Select a different script by setting the environment variable
+<code>ENTR_STATUS_SCRIPT</code>.
+</p>
+<h2>Restarting Services</h2>
+<p class='first'>
+<code>entr</code>
+adheres to the principle of separation
+of concerns, yet the reload
+(<code>-r</code>)
+option was added to solve a common use case that would otherwise require
+some careful scripting:
+</p>
+<pre>
+ls *.rb | entr <span class="Special">-r</span> ruby main.rb
+</pre>
+<p>This will,</p>
+<ol>
+<li>immediately start the server</li>
+<li>block until any of the listed files change</li>
+<li>terminate the background process</li>
+<li>wait for the server to exit before restarting</li>
+</ol>
+<p>
+The restart option starts the utility as a background process that does
+not have access to
+<code>STDIN</code>.
+In this case keyboard input may be provided using a FIFO
+</p>
+<pre>
+mkfifo fifo
+cat <span class="Statement">&gt;</span>fifo
+</pre>
+<p>
+Then start the
+<code>entr</code>
+in another console
+</p>
+<pre>
+ls main.go | entr <span class="Special">-r</span> <span class="Special">-s</span> <span class="Statement">'</span><span class="Constant">&lt;fifo go run main.go</span><span class="Statement">'</span>
+</pre>
+<h2>Restarting Services with Timeout</h2>
+<p class='first'>
+In some cases the child process fails to respond when
+<code>entr</code>
+attempts to restart it. In this case it's helpful to send an
+alternate signal or kill the child process if it does not respond.
+</p>
+<p>
+The
+<a href='https://man.openbsd.org/timeout.1'>timeout(1)</a>
+utility can solve this by sending
+<code>SIGKILL</code>
+if the utility does not terminate after the specified period
+</p>
+<pre>
+ls app | entr <span class="Special">-r</span> timeout <span class="Special">-k</span> <span class="Constant">5</span> <span class="Constant">0</span> ./app
+</pre>
+<p>
+<code>timeout</code>
+can also be used to send an alternate signal, such as
+<code>SIGINT</code>
+</p>
+<pre>
+ls app | entr <span class="Special">-r</span> timeout <span class="Special">-s</span> <span class="Constant">2</span> <span class="Constant">0</span> ./app
+</pre>
+<h2>Watching for New Files</h2>
+<p class='first'>
+The directory watch option (<code>-d</code>) was added to react to events when a new file is added to a
+directory. Since
+<code>entr</code>
+relies on standard input piped from other Unix tools,
+an external shell loop must be used to rescan the file system.
+One way to implement this feature would be to simply require the users to
+list directories, but
+<code>entr</code>
+will infer the directories if they aren't listed explicitly
+</p>
+<pre>
+<span class="Statement">while </span><span class="Statement">true</span><span class="Statement">;</span><span class="Statement"> </span><span class="Statement">do</span>
+  ls <span class="Statement">-d</span> src/*.py <span class="Statement">|</span> entr <span class="Statement">-d</span> ./setup.py
+<span class="Statement">done</span>
+</pre>
+<h2>Other Implementation Details</h2>
+<p class='first'>
+Some architectural limitations are for good reasons, but it's not easy to
+see why a particular restriction applies.
+</p>
+<p>
+First, the
+<code>-r</code>
+flag cannot be used with an interactive task:
+</p>
+<ol>
+<li>
+Closing
+<code>STDIN</code>
+on the child allows
+<code>entr</code>
+to accept keyboard input.
+</li>
+<li>
+If
+<code>entr</code>
+were to close it's own file descriptor to
+<code>STDIN</code>
+there is no reliable and immediate way to determine when the child has
+terminated in order to restore keyboard input.
+</li>
+<li>
+In restart mode signals need to propagate reliably, so we use a new
+process group.  If the utility reads STDIN under this new process group,
+the kernel will suspend it. Finding your process in the
+<code>T</code>
+state is confusing, so we closes STDIN to raise an error instead.
+</li>
+</ol>
+<h2>Processing Files</h2>
+<p>
+The
+<code>/_</code>
+shortcut for entr was intended as a means of saving typing in the case
+where you are monitoring one file
+</p>
+<pre>
+<span class="Statement">echo</span><span class="Constant"> schema.sql </span>| entr psql <span class="Special">-f</span> /_
+</pre>
+<p>
+For any other use it is incorrect because the operating system may
+consolidate events for files that were changed in close succession, but
+<code>entr</code>
+only prints one filename.  This approach would also be incomplete because
+there is no way of detecting changes that occurred if
+<code>entr</code>
+isn't running.
+</p>
+<p>
+Over time I have been asked to extend and enhance the capabilities of the
+<code>/_</code>
+shortcut; this is usually to in an effort to
+</p>
+<ol>
+<li>
+emulate
+<a href='http://man.openbsd.org/openrsync.1'>rsync(1)</a>
+&mdash; send only files that changed
+</li>
+<li>
+emulate
+<a href='http://man.openbsd.org/make.1'>make(1)</a>
+&mdash; build only files that changed
+</li>
+</ol>
+<p>
+<code>entr</code>
+will detect if something changed in your tree, but other tools should
+handle building source or copying files.  Here is an example using a
+<code>Makefile</code>
+</p>
+<pre>
+<span class="Statement">.SUFFIXES:</span> .md .html
+
+<span class="Identifier">SOURCES </span>!= ls input/*.md | awk 'sub("\.md<span class="Identifier">$$</span>", ".html")'
+
+<span class="Identifier">.md.html:</span>
+<span class="Error">    markdown2html $&lt; &gt; $@</span>
+
+<span class="Identifier">all:</span> <span class="Identifier">${SOURCES}</span>
+</pre>
+<p>
+Then monitor using
+</p>
+<pre>
+<span class="Statement">while </span><span class="Statement">sleep </span><span class="Constant">0</span><span class="Statement">.</span><span class="Constant">1</span><span class="Statement">;</span><span class="Statement"> </span><span class="Statement">do</span>
+  ls *.md <span class="Statement">|</span> entr <span class="Statement">-d</span> make
+<span class="Statement">done</span>
+</pre>
+<p>
+<code>make</code>
+uses the modification times of files to determine what needs to be
+updated. You can also do this comparison in shell, which may be more
+adaptable to your directory structure
+</p>
+<pre>
+<span class="Comment">#!/bin/sh</span>
+<span class="Statement">for</span> input <span class="Statement">in</span> <span class="Error">$(</span><span class="Special">ls input/*.md</span><span class="Error">)</span>; <span class="Statement">do</span>
+  <span class="Identifier">output</span>=<span class="Statement">"</span><span class="Constant">output/</span><span class="Error">$(</span><span class="Special">basename </span><span class="PreProc">$input</span><span class="Special"> .md</span><span class="Error">)</span><span class="Constant">.html</span><span class="Special">"</span>
+
+  <span class="Statement">[[</span> <span class="PreProc">$input</span> <span class="Statement">-nt</span> <span class="PreProc">$output</span> <span class="Statement">]]</span> <span class="Statement">&amp;&amp;</span> <span class="Special">{</span>
+      <span class="PreProc">(</span>set <span class="Special">-x</span><span class="Statement">;</span> markdown2html <span class="PreProc">$input</span> <span class="Statement">&gt;</span> <span class="PreProc">$output</span><span class="PreProc">)</span>
+  <span class="Special">}</span>
+<span class="Statement">done</span>
+</pre>
+<h2>Tuning</h2>
+<p>
+The
+<a href='limits.html'>limits</a>
+page includes instructions for raising the maximum number of watches on
+BSD, MacOS and Linux.
+</p>
+<footer>
+<p class='caption'>
+Last updated on October 01, 2026
+</p>
+</footer>
+<script>
+var sidecomment_sitecode = "0f7b4ba9-ea90-4753-a659-b1a7f2d3da2d";
+</script>
+<script src='//cdn.sidecomment.io/sidecomment.js'></script>
+</body>
+</html>

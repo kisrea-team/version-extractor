@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+
+        <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
+
+        <link rel="stylesheet" href="build/main_bs5.css">
+
+        <title>pre-commit</title>
+    </head>
+    <body data-bs-spy="scroll" data-bs-target="#content-navigation">
+        <nav class="navbar navbar-expand-md navbar-dark bg-primary">
+            <div class="container-md">
+                <a class="navbar-brand" href="/">
+                    <img src="logo.svg" width="55" height="55" alt="" loading="lazy">
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" >
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbar">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="index.html">Documentation</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="hooks.html">Supported hooks</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="https://github.com/pre-commit/demo-repo#readme">Demo</a>
+                        </li>
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a href="https://github.com/pre-commit/pre-commit" role="button" class="btn btn-outline-info my-2 my-sm-0">Download on GitHub</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <header class="bg-light">
+            <div class="container-md py-4 py-lg-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h1 class="display-5 pb-3 text-secondary fw-bold">pre-commit</h1>
+                        <p class="lead text-white">
+                            A framework for managing and maintaining multi-language <span class="text-nowrap">pre-commit</span> hooks.
+                        </p>
+                        <div class="mb-3">
+                            <a href="https://github.com/pre-commit/pre-commit/actions/workflows/main.yml">
+                                <img src="https://github.com/pre-commit/pre-commit/actions/workflows/main.yml/badge.svg" alt="build status" style="max-width:100%;">
+                            </a>
+                            <a href="https://results.pre-commit.ci/latest/github/pre-commit/pre-commit/main">
+                                <img src="https://results.pre-commit.ci/badge/github/pre-commit/pre-commit/main.svg" alt="pre-commit.ci status" style="max-width:100%;">
+                            </a>
+                        </div>
+                        <div>
+                            <a class="github-button" href="https://github.com/pre-commit/pre-commit" data-show-count="true" aria-label="Star pre-commit/pre-commit on GitHub">Star</a>
+                            <script async defer src="https://buttons.github.io/buttons.js"></script>
+                        </div>
+                    </div>
+                    <img src="logo-top-shelf.png" alt="pre-commit logo" class="d-none d-lg-block" />
+                </div>
+            </div>
+        </header>
+
+        <main class="container-md my-4">
+            
+
+<div class="row">
+    <div class="col-sm-3 d-none d-lg-block">
+        <nav class="nav flex-column nav-pills sticky-top" aria-orientation="vertical" id="content-navigation">
+          <a class="nav-link active" href="#intro" role="tab">Introduction</a>
+          <a class="nav-link" href="#install" role="tab">Installation</a>
+          <a class="nav-link" href="#plugins" role="tab">Adding plugins</a>
+          <a class="nav-link" href="#usage" role="tab">Usage</a>
+          <a class="nav-link" href="#new-hooks" role="tab">Creating new hooks</a>
+          <a class="nav-link" href="#cli" role="tab">Command line interface</a>
+          <a class="nav-link" href="#advanced" role="tab">Advanced features</a>
+          <a class="nav-link" href="#contributing" role="tab">Contributing</a>
+        </nav>
+    </div>
+    <div class="col-lg-9 col-12">
+        <div id="intro">
+    <div class="page-header"><h1 id="introduction">    Introduction <small><a href="#introduction" class="text-decoration-none">¶</a></small></h1> </div>
+    <p>Git hook scripts are useful for identifying simple issues before submission to
+code review.  We run our hooks on every commit to automatically point out
+issues in code such as missing semicolons, trailing whitespace, and debug
+statements.  By pointing these issues out before code review, this allows a
+code reviewer to focus on the architecture of a change while not wasting time
+with trivial style nitpicks.</p>
+<p>As we created more libraries and projects we recognized that sharing our
+pre-commit hooks across projects is painful. We copied and pasted unwieldy
+bash scripts from project to project and had to manually change the hooks to
+work for different project structures.</p>
+<p>We believe that you should always use the best industry standard linters.
+Some of the best linters are written in languages that you do not use in your
+project or have installed on your machine. For example scss-lint is a linter
+for SCSS written in Ruby. If you’re writing a project in node you should be
+able to use scss-lint as a pre-commit hook without adding a Gemfile to your
+project or understanding how to get scss-lint installed.</p>
+<p>We built pre-commit to solve our hook issues. It is a multi-language package
+manager for pre-commit hooks. You specify a list of hooks you want and
+pre-commit manages the installation and execution of any hook written in any
+language before every commit. pre-commit is specifically designed to not
+require root access. If one of your developers doesn’t have node installed
+but modifies a JavaScript file, pre-commit automatically handles downloading
+and building node to run eslint without root.</p>
+
+</div>
+<div id="install">
+    <div class="page-header"><h1 id="installation">    Installation <small><a href="#installation" class="text-decoration-none">¶</a></small></h1> </div>
+    <p>Before you can run hooks, you need to have the pre-commit package manager
+installed.</p>
+<p>Using pip:</p>
+<div class="highlight bash"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>pre-commit
+</pre></div>
+<p>In a python project, add the following to your requirements.txt (or
+requirements-dev.txt):</p>
+<div class="highlight"><pre><span></span>pre-commit
+</pre></div>
+<p>As a 0-dependency <a href="https://docs.python.org/3/library/zipapp.html">zipapp</a>:</p>
+<ul>
+<li>locate and download the <code>.pyz</code> file from the <a href="https://github.com/pre-commit/pre-commit/releases">github releases</a></li>
+<li>run <code>python pre-commit-#.#.#.pyz ...</code> in place of <code>pre-commit ...</code></li>
+</ul>
+<h2 id="quick-start">    Quick start <small><a href="#quick-start" class="text-decoration-none">¶</a></small></h2> <h3 id="1-install-pre-commit">    1. Install pre-commit <small><a href="#1-install-pre-commit" class="text-decoration-none">¶</a></small></h3> <ul>
+<li>follow the <a href="#install">install</a> instructions above</li>
+<li><code>pre-commit --version</code> should show you what version you're using</li>
+</ul>
+<div class="highlight pre-commit"><pre><span></span>$ pre-commit --version
+pre-commit 4.7.0
+</pre></div>
+<h3 id="2-add-a-pre-commit-configuration">    2. Add a pre-commit configuration <small><a href="#2-add-a-pre-commit-configuration" class="text-decoration-none">¶</a></small></h3> <ul>
+<li>create a file named <code>.pre-commit-config.yaml</code></li>
+<li>you can generate a very basic configuration using
+<a href="#pre-commit-sample-config"><code>pre-commit sample-config</code></a></li>
+<li>the full set of options for the configuration are listed <a href="#plugins">below</a></li>
+<li>this example uses a formatter for python code, however <code>pre-commit</code> works for
+any programming language</li>
+<li>other <a href="hooks.html">supported hooks</a> are available</li>
+</ul>
+<div class="highlight yaml"><pre><span></span><span class="nt">repos</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/pre-commit/pre-commit-hooks</span>
+<span class="w">    </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v2.3.0</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">check-yaml</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">end-of-file-fixer</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">trailing-whitespace</span>
+<span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/psf/black</span>
+<span class="w">    </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">22.10.0</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">black</span>
+</pre></div>
+<h3 id="3-install-the-git-hook-scripts">    3. Install the git hook scripts <small><a href="#3-install-the-git-hook-scripts" class="text-decoration-none">¶</a></small></h3> <ul>
+<li>run <code>pre-commit install</code> to set up the git hook scripts</li>
+</ul>
+<div class="highlight console"><pre><span></span><span class="gp">$ </span>pre-commit<span class="w"> </span>install
+<span class="go">pre-commit installed at .git/hooks/pre-commit</span>
+</pre></div>
+<ul>
+<li>now <code>pre-commit</code> will run automatically on <code>git commit</code>!</li>
+</ul>
+<h3 id="4-optional-run-against-all-the-files">    4. (optional) Run against all the files <small><a href="#4-optional-run-against-all-the-files" class="text-decoration-none">¶</a></small></h3> <ul>
+<li>it's usually a good idea to run the hooks against all of the files when adding
+new hooks (usually <code>pre-commit</code> will only run on the changed files during
+git hooks)</li>
+</ul>
+<div class="highlight pre-commit"><pre><span></span>$ pre-commit run --all-files
+[INFO] Initializing environment for https://github.com/pre-commit/pre-commit-hooks.
+[INFO] Initializing environment for https://github.com/psf/black.
+[INFO] Installing environment for https://github.com/pre-commit/pre-commit-hooks.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+[INFO] Installing environment for https://github.com/psf/black.
+[INFO] Once installed this environment will be reused.
+[INFO] This may take a few minutes...
+Check Yaml...............................................................<span class=" -Color -Color-BGGreen">Passed</span>
+Fix End of Files.........................................................<span class=" -Color -Color-BGGreen">Passed</span>
+Trim Trailing Whitespace.................................................<span class=" -Color -Color-BGRed">Failed</span>
+<span class=" -Color -Color-Faint">- hook id: trailing-whitespace</span>
+<span class=" -Color -Color-Faint">- exit code: 1</span>
+
+Files were modified by this hook. Additional output:
+
+Fixing sample.py
+
+black....................................................................<span class=" -Color -Color-BGGreen">Passed</span>
+</pre></div>
+<ul>
+<li>oops! looks like I had some trailing whitespace</li>
+<li>consider running that in <a href="#usage-in-continuous-integration">CI</a> too</li>
+</ul>
+
+</div>
+<div id="plugins">
+    <div class="page-header"><h1 id="adding-pre-commit-plugins-to-your-project">    Adding pre-commit plugins to your project <small><a href="#adding-pre-commit-plugins-to-your-project" class="text-decoration-none">¶</a></small></h1> </div>
+    <p>Once you have pre-commit installed, adding pre-commit plugins to your project
+is done with the <code>.pre-commit-config.yaml</code> configuration file.</p>
+<p>Add a file called <code>.pre-commit-config.yaml</code> to the root of your project. The
+pre-commit config file describes what repositories and hooks are installed.</p>
+<h2 id="pre-commit-configyaml---top-level">    .pre-commit-config.yaml - top level <small><a href="#pre-commit-configyaml---top-level" class="text-decoration-none">¶</a></small></h2> <table class="table table-bordered"><tbody><tr><td><p><a id="top_level-repos" href="#top_level-repos"><code>repos</code></a></p>
+</td><td><p>A list of <a href="#pre-commit-configyaml---repos">repository mappings</a>.</p>
+</td></tr><tr><td><p><a id="top_level-default_install_hook_types" href="#top_level-default_install_hook_types"><code>default_install_hook_types</code></a></p>
+</td><td><p>(optional: default <code>[pre-commit]</code>) a list of <code>--hook-type</code>s which will
+be used by default when running
+<a href="#pre-commit-install"><code>pre-commit install</code></a>.</p>
+</td></tr><tr><td><p><a id="top_level-default_language_version" href="#top_level-default_language_version"><code>default_language_version</code></a></p>
+</td><td><p>(optional: default <code>{}</code>) a mapping from language to the default
+<a href="#config-language_version"><code>language_version</code></a> that should be used for that language.  This will
+only override individual hooks that do not set <a href="#config-language_version"><code>language_version</code></a>.</p>
+<p>For example to use <code>python3.7</code> for <code>language: python</code> hooks:</p>
+<div class="highlight yaml"><pre><span></span><span class="nt">default_language_version</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">python</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">python3.7</span>
+</pre></div>
+</td></tr><tr><td><p><a id="top_level-default_stages" href="#top_level-default_stages"><code>default_stages</code></a></p>
+</td><td><p>(optional: default (all stages)) a configuration-wide default for
+the <a href="#config-stages"><code>stages</code></a> property of hooks.  This will only override individual
+hooks that do not set <a href="#config-stages"><code>stages</code></a>.</p>
+<p>For example:</p>
+<div class="highlight yaml"><pre><span></span><span class="nt">default_stages</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">pre-commit</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">pre-push</span><span class="p p-Indicator">]</span>
+</pre></div>
+</td></tr><tr><td><p><a id="top_level-files" href="#top_level-files"><code>files</code></a></p>
+</td><td><p>(optional: default <code>''</code>) global file include pattern.</p>
+</td></tr><tr><td><p><a id="top_level-exclude" href="#top_level-exclude"><code>exclude</code></a></p>
+</td><td><p>(optional: default <code>^$</code>) global file exclude pattern.</p>
+</td></tr><tr><td><p><a id="top_level-fail_fast" href="#top_level-fail_fast"><code>fail_fast</code></a></p>
+</td><td><p>(optional: default <code>false</code>) set to <code>true</code> to have pre-commit stop
+running hooks after the first failure.</p>
+</td></tr><tr><td><p><a id="top_level-minimum_pre_commit_version" href="#top_level-minimum_pre_commit_version"><code>minimum_pre_commit_version</code></a></p>
+</td><td><p>(optional: default <code>'0'</code>) require a minimum version of pre-commit.</p>
+</td></tr></tbody></table><p>A sample top-level:</p>
+<div class="highlight yaml"><pre><span></span><span class="nt">exclude</span><span class="p">:</span><span class="w"> </span><span class="s">'^$'</span>
+<span class="nt">fail_fast</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="nt">repos</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w">   </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+</pre></div>
+<h2 id="pre-commit-configyaml---repos">    .pre-commit-config.yaml - repos <small><a href="#pre-commit-configyaml---repos" class="text-decoration-none">¶</a></small></h2> <p>The repository mapping tells pre-commit where to get the code for the hook
+from.</p>
+<table class="table table-bordered"><tbody><tr><td><p><a id="repos-repo" href="#repos-repo"><code>repo</code></a></p>
+</td><td><p>the repository url to <code>git clone</code> from
+or one of the special sentinel values:
+<a href="#repository-local-hooks"><code>local</code></a>,
+<a href="#meta-hooks"><code>meta</code></a>.</p>
+</td></tr><tr><td><p><a id="repos-rev" href="#repos-rev"><code>rev</code></a></p>
+</td><td><p>the revision or tag to clone at.</p>
+</td></tr><tr><td><p><a id="repos-hooks" href="#repos-hooks"><code>hooks</code></a></p>
+</td><td><p>A list of <a href="#pre-commit-configyaml---hooks">hook mappings</a>.</p>
+</td></tr></tbody></table><p>A sample repository:</p>
+<div class="highlight yaml"><pre><span></span><span class="nt">repos</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/pre-commit/pre-commit-hooks</span>
+<span class="w">    </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1.2.3</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+</pre></div>
+<h2 id="pre-commit-configyaml---hooks">    .pre-commit-config.yaml - hooks <small><a href="#pre-commit-configyaml---hooks" class="text-decoration-none">¶</a></small></h2> <p>The hook mapping configures which hook from the repository is used and allows
+for customization.  All optional keys will receive their default from the
+repository's configuration.</p>
+<table class="table table-bordered"><tbody><tr><td><p><a id="config-id" href="#config-id"><code>id</code></a></p>
+</td><td><p>which hook from the repository to use.</p>
+</td></tr><tr><td><p><a id="config-alias" href="#config-alias"><code>alias</code></a></p>
+</td><td><p>(optional) allows the hook to be referenced using an additional id when
+using <code>pre-commit run &lt;hookid&gt;</code>.</p>
+</td></tr><tr><td><p><a id="config-name" href="#config-name"><code>name</code></a></p>
+</td><td><p>(optional) override the name of the hook - shown during hook execution.</p>
+</td></tr><tr><td><p><a id="config-language_version" href="#config-language_version"><code>language_version</code></a></p>
+</td><td><p>(optional) override the language version for the
+hook.  See <a href="#overriding-language-version">Overriding Language Version</a>.</p>
+</td></tr><tr><td><p><a id="config-files" href="#config-files"><code>files</code></a></p>
+</td><td><p>(optional) override the default pattern for files to run on.</p>
+</td></tr><tr><td><p><a id="config-exclude" href="#config-exclude"><code>exclude</code></a></p>
+</td><td><p>(optional) file exclude pattern.</p>
+</td></tr><tr><td><p><a id="config-types" href="#config-types"><code>types</code></a></p>
+</td><td><p>(optional) override the default file types to run on (AND).  See
+<a href="#filtering-files-with-types">Filtering files with types</a>.</p>
+</td></tr><tr><td><p><a id="config-types_or" href="#config-types_or"><code>types_or</code></a></p>
+</td><td><p>(optional) override the default file types to run on (OR).  See
+<a href="#filtering-files-with-types">Filtering files with types</a>.</p>
+</td></tr><tr><td><p><a id="config-exclude_types" href="#config-exclude_types"><code>exclude_types</code></a></p>
+</td><td><p>(optional) file types to exclude.</p>
+</td></tr><tr><td><p><a id="config-args" href="#config-args"><code>args</code></a></p>
+</td><td><p>(optional) list of additional parameters to pass to the hook.</p>
+</td></tr><tr><td><p><a id="config-stages" href="#config-stages"><code>stages</code></a></p>
+</td><td><p>(optional) selects which git hook(s) to run for.
+See <a href="#confining-hooks-to-run-at-certain-stages">Confining hooks to run at certain stages</a>.</p>
+</td></tr><tr><td><p><a id="config-additional_dependencies" href="#config-additional_dependencies"><code>additional_dependencies</code></a></p>
+</td><td><p>(optional) a list of dependencies that will be installed in the
+environment where this hook gets run.  One useful application is to
+install plugins for hooks such as <code>eslint</code>.</p>
+</td></tr><tr><td><p><a id="config-always_run" href="#config-always_run"><code>always_run</code></a></p>
+</td><td><p>(optional) if <code>true</code>, this hook will run even if there are no matching
+files.</p>
+</td></tr><tr><td><p><a id="config-verbose" href="#config-verbose"><code>verbose</code></a></p>
+</td><td><p>(optional) if <code>true</code>, forces the output of the hook to be printed even when
+the hook passes.</p>
+</td></tr><tr><td><p><a id="config-log_file" href="#config-log_file"><code>log_file</code></a></p>
+</td><td><p>(optional) if present, the hook output will additionally be written to
+a file when the hook fails or <a href="#config-verbose">verbose</a> is <code>true</code>.</p>
+</td></tr></tbody></table><p>One example of a complete configuration:</p>
+<div class="highlight yaml"><pre><span></span><span class="nt">repos</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/pre-commit/pre-commit-hooks</span>
+<span class="w">    </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1.2.3</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">trailing-whitespace</span>
+</pre></div>
+<p>This configuration says to download the pre-commit-hooks project and run its
+trailing-whitespace hook.</p>
+<h2 id="updating-hooks-automatically">    Updating hooks automatically <small><a href="#updating-hooks-automatically" class="text-decoration-none">¶</a></small></h2> <p>You can update your hooks to the latest version automatically by running
+<a href="#pre-commit-autoupdate"><code>pre-commit autoupdate</code></a>.  By default, this will
+bring the hooks to the latest tag on the default branch.</p>
+
+</div>
+<div id="usage">
+    <div class="page-header"><h1 id="usage">    Usage <small><a href="#usage" class="text-decoration-none">¶</a></small></h1> </div>
+    <p>Run <code>pre-commit install</code> to install pre-commit into your git hooks. pre-commit
+will now run on every commit. Every time you clone a project using pre-commit
+running <code>pre-commit install</code> should always be the first thing you do.</p>
+<p>If you want to manually run all pre-commit hooks on a repository, run
+<code>pre-commit run --all-files</code>. To run individual hooks use
+<code>pre-commit run &lt;hook_id&gt;</code>.</p>
+<p>The first time pre-commit runs on a file it will automatically download,
+install, and run the hook. Note that running a hook for the first time may be
+slow. For example: If the machine does not have node installed, pre-commit
+will download and build a copy of node.</p>
+<div class="highlight pre-commit"><pre><span></span>$ pre-commit install
+pre-commit installed at /home/asottile/workspace/pytest/.git/hooks/pre-commit
+$ git commit -m "Add super awesome feature"
+black....................................................................<span class=" -Color -Color-BGGreen">Passed</span>
+blacken-docs.........................................(no files to check)<span class=" -Color -Color-Black -Color-Black-BGCyan">Skipped</span>
+Trim Trailing Whitespace.................................................<span class=" -Color -Color-BGGreen">Passed</span>
+Fix End of Files.........................................................<span class=" -Color -Color-BGGreen">Passed</span>
+Check Yaml...........................................(no files to check)<span class=" -Color -Color-Black -Color-Black-BGCyan">Skipped</span>
+Debug Statements (Python)................................................<span class=" -Color -Color-BGGreen">Passed</span>
+Flake8...................................................................<span class=" -Color -Color-BGGreen">Passed</span>
+Reorder python imports...................................................<span class=" -Color -Color-BGGreen">Passed</span>
+pyupgrade................................................................<span class=" -Color -Color-BGGreen">Passed</span>
+rst ``code`` is two backticks........................(no files to check)<span class=" -Color -Color-Black -Color-Black-BGCyan">Skipped</span>
+rst..................................................(no files to check)<span class=" -Color -Color-Black -Color-Black-BGCyan">Skipped</span>
+changelog filenames..................................(no files to check)<span class=" -Color -Color-Black -Color-Black-BGCyan">Skipped</span>
+[main 146c6c2c] Add super awesome feature
+ 1 file changed, 1 insertion(+)
+</pre></div>
+
+</div>
+<div id="new-hooks">
+    <div class="page-header"><h1 id="creating-new-hooks">    Creating new hooks <small><a href="#creating-new-hooks" class="text-decoration-none">¶</a></small></h1> </div>
+    <p>pre-commit currently supports hooks written in
+<a href="#supported-languages">many languages</a>. As long as your git repo is an
+installable package (gem, npm, pypi, etc.) or exposes an executable, it can be
+used with pre-commit. Each git repo can support as many languages/hooks as you
+want.</p>
+<p><em>new in 2.5.0</em>: <code>pre-commit</code> sets the <code>PRE_COMMIT=1</code> environment variable
+during hook execution.</p>
+<p>The hook must exit nonzero on failure or modify files.</p>
+<p>A git repo containing pre-commit plugins must contain a <code>.pre-commit-hooks.yaml</code>
+file that tells pre-commit:</p>
+<table class="table table-bordered"><tbody><tr><td><p><a id="hooks-id" href="#hooks-id"><code>id</code></a></p>
+</td><td><p>the id of the hook - used in pre-commit-config.yaml.</p>
+</td></tr><tr><td><p><a id="hooks-name" href="#hooks-name"><code>name</code></a></p>
+</td><td><p>the name of the hook - shown during hook execution.</p>
+</td></tr><tr><td><p><a id="hooks-entry" href="#hooks-entry"><code>entry</code></a></p>
+</td><td><p>the entry point - the executable to run.  <code>entry</code> can also contain
+arguments that will not be overridden such as <code>entry: autopep8 -i</code>.</p>
+</td></tr><tr><td><p><a id="hooks-language" href="#hooks-language"><code>language</code></a></p>
+</td><td><p>the language of the hook - tells pre-commit how to install the hook.</p>
+</td></tr><tr><td><p><a id="hooks-files" href="#hooks-files"><code>files</code></a></p>
+</td><td><p>(optional: default <code>''</code>) the pattern of files to run on.</p>
+</td></tr><tr><td><p><a id="hooks-exclude" href="#hooks-exclude"><code>exclude</code></a></p>
+</td><td><p>(optional: default <code>^$</code>)  exclude files that were matched by <a href="#hooks-files"><code>files</code></a>.</p>
+</td></tr><tr><td><p><a id="hooks-types" href="#hooks-types"><code>types</code></a></p>
+</td><td><p>(optional: default <code>[file]</code>)  list of file types to run on (AND).  See
+<a href="#filtering-files-with-types">Filtering files with types</a>.</p>
+</td></tr><tr><td><p><a id="hooks-types_or" href="#hooks-types_or"><code>types_or</code></a></p>
+</td><td><p>(optional: default <code>[]</code>)  list of file types to run on (OR).  See
+<a href="#filtering-files-with-types">Filtering files with types</a>.</p>
+</td></tr><tr><td><p><a id="hooks-exclude_types" href="#hooks-exclude_types"><code>exclude_types</code></a></p>
+</td><td><p>(optional: default <code>[]</code>)  the pattern of files to exclude.</p>
+</td></tr><tr><td><p><a id="hooks-always_run" href="#hooks-always_run"><code>always_run</code></a></p>
+</td><td><p>(optional: default <code>false</code>) if <code>true</code> this hook will run even if there
+are no matching files.</p>
+</td></tr><tr><td><p><a id="hooks-fail_fast" href="#hooks-fail_fast"><code>fail_fast</code></a></p>
+</td><td><p>(optional: default <code>false</code>) if <code>true</code> pre-commit will stop running
+hooks if this hook fails.</p>
+</td></tr><tr><td><p><a id="hooks-verbose" href="#hooks-verbose"><code>verbose</code></a></p>
+</td><td><p>(optional: default <code>false</code>) if <code>true</code>, forces the output of the hook to be printed even when
+the hook passes.</p>
+</td></tr><tr><td><p><a id="hooks-pass_filenames" href="#hooks-pass_filenames"><code>pass_filenames</code></a></p>
+</td><td><p>(optional: default <code>true</code>) if <code>false</code> no filenames will be passed to
+the hook.</p>
+</td></tr><tr><td><p><a id="hooks-require_serial" href="#hooks-require_serial"><code>require_serial</code></a></p>
+</td><td><p>(optional: default <code>false</code>) if <code>true</code> this hook will execute using a
+single process instead of in parallel.</p>
+</td></tr><tr><td><p><a id="hooks-description" href="#hooks-description"><code>description</code></a></p>
+</td><td><p>(optional: default <code>''</code>) description of the hook.  used for metadata
+purposes only.</p>
+</td></tr><tr><td><p><a id="hooks-language_version" href="#hooks-language_version"><code>language_version</code></a></p>
+</td><td><p>(optional: default <code>default</code>) see
+<a href="#overriding-language-version">Overriding language version</a>.</p>
+</td></tr><tr><td><p><a id="hooks-minimum_pre_commit_version" href="#hooks-minimum_pre_commit_version"><code>minimum_pre_commit_version</code></a></p>
+</td><td><p>(optional: default <code>'0'</code>) allows one to indicate a minimum
+compatible pre-commit version.</p>
+</td></tr><tr><td><p><a id="hooks-args" href="#hooks-args"><code>args</code></a></p>
+</td><td><p>(optional: default <code>[]</code>) list of additional parameters to pass to the hook.</p>
+</td></tr><tr><td><p><a id="hooks-stages" href="#hooks-stages"><code>stages</code></a></p>
+</td><td><p>(optional: default (all stages)) selects which git hook(s) to run for.
+See <a href="#confining-hooks-to-run-at-certain-stages">Confining hooks to run at certain stages</a>.</p>
+</td></tr></tbody></table><p>For example:</p>
+<div class="highlight yaml"><pre><span></span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">trailing-whitespace</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Trim Trailing Whitespace</span>
+<span class="w">    </span><span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">This hook trims trailing whitespace.</span>
+<span class="w">    </span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">trailing-whitespace-fixer</span>
+<span class="w">    </span><span class="nt">language</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">python</span>
+<span class="w">    </span><span class="nt">types</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">text</span><span class="p p-Indicator">]</span>
+</pre></div>
+<h2 id="developing-hooks-interactively">    Developing hooks interactively <small><a href="#developing-hooks-interactively" class="text-decoration-none">¶</a></small></h2> <p>Since the <a href="#repos-repo"><code>repo</code></a> property of <code>.pre-commit-config.yaml</code> can refer to anything
+that <code>git clone ...</code> understands, it's often useful to point it at a local
+directory while developing hooks.</p>
+<p><a href="#pre-commit-try-repo"><code>pre-commit try-repo</code></a> streamlines this process by
+enabling a quick way to try out a repository.  Here's how one might work
+interactively:</p>
+<p><em>note</em>: you may need to provide <code>--commit-msg-filename</code> when using this
+command with hook types <code>prepare-commit-msg</code> and <code>commit-msg</code>.</p>
+<p>a commit is not necessary to <code>try-repo</code> on a local
+directory. <code>pre-commit</code> will clone any tracked uncommitted changes.</p>
+<div class="highlight pre-commit"><pre><span></span>~/work/hook-repo $ git checkout origin/main -b feature
+
+# ... make some changes
+
+# In another terminal or tab
+
+~/work/other-repo $ pre-commit try-repo ../hook-repo foo --verbose --all-files
+===============================================================================
+Using config:
+===============================================================================
+repos:
+-   repo: ../hook-repo
+    rev: 84f01ac09fcd8610824f9626a590b83cfae9bcbd
+    hooks:
+    -   id: foo
+===============================================================================
+[INFO] Initializing environment for ../hook-repo.
+Foo......................................................................<span class=" -Color -Color-BGGreen">Passed</span>
+<span class=" -Color -Color-Faint">- hook id: foo</span>
+<span class=" -Color -Color-Faint">- duration: 0.02s</span>
+
+Hello from foo hook!
+
+</pre></div>
+<h2 id="supported-languages">    Supported languages <small><a href="#supported-languages" class="text-decoration-none">¶</a></small></h2> <ul>
+<li><a href="#conda">conda</a></li>
+<li><a href="#coursier">coursier</a></li>
+<li><a href="#dart">dart</a></li>
+<li><a href="#docker">docker</a></li>
+<li><a href="#docker_image">docker_image</a></li>
+<li><a href="#dotnet">dotnet</a></li>
+<li><a href="#fail">fail</a></li>
+<li><a href="#golang">golang</a></li>
+<li><a href="#haskell">haskell</a></li>
+<li><a href="#julia">julia</a></li>
+<li><a href="#lua">lua</a></li>
+<li><a href="#node">node</a></li>
+<li><a href="#perl">perl</a></li>
+<li><a href="#python">python</a></li>
+<li><a href="#r">r</a></li>
+<li><a href="#ruby">ruby</a></li>
+<li><a href="#rust">rust</a></li>
+<li><a href="#swift">swift</a></li>
+<li><a href="#pygrep">pygrep</a></li>
+<li><a href="#unsupported">unsupported</a></li>
+<li><a href="#unsupported_script">unsupported_script</a></li>
+</ul>
+<h3 id="conda">    conda <small><a href="#conda" class="text-decoration-none">¶</a></small></h3> <p>The hook repository must contain an <code>environment.yml</code> file which will be used
+via <code>conda env create --file environment.yml ...</code> to create the environment.</p>
+<p>The <code>conda</code> language also supports <a href="#config-additional_dependencies"><code>additional_dependencies</code></a>
+and will pass any of the values directly into <code>conda install</code>.  This language can therefore be
+used with <a href="#repository-local-hooks">local</a> hooks.</p>
+<p><code>mamba</code> or <code>micromamba</code> can be used to install instead via the
+<code>PRE_COMMIT_USE_MAMBA=1</code> or <code>PRE_COMMIT_USE_MICROMAMBA=1</code> environment
+variables.</p>
+<p><strong>Support:</strong> <code>conda</code> hooks work as long as there is a system-installed <code>conda</code>
+binary (such as <a href="https://docs.conda.io/en/latest/miniconda.html"><code>miniconda</code></a>).
+It has been tested on linux, macOS, and windows.</p>
+<h3 id="coursier">    coursier <small><a href="#coursier" class="text-decoration-none">¶</a></small></h3> <p>The hook repository must have a <code>.pre-commit-channel</code> folder and that folder
+must contain the coursier
+<a href="https://get-coursier.io/docs/2.0.0-RC6-10/cli-install.html#application-descriptor-reference">application descriptors</a>
+for the hook to install. For configuring coursier hooks, your
+<a href="#hooks-entry"><code>entry</code></a> should correspond to an executable installed from the
+repository's <code>.pre-commit-channel</code> folder.</p>
+<p><strong>Support:</strong> <code>coursier</code> hooks are known to work on any system which has the
+<code>cs</code> or <code>coursier</code> package manager installed. The specific coursier
+applications you install may depend on various versions of the JVM, consult
+the hooks' documentation for clarification.  It has been tested on linux.</p>
+<p>pre-commit also supports the <code>coursier</code> naming of the package manager
+executable.</p>
+<p><em>new in 3.0.0</em>: <code>language: coursier</code> hooks now support <code>repo: local</code> and
+<code>additional_dependencies</code>.</p>
+<h3 id="dart">    dart <small><a href="#dart" class="text-decoration-none">¶</a></small></h3> <p>The hook repository must have a <code>pubspec.yaml</code> -- this must contain an
+<code>executables</code> section which will list the binaries that will be available
+after installation.  Match the <a href="#hooks-entry"><code>entry</code></a> to an executable.</p>
+<p><code>pre-commit</code> will build each executable using <code>dart compile exe bin/{executable}.dart</code>.</p>
+<p><code>language: dart</code> also supports <a href="#config-additional_dependencies"><code>additional_dependencies</code></a>.
+to specify a version for a dependency, separate the package name by a <code>:</code>:</p>
+<div class="highlight yaml"><pre><span></span><span class="w">        </span><span class="nt">additional_dependencies</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">'hello_world_dart:1.0.0'</span><span class="p p-Indicator">]</span>
+</pre></div>
+<p><strong>Support:</strong> <code>dart</code> hooks are known to work on any system which has the <code>dart</code>
+sdk installed.  It has been tested on linux, macOS, and windows.</p>
+<h3 id="docker">    docker <small><a href="#docker" class="text-decoration-none">¶</a></small></h3> <p>The hook repository must have a <code>Dockerfile</code>.  It will be installed via
+<code>docker build .</code>.</p>
+<p>Running Docker hooks requires a running Docker engine on your host.  For
+configuring Docker hooks, your <a href="#hooks-entry"><code>entry</code></a> should correspond to an executable
+inside the Docker container, and will be used to override the default container
+entrypoint. Your Docker <code>CMD</code> will not run when pre-commit passes a file list
+as arguments to the run container command. Docker allows you to use any
+language that's not supported by pre-commit as a builtin.</p>
+<p>pre-commit will automatically mount the repository source as a volume using
+<code>-v $PWD:/src:rw,Z</code> and set the working directory using <code>--workdir /src</code>.</p>
+<p><strong>Support:</strong> docker hooks are known to work on any system which has a working
+<code>docker</code> executable.  It has been tested on linux and macOS.  Hooks that are
+run via <code>boot2docker</code> are known to be unable to make modifications to files.</p>
+<p>See <a href="https://github.com/pre-commit/pre-commit-docker-flake8">this repository</a>
+for an example Docker-based hook.</p>
+<h3 id="docker_image">    docker_image <small><a href="#docker_image" class="text-decoration-none">¶</a></small></h3> <p>A more lightweight approach to <code>docker</code> hooks.  The <code>docker_image</code>
+&quot;language&quot; uses existing docker images to provide hook executables.</p>
+<p><code>docker_image</code> hooks can be conveniently configured as <a href="#repository-local-hooks">local</a>
+hooks.</p>
+<p>The <a href="#hooks-entry"><code>entry</code></a> specifies the docker tag to use.  If an image has an
+<code>ENTRYPOINT</code> defined, nothing special is needed to hook up the executable.
+If the container does not specify an <code>ENTRYPOINT</code> or you want to change the
+entrypoint you can specify it as well in your <a href="#hooks-entry"><code>entry</code></a>.</p>
+<p>For example:</p>
+<div class="highlight yaml"><pre><span></span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dockerfile-provides-entrypoint</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">    </span><span class="nt">language</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">docker_image</span>
+<span class="w">    </span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my.registry.example.com/docker-image-1:latest</span>
+<span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dockerfile-no-entrypoint-1</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">    </span><span class="nt">language</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">docker_image</span>
+<span class="w">    </span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">--entrypoint my-exe my.registry.example.com/docker-image-2:latest</span>
+<span class="c1"># Alternative equivalent solution</span>
+<span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dockerfile-no-entrypoint-2</span>
+<span class="w">    </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">    </span><span class="nt">language</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">docker_image</span>
+<span class="w">    </span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my.registry.example.com/docker-image-3:latest my-exe</span>
+</pre></div>
+<h3 id="dotnet">    dotnet <small><a href="#dotnet" class="text-decoration-none">¶</a></small></h3> <p>dotnet hooks are installed using the system installation of the dotnet CLI.</p>
+<p>Hook repositories must contain a dotnet CLI tool which can be <code>pack</code>ed and
+<code>install</code>ed as per <a href="https://docs.microsoft.com/en-us/dotnet/core/tools/global-tools-how-to-create">this</a>
+example. The <code>entry</code> should match an executable created by building the
+repository. Additional dependencies are not currently supported.</p>
+<p><strong>Support:</strong> dotnet hooks are known to work on any system which has the dotnet
+CLI installed.  It has been tested on linux and windows.</p>
+<h3 id="fail">    fail <small><a href="#fail" class="text-decoration-none">¶</a></small></h3> <p>A lightweight <a href="#hooks-language"><code>language</code></a> to forbid files by filename.  The <code>fail</code> language is
+especially useful for <a href="#repository-local-hooks">local</a> hooks.</p>
+<p>The <a href="#hooks-entry"><code>entry</code></a> will be printed when the hook fails.  It is suggested to provide
+a brief description for <a href="#hooks-name"><code>name</code></a> and more verbose fix instructions in <a href="#hooks-entry"><code>entry</code></a>.</p>
+<p>Here's an example which prevents any file except those ending with <code>.rst</code> from
+being added to the <code>changelog</code> directory:</p>
+<div class="highlight yaml"><pre><span></span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">local</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">changelogs-rst</span>
+<span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">changelogs must be rst</span>
+<span class="w">        </span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">changelog filenames must end in .rst</span>
+<span class="w">        </span><span class="nt">language</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">fail</span>
+<span class="w">        </span><span class="nt">files</span><span class="p">:</span><span class="w"> </span><span class="s">'changelog/.*(?&lt;!\.rst)$'</span>
+</pre></div>
+<h3 id="golang">    golang <small><a href="#golang" class="text-decoration-none">¶</a></small></h3> <p>The hook repository must contain go source code.  It will be installed via
+<code>go install ./...</code>.  pre-commit will create an isolated <code>GOPATH</code> for each hook
+and the <a href="#hooks-entry"><code>entry</code></a> should match an executable which will get installed into the
+<code>GOPATH</code>'s <code>bin</code> directory.</p>
+<p>This language supports <code>additional_dependencies</code> and will pass any of the values directly to <code>go install</code>. It can be used as a <code>repo: local</code> hook.</p>
+<p><em>changed in 2.17.0</em>: previously <code>go get ./...</code> was used</p>
+<p><em>new in 3.0.0</em>: pre-commit will bootstrap <code>go</code> if it is not present. <code>language: golang</code>
+also now supports <code>language_version</code></p>
+<p><strong>Support:</strong> golang hooks are known to work on any system which has go
+installed.  It has been tested on linux, macOS, and windows.</p>
+<h3 id="haskell">    haskell <small><a href="#haskell" class="text-decoration-none">¶</a></small></h3> <p><em>new in 3.4.0</em></p>
+<p>The hook repository must have one or more <code>*.cabal</code> files.  Once installed
+the <code>executable</code>s from these packages will be available to use with <code>entry</code>.</p>
+<p>This language supports <code>additional_dependencies</code> so it can be used as a
+<code>repo: local</code> hook.</p>
+<p><strong>Support:</strong> haskell hooks are known to work on any system which has <code>cabal</code>
+installed.  It has been tested on linux, macOS, and windows.</p>
+<h3 id="julia">    julia <small><a href="#julia" class="text-decoration-none">¶</a></small></h3> <p><em>new in 4.1.0</em></p>
+<p>For configuring julia hooks, your <a href="#hooks-entry"><code>entry</code></a> should be a path to a julia source
+file relative to the hook repository (optionally with arguments).</p>
+<p>Hooks run in an isolated package environment defined by a <code>Project.toml</code> file (optionally
+with a <code>Manifest.toml</code> file) in the hook repository. If no <code>Project.toml</code> file is found the
+hook is run in an empty environment.</p>
+<p>Julia hooks support <a href="#config-additional_dependencies"><code>additional_dependencies</code></a> which can
+be used to augment, or override, the existing environment in the hooks repository. This also
+means that julia can be used as a <code>repo: local</code> hook. <code>additional_dependencies</code> are passed
+to <code>pkg&gt; add</code> and should be specified using
+<a href="https://pkgdocs.julialang.org/v1/repl/#repl-add">Pkg REPL mode syntax</a>.</p>
+<p>Examples:</p>
+<div class="highlight yaml"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">foo-without-args</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">  </span><span class="nt">language</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">julia</span>
+<span class="w">  </span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bin/foo.jl</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bar-with-args</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">  </span><span class="nt">language</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">julia</span>
+<span class="w">  </span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bin/bar.jl --arg1 --arg2</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">baz-with-extra-deps</span>
+<span class="w">  </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">  </span><span class="nt">language</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">julia</span>
+<span class="w">  </span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">bin/baz.jl</span>
+<span class="w">  </span><span class="nt">additional_dependencies</span><span class="p">:</span>
+<span class="w">   </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">'ExtraDepA@1'</span>
+<span class="w">   </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="s">'<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="96d3eee2e4f7d2f3e6d4d6a4b8a2">[email&#160;protected]</a>'</span>
+</pre></div>
+<p><strong>Support:</strong> julia hooks are known to work on any system which has <code>julia</code> installed.</p>
+<h3 id="lua">    lua <small><a href="#lua" class="text-decoration-none">¶</a></small></h3> <p>Lua hooks are installed with the version of Lua that is used by Luarocks.</p>
+<p><strong>Support:</strong> Lua hooks are known to work on any system which has Luarocks
+installed.  It has been tested on linux and macOS and <em>may</em> work on windows.</p>
+<h3 id="node">    node <small><a href="#node" class="text-decoration-none">¶</a></small></h3> <p>The hook repository must have a <code>package.json</code>.  It will be installed via
+<code>npm install .</code>.  The installed package will provide an executable that will
+match the <a href="#hooks-entry"><code>entry</code></a> – usually through <code>bin</code> in package.json.</p>
+<p><strong>Support:</strong> node hooks work without any system-level dependencies.  It has
+been tested on linux, windows, and macOS and <em>may</em> work under cygwin.</p>
+<h3 id="perl">    perl <small><a href="#perl" class="text-decoration-none">¶</a></small></h3> <p>Perl hooks are installed using the system installation of
+<a href="https://perldoc.perl.org/cpan">cpan</a>, the CPAN package installer
+that comes with Perl.</p>
+<p>Hook repositories must have something that <code>cpan</code> supports, typically
+<code>Makefile.PL</code> or <code>Build.PL</code>, which it uses to install an executable to
+use in the <a href="#hooks-entry"><code>entry</code></a> definition for your hook. The repository will be installed
+via <code>cpan -T .</code> (with the installed files stored in your pre-commit cache,
+not polluting other Perl installations).</p>
+<p>When specifying <a href="#config-additional_dependencies"><code>additional_dependencies</code></a> for Perl, you can use any of the
+<a href="https://perldoc.perl.org/CPAN#get%2c-make%2c-test%2c-install%2c-clean-modules-or-distributions">install argument formats understood by <code>cpan</code></a>.</p>
+<p><strong>Support:</strong> Perl hooks currently require a pre-existing Perl installation,
+including the <code>cpan</code> tool in <code>PATH</code>.  It has been tested on linux, macOS, and
+Windows.</p>
+<h3 id="python">    python <small><a href="#python" class="text-decoration-none">¶</a></small></h3> <p>The hook repository must be installable via <code>pip install .</code> (usually by either
+<code>setup.py</code> or <code>pyproject.toml</code>).  The installed package will provide an
+executable that will match the <a href="#hooks-entry"><code>entry</code></a> – usually through <code>console_scripts</code> or
+<code>scripts</code> in setup.py.</p>
+<p>This language also supports <code>additional_dependencies</code>
+so it can be used with <a href="#repository-local-hooks">local</a> hooks.
+The specified dependencies will be appended to the <code>pip install</code> command.</p>
+<p><strong>Support:</strong> python hooks work without any system-level dependencies.  It
+has been tested on linux, macOS, windows, and cygwin.</p>
+<h3 id="r">    r <small><a href="#r" class="text-decoration-none">¶</a></small></h3> <p>This hook repository must have a <code>renv.lock</code> file that will be restored with
+<a href="https://rstudio.github.io/renv/reference/restore.html"><code>renv::restore()</code></a> on
+hook installation. If the repository is an R package (i.e. has <code>Type: Package</code>
+in <code>DESCRIPTION</code>), it is installed. The supported syntax in <a href="#hooks-entry"><code>entry</code></a> is
+<code>Rscript -e {expression}</code> or <code>Rscript path/relative/to/hook/root</code>. The
+R Startup process is skipped (emulating <code>--vanilla</code>), as all configuration
+should be exposed via <a href="#hooks-args"><code>args</code></a> for maximal transparency and portability.</p>
+<p>When specifying <a href="#config-additional_dependencies"><code>additional_dependencies</code></a>
+for R, you can use any of the install argument formats understood by
+<a href="https://rstudio.github.io/renv/reference/install.html#examples"><code>renv::install()</code></a>.</p>
+<p><strong>Support:</strong> <code>r</code> hooks work as long as <a href="https://www.r-project.org"><code>R</code></a> is
+installed and on <code>PATH</code>. It has been tested on linux, macOS, and windows.</p>
+<h3 id="ruby">    ruby <small><a href="#ruby" class="text-decoration-none">¶</a></small></h3> <p>The hook repository must have a <code>*.gemspec</code>.  It will be installed via
+<code>gem build *.gemspec &amp;&amp; gem install *.gem</code>.  The installed package will
+produce an executable that will match the <a href="#hooks-entry"><code>entry</code></a> – usually through
+<code>executables</code> in your gemspec.</p>
+<p><strong>Support:</strong> ruby hooks work without any system-level dependencies.  It has
+been tested on linux and macOS and <em>may</em> work under cygwin.</p>
+<h3 id="rust">    rust <small><a href="#rust" class="text-decoration-none">¶</a></small></h3> <p>Rust hooks are installed using <a href="https://github.com/rust-lang/cargo">Cargo</a>,
+Rust's official package manager.</p>
+<p>Hook repositories must have a <code>Cargo.toml</code> file which produces at least one
+binary (<a href="https://github.com/chriskuehl/example-rust-pre-commit-hook">example</a>),
+whose name should match the <a href="#hooks-entry"><code>entry</code></a> definition for your hook. The repo will be
+installed via <code>cargo install --bins</code> (with the binaries stored in your
+pre-commit cache, not polluting your user-level Cargo installations).</p>
+<p>When specifying <a href="#config-additional_dependencies"><code>additional_dependencies</code></a> for Rust, you can use the syntax
+<code>{package_name}:{package_version}</code> to specify a new library dependency (used to
+build <em>your</em> hook repo), or the special syntax
+<code>cli:{package_name}:{package_version}</code> for a CLI dependency (built separately,
+with binaries made available for use by hooks).</p>
+<p>pre-commit will bootstrap <code>rust</code> if it is not present.
+<code>language: rust</code> also supports <code>language_version</code></p>
+<p><strong>Support:</strong> It has been tested on linux, Windows, and macOS.</p>
+<h3 id="swift">    swift <small><a href="#swift" class="text-decoration-none">¶</a></small></h3> <p>The hook repository must have a <code>Package.swift</code>.  It will be installed via
+<code>swift build -c release</code>.  The <a href="#hooks-entry"><code>entry</code></a> should match an executable created by
+building the repository.</p>
+<p><strong>Support:</strong> swift hooks are known to work on any system which has swift
+installed.  It has been tested on linux and macOS.</p>
+<h3 id="pygrep">    pygrep <small><a href="#pygrep" class="text-decoration-none">¶</a></small></h3> <p>A cross-platform python implementation of <code>grep</code> – pygrep hooks are a quick
+way to write a simple hook which prevents commits by file matching.  Specify
+the regex as the <a href="#hooks-entry"><code>entry</code></a>.  The <a href="#hooks-entry"><code>entry</code></a> may be any python
+<a href="#regular-expressions">regular expression</a>.  For case insensitive regexes you
+can apply the <code>(?i)</code> flag as the start of your entry, or use <code>args: [-i]</code>.</p>
+<p>For multiline matches, use <code>args: [--multiline]</code>.</p>
+<p>To require all files to match, use <code>args: [--negate]</code>.</p>
+<p><strong>Support:</strong> pygrep hooks are supported on all platforms which pre-commit runs
+on.</p>
+<h3 id="unsupported">    unsupported <small><a href="#unsupported" class="text-decoration-none">¶</a></small></h3> <p><a name="system"></a>
+<em>new in 4.4.0</em>: previously <code>language: system</code>.  the alias will be removed in a
+future version</p>
+<p>System hooks provide a way to write hooks for system-level executables which
+don't have a supported language above (or have special environment
+requirements that don't allow them to run in isolation such as pylint).</p>
+<p>This hook type will not be given a virtual environment to work with – if it
+needs additional dependencies the consumer must install them manually.</p>
+<h3 id="unsupported_script">    unsupported_script <small><a href="#unsupported_script" class="text-decoration-none">¶</a></small></h3> <p><a name="script"></a>
+<em>new in 4.4.0</em>: previously <code>language: script</code>.  the alias will be removed in a
+future version</p>
+<p>Script hooks provide a way to write simple scripts which validate files. The
+<a href="#hooks-entry"><code>entry</code></a> should be a path relative to the root of the hook repository.</p>
+<p>This hook type will not be given a virtual environment to work with – if it
+needs additional dependencies the consumer must install them manually.</p>
+
+</div>
+<div id="cli">
+    <div class="page-header"><h1 id="command-line-interface">    Command line interface <small><a href="#command-line-interface" class="text-decoration-none">¶</a></small></h1> </div>
+    <p>All pre-commit commands take the following options:</p>
+<ul>
+<li><code>--color {auto,always,never}</code>: whether to use color in output.
+Defaults to <code>auto</code>.  can be overridden by using
+<code>PRE_COMMIT_COLOR={auto,always,never}</code> or disabled using <code>TERM=dumb</code>.</li>
+<li><code>-c CONFIG</code>, <code>--config CONFIG</code>: path to alternate config file</li>
+<li><code>-h</code>, <code>--help</code>: show help and available options.</li>
+</ul>
+<p><code>pre-commit</code> exits with specific codes:</p>
+<ul>
+<li><code>1</code>: a detected / expected error</li>
+<li><code>3</code>: an unexpected error</li>
+<li><code>130</code>: the process was interrupted by <code>^C</code></li>
+</ul>
+<h2 id="pre-commit-autoupdate">    pre-commit autoupdate [options] <small><a href="#pre-commit-autoupdate" class="text-decoration-none">¶</a></small></h2> <p>Auto-update pre-commit config to the latest repos' versions.</p>
+<p>Options:</p>
+<ul>
+<li><code>--bleeding-edge</code>: update to the bleeding edge of the default branch instead
+of the latest tagged version (the default behaviour).</li>
+<li><code>--freeze</code>: Store &quot;frozen&quot; hashes in <a href="#repos-rev"><code>rev</code></a> instead of tag names.</li>
+<li><code>--repo REPO</code>: Only update this repository. This option may be specified
+multiple times.</li>
+<li><code>-j</code> / <code>--jobs</code>: <em>new in 3.3.0</em> Number of threads to use (default: 1).</li>
+</ul>
+<p>Here are some sample invocations using this <code>.pre-commit-config.yaml</code>:</p>
+<div class="highlight yaml"><pre><span></span><span class="nt">repos</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/pre-commit/pre-commit-hooks</span>
+<span class="w">    </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v2.1.0</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">trailing-whitespace</span>
+<span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/asottile/pyupgrade</span>
+<span class="w">    </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1.25.0</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pyupgrade</span>
+<span class="w">        </span><span class="nt">args</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">--py36-plus</span><span class="p p-Indicator">]</span>
+</pre></div>
+<div class="highlight console"><pre><span></span><span class="gp">$ </span>:<span class="w"> </span>default:<span class="w"> </span>update<span class="w"> </span>to<span class="w"> </span>latest<span class="w"> </span>tag<span class="w"> </span>on<span class="w"> </span>default<span class="w"> </span>branch
+<span class="gp">$ </span>pre-commit<span class="w"> </span>autoupdate<span class="w">  </span><span class="c1"># by default: pick tags</span>
+<span class="go">Updating https://github.com/pre-commit/pre-commit-hooks ... updating v2.1.0 -&gt; v2.4.0.</span>
+<span class="go">Updating https://github.com/asottile/pyupgrade ... updating v1.25.0 -&gt; v1.25.2.</span>
+<span class="gp">$ </span>grep<span class="w"> </span>rev:<span class="w"> </span>.pre-commit-config.yaml
+<span class="go">    rev: v2.4.0</span>
+<span class="go">    rev: v1.25.2</span>
+</pre></div>
+<div class="highlight console"><pre><span></span><span class="gp">$ </span>:<span class="w"> </span>update<span class="w"> </span>a<span class="w"> </span>specific<span class="w"> </span>repository<span class="w"> </span>to<span class="w"> </span>the<span class="w"> </span>latest<span class="w"> </span>revision<span class="w"> </span>of<span class="w"> </span>the<span class="w"> </span>default<span class="w"> </span>branch
+<span class="gp">$ </span>pre-commit<span class="w"> </span>autoupdate<span class="w"> </span>--bleeding-edge<span class="w"> </span>--repo<span class="w"> </span>https://github.com/pre-commit/pre-commit-hooks
+<span class="go">Updating https://github.com/pre-commit/pre-commit-hooks ... updating v2.1.0 -&gt; 5df1a4bf6f04a1ed3a643167b38d502575e29aef.</span>
+<span class="gp">$ </span>grep<span class="w"> </span>rev:<span class="w"> </span>.pre-commit-config.yaml
+<span class="go">    rev: 5df1a4bf6f04a1ed3a643167b38d502575e29aef</span>
+<span class="go">    rev: v1.25.0</span>
+</pre></div>
+<div class="highlight console"><pre><span></span><span class="gp">$ </span>:<span class="w"> </span>update<span class="w"> </span>to<span class="w"> </span>frozen<span class="w"> </span>versions
+<span class="gp">$ </span>pre-commit<span class="w"> </span>autoupdate<span class="w"> </span>--freeze
+<span class="go">Updating https://github.com/pre-commit/pre-commit-hooks ... updating v2.1.0 -&gt; v2.4.0 (frozen).</span>
+<span class="go">Updating https://github.com/asottile/pyupgrade ... updating v1.25.0 -&gt; v1.25.2 (frozen).</span>
+<span class="gp">$ </span>grep<span class="w"> </span>rev:<span class="w"> </span>.pre-commit-config.yaml
+<span class="go">    rev: 0161422b4e09b47536ea13f49e786eb3616fe0d7  # frozen: v2.4.0</span>
+<span class="go">    rev: 34a269fd7650d264e4de7603157c10d0a9bb8211  # frozen: v1.25.2</span>
+</pre></div>
+<p>pre-commit will preferentially pick tags containing a <code>.</code> if there are ties.</p>
+<h2 id="pre-commit-clean">    pre-commit clean [options] <small><a href="#pre-commit-clean" class="text-decoration-none">¶</a></small></h2> <p>Clean out cached pre-commit files.</p>
+<p>Options: (no additional options)</p>
+<h2 id="pre-commit-gc">    pre-commit gc [options] <small><a href="#pre-commit-gc" class="text-decoration-none">¶</a></small></h2> <p>Clean unused cached repos.</p>
+<p><code>pre-commit</code> keeps a cache of installed hook repositories which grows over
+time.  This command can be run periodically to clean out unused repos from
+the cache directory.</p>
+<p>Options: (no additional options)</p>
+<h2 id="pre-commit-init-templatedir">    pre-commit init-templatedir DIRECTORY [options] <small><a href="#pre-commit-init-templatedir" class="text-decoration-none">¶</a></small></h2> <p>Install hook script in a directory intended for use with
+<code>git config init.templateDir</code>.</p>
+<p>Options:</p>
+<ul>
+<li><code>-t HOOK_TYPE, --hook-type HOOK_TYPE</code>:
+which hook type to install.</li>
+</ul>
+<p>Some example useful invocations:</p>
+<div class="highlight bash"><pre><span></span>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>init.templateDir<span class="w"> </span>~/.git-template
+pre-commit<span class="w"> </span>init-templatedir<span class="w"> </span>~/.git-template
+</pre></div>
+<p>For Windows cmd.exe use <code>%HOMEPATH%</code> instead of <code>~</code>:</p>
+<div class="highlight batch"><pre><span></span>pre-commit init-templatedir <span class="nv">%HOMEPATH%</span>\.git-template
+</pre></div>
+<p>For Windows PowerShell use <code>$HOME</code> instead of <code>~</code>:</p>
+<div class="highlight powershell"><pre><span></span><span class="n">pre-commit</span> <span class="n">init-templatedir</span> <span class="nv">$HOME</span><span class="p">\.</span><span class="n">git-template</span>
+</pre></div>
+<p>Now whenever a repository is cloned or created, it will have the hooks set up
+already!</p>
+<h2 id="pre-commit-install">    pre-commit install [options] <small><a href="#pre-commit-install" class="text-decoration-none">¶</a></small></h2> <p>Install the pre-commit script.</p>
+<p>Options:</p>
+<ul>
+<li><code>-f</code>, <code>--overwrite</code>: Replace any existing git hooks with the pre-commit
+script.</li>
+<li><code>--install-hooks</code>: Also install environments for all available hooks now
+(rather than when they are first executed). See <a href="#pre-commit-install-hooks"><code>pre-commit install-hooks</code></a>.</li>
+<li><code>-t HOOK_TYPE, --hook-type HOOK_TYPE</code>:
+Specify which hook type to install.</li>
+<li><code>--allow-missing-config</code>: Hook scripts will permit a missing configuration
+file.</li>
+</ul>
+<p>Some example useful invocations:</p>
+<ul>
+<li><code>pre-commit install</code>: Default invocation. Installs the hook scripts
+alongside any existing git hooks.</li>
+<li><code>pre-commit install --install-hooks --overwrite</code>: Idempotently replaces
+existing git hook scripts with pre-commit, and also installs hook
+environments.</li>
+</ul>
+<p><code>pre-commit install</code> will install hooks from
+<a href="#top_level-default_install_hook_types"><code>default_install_hook_types</code></a> if
+<code>--hook-type</code> is not specified on the command line.</p>
+<h2 id="pre-commit-install-hooks">    pre-commit install-hooks [options] <small><a href="#pre-commit-install-hooks" class="text-decoration-none">¶</a></small></h2> <p>Install all missing environments for the available hooks. Unless this command or
+<code>install --install-hooks</code> is executed, each hook's environment is created the
+first time the hook is called.</p>
+<p>Each hook is initialized in a separate environment appropriate to the language
+the hook is written in. See <a href="#supported-languages">supported languages</a>.</p>
+<p>This command does not install the pre-commit script. To install the script along with
+the hook environments in one command, use <code>pre-commit install --install-hooks</code>.</p>
+<p>Options: (no additional options)</p>
+<h2 id="pre-commit-migrate-config">    pre-commit migrate-config [options] <small><a href="#pre-commit-migrate-config" class="text-decoration-none">¶</a></small></h2> <p>Migrate list configuration to the new map configuration format.</p>
+<p>Options: (no additional options)</p>
+<h2 id="pre-commit-run">    pre-commit run [hook-id] [options] <small><a href="#pre-commit-run" class="text-decoration-none">¶</a></small></h2> <p>Run hooks.</p>
+<p>Options:</p>
+<ul>
+<li><code>[hook-id]</code>: specify a single hook-id to run only that hook.</li>
+<li><code>-a</code>, <code>--all-files</code>: run on all the files in the repo.</li>
+<li><code>--files [FILES [FILES ...]]</code>: specific filenames to run hooks on.</li>
+<li><code>--from-ref FROM_REF</code> + <code>--to-ref TO_REF</code>: run against the files changed
+between <code>FROM_REF...TO_REF</code> in git.</li>
+<li><code>--hook-stage STAGE</code>: select a <a href="#confining-hooks-to-run-at-certain-stages"><code>stage</code> to run</a>.</li>
+<li><code>--show-diff-on-failure</code>: when hooks fail, run <code>git diff</code> directly afterward.</li>
+<li><code>-v</code>, <code>--verbose</code>: produce hook output independent of success.  Include hook
+ids in output.</li>
+</ul>
+<p>Some example useful invocations:</p>
+<ul>
+<li><code>pre-commit run</code>: this is what pre-commit runs by default when committing.
+This will run all hooks against currently staged files.</li>
+<li><code>pre-commit run --all-files</code>: run all the hooks against all the files.  This
+is a useful invocation if you are using pre-commit in CI.</li>
+<li><code>pre-commit run flake8</code>: run the <code>flake8</code> hook against all staged files.</li>
+<li><code>git ls-files -- '*.py' | xargs pre-commit run --files</code>: run all hooks
+against all <code>*.py</code> files in the repository.</li>
+<li><code>pre-commit run --from-ref HEAD^^^ --to-ref HEAD</code>: run against the files that
+have changed between <code>HEAD^^^</code> and <code>HEAD</code>.  This form is useful when
+leveraged in a pre-receive hook.</li>
+</ul>
+<h2 id="pre-commit-sample-config">    pre-commit sample-config [options] <small><a href="#pre-commit-sample-config" class="text-decoration-none">¶</a></small></h2> <p>Produce a sample <code>.pre-commit-config.yaml</code>.</p>
+<p>Options: (no additional options)</p>
+<h2 id="pre-commit-try-repo">    pre-commit try-repo REPO [options] <small><a href="#pre-commit-try-repo" class="text-decoration-none">¶</a></small></h2> <p>Try the hooks in a repository, useful for developing new hooks.
+<code>try-repo</code> can also be used for testing out a repository before adding it to
+your configuration.  <code>try-repo</code> prints a configuration it generates based on
+the remote hook repository before running the hooks.</p>
+<p>Options:</p>
+<ul>
+<li><code>REPO</code>: required clonable hooks repository.  Can be a local path on
+disk.</li>
+<li><code>--ref REF</code>: Manually select a ref to run against, otherwise the <code>HEAD</code>
+revision will be used.</li>
+<li><code>pre-commit try-repo</code> also supports all available options for
+<a href="#pre-commit-run"><code>pre-commit run</code></a>.</li>
+</ul>
+<p>Some example useful invocations:</p>
+<ul>
+<li><code>pre-commit try-repo https://github.com/pre-commit/pre-commit-hooks</code>: runs
+all the hooks in the latest revision of <code>pre-commit/pre-commit-hooks</code>.</li>
+<li><code>pre-commit try-repo ../path/to/repo</code>: run all the hooks in a repository on
+disk.</li>
+<li><code>pre-commit try-repo ../pre-commit-hooks flake8</code>: run only the <code>flake8</code> hook
+configured in a local <code>../pre-commit-hooks</code> repository.</li>
+<li>See <a href="#pre-commit-run"><code>pre-commit run</code></a> for more useful <code>run</code> invocations
+which are also supported by <code>pre-commit try-repo</code>.</li>
+</ul>
+<h2 id="pre-commit-uninstall">    pre-commit uninstall [options] <small><a href="#pre-commit-uninstall" class="text-decoration-none">¶</a></small></h2> <p>Uninstall the pre-commit script.</p>
+<p>Options:</p>
+<ul>
+<li><code>-t HOOK_TYPE, --hook-type HOOK_TYPE</code>: which hook type to uninstall.</li>
+</ul>
+<h2 id="pre-commit-validate-config">    pre-commit validate-config [options] [filenames ...] <small><a href="#pre-commit-validate-config" class="text-decoration-none">¶</a></small></h2> <p>Validate .pre-commit-config.yaml files</p>
+<h2 id="pre-commit-validate-manifest">    pre-commit validate-manifest [options] [filenames ...] <small><a href="#pre-commit-validate-manifest" class="text-decoration-none">¶</a></small></h2> <p>Validate .pre-commit-hooks.yaml files</p>
+
+</div>
+<div id="advanced">
+    <div class="page-header"><h1 id="advanced-features">    Advanced features <small><a href="#advanced-features" class="text-decoration-none">¶</a></small></h1> </div>
+    <h2 id="running-in-migration-mode">    Running in migration mode <small><a href="#running-in-migration-mode" class="text-decoration-none">¶</a></small></h2> <p>By default, if you have existing hooks <code>pre-commit install</code> will install in a
+migration mode which runs both your existing hooks and hooks for pre-commit.
+To disable this behavior, pass <code>-f</code> / <code>--overwrite</code> to the <code>install</code> command.
+If you decide not to use pre-commit, <code>pre-commit uninstall</code> will
+restore your hooks to the state prior to installation.</p>
+<h2 id="temporarily-disabling-hooks">    Temporarily disabling hooks <small><a href="#temporarily-disabling-hooks" class="text-decoration-none">¶</a></small></h2> <p>Not all hooks are perfect so sometimes you may need to skip execution of one
+or more hooks. pre-commit solves this by querying a <code>SKIP</code> environment
+variable. The <code>SKIP</code> environment variable is a comma separated list of hook
+ids. This allows you to skip a single hook instead of <code>--no-verify</code>ing the
+entire commit.</p>
+<div class="highlight console"><pre><span></span><span class="gp">$ </span><span class="nv">SKIP</span><span class="o">=</span>flake8<span class="w"> </span>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s2">"foo"</span>
+</pre></div>
+<h2 id="confining-hooks-to-run-at-certain-stages">    Confining hooks to run at certain stages <small><a href="#confining-hooks-to-run-at-certain-stages" class="text-decoration-none">¶</a></small></h2> <p>pre-commit supports many different types of <code>git</code> hooks (not just
+<code>pre-commit</code>!).</p>
+<p>Providers of hooks can select which git hooks they run on by setting the
+<a href="#hooks-stages"><code>stages</code></a> property in <code>.pre-commit-hooks.yaml</code> -- this can
+also be overridden by setting <a href="#config-stages"><code>stages</code></a> in
+<code>.pre-commit-config.yaml</code>.  If <code>stages</code> is not set in either of those places
+the default value will be pulled from the top-level
+<a href="#top_level-default_stages"><code>default_stages</code></a> option (which defaults to <em>all</em>
+stages).  By default, tools are enabled for <a href="#supported-git-hooks">every hook type</a>
+that pre-commit supports.</p>
+<p><em>new in 3.2.0</em>: The values of <code>stages</code> match the hook names.  Previously,
+<code>commit</code>, <code>push</code>, and <code>merge-commit</code> matched <code>pre-commit</code>, <code>pre-push</code>, and
+<code>pre-merge-commit</code> respectively.</p>
+<p>The <code>manual</code> stage (via <code>stages: [manual]</code>) is a special stage which will not
+be automatically triggered by any <code>git</code> hook -- this is useful if you want to
+add a tool which is not automatically run, but is run on demand using
+<code>pre-commit run --hook-stage manual [hookid]</code>.</p>
+<p>If you are authoring a tool, it is usually a good idea to provide an appropriate
+<code>stages</code> property.  For example a reasonable setting for a linter or code
+formatter would be <code>stages: [pre-commit, pre-merge-commit, pre-push, manual]</code>.</p>
+<p>To install <code>pre-commit</code> for particular git hooks, pass <code>--hook-type</code> to
+<code>pre-commit install</code>.  This can be specified multiple times such as:</p>
+<div class="highlight console"><pre><span></span><span class="gp">$ </span>pre-commit<span class="w"> </span>install<span class="w"> </span>--hook-type<span class="w"> </span>pre-commit<span class="w"> </span>--hook-type<span class="w"> </span>pre-push
+<span class="go">pre-commit installed at .git/hooks/pre-commit</span>
+<span class="go">pre-commit installed at .git/hooks/pre-push</span>
+</pre></div>
+<p>Additionally, one can specify a default set of git hook types to be installed
+for by setting the top-level <a href="#top_level-default_install_hook_types"><code>default_install_hook_types</code></a>.</p>
+<p>For example:</p>
+<div class="highlight yaml"><pre><span></span><span class="nt">default_install_hook_types</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">pre-commit</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">pre-push</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">commit-msg</span><span class="p p-Indicator">]</span>
+</pre></div>
+<div class="highlight console"><pre><span></span><span class="gp">$ </span>pre-commit<span class="w">  </span>install
+<span class="go">pre-commit installed at .git/hooks/pre-commit</span>
+<span class="go">pre-commit installed at .git/hooks/pre-push</span>
+<span class="go">pre-commit installed at .git/hooks/commit-msg</span>
+</pre></div>
+<p><a name="pre-commit-during-commits"></a>
+<a name="pre-commit-during-merges"></a>
+<a name="pre-commit-during-clean-merges"></a>
+<a name="pre-commit-during-push"></a>
+<a name="pre-commit-for-commit-messages"></a>
+<a name="pre-commit-for-switching-branches"></a>
+<a name="pre-commit-for-rewriting"></a></p>
+<h2 id="supported-git-hooks">    Supported git hooks <small><a href="#supported-git-hooks" class="text-decoration-none">¶</a></small></h2> <ul>
+<li><a href="#commit-msg">commit-msg</a></li>
+<li><a href="#post-checkout">post-checkout</a></li>
+<li><a href="#post-commit">post-commit</a></li>
+<li><a href="#post-merge">post-merge</a></li>
+<li><a href="#post-rewrite">post-rewrite</a></li>
+<li><a href="#pre-commit">pre-commit</a></li>
+<li><a href="#pre-merge-commit">pre-merge-commit</a></li>
+<li><a href="#pre-push">pre-push</a></li>
+<li><a href="#pre-rebase">pre-rebase</a></li>
+<li><a href="#prepare-commit-msg">prepare-commit-msg</a></li>
+</ul>
+<h3 id="commit-msg">    commit-msg <small><a href="#commit-msg" class="text-decoration-none">¶</a></small></h3> <p><a href="https://git-scm.com/docs/githooks#_commit_msg">git commit-msg docs</a></p>
+<p><code>commit-msg</code> hooks will be passed a single filename -- this file contains the
+current contents of the commit message to be validated.  The commit will be
+aborted if there is a nonzero exit code.</p>
+<h3 id="post-checkout">    post-checkout <small><a href="#post-checkout" class="text-decoration-none">¶</a></small></h3> <p><a href="https://git-scm.com/docs/githooks#_post_checkout">git post-checkout docs</a></p>
+<p>post-checkout hooks run <em>after</em> a <code>checkout</code> has occurred and can be used to
+set up or manage state in the repository.</p>
+<p><code>post-checkout</code> hooks do not operate on files so they must be set as
+<code>always_run: true</code> or they will always be skipped.</p>
+<p>environment variables:</p>
+<ul>
+<li><code>PRE_COMMIT_FROM_REF</code>: the first argument to the <code>post-checkout</code> git hook</li>
+<li><code>PRE_COMMIT_TO_REF</code>:  the second argument to the <code>post-checkout</code> git hook</li>
+<li><code>PRE_COMMIT_CHECKOUT_TYPE</code>: the third argument to the <code>post-checkout</code> git hook</li>
+</ul>
+<h3 id="post-commit">    post-commit <small><a href="#post-commit" class="text-decoration-none">¶</a></small></h3> <p><a href="https://git-scm.com/docs/githooks#_post_commit">git post-commit docs</a></p>
+<p><code>post-commit</code> runs after the commit has already succeeded so it cannot be used
+to prevent the commit from happening.</p>
+<p><code>post-commit</code> hooks do not operate on files so they must be set as
+<code>always_run: true</code> or they will always be skipped.</p>
+<h3 id="post-merge">    post-merge <small><a href="#post-merge" class="text-decoration-none">¶</a></small></h3> <p><a href="https://git-scm.com/docs/githooks#_post_merge">git post-merge docs</a></p>
+<p><code>post-merge</code> runs after a successful <code>git merge</code>.</p>
+<p><code>post-merge</code> hooks do not operate on files so they must be set as
+<code>always_run: true</code> or they will always be skipped.</p>
+<p>environment variables:</p>
+<ul>
+<li><code>PRE_COMMIT_IS_SQUASH_MERGE</code>: the first argument to the <code>post-merge</code> git hook.</li>
+</ul>
+<h3 id="post-rewrite">    post-rewrite <small><a href="#post-rewrite" class="text-decoration-none">¶</a></small></h3> <p><a href="https://git-scm.com/docs/githooks#_post_rewrite">git post-rewrite docs</a></p>
+<p><code>post-rewrite</code> runs after a git command which modifies history such as
+<code>git commit --amend</code> or <code>git rebase</code>.</p>
+<p><code>post-rewrite</code> hooks do not operate on files so they must be set as
+<code>always_run: true</code> or they will always be skipped.</p>
+<p>environment variables:</p>
+<ul>
+<li><code>PRE_COMMIT_REWRITE_COMMAND</code>: the first argument to the <code>post-rewrite</code> git hook.</li>
+</ul>
+<h3 id="pre-commit">    pre-commit <small><a href="#pre-commit" class="text-decoration-none">¶</a></small></h3> <p><a href="https://git-scm.com/docs/githooks#_pre_commit">git pre-commit docs</a></p>
+<p><code>pre-commit</code> is triggered before the commit is finalized to allow checks on the
+code being committed.  Running hooks on unstaged changes can lead to both
+false-positives and false-negatives during committing.  pre-commit only runs
+on the staged contents of files by temporarily stashing the unstaged changes
+while running hooks.</p>
+<h3 id="pre-merge-commit">    pre-merge-commit <small><a href="#pre-merge-commit" class="text-decoration-none">¶</a></small></h3> <p><a href="https://git-scm.com/docs/githooks#_pre_merge_commit">git pre-merge-commit docs</a></p>
+<p><code>pre-merge-commit</code> fires after a merge succeeds but before the merge commit is
+created.  This hook runs on all staged files from the merge.</p>
+<p>Note that you need to be using at least git 2.24 for this hook.</p>
+<h3 id="pre-push">    pre-push <small><a href="#pre-push" class="text-decoration-none">¶</a></small></h3> <p><a href="https://git-scm.com/docs/githooks#_pre_push">git pre-push docs</a></p>
+<p><code>pre-push</code> is triggered on <code>git push</code>.</p>
+<p>environment variables:</p>
+<ul>
+<li><code>PRE_COMMIT_FROM_REF</code>: the revision that is being pushed to.</li>
+<li><code>PRE_COMMIT_TO_REF</code>: the local revision that is being pushed to the remote.</li>
+<li><code>PRE_COMMIT_REMOTE_NAME</code>: which remote is being pushed to (for example <code>origin</code>)</li>
+<li><code>PRE_COMMIT_REMOTE_URL</code>: the url of the remote that is being pushed to (for
+example <code><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="e88f819ca88f819c809d8ac68b8785">[email&#160;protected]</a>:pre-commit/pre-commit</code>)</li>
+<li><code>PRE_COMMIT_REMOTE_BRANCH</code>: the name of the remote branch to which we are
+pushing (for example <code>refs/heads/target-branch</code>)</li>
+<li><code>PRE_COMMIT_LOCAL_BRANCH</code>: the name of the local branch that is being pushed
+to the remote (for example <code>HEAD</code>)</li>
+</ul>
+<h3 id="pre-rebase">    pre-rebase <small><a href="#pre-rebase" class="text-decoration-none">¶</a></small></h3> <p><em>new in 3.2.0</em></p>
+<p><a href="https://git-scm.com/docs/githooks#_pre_rebase">git pre-rebase docs</a></p>
+<p><code>pre-rebase</code> is triggered before a rebase occurs.  A hook failure can cancel a
+rebase from occurring.</p>
+<p><code>pre-rebase</code> hooks do not operate on files so they must be set as
+<code>always_run: true</code> or they will always be skipped.</p>
+<p>environment variables:</p>
+<ul>
+<li><code>PRE_COMMIT_PRE_REBASE_UPSTREAM</code>: the first argument to the <code>pre-rebase</code> git hook</li>
+<li><code>PRE_COMMIT_PRE_REBASE_BRANCH</code>: the second argument to the <code>pre-rebase</code> git hook.</li>
+</ul>
+<h3 id="prepare-commit-msg">    prepare-commit-msg <small><a href="#prepare-commit-msg" class="text-decoration-none">¶</a></small></h3> <p><a href="https://git-scm.com/docs/githooks#_prepare_commit_msg">git prepare-commit-msg docs</a></p>
+<p><code>prepare-commit-msg</code> hooks will be passed a single filename -- this file may
+be empty or it could contain the commit message from <code>-m</code> or from other
+templates.  <code>prepare-commit-msg</code> hooks can modify the contents of this file to
+change what will be committed.  A hook may want to check for <code>GIT_EDITOR=:</code> as
+this indicates that no editor will be launched.  If a hook exits nonzero, the
+commit will be aborted.</p>
+<p>environment variables:</p>
+<ul>
+<li><code>PRE_COMMIT_COMMIT_MSG_SOURCE</code>: the second argument to the
+<code>prepare-commit-msg</code> git hook</li>
+<li><code>PRE_COMMIT_COMMIT_OBJECT_NAME</code>: the third argument to the
+<code>prepare-commit-msg</code> git hook</li>
+</ul>
+<h2 id="passing-arguments-to-hooks">    Passing arguments to hooks <small><a href="#passing-arguments-to-hooks" class="text-decoration-none">¶</a></small></h2> <p>Sometimes hooks require arguments to run correctly. You can pass static
+arguments by specifying the <a href="#config-args"><code>args</code></a> property in your <code>.pre-commit-config.yaml</code>
+as follows:</p>
+<div class="highlight yaml"><pre><span></span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/PyCQA/flake8</span>
+<span class="w">    </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4.0.1</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">flake8</span>
+<span class="w">        </span><span class="nt">args</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">--max-line-length=131</span><span class="p p-Indicator">]</span>
+</pre></div>
+<p>This will pass <code>--max-line-length=131</code> to <code>flake8</code>.</p>
+<h3 id="arguments-pattern-in-hooks">    Arguments pattern in hooks <small><a href="#arguments-pattern-in-hooks" class="text-decoration-none">¶</a></small></h3> <p>If you are writing your own custom hook, your hook should expect to receive
+the <a href="#config-args"><code>args</code></a> value and then a list of staged files.</p>
+<p>For example, assuming a <code>.pre-commit-config.yaml</code>:</p>
+<div class="highlight yaml"><pre><span></span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/path/to/your/hook/repo</span>
+<span class="w">    </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">badf00ddeadbeef</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my-hook-script-id</span>
+<span class="w">        </span><span class="nt">args</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">--myarg1=1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">--myarg1=2</span><span class="p p-Indicator">]</span>
+</pre></div>
+<p>When you next run <code>pre-commit</code>, your script will be called:</p>
+<div class="highlight"><pre><span></span>path/to/script-or-system-exe --myarg1=1 --myarg1=2 dir/file1 dir/file2 file3
+</pre></div>
+<p>If the <a href="#config-args"><code>args</code></a> property is empty or not defined, your script will be called:</p>
+<div class="highlight"><pre><span></span>path/to/script-or-system-exe dir/file1 dir/file2 file3
+</pre></div>
+<p>When creating local hooks, there's no reason to put command arguments
+into <a href="#config-args"><code>args</code></a> as there is nothing which can override them --
+instead put your arguments directly in the hook <a href="#hooks-entry"><code>entry</code></a>.</p>
+<p>For example:</p>
+<div class="highlight yaml"><pre><span></span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">local</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">check-requirements</span>
+<span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">check requirements files</span>
+<span class="w">        </span><span class="nt">language</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unsupported</span>
+<span class="w">        </span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">python -m scripts.check_requirements --compare</span>
+<span class="w">        </span><span class="nt">files</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">^requirements.*\.txt$</span>
+</pre></div>
+<h2 id="repository-local-hooks">    Repository local hooks <small><a href="#repository-local-hooks" class="text-decoration-none">¶</a></small></h2> <p>Repository-local hooks are useful when:</p>
+<ul>
+<li>The scripts are tightly coupled to the repository and it makes sense to
+distribute the hook scripts with the repository.</li>
+<li>Hooks require state that is only present in a built artifact of your
+repository (such as your app's virtualenv for pylint).</li>
+<li>The official repository for a linter doesn't have the pre-commit metadata.</li>
+</ul>
+<p>You can configure repository-local hooks by specifying the <a href="#repos-repo"><code>repo</code></a> as the
+sentinel <code>local</code>.</p>
+<p>local hooks can use any language which supports <a href="#config-additional_dependencies"><code>additional_dependencies</code></a>
+or <a href="#docker_image"><code>docker_image</code></a> / <a href="#fail"><code>fail</code></a> / <a href="#pygrep"><code>pygrep</code></a> / <a href="#unsupported"><code>unsupported</code></a> / <a href="#unsupported_script"><code>unsupported_script</code></a>.
+This enables you to install things which previously would require a trivial
+mirror repository.</p>
+<p>A <code>local</code> hook must define <a href="#hooks-id"><code>id</code></a>, <a href="#hooks-name"><code>name</code></a>, <a href="#hooks-language"><code>language</code></a>,
+<a href="#hooks-entry"><code>entry</code></a>, and <a href="#hooks-files"><code>files</code></a> / <a href="#hooks-types"><code>types</code></a>
+as specified under <a href="#new-hooks">Creating new hooks</a>.</p>
+<p>Here's an example configuration with a few <code>local</code> hooks:</p>
+<div class="highlight yaml"><pre><span></span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">local</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pylint</span>
+<span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pylint</span>
+<span class="w">        </span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pylint</span>
+<span class="w">        </span><span class="nt">language</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unsupported</span>
+<span class="w">        </span><span class="nt">types</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">python</span><span class="p p-Indicator">]</span>
+<span class="w">        </span><span class="nt">require_serial</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">check-x</span>
+<span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Check X</span>
+<span class="w">        </span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./bin/check-x.sh</span>
+<span class="w">        </span><span class="nt">language</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">unsupported_script</span>
+<span class="w">        </span><span class="nt">files</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">\.x$</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scss-lint</span>
+<span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scss-lint</span>
+<span class="w">        </span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scss-lint</span>
+<span class="w">        </span><span class="nt">language</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ruby</span>
+<span class="w">        </span><span class="nt">language_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2.1.5</span>
+<span class="w">        </span><span class="nt">types</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">scss</span><span class="p p-Indicator">]</span>
+<span class="w">        </span><span class="nt">additional_dependencies</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">'scss_lint:0.52.0'</span><span class="p p-Indicator">]</span>
+</pre></div>
+<h2 id="meta-hooks">    meta hooks <small><a href="#meta-hooks" class="text-decoration-none">¶</a></small></h2> <p><code>pre-commit</code> provides several hooks which are useful for checking the
+pre-commit configuration itself.  These can be enabled using <code>repo: meta</code>.</p>
+<div class="highlight yaml"><pre><span></span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">meta</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+</pre></div>
+<p>The currently available <code>meta</code> hooks:</p>
+<table class="table table-bordered"><tbody><tr><td><p><a id="meta-check_hooks_apply" href="#meta-check_hooks_apply"><code>check-hooks-apply</code></a></p>
+</td><td><p>ensures that the configured hooks apply to at least one file in the
+repository.</p>
+</td></tr><tr><td><p><a id="meta-check_useless_excludes" href="#meta-check_useless_excludes"><code>check-useless-excludes</code></a></p>
+</td><td><p>ensures that <code>exclude</code> directives apply to <em>any</em> file in the
+repository.</p>
+</td></tr><tr><td><p><a id="meta-identity" href="#meta-identity"><code>identity</code></a></p>
+</td><td><p>a simple hook which prints all arguments passed to it, useful for
+debugging.</p>
+</td></tr></tbody></table><h2 id="codepre-commit-hazmatcode">    <code>pre-commit hazmat</code> <small><a href="#codepre-commit-hazmatcode" class="text-decoration-none">¶</a></small></h2> <p>&quot;hazardous materials&quot;</p>
+<p>pre-commit provides a few <code>entry</code> prefix &quot;helpers&quot; for unusual situations.</p>
+<p>in case it's not clear, using these is <em>usually</em> a bad idea.</p>
+<p><em>note</em>: hazmat helpers do not work on languages which adjust <code>entry</code> (<code>docker</code>
+/ <code>docker_image</code> / <code>fail</code> / <code>julia</code> / <code>pygrep</code> / <code>r</code> / <code>unsupported_script</code>).</p>
+<h3 id="codepre-commit-hazmat-cdcode">    <code>pre-commit hazmat cd</code> <small><a href="#codepre-commit-hazmat-cdcode" class="text-decoration-none">¶</a></small></h3> <p><em>new in 4.5.0</em></p>
+<p>for &quot;monorepo&quot; usage one can use this to target a subdirectory.</p>
+<p>this entry prefix will cd to the target subdir and adjust filename arguments</p>
+<p>example usage:</p>
+<div class="highlight yaml"><pre><span></span><span class="c1"># recommended:</span>
+<span class="c1"># minimum_pre_commit_version: 4.5.0</span>
+<span class="nt">repos</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">    </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">example</span>
+<span class="w">        </span><span class="nt">alias</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">example-repo1</span>
+<span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">example (repo1)</span>
+<span class="w">        </span><span class="nt">files</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">^repo1/</span>
+<span class="w">        </span><span class="c1"># important! ends with `--`</span>
+<span class="w">        </span><span class="c1"># important! copy `args: [...]` to entry and blank out `args: []`</span>
+<span class="w">        </span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pre-commit hazmat cd repo1 example-bin --arg1 --</span>
+<span class="w">        </span><span class="nt">args</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[]</span>
+
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">example</span>
+<span class="w">        </span><span class="nt">alias</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">example-repo2</span>
+<span class="w">        </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">example (repo2)</span>
+<span class="w">        </span><span class="nt">files</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">^repo2/</span>
+<span class="w">        </span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pre-commit hazmat cd repo2 example-bin --arg1 --</span>
+<span class="w">        </span><span class="nt">args</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[]</span>
+
+<span class="w">    </span><span class="c1"># ... etc.</span>
+</pre></div>
+<h3 id="codepre-commit-hazmat-ignore-exit-codecode">    <code>pre-commit hazmat ignore-exit-code</code> <small><a href="#codepre-commit-hazmat-ignore-exit-codecode" class="text-decoration-none">¶</a></small></h3> <p><em>new in 4.5.0</em></p>
+<p>it's a bad idea to introduce warning noise but this gives you a way to do it.</p>
+<p>example:</p>
+<div class="highlight yaml"><pre><span></span><span class="c1"># recommended:</span>
+<span class="c1"># minimum_pre_commit_version: 4.5.0</span>
+<span class="nt">repos</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">    </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">example</span>
+<span class="w">        </span><span class="c1"># important! copy `args: [...]` to entry and blank out `args: []`</span>
+<span class="w">        </span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pre-commit hazmat ignore-exit-code example-bin --arg1 --</span>
+<span class="w">        </span><span class="nt">args</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[]</span>
+<span class="w">        </span><span class="c1"># otherwise the output will always be hidden</span>
+<span class="w">        </span><span class="nt">verbose</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</pre></div>
+<h3 id="codepre-commit-hazmat-n1code">    <code>pre-commit hazmat n1</code> <small><a href="#codepre-commit-hazmat-n1code" class="text-decoration-none">¶</a></small></h3> <p><em>new in 4.5.0</em></p>
+<p>some hooks only take one filename argument.  this runs them one at a time
+(which is super slow!)</p>
+<p>example:</p>
+<div class="highlight yaml"><pre><span></span><span class="c1"># recommended:</span>
+<span class="c1"># minimum_pre_commit_version: 4.5.0</span>
+<span class="nt">repos</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">    </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">...</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">example</span>
+<span class="w">        </span><span class="c1"># important! ends with `--`</span>
+<span class="w">        </span><span class="c1"># important! copy `args: [...]` to entry and blank out `args: []`</span>
+<span class="w">        </span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pre-commit hazmat n1 example-bin --arg1 --</span>
+<span class="w">        </span><span class="nt">args</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[]</span>
+</pre></div>
+<h2 id="usage-with-git-254-hook-configuration">    usage with git 2.54+ hook configuration <small><a href="#usage-with-git-254-hook-configuration" class="text-decoration-none">¶</a></small></h2> <p><em>new in 4.6.0</em>: pre-commit improved support for <code>git config</code>-based hooks.
+a later version will change <code>pre-commit install</code> to use this approach.</p>
+<p><a href="https://github.blog/open-source/git/highlights-from-git-2-54/#h-config-based-hooks">git 2.54</a> introduced a new way to install git hook tools via <code>git config</code>.</p>
+<p>the basic gist is the following enables a hook in a git repo:</p>
+<div class="highlight bash"><pre><span></span>git<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>hook.&lt;name&gt;.event<span class="w"> </span>pre-push
+git<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>hook.&lt;name&gt;.command<span class="w"> </span><span class="s1">'some command here'</span>
+</pre></div>
+<p>an example setup with <code>pre-commit</code> might look like:</p>
+<div class="highlight bash"><pre><span></span><span class="c1"># note, the "hook" name here is `pre-commit.pre-commit`</span>
+<span class="c1"># for the `pre-commit` "tool" and the `pre-commit` "event"</span>
+git<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>hook.pre-commit.pre-commit.event<span class="w"> </span>pre-commit
+git<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>hook.pre-commit.pre-commit.command<span class="w"> </span><span class="s1">'pre-commit hook-impl --hook-type pre-commit --'</span>
+
+<span class="c1"># please follow that naming scheme for future compatibility with `pre-commit install`</span>
+
+<span class="c1"># an example with pre-push:</span>
+<span class="c1">#</span>
+<span class="c1"># git config set hook.pre-commit.pre-push.event pre-push</span>
+<span class="c1"># git config set hook.pre-commit.pre-push.command 'pre-commit hook-impl --hook-type pre-push --'</span>
+</pre></div>
+<p><code>pre-commit hook-impl</code> is a &quot;hidden&quot; implementation command with these options:</p>
+<ul>
+<li><code>--hook-type ...</code>: the <a href="#supported-git-hooks">hook type</a> to use</li>
+<li><code>--config ...</code>: (optional) path to <code>.pre-commit-config.yaml</code></li>
+<li><code>--skip-on-missing-config</code>: silently pass when a config is missing</li>
+</ul>
+<p>some interesting applications of this:</p>
+<h3 id="global-installation-of-pre-commit">    &quot;global&quot; installation of pre-commit <small><a href="#global-installation-of-pre-commit" class="text-decoration-none">¶</a></small></h3> <p>with <code>git config set --global ...</code> this can automatically enable pre-commit
+for all repositories:</p>
+<div class="highlight bash"><pre><span></span>git<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--global<span class="w"> </span>hook.pre-commit.pre-commit.event<span class="w"> </span>pre-commit
+git<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>--global<span class="w"> </span>hook.pre-commit.pre-commit.command<span class="w"> </span><span class="s1">'pre-commit hook-impl --hook-type pre-commit --skip-on-missing-config --'</span>
+</pre></div>
+<ul>
+<li>this setup <strong>not recommended</strong> as it can lead to accidentally running hooks
+when interacting with an untrusted repository.</li>
+<li><code>--skip-on-missing-config</code> is recommended here as arbitrary git repositories
+may not have a <code>.pre-commit-config.yaml</code>.</li>
+</ul>
+<h3 id="always-running-a-hook-on-all-files">    always running a hook on all files <small><a href="#always-running-a-hook-on-all-files" class="text-decoration-none">¶</a></small></h3> <p>since you can configure pre-commit as many times as you want you <em>could</em> invoke
+pre-commit to run a particular hook always and on all files</p>
+<div class="highlight bash"><pre><span></span>git<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>hook.pre-commit.pre-commit-always.event<span class="w"> </span>pre-commit
+git<span class="w"> </span>config<span class="w"> </span><span class="nb">set</span><span class="w"> </span>hook.pre-commit.pre-commit-always.command<span class="w"> </span><span class="s1">'pre-commit run hookid --hook-stage pre-commit --all-files'</span>
+</pre></div>
+<p><em>note</em>: this is not recommended as it has the tendancy to be slow and deviates
+from the normal expectations of pre-commit.</p>
+<h2 id="automatically-enabling-pre-commit-on-repositories">    automatically enabling pre-commit on repositories <small><a href="#automatically-enabling-pre-commit-on-repositories" class="text-decoration-none">¶</a></small></h2> <p><em>note</em>: if you are on a new-enough version of <code>git</code> you may want to use
+<a href="#global-installation-of-pre-commit">this approach</a> instead.</p>
+<hr />
+<p><code>pre-commit init-templatedir</code> can be used to set up a skeleton for <code>git</code>'s
+<code>init.templateDir</code> option.  This means that any newly cloned repository will
+automatically have the hooks set up without the need to run
+<code>pre-commit install</code>.</p>
+<p>To configure, first set <code>git</code>'s <code>init.templateDir</code> -- in this example I'm
+using <code>~/.git-template</code> as my template directory.</p>
+<div class="highlight console"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>config<span class="w"> </span>--global<span class="w"> </span>init.templateDir<span class="w"> </span>~/.git-template
+<span class="gp">$ </span>pre-commit<span class="w"> </span>init-templatedir<span class="w"> </span>~/.git-template
+<span class="go">pre-commit installed at /home/asottile/.git-template/hooks/pre-commit</span>
+</pre></div>
+<p>Now whenever you clone a pre-commit enabled repo, the hooks will already be
+set up!</p>
+<div class="highlight pre-commit"><pre><span></span>$ git clone -q <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="45222c3105222c312d30276b262a28">[email&#160;protected]</a>:asottile/pyupgrade
+$ cd pyupgrade
+$ git commit --allow-empty -m 'Hello world!'
+Check docstring is first.............................(no files to check)<span class=" -Color -Color-Black -Color-Black-BGCyan">Skipped</span>
+Check Yaml...........................................(no files to check)<span class=" -Color -Color-Black -Color-Black-BGCyan">Skipped</span>
+Debug Statements (Python)............................(no files to check)<span class=" -Color -Color-Black -Color-Black-BGCyan">Skipped</span>
+...
+</pre></div>
+<p><code>init-templatedir</code> uses the <code>--allow-missing-config</code> option from
+<code>pre-commit install</code> so repos without a config will be skipped:</p>
+<div class="highlight console"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>init<span class="w"> </span>sample
+<span class="go">Initialized empty Git repository in /tmp/sample/.git/</span>
+<span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>sample
+<span class="gp">$ </span>git<span class="w"> </span>commit<span class="w"> </span>--allow-empty<span class="w"> </span>-m<span class="w"> </span><span class="s1">'Initial commit'</span>
+<span class="go">`.pre-commit-config.yaml` config file not found. Skipping `pre-commit`.</span>
+<span class="go">[main (root-commit) d1b39c1] Initial commit</span>
+</pre></div>
+<p>To still require opt-in, but prompt the user to set up pre-commit use a
+template hook as follows (for example in <code>~/.git-template/hooks/pre-commit</code>).</p>
+<div class="highlight bash"><pre><span></span><span class="ch">#!/usr/bin/env bash</span>
+<span class="k">if</span><span class="w"> </span><span class="o">[</span><span class="w"> </span>-f<span class="w"> </span>.pre-commit-config.yaml<span class="w"> </span><span class="o">]</span><span class="p">;</span><span class="w"> </span><span class="k">then</span>
+<span class="w">    </span><span class="nb">echo</span><span class="w"> </span><span class="s1">'pre-commit configuration detected, but `pre-commit install` was never run'</span><span class="w"> </span><span class="m">1</span>&gt;<span class="p">&amp;</span><span class="m">2</span>
+<span class="w">    </span><span class="nb">exit</span><span class="w"> </span><span class="m">1</span>
+<span class="k">fi</span>
+</pre></div>
+<p>With this, a forgotten <code>pre-commit install</code> produces an error on commit:</p>
+<div class="highlight console"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>-q<span class="w"> </span>https://github.com/asottile/pyupgrade
+<span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>pyupgrade/
+<span class="gp">$ </span>git<span class="w"> </span>commit<span class="w"> </span>-m<span class="w"> </span><span class="s1">'foo'</span>
+<span class="go">pre-commit configuration detected, but `pre-commit install` was never run</span>
+</pre></div>
+<h2 id="filtering-files-with-types">    Filtering files with types <small><a href="#filtering-files-with-types" class="text-decoration-none">¶</a></small></h2> <p>Filtering with <code>types</code> provides several advantages over traditional filtering
+with <code>files</code>.</p>
+<ul>
+<li>no error-prone regular expressions</li>
+<li>files can be matched by their shebang (even when extensionless)</li>
+<li>symlinks / submodules can be easily ignored</li>
+</ul>
+<p><code>types</code> is specified per hook as an array of tags.  The tags are discovered
+through a set of heuristics by the
+<a href="https://github.com/pre-commit/identify">identify</a> library.  <code>identify</code> was
+chosen as it is a small portable pure python library.</p>
+<p>Some of the common tags you'll find from identify:</p>
+<ul>
+<li><code>file</code></li>
+<li><code>symlink</code></li>
+<li><code>directory</code> - in the context of pre-commit this will be a submodule</li>
+<li><code>executable</code> - whether the file has the executable bit set</li>
+<li><code>text</code> - whether the file looks like a text file</li>
+<li><code>binary</code> - whether the file looks like a binary file</li>
+<li><a href="https://github.com/pre-commit/identify/blob/main/identify/extensions.py">tags by extension / naming convention</a></li>
+<li><a href="https://github.com/pre-commit/identify/blob/main/identify/interpreters.py">tags by shebang (<code>#!</code>)</a></li>
+</ul>
+<p>To discover the type of any file on disk, you can use <code>identify</code>'s cli:</p>
+<div class="highlight console"><pre><span></span><span class="gp">$ </span>identify-cli<span class="w"> </span>setup.py
+<span class="go">["file", "non-executable", "python", "text"]</span>
+<span class="gp">$ </span>identify-cli<span class="w"> </span>some-random-file
+<span class="go">["file", "non-executable", "text"]</span>
+<span class="gp">$ </span>identify-cli<span class="w"> </span>--filename-only<span class="w"> </span>some-random-file<span class="p">;</span><span class="w"> </span><span class="nb">echo</span><span class="w"> </span><span class="nv">$?</span>
+<span class="go">1</span>
+</pre></div>
+<p>If a file extension you use is not supported, please
+<a href="https://github.com/pre-commit/identify">submit a pull request</a>!</p>
+<p><code>types</code>, <code>types_or</code>, and <code>files</code> are evaluated together with <code>AND</code> when
+filtering.  Tags within <code>types</code> are also evaluated using <code>AND</code>.</p>
+<p>Tags within <code>types_or</code> are evaluated using <code>OR</code>.</p>
+<p>For example:</p>
+<div class="highlight yaml"><pre><span></span><span class="w">    </span><span class="nt">files</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">^foo/</span>
+<span class="w">    </span><span class="nt">types</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">file</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">python</span><span class="p p-Indicator">]</span>
+</pre></div>
+<p>will match a file <code>foo/1.py</code> but will not match <code>setup.py</code>.</p>
+<p>Another example:</p>
+<div class="highlight yaml"><pre><span></span><span class="w">    </span><span class="nt">files</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">^foo/</span>
+<span class="w">    </span><span class="nt">types_or</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">javascript</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">jsx</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">ts</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">tsx</span><span class="p p-Indicator">]</span>
+</pre></div>
+<p>will match any of <code>foo/bar.js</code> / <code>foo/bar.jsx</code> / <code>foo/bar.ts</code> / <code>foo/bar.tsx</code>
+but not <code>baz.js</code>.</p>
+<p>If you want to match a file path that isn't included in a <code>type</code> when using an
+existing hook you'll need to revert back to <code>files</code> only matching by overriding
+the <code>types</code> setting.  Here's an example of using <code>check-json</code> against non-json
+files:</p>
+<div class="highlight yaml"><pre><span></span><span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">check-json</span>
+<span class="w">        </span><span class="nt">types</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">file</span><span class="p p-Indicator">]</span><span class="w">  </span><span class="c1"># override `types: [json]`</span>
+<span class="w">        </span><span class="nt">files</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">\.(json|myext)$</span>
+</pre></div>
+<p>Files can also be matched by shebang.  With <code>types: python</code>, an <code>exe</code> starting
+with <code>#!/usr/bin/env python3</code> will also be matched.</p>
+<p>As with <code>files</code> and <code>exclude</code>, you can also exclude types if necessary using
+<code>exclude_types</code>.</p>
+<h2 id="regular-expressions">    Regular expressions <small><a href="#regular-expressions" class="text-decoration-none">¶</a></small></h2> <p>The patterns for <code>files</code> and <code>exclude</code> are python
+<a href="https://docs.python.org/3/library/re.html#regular-expression-syntax">regular expressions</a>
+and are matched with <a href="https://docs.python.org/3/library/re.html#re.search"><code>re.search</code></a>.</p>
+<p>As such, you can use any of the features that python regexes support.</p>
+<p>If you find that your regular expression is becoming unwieldy due to a long
+list of excluded / included things, you may find a
+<a href="https://docs.python.org/3/library/re.html#re.VERBOSE">verbose</a> regular
+expression useful.  One can enable this with yaml's multiline literals and
+the <code>(?x)</code> regex flag.</p>
+<div class="highlight yaml"><pre><span></span><span class="c1"># ...</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my-hook</span>
+<span class="w">        </span><span class="nt">exclude</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<span class="w">            </span><span class="no">(?x)^(</span>
+<span class="w">                </span><span class="no">path/to/file1.py|</span>
+<span class="w">                </span><span class="no">path/to/file2.py|</span>
+<span class="w">                </span><span class="no">path/to/file3.py</span>
+<span class="w">            </span><span class="no">)$</span>
+</pre></div>
+<h2 id="overriding-language-version">    Overriding language version <small><a href="#overriding-language-version" class="text-decoration-none">¶</a></small></h2> <p>Sometimes you only want to run the hooks on a specific version of the
+language. For each language, they default to using the system installed
+language (So for example if I’m running <code>python3.7</code> and a hook specifies
+<code>python</code>, pre-commit will run the hook using <code>python3.7</code>). Sometimes you
+don’t want the default system installed version so you can override this on a
+per-hook basis by setting the <a href="#config-language_version"><code>language_version</code></a>.</p>
+<div class="highlight yaml"><pre><span></span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">repo</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://github.com/pre-commit/mirrors-scss-lint</span>
+<span class="w">    </span><span class="nt">rev</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v0.54.0</span>
+<span class="w">    </span><span class="nt">hooks</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w">   </span><span class="nt">id</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">scss-lint</span>
+<span class="w">        </span><span class="nt">language_version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2.1.5</span>
+</pre></div>
+<p>This tells pre-commit to use ruby <code>2.1.5</code> to run the <code>scss-lint</code> hook.</p>
+<p>Valid values for specific languages are listed below:</p>
+<ul>
+<li>python: Whatever system installed python interpreters you have. The value of
+this argument is passed as the <code>-p</code> to <code>virtualenv</code>.<ul>
+<li>on windows the
+<a href="https://www.python.org/dev/peps/pep-0394/">pep394</a> name will be
+translated into a py launcher call for portability.  So continue to use
+names like <code>python3</code> (<code>py -3</code>) or <code>python3.6</code> (<code>py -3.6</code>) even on
+windows.</li>
+</ul>
+</li>
+<li>node: See <a href="https://github.com/ekalinin/nodeenv#advanced">nodeenv</a>.</li>
+<li>ruby: See <a href="https://github.com/sstephenson/ruby-build/tree/master/share/ruby-build">ruby-build</a>.</li>
+<li>rust: <code>language_version</code> is passed to <code>rustup</code></li>
+<li><em>new in 3.0.0</em> golang: use the versions on <a href="https://go.dev/dl/">go.dev/dl</a> such as <code>1.19.5</code></li>
+</ul>
+<p>you can set <a href="#top_level-default_language_version"><code>default_language_version</code></a>
+at the <a href="#pre-commit-configyaml---top-level">top level</a> in your configuration to
+control the default versions across all hooks of a language.</p>
+<div class="highlight yaml"><pre><span></span><span class="nt">default_language_version</span><span class="p">:</span>
+<span class="w">    </span><span class="c1"># force all unspecified python hooks to run python3</span>
+<span class="w">    </span><span class="nt">python</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">python3</span>
+<span class="w">    </span><span class="c1"># force all unspecified ruby hooks to run ruby 2.1.5</span>
+<span class="w">    </span><span class="nt">ruby</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2.1.5</span>
+</pre></div>
+<h2 id="badging-your-repository">    badging your repository <small><a href="#badging-your-repository" class="text-decoration-none">¶</a></small></h2> <p>you can add a badge to your repository to show your contributors / users that
+you use pre-commit!</p>
+<p><a href="https://github.com/pre-commit/pre-commit"><img     src="https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit"    alt="pre-commit"    class="img-fluid img-thumbnail"></a></p>
+<ul>
+<li><p>Markdown:</p>
+<div class="copyable"><div class="highlight md"><pre><span></span>[<span class="nt">![pre-commit</span>](<span class="na">https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit</span>)](https://github.com/pre-commit/pre-commit)
+</pre></div>
+</div></li>
+<li><p>HTML:</p>
+<div class="copyable"><div class="highlight html"><pre><span></span><span class="p">&lt;</span><span class="nt">a</span> <span class="na">href</span><span class="o">=</span><span class="s">"https://github.com/pre-commit/pre-commit"</span><span class="p">&gt;&lt;</span><span class="nt">img</span> <span class="na">src</span><span class="o">=</span><span class="s">"https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit"</span> <span class="na">alt</span><span class="o">=</span><span class="s">"pre-commit"</span> <span class="na">style</span><span class="o">=</span><span class="s">"max-width:100%;"</span><span class="p">&gt;&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+</pre></div>
+</div></li>
+<li><p>reStructuredText:</p>
+<div class="copyable"><div class="highlight rst"><pre><span></span><span class="p">..</span> <span class="ow">image</span><span class="p">::</span> https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit
+   <span class="nc">:target:</span> https://github.com/pre-commit/pre-commit
+   <span class="nc">:alt:</span> pre-commit
+</pre></div>
+</div></li>
+<li><p>AsciiDoc:</p>
+<div class="copyable"><div class="highlight"><pre><span></span>image:https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit[pre-commit, link=https://github.com/pre-commit/pre-commit]
+</pre></div>
+</div></li>
+</ul>
+<h2 id="usage-in-continuous-integration">    Usage in continuous integration <small><a href="#usage-in-continuous-integration" class="text-decoration-none">¶</a></small></h2> <p>pre-commit can also be used as a tool for continuous integration.  For
+instance, adding <code>pre-commit run --all-files</code> as a CI step will ensure
+everything stays in tip-top shape.  To check only files which have changed,
+which may be faster, use something like
+<code>pre-commit run --from-ref origin/HEAD --to-ref HEAD</code></p>
+<h2 id="managing-ci-caches">    Managing CI Caches <small><a href="#managing-ci-caches" class="text-decoration-none">¶</a></small></h2> <p><code>pre-commit</code> by default places its repository store in <code>~/.cache/pre-commit</code>
+-- this can be configured in two ways:</p>
+<ul>
+<li><code>PRE_COMMIT_HOME</code>: if set, pre-commit will use that location instead.</li>
+<li><code>XDG_CACHE_HOME</code>: if set, pre-commit will use <code>$XDG_CACHE_HOME/pre-commit</code>
+following the <a href="https://specifications.freedesktop.org/basedir-spec/basedir-spec-latest.html">XDG Base Directory Specification</a>.</li>
+</ul>
+<h3 id="pre-commitci-example">    pre-commit.ci example <small><a href="#pre-commitci-example" class="text-decoration-none">¶</a></small></h3> <p>no additional configuration is needed to run in <a href="https://pre-commit.ci">pre-commit.ci</a>!</p>
+<p>pre-commit.ci also has the following benefits:</p>
+<ul>
+<li>it's faster than other free CI solutions</li>
+<li>it will autofix pull requests</li>
+<li>it will periodically autoupdate your configuration</li>
+</ul>
+<p><a href="https://github.com/pre-commit-ci-demo/demo#results"><img     src="https://raw.githubusercontent.com/pre-commit-ci-demo/demo/main/img/2020-12-15_noop.svg"    alt="pre-commit.ci speed comparison"    class="img-fluid img-thumbnail"></a></p>
+<h3 id="appveyor-example">    appveyor example <small><a href="#appveyor-example" class="text-decoration-none">¶</a></small></h3> <div class="highlight yaml"><pre><span></span><span class="nt">cache</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="s">'%USERPROFILE%\.cache\pre-commit'</span>
+</pre></div>
+<h3 id="azure-pipelines-example">    azure pipelines example <small><a href="#azure-pipelines-example" class="text-decoration-none">¶</a></small></h3> <p>note: azure pipelines uses immutable caches so the python version and
+<code>.pre-commit-config.yaml</code> hash must be included in the cache key.  for a
+repository template, see <a href="https://github.com/asottile/azure-pipeline-templates/blob/main/job--pre-commit.yml"><span class="__cf_email__" data-cfemail="adccdec2d9d9c4c1c8edc7c2cf8080dddfc880cec2c0c0c4d983d4c0c1">[email&#160;protected]</span></a>.</p>
+<div class="highlight yaml"><pre><span></span><span class="nt">jobs</span><span class="p">:</span>
+<span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">job</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">precommit</span>
+
+<span class="w">  </span><span class="c1"># ...</span>
+
+<span class="w">  </span><span class="nt">variables</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">PRE_COMMIT_HOME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">$(Pipeline.Workspace)/pre-commit-cache</span>
+
+<span class="w">  </span><span class="nt">steps</span><span class="p">:</span>
+
+<span class="w">  </span><span class="c1"># ...</span>
+
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">script</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">echo "##vso[task.setvariable variable=PY]$(python -VV)"</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">task</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CacheBeta@0</span>
+<span class="w">    </span><span class="nt">inputs</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pre-commit | .pre-commit-config.yaml | "$(PY)"</span>
+<span class="w">      </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">$(PRE_COMMIT_HOME)</span>
+</pre></div>
+<h3 id="circleci-example">    circleci example <small><a href="#circleci-example" class="text-decoration-none">¶</a></small></h3> <p>like <a href="#azure-pipelines-example">azure pipelines</a>, circleci also uses immutable
+caches:</p>
+<div class="highlight yaml"><pre><span></span><span class="w">  </span><span class="nt">steps</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">command</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<span class="w">      </span><span class="no">cp .pre-commit-config.yaml pre-commit-cache-key.txt</span>
+<span class="w">      </span><span class="no">python --version --version &gt;&gt; pre-commit-cache-key.txt</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">restore_cache</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">keys</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1-pc-cache-{{ checksum "pre-commit-cache-key.txt" }}</span>
+
+<span class="w">  </span><span class="c1"># ...</span>
+
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">save_cache</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">v1-pc-cache-{{ checksum "pre-commit-cache-key.txt" }}</span>
+<span class="w">    </span><span class="nt">paths</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">~/.cache/pre-commit</span>
+</pre></div>
+<p>(source: <a href="https://github.com/Unity-Technologies/ml-agents/pull/3094/files#diff-1d37e48f9ceff6d8030570cd36286a61">@chriselion</a>)</p>
+<h3 id="github-actions-example">    github actions example <small><a href="#github-actions-example" class="text-decoration-none">¶</a></small></h3> <p><strong>see the <a href="https://github.com/pre-commit/action">official pre-commit github action</a></strong></p>
+<p>like <a href="#azure-pipelines-example">azure pipelines</a>, github actions also uses
+immutable caches:</p>
+<div class="highlight yaml"><pre><span></span><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">set PY</span>
+<span class="w">      </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">echo "PY=$(python -VV | sha256sum | cut -d' ' -f1)" &gt;&gt; $GITHUB_ENV</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/cache@v3</span>
+<span class="w">      </span><span class="nt">with</span><span class="p">:</span>
+<span class="w">        </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">~/.cache/pre-commit</span>
+<span class="w">        </span><span class="nt">key</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pre-commit|${{ env.PY }}|${{ hashFiles('.pre-commit-config.yaml') }}</span>
+</pre></div>
+<h3 id="gitlab-ci-example">    gitlab CI example <small><a href="#gitlab-ci-example" class="text-decoration-none">¶</a></small></h3> <p>See the <a href="https://docs.gitlab.com/ee/ci/caching/#good-caching-practices">Gitlab caching best practices</a> to fine tune the cache scope.</p>
+<div class="highlight yaml"><pre><span></span><span class="nt">my_job</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">variables</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">PRE_COMMIT_HOME</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${CI_PROJECT_DIR}/.cache/pre-commit</span>
+<span class="w">  </span><span class="nt">cache</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">paths</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${PRE_COMMIT_HOME}</span>
+</pre></div>
+<p>pre-commit's cache requires to be served from a constant location between the different builds. This isn't the default when using k8s runners
+on GitLab. In case you face the error <code>InvalidManifestError</code>, set <code>builds_dir</code> to something static e.g <code>builds_dir = &quot;/builds&quot;</code> in your <code>[[runner]]</code> config</p>
+<h3 id="travis-ci-example">    travis-ci example <small><a href="#travis-ci-example" class="text-decoration-none">¶</a></small></h3> <div class="highlight yaml"><pre><span></span><span class="nt">cache</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">directories</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">$HOME/.cache/pre-commit</span>
+</pre></div>
+<h2 id="usage-with-tox">    Usage with tox <small><a href="#usage-with-tox" class="text-decoration-none">¶</a></small></h2> <p><a href="https://tox.readthedocs.io/">tox</a> is useful for configuring test / CI tools
+such as pre-commit.  One feature of <code>tox&gt;=2</code> is it will clear environment
+variables such that tests are more reproducible.  Under some conditions,
+pre-commit requires a few environment variables and so they must be
+allowed to be passed through.</p>
+<p>When cloning repos over ssh (<code>repo: <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="33545a4773545a475b46511d505c5e">[email&#160;protected]</a>:...</code>), <code>git</code> requires the
+<code>SSH_AUTH_SOCK</code> variable and will otherwise fail:</p>
+<div class="highlight pre-commit"><pre><span></span>[INFO] Initializing environment for <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="abccc2dfebccc2dfc3dec985c8c4c6">[email&#160;protected]</a>:pre-commit/pre-commit-hooks.
+An unexpected error has occurred: CalledProcessError: command: ('/usr/bin/git', 'fetch', 'origin', '--tags')
+return code: 128
+expected return code: 0
+stdout: (none)
+stderr:
+    <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c2a5abb682a5abb6aab7a0eca1adaf">[email&#160;protected]</a>: Permission denied (publickey).
+    fatal: Could not read from remote repository.
+
+    Please make sure you have the correct access rights
+    and the repository exists.
+
+Check the log at /home/asottile/.cache/pre-commit/pre-commit.log
+</pre></div>
+<p>Add the following to your tox testenv:</p>
+<div class="highlight ini"><pre><span></span><span class="k">[testenv]</span>
+<span class="na">passenv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">SSH_AUTH_SOCK</span>
+</pre></div>
+<p>Likewise, when cloning repos over http / https
+(<code>repo: https://github.com:...</code>), you might be working behind a corporate
+http(s) proxy server, in which case <code>git</code> requires the <code>http_proxy</code>,
+<code>https_proxy</code> and <code>no_proxy</code> variables to be set, or the clone may fail:</p>
+<div class="highlight ini"><pre><span></span><span class="k">[testenv]</span>
+<span class="na">passenv</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s">http_proxy https_proxy no_proxy</span>
+</pre></div>
+<h2 id="using-the-latest-version-for-a-repository">    Using the latest version for a repository <small><a href="#using-the-latest-version-for-a-repository" class="text-decoration-none">¶</a></small></h2> <p><code>pre-commit</code> configuration aims to give a repeatable and fast experience and
+therefore intentionally doesn't provide facilities for &quot;unpinned latest
+version&quot; for hook repositories.</p>
+<p>Instead, <code>pre-commit</code> provides tools to make it easy to upgrade to the
+latest versions with <a href="#pre-commit-autoupdate"><code>pre-commit autoupdate</code></a>.  If
+you need the absolute latest version of a hook (instead of the latest tagged
+version), pass the <code>--bleeding-edge</code> parameter to <code>autoupdate</code>.</p>
+<p><code>pre-commit</code> assumes that the value of <a href="#repos-rev"><code>rev</code></a> is an immutable ref (such as a
+tag or SHA) and will cache based on that.  Using a branch name (or <code>HEAD</code>) for
+the value of <a href="#repos-rev"><code>rev</code></a> is not supported and will only represent the state of
+that mutable ref at the time of hook installation (and will <em>NOT</em> update
+automatically).</p>
+
+</div>
+<div id="contributing">
+    <div class="page-header"><h1 id="contributing">    Contributing <small><a href="#contributing" class="text-decoration-none">¶</a></small></h1> </div>
+    <p>We’re looking to grow the project and get more contributors especially to
+support more languages/versions. We’d also like to get the
+.pre-commit-hooks.yaml files added to popular linters without maintaining
+forks / mirrors.</p>
+<p>Feel free to submit bug reports, pull requests, and feature requests.</p>
+<h2 id="sponsoring">    Sponsoring <small><a href="#sponsoring" class="text-decoration-none">¶</a></small></h2> <p>If you or your company would like to support the development of pre-commit one
+can contribute in the following ways:</p>
+<ul>
+<li><a href="https://github.com/sponsors/asottile">GitHub Sponsors (asottile)</a></li>
+<li><a href="https://opencollective.com/pre-commit">Open Collective</a></li>
+</ul>
+<h2 id="getting-help">    Getting help <small><a href="#getting-help" class="text-decoration-none">¶</a></small></h2> <p>There are several ways to get help for pre-commit:</p>
+<ul>
+<li>Ask a question on <a href="https://stackoverflow.com/questions/tagged/pre-commit.com">stackoverflow tagged <kbd>pre-commit.com</kbd></a></li>
+<li>Create an issue on <a href="https://github.com/pre-commit/pre-commit/issues/">pre-commit/pre-commit</a></li>
+<li>Ask in the #pre-commit channel in <a href="https://discord.gg/xDKGPaW">asottile's twitch discord</a></li>
+</ul>
+<h2 id="contributors">    Contributors <small><a href="#contributors" class="text-decoration-none">¶</a></small></h2> <ul>
+<li>website by <a href="https://github.com/mfnkl">Molly Finkle</a></li>
+<li>created by <a href="https://github.com/asottile">Anthony Sottile</a></li>
+<li>core developers: <a href="https://github.com/struys">Ken Struys</a>,
+<a href="https://github.com/chriskuehl">Chris Kuehl</a></li>
+<li><a href="https://github.com/pre-commit/pre-commit/graphs/contributors">framework contributors</a></li>
+<li><a href="https://github.com/pre-commit/pre-commit-hooks/graphs/contributors">core hook contributors</a></li>
+<li>and users like you!</li>
+</ul>
+
+</div>
+
+    </div>
+</div>
+
+        </main>
+
+        <footer class="navbar navbar-expand navbar-dark bg-primary">
+            <div class="container-md">&nbsp;</div>
+        </footer>
+
+        <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+        <script>
+            (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+            (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+            m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+            })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+            ga('create', 'UA-104682927-1', 'auto');
+            ga('send', 'pageview');
+        </script>
+        <script src="assets/copyable.js"></script>
+    </body>
+</html>

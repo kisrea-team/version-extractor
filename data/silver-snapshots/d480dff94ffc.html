@@ -1,0 +1,2453 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snapline: screenshot and screen recording app for Mac</title>
+<meta name="description" content="Snapline is a screenshot and screen recording app for Mac: capture, annotate, record and scroll-capture, then search shots by their text. One purchase.">
+<link rel="canonical" href="https://snap-line.app/">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="theme-color" content="#0a0d12">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="mask-icon" href="/mask-icon.svg" color="#1B1C1F">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="text/plain" href="/llms.txt">
+<meta property="og:site_name" content="Snapline">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Snapline: screenshot and screen recording app for Mac">
+<meta property="og:description" content="Capture, annotate, record, and scroll-capture on macOS. Native, fast, one purchase, yours for good.">
+<meta property="og:image" content="https://snap-line.app/assets/og/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Snapline logo above the headline The screenshot studio in your menu bar, beside a Mac screen where a region selection frames a photo in Safari and a Quick Access card waits in the corner.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://snap-line.app/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@snaplinemac">
+<meta name="twitter:title" content="Snapline: screenshot and screen recording app for Mac">
+<meta name="twitter:description" content="Capture, annotate, record, and scroll-capture on macOS. Native, fast, one purchase, yours for good.">
+<meta name="twitter:image" content="https://snap-line.app/assets/og/home.jpg">
+<link rel="preload" as="image" href="/assets/tour-poster-editor.webp?v=20261017" fetchpriority="high">
+<!-- The two Latin faces the first viewport paints: Inter for the headline,
+     Geist for the standfirst (the phone LCP). Same origin, so font-src
+     'self' covers them; the URLs match fonts.css exactly. -->
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/inter-500-600-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/geist-400-600-latin.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/sourceserif4-italic-latin.woff2">
+<link rel="stylesheet" href="/assets/fonts.css?v=2">
+<!-- `?v=` for the same reason as landing.js below: the hour of /assets/*
+     cache (plus a day of stale-while-revalidate) would keep serving the
+     hero's scrollable-overflow bug after the fix ships. -->
+<link rel="stylesheet" href="/assets/landing.css?v=25">
+<link rel="stylesheet" href="/assets/menu.css?v=4">
+<script defer src="/assets/menu.js"></script>
+<!-- Without JS the shimmer would hide the static price forever; show it. -->
+<noscript><style>.price__amount[data-state="loading"]{color:inherit;background:none;animation:none}</style></noscript>
+<script defer src="/assets/vendor/gsap.min.js"></script>
+<script defer src="/assets/vendor/ScrollTrigger.min.js"></script>
+<link rel="preconnect" href="https://cdn.paddle.com" crossorigin>
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js" defer></script>
+<!-- The `?v=` defeats the hour of /assets/* cache: a stale landing.js whose
+     motion gate disagrees with the head script below renders the page in
+     the wrong state, and one that writes yesterday's offer sentence keeps
+     it on the page for hours after the fix ships. Bump it whenever
+     landing.js changes what the page shows. -->
+<script type="module" src="/assets/landing.js?v=22"></script>
+<script defer src="/assets/metrics.js"></script>
+<script defer src="/assets/sendtomac.js?v=3"></script>
+<!-- Pre-paint gate for the hero entrance: hides the hero copy before first
+     paint so the animation is the first thing seen, never a flash of the
+     finished state. landing.js lifts it; the timeout is the failsafe if
+     scripts are blocked downstream.
+     Nothing on the page pins any more, so scroll restoration stays the
+     browser's: a reload lands where the reader left off. -->
+<script>
+  // STATIC's conditions in landing.js, less GSAP loading (the timeout covers
+  // that). An anchor arrival is gated like any other: the hero it hides is
+  // above the reader, and landing.js lifts the gate as it stages the entrance.
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && !/[?&]static=1/.test(location.search)) {
+    document.documentElement.classList.add("anim");
+    setTimeout(function () { document.documentElement.classList.remove("anim"); }, 2500);
+  }
+</script>
+<!-- Structured data. Every claim here restates something visible on the page or
+     in the app; nothing is asserted that a reader could not check. The
+     offer's price mirrors the static no-JS fallback already written into
+     this page's markup (Paddle still localizes the live checkout at read
+     time); price and schema live in the same file, so a change that misses
+     one misses both loudly, not quietly. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://snap-line.app/#author",
+      "name": "Ziad Ziadeh",
+      "url": "https://snap-line.app/about/",
+      "sameAs": ["https://github.com/ziadeh", "https://x.com/ziadeh50"],
+      "email": "support@snap-line.app",
+      "jobTitle": "Developer",
+      "worksFor": { "@id": "https://snap-line.app/#org" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://snap-line.app/#org",
+      "name": "Snapline",
+      "url": "https://snap-line.app/",
+      "email": "support@snap-line.app",
+      "founder": { "@id": "https://snap-line.app/#author" },
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://snap-line.app/assets/logo.png",
+        "width": 256,
+        "height": 256
+      },
+      "sameAs": ["https://github.com/ziadeh/snapline-releases", "https://x.com/snaplinemac", "https://www.producthunt.com/products/snapline", "https://alternativeto.net/software/snapline/about/", "https://toolfinder.com/tools/snapline", "https://snapline.macupdate.com", "https://formulae.brew.sh/cask/snapline", "https://www.wikidata.org/wiki/Q141499851"],
+      "disambiguatingDescription": "Snapline, the macOS screenshot and screen-recording app from snap-line.app. Not the Windows screenshot app also called Snapline, not the TE1233/snapline-windows Windows screenshot tool on GitHub, not the N-O-P-E/snapline menu-bar app on GitHub that sends screenshots to Claude Code, not the eaykuter/Snapline browser extension, not Snapling, and not Snapline the Beijing band.",
+      "knowsAbout": [
+        "macOS screenshot software",
+        "scrolling screenshot capture",
+        "screen recording",
+        "screen recording editing",
+        "screen recording to GIF conversion",
+        "GIF editing",
+        "vector image annotation",
+        "redaction of sensitive content",
+        "on-device text recognition (OCR)"
+      ],
+      "makesOffer": { "@id": "https://snap-line.app/#offer" }
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://snap-line.app/#website",
+      "url": "https://snap-line.app/",
+      "name": "Snapline",
+      "alternateName": ["snap-line", "snap-line.app", "Snapline for macOS"],
+      "description": "Snapline, the screenshot and screen-recording studio for the macOS menu bar.",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://snap-line.app/#org" }
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://snap-line.app/#webpage",
+      "url": "https://snap-line.app/",
+      "name": "Snapline: screenshot and screen recording app for Mac",
+      "isPartOf": { "@id": "https://snap-line.app/#website" },
+      "about": { "@id": "https://snap-line.app/#app" },
+      "dateModified": "2026-10-14"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://snap-line.app/#app",
+      "name": "Snapline",
+      "url": "https://snap-line.app/",
+      "sameAs": ["https://www.wikidata.org/wiki/Q141499851"],
+      "disambiguatingDescription": "Snapline, the macOS screenshot and screen-recording app from snap-line.app. Not the Windows screenshot app also called Snapline, not the TE1233/snapline-windows Windows screenshot tool on GitHub, not the N-O-P-E/snapline menu-bar app on GitHub that sends screenshots to Claude Code, not the eaykuter/Snapline browser extension, not Snapling, and not Snapline the Beijing band.",
+      "applicationCategory": "UtilitiesApplication",
+      "applicationSubCategory": "Screenshot and screen recording",
+      "operatingSystem": "macOS 14 or later",
+      "processorRequirements": "Apple Silicon or Intel",
+      "softwareVersion": "4.4.0",
+      "dateModified": "2026-10-26",
+      "downloadUrl": "https://snap-line.app/download/Snapline.dmg",
+      "releaseNotes": "https://github.com/ziadeh/snapline-releases/releases",
+      "image": "https://snap-line.app/assets/og/home.jpg",
+      "screenshot": "https://snap-line.app/assets/guides/scrolling-step-3-editor.webp",
+      "isAccessibleForFree": false,
+      "offers": {
+        "@type": "Offer",
+        "@id": "https://snap-line.app/#offer",
+        "url": "https://snap-line.app/buy/",
+        "availability": "https://schema.org/InStock",
+        "category": "One-time purchase (perpetual license)",
+        "seller": { "@id": "https://snap-line.app/#org" },
+        "description": "14-day full-featured free trial, then a one-time purchase: perpetual license with a year of published updates. No subscription. The price is localized by Paddle and shown on the buy page and at checkout."
+      },
+      "author": { "@id": "https://snap-line.app/#author" },
+      "publisher": { "@id": "https://snap-line.app/#org" },
+      "description": "A native macOS menu-bar app for screenshots and screen recording. Captures regions, windows, and displays, with every capture mode on a wheel at the pointer when the Capture shortcut is held; stitches long pages into one tall image while you scroll; records to H.264 MP4, with optional microphone and system-audio tracks, a floating camera bubble for the presenter, a live 2× zoom pressed mid-take, and click-ring and keystroke overlays drawn into the frames, and converts recordings to GIF; annotates with re-editable vector tools; recognizes the text in every capture on device so shots can be searched by what they say; and copies text straight off the screen, with no screenshot saved. Every license includes Snapline Studio (on a Mac with Apple silicon), which records a take as parts and opens it in an editor to style it, redraw the cursor, place zooms where the clicks are, lay out the camera and cut it on a timeline before exporting an MP4. Free to try in full for 14 days; sold as a one-time purchase with a perpetual license and a year of published updates. No subscription and no account; paid licenses work offline after activation, with status refreshes when connected; trials need periodic connectivity.",
+      "featureList": [
+        "Capture a region, a window, or a whole display",
+        "Capture Menu: hold ⌥⌘S for a wheel of every capture mode at the pointer",
+        "Capture Text: ⌥⌘E copies on-screen text to the clipboard on device, no screenshot saved",
+        "Scrolling capture: you scroll, Snapline stitches one tall image",
+        "Capture Set: collect several captures into one composed image",
+        "Bundle: collect copies and History items, paste them as one",
+        "Combine selected captures side by side, stacked, or in a grid",
+        "Screen recording to H.264 MP4 with pause and resume",
+        "Optional microphone and system-audio tracks",
+        "Floating recording controls that never appear in the recording",
+        "Live 2× zoom with ⌥⌘Z during a Quick Recording, baked into the frames",
+        "Camera bubble over screen recordings, as a circle or rectangle",
+        "Click rings and keystroke overlays drawn into recordings",
+        "Snapline Studio, included with every license (Apple silicon)",
+        "Snapline Studio editor: background, frame, redrawn smooth cursor, camera layouts and a timeline",
+        "Snapline Studio auto zoom from 1.1× to 3× where clicks cluster, editable on the timeline",
+        "Trim a finished recording in place",
+        "Convert recordings up to three minutes to GIF, with crop, range, presets and a size estimate",
+        "GIF player with a frame scrubber",
+        "Adjust GIF: re-cut a GIF from its source recording, in place",
+        "Interrupted-recording recovery after a crash or power loss",
+        "Re-editable vector annotation: arrows, shapes, text, counters, pen, highlighter, emoji, crop",
+        "Annotate any PNG, JPEG, TIFF or HEIC image",
+        "Open from Clipboard with ⌃⌘V; the clipboard is read only on request, never watched",
+        "Redaction by blur, pixelation, or solid box",
+        "Smart Redact: on-device detection of emails, phone numbers, card numbers, IBANs, API keys, and optionally faces",
+        "Background stage: gradient or solid backdrop, padding, rounded corners and shadow",
+        "Export as PNG, JPEG, HEIC, or WebP with one Quality slider",
+        "Quick Access card with Convert, Compress and a reversible Redact toggle",
+        "Eyedropper color sampler, copied as hex or rgb()",
+        "Measure tool in device pixels or points",
+        "On-device text recognition, with search across every capture",
+        "Text View with copyable blocks and on-device translation (macOS 15 or later)",
+        "Copy as Table and Copy as Code",
+        "QR code and barcode reading on device",
+        "Pin captures above every app",
+        "History shelf and day-grouped gallery with Quick Look, Trash, undo and starred captures",
+        "Hide desktop icons while capturing",
+        "Self-timer capture with a visible, cancellable countdown",
+        "Templated file names",
+        "Rebindable global shortcuts",
+        "Local MCP server on 127.0.0.1, off by default, for Claude Code, Cursor, VS Code, Codex and Antigravity",
+        "Built-in Help: live shortcut cheat sheet and feature tour (⌘?)"
+      ],
+      "permissions": "Screen Recording; Microphone (optional, only for recording audio); Camera (optional, only for the camera bubble in recordings, or the camera in a Snapline Studio take); Input Monitoring (optional, only for the keystroke overlay in recordings, or Record Keystrokes in a Snapline Studio take)"
+    },
+    {
+      "@type": "VideoObject",
+      "@id": "https://snap-line.app/#demo-video",
+      "name": "The Snapline tour",
+      "description": "A narrated two-and-a-half-minute tour of the Snapline studio on a Mac desktop: capture and the Quick Access card, the Capture Menu, scrolling capture, re-editable annotation with backgrounds, Capture Text and Smart Redact, screen recording with a camera bubble and live zoom, Snapline Studio with automatic zooms and a split camera layout, trim and GIF conversion with a crop, pinning, the Shelf and search by the text inside a shot, Capture Sets combined into one image, the Text View with on-device translation, and the MCP server for coding agents.",
+      "contentUrl": "https://snap-line.app/assets/snapline-tour.mp4?v=20261015",
+      "thumbnailUrl": "https://snap-line.app/assets/tour-poster-editor.webp?v=20261017",
+      "uploadDate": "2026-10-15T09:00:00+03:00",
+      "duration": "PT2M34S",
+      "inLanguage": "en",
+      "publisher": { "@id": "https://snap-line.app/#org" }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://snap-line.app/#faq",
+      "isPartOf": { "@id": "https://snap-line.app/#website" },
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Snapline?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Snapline is a native macOS screenshot app that lives in the menu bar. It captures regions, windows, and displays; stitches scrolling pages into one tall image; records the screen to MP4 and GIF; annotates with re-editable vector tools; and OCRs every capture on device, so screenshots can be searched by the text inside them. It requires macOS 14 or later and is sold as a one-time purchase; the download is a 9 MB DMG."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a Windows version of Snapline?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Snapline is a macOS app only, for macOS 14 or later, and it comes from snap-line.app. A Windows screenshot app on the Microsoft Store is also called Snapline; it is a separate product by another developer, with its own pricing and privacy terms, and nothing on this site describes it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Snapline a subscription?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. You buy Snapline once and the license is yours permanently. The purchase includes a year of new versions; after that the app keeps working exactly as it is, and you can renew whenever a newer version is worth it to you."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Snapline free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The full app is free for 14 days: every feature, no card, no account. After the trial a real chunk of the app stays open: history, the editor, Snapline Studio projects already made, text recognition, and translation all keep working. Capturing, new Studio takes included, is the part you buy: a one-time license, not a subscription."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many Macs can I use it on?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "As many as your license covers. One seat is one Mac, and a seat moves anytime: deactivate in Settings on one Mac, activate on another. There's no account to sign in to."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Snapline collect any data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Nothing you capture, and nothing about how you use it. Capturing, OCR, and translation all run on your Mac, and your captures are ordinary local files; nothing is uploaded anywhere unless you export it yourself. What the app does send is for licensing and updates: activation and the daily license check carry your key (a trial needs none) and a salted hash that identifies this Mac, and a trial's start is stored with the two-letter country of the connection. Snapline asks for Screen Recording, which is what capturing the screen requires; microphone or camera access only if you switch on Microphone or Camera for a screen recording; and Input Monitoring only if you switch on Show Keystrokes, whose keys are drawn straight into the recorded frames and never stored or sent anywhere, or Record Keystrokes for a Snapline Studio take, whose keys are kept in the project on your Mac and never sent anywhere. Recorded audio and video stay inside the movie file on your Mac. The privacy policy lists all of it, including how this website counts its readers."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can an AI assistant see my screen through Snapline?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only if you turn that on, and only when you say so. Snapline's MCP server ships off, and updating does not turn it on. Switching it on lets an assistant running on your Mac (Claude Code, Cursor, VS Code, Codex or Antigravity) read the captures already in History. Taking new captures is a separate switch, on in a new install, and a capture raises an Allow or Deny card under the menu bar icon that names the assistant and the window it wants; you choose whether Snapline asks every time, once per session, or not at all, and a card nobody answers within 20 seconds is a refusal. Every capture an assistant takes shows a notice naming it. The server listens on 127.0.0.1 only and refuses anything that reaches it from a web page. Snapline itself sends nothing over the network for this, but what the assistant does with what it receives, including sending it to its own provider, is governed by that assistant's policy, not Snapline's."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I connect Claude Code or Cursor to Snapline?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Open Settings → MCP, start the server, and pick your assistant under Connect an assistant. Snapline shows a copy-ready snippet for Claude Code, Cursor, VS Code, Codex and Antigravity with the address and the token already filled in, and says where it goes; for Claude Code and Codex, Install Skill adds Snapline's Agent Skill so the assistant knows when to look. The token lives in your Keychain. Then ask the assistant to look at a window. It takes about two minutes. The setup guide has each client's snippet."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What are the system requirements?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "macOS 14 (Sonoma) or later, on Apple Silicon or Intel; Snapline Studio, included with every license, needs a Mac with Apple silicon. Snapline is signed with an Apple Developer ID and installs like any Mac app: open the DMG, drag it to Applications. Homebrew users can run brew install --cask snapline instead; the official cask installs the same signed build."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I get my license after buying?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Your license key arrives by email right after checkout. Paste it into Snapline once; one quick online check claims this Mac's seat, and after that everything works offline."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is it different from ⇧⌘5 or CleanShot X?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The built-in tool captures what's on screen, once, and forgets it: no scrolling capture, no history, no text search. The full rundown is in Snapline vs. the built-in macOS tool. Against other paid apps the difference is architectural: Snapline keeps everything local and searchable instead of building around a sharing cloud; that one is Snapline vs. CleanShot X. Weighing more than one option? See every CleanShot X alternative, the three-way Shottr vs CleanShot X (vs Snapline), or all the comparisons on one page."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which file formats can Snapline save?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "PNG, JPEG, HEIC, or WebP, chosen in Settings, with one Quality slider for the lossy formats. A shot already taken can be converted from its Quick Access card or from History; the file is replaced in place and the History entry stays where it was. WebP cannot hold an image wider or taller than 16,383 pixels, so a very tall capture is saved as PNG and the app says so."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Will HEIC or WebP break pasting into other apps?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Both go on the clipboard with a PNG rendition on the same item, so an app that reads neither format still gets the picture."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a quick way to pick a capture mode without learning every shortcut?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Hold ⌥⌘S instead of tapping it. After half a second (longer if you set a longer Delay Until Repeat in Keyboard settings) the Capture Menu opens at the pointer: one wheel with Screenshot, Scrolling Capture, Record, Self-Timer, Capture Text, Capture Set, Open from Clipboard and History. Rest on a mode to see its options, such as Region, Window and Display, or 3, 5 and 10 seconds for the self-timer, and click one; or press a number key for the mode and another for its option. Esc steps back and a click outside closes it. A tap of ⌥⌘S still starts a capture at once. If you moved Capture to another shortcut, hold that one instead, and Settings → Shortcuts also offers an Open capture menu row of its own, unbound until you set it. The hold needs no extra permission."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can Snapline copy text from the screen without taking a screenshot?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Press ⌥⌘E (Capture Text) and drag over any text on screen, in a video, an image, a slide in a call or a dialog that won't let you select, and the text is on your clipboard, recognized on your Mac. No screenshot is saved. Lines that wrapped on screen paste as paragraphs, a table can be copied as tab-separated cells and code with its indentation, and each read is kept in History as a searchable text clip unless you turn off Keep text clips in History. The full walkthrough, with the free Live Text route too, is how to copy text from anywhere on your Mac's screen."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I zoom in during a screen recording on a Mac?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "macOS itself can't: neither ⇧⌘5 nor QuickTime offers a zoom while a recording runs, so the usual answer is to zoom in an editor afterwards. Snapline does it live. Press ⌥⌘Z mid-take and the recording pushes in to 2× on whatever the pointer is over, eased over a third of a second; press it again to come back out. The framing then follows the pointer, moving only once it nears the edge. The same action is on the floating recording control and in the menu bar. It works on region, window and whole-display recordings, and because the zoom is composited into the frames, a trim, a Convert to GIF and a share all keep it, with nothing to re-export. A yellow guide on screen shows what is being filmed while you're zoomed in and never appears in the movie. It cannot be removed from a finished recording, so a stray press is undone by pressing again while the take is still running. In a Snapline Studio take (on a Mac with Apple silicon), ⌥⌘Z marks the moment instead of zooming. When the take opens, the editor turns each mark into a zoom and auto zoom adds one wherever your clicks cluster; every zoom, from 1.1× to 3×, is a block on the timeline that you can move, trim or delete before you export."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can Snapline turn a screen recording into a GIF?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Record with ⌥⌘R, then click GIF on the finished recording's card or choose Convert to GIF… in History. The Trim Editor opens in Convert mode: crop the frame over the player, set the range on the scrubber, and pick Chat (800 px, 10 fps), Docs (half size, 15 fps) or Full (every pixel, 20 fps), or your own size, frame rate up to 30 fps, 1× to 2× speed, dithering and loop. It quotes the file's size and conversion time before you click and warns past 10 MB, where GitHub and most chat apps stop playing a GIF inline. Recordings up to three minutes convert; untick \"Show these options each time\" and the GIF button converts straight away with your last options. The full walkthrough, with the free Gifski and ffmpeg routes too, is how to convert a screen recording to GIF on Mac."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I change a GIF after Snapline has made it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. A GIF opens in Snapline's own player, with a frame scrubber and a counter that reads position over total in frames and seconds. Every GIF remembers the recording it was converted from, so Adjust GIF… reopens the Trim Editor on that recording with the GIF's crop and range already set. Change the crop, the range or any option and click Replace GIF: the new GIF takes the old one's place, same History entry and same file name. The export runs beside the original and is swapped in only when it succeeds, so cancelling or a failure leaves the GIF you had untouched."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I get help?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Email support@snap-line.app and we'll get you sorted. To request a feature or report a bug in the open, where others can add to it, join the Snapline Discord."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="menubar">
+  <a class="menubar__mark" href="#top">
+    <img class="menubar__logo" src="/assets/snapline-mark.svg" alt="" width="26" height="26">
+    Snapline
+  </a>
+  <div class="menu" data-menu>
+    <button class="menu__toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
+      <span class="menu__icon" aria-hidden="true"></span>
+      <span class="menu__label" aria-hidden="true"><span>Menu</span><span>Close</span></span>
+    </button>
+    <nav class="menu__panel" id="site-menu" aria-label="Site">
+      <div class="menu__cols">
+        <div class="menu__group">
+          <p class="menu__kicker">Product</p>
+          <ul class="menu__primary">
+            <li><a href="/" aria-current="page">Home</a></li>
+            <li><a href="/buy/">Pricing</a></li>
+            <li><a href="/studio/">Snapline Studio</a></li>
+            <li><a href="/changelog/">Changelog</a></li>
+            <li><a href="/about/">About</a></li>
+            <li><a href="/#faq">FAQ</a></li>
+            <li><a href="/discord">Discord</a></li>
+          </ul>
+        </div>
+        <div class="menu__group">
+          <p class="menu__kicker">Learn</p>
+          <ul class="menu__primary">
+            <li><a href="/how-to/">Guides</a>
+              <ul class="menu__secondary">
+                <li><a href="/how-to/scrolling-screenshot-mac/">Scrolling screenshots</a></li>
+                <li><a href="/how-to/screen-recording-to-gif-mac/">Recording to GIF</a></li>
+                <li><a href="/how-to/copy-text-from-screen-mac/">Copy text from the screen</a></li>
+                <li><a href="/how-to/redact-screenshot-mac/">Redact a screenshot</a></li>
+              </ul>
+            </li>
+            <li><a href="/compare/">Compare</a>
+              <ul class="menu__secondary">
+                <li><a href="/compare/snapline-vs-cleanshot-x/">vs CleanShot X</a></li>
+                <li><a href="/compare/snapline-vs-macos-screenshot/">vs macOS Screenshot</a></li>
+                <li><a href="/compare/cleanshot-x-alternatives/">CleanShot X alternatives</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="menu__foot">
+        <p class="menu__kicker">The tour</p>
+        <ul class="menu__tour">
+          <li><a href="/#scrolling">Scrolling capture</a></li>
+          <li><a href="/#editor">Editor</a></li>
+          <li><a href="/#recording">Recording</a></li>
+          <li><a href="/#ocr">OCR</a></li>
+          <li><a href="/#card">Card</a></li>
+          <li><a href="/#mcp">MCP</a></li>
+        </ul>
+      </div>
+      <div class="menu__actions">
+        <a class="menubar__buy" href="/buy/">Buy</a>
+        <a class="btn btn--small" href="/download/"><svg class="btn__apple" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Download</a>
+      </div>
+    </nav>
+  </div>
+  <span class="menubar__spacer"></span>
+  <a class="menubar__buy" href="/buy/">Buy</a>
+  <a class="btn btn--small" href="/download/"><svg class="btn__apple" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Download</a>
+</header>
+
+<main>
+
+<!-- ══ Hero: headline over the narrated tour ═══════════════════════════════ -->
+<section class="hero">
+  <div class="hero__copy">
+    <img class="hero__icon" src="/assets/logo.webp?v=2" alt="" width="80" height="80" fetchpriority="high">
+    <h1 class="hero__headline">The screenshot app <span class="hero__serif">for your Mac's menu&nbsp;bar.</span></h1>
+    <p class="hero__standfirst">
+      Capture, annotate, record, and scroll-capture, then find any shot again
+      by the text inside it. Snapline is a fast, native screenshot app for
+      macOS that turns everything you grab into something you can use right away.
+    </p>
+    <div class="hero__actions">
+      <a class="btn" href="/download/">
+        <svg class="btn__apple" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>
+        Download for macOS
+      </a>
+      <a class="btn btn--ghost" href="#demo" data-watch-tour>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M5.5 3.2v9.6l8-4.8z" fill="currentColor"/></svg>
+        Watch the tour
+      </a>
+      <!-- On a phone or a tablet the download button is replaced by this
+           (assets/sendtomac.js; landing.css shows it without JS on narrow
+           touch screens). The link leaves through the visitor's own share
+           sheet, or their own mail app without JS; nothing is sent from
+           here. See /privacy, "The website". -->
+      <div class="sendtomac" id="send-to-mac" hidden>
+        <p class="sendtomac__label">On a phone? Snapline is a Mac app.</p>
+        <a class="btn sendtomac__button" data-share-url="https://snap-line.app/download/Snapline.dmg?src=share" href="mailto:?subject=Snapline%20for%20your%20Mac&amp;body=Open%20this%20on%20your%20Mac%20to%20download%20Snapline%3A%0A%0Ahttps%3A%2F%2Fsnap-line.app%2Fdownload%2FSnapline.dmg%3Fsrc%3Dshare">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 10V1.75m0 0L5 4.75M8 1.75l3 3M5.5 7H4.25v7.25h7.5V7H10.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Send the link to my Mac
+        </a>
+        <p class="sendtomac__hint" hidden>AirDrop it, or send it to yourself in Messages, Mail or Notes.</p>
+      </div>
+    </div>
+    <!-- landing.js rewrites the sentence from the live price preview: the
+         localized price, and "Launch price until October 31." while the
+         launch is on. The
+         static $25 is the list-price fallback, for no-JS readers and a
+         blocked preview, and it can only overstate. -->
+    <p class="hero__offer"><strong id="hero-offer">Free for 14 days, then $25 once.</strong> No subscription, no account. macOS 14 or later.</p>
+    <a class="hero__guarantee" href="/refund/">
+      30-day refund, no questions asked
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+
+  <div class="hero__video" id="demo">
+    <div class="selection hero__selection">
+      <span class="handle handle--tl"></span><span class="handle handle--tm"></span><span class="handle handle--tr"></span>
+      <span class="handle handle--ml"></span><span class="handle handle--mr"></span>
+      <span class="handle handle--bl"></span><span class="handle handle--bm"></span><span class="handle handle--br"></span>
+      <span class="selection__readout hero__readout" aria-hidden="true"></span>
+      <img class="hero__cursor" src="/assets/macos/cursor-crosshair.png" alt="" width="24" height="24">
+    <div class="demovideo__frame">
+      <video controls playsinline preload="metadata"
+             poster="/assets/tour-poster-editor.webp?v=20261017"
+             width="1920" height="1080">
+        <source src="/assets/snapline-tour.mp4?v=20261015" type="video/mp4">
+        <a href="/assets/snapline-tour.mp4?v=20261015">Watch the tour video</a>
+      </video>
+      <!-- The film's own chrome, in the page's capture language: a mono time
+           readout, a hairline progress line, and two HUD pills. Hidden until
+           landing.js takes the native controls off; without JS the video above
+           stays a plain <video controls>. -->
+      <button class="demovideo__play" hidden aria-label="Play">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.2v9.6l8-4.8z" fill="currentColor"/></svg>
+      </button>
+      <div class="demovideo__hud" hidden>
+        <span class="demovideo__time" aria-hidden="true">0:00 / 2:34</span>
+        <div class="demovideo__buttons">
+          <button class="demovideo__btn" data-video-sound aria-label="Unmute" aria-pressed="false">
+            <svg class="demovideo__icon--off" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M2.75 6v4h2.5L8.5 12.75V3.25L5.25 6z" fill="currentColor" stroke="none"/>
+              <path d="M10.75 6.25l3.5 3.5M14.25 6.25l-3.5 3.5"/>
+            </svg>
+            <svg class="demovideo__icon--on" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M2.75 6v4h2.5L8.5 12.75V3.25L5.25 6z" fill="currentColor" stroke="none"/>
+              <path d="M10.75 5.75a3.2 3.2 0 0 1 0 4.5M12.75 4a6 6 0 0 1 0 8"/>
+            </svg>
+          </button>
+          <button class="demovideo__btn" data-video-fullscreen aria-label="Full screen">
+            <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+              <path d="M6 2.75H2.75V6M10 2.75h3.25V6M6 13.25H2.75V10M10 13.25h3.25V10"/>
+            </svg>
+          </button>
+        </div>
+        <div class="demovideo__progress">
+          <div class="demovideo__progress-fill"></div>
+        </div>
+      </div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ The chords ══════════════════════════════════════════════════════════ -->
+<section class="chords" aria-label="Global shortcuts">
+  <ul class="chords__list">
+    <li><span class="keycap">⌥⌘S</span><span class="chords__what">Capture</span></li>
+    <li><span class="keycap">⌥⌘R</span><span class="chords__what">Record</span></li>
+    <li><span class="keycap">⌥⌘L</span><span class="chords__what">Scrolling capture</span></li>
+    <li><span class="keycap">⌥⌘E</span><span class="chords__what">Capture text</span></li>
+    <li><span class="keycap">⌃⌘S</span><span class="chords__what">History shelf</span></li>
+  </ul>
+  <p class="chords__note">Every chord is rebindable, with a live shortcut recorder in Settings.</p>
+</section>
+
+<!-- ══ The Capture Menu: the Capture chord, held, opens a wheel ════════════ -->
+<section class="feature feature--flip capmenu" id="capture-menu">
+  <div class="feature__rule" aria-hidden="true"><span class="keycap">⌥</span><span class="keycap">⌘</span><span class="keycap is-held">S</span><span class="feature__line"></span></div>
+  <div class="feature__copy">
+    <h2>Hold the shortcut.<br>Pick from the&nbsp;wheel.</h2>
+    <p>
+      Tap <span class="kbd-inline">⌥⌘S</span> and you capture, as always.
+      Hold it, and the Capture Menu opens right where your pointer is: every
+      capture mode on one wheel, with no trip to the menu bar and no list of
+      shortcuts to learn.
+    </p>
+    <ul class="feature__list">
+      <li>
+        <span>Screenshot, Scrolling Capture, Record, Self-Timer, Capture Text, Capture Set, Open from Clipboard and History</span>
+      </li>
+      <li>
+        <span>Rest on a mode for its options: Region, Window, Display, or the self-timer's seconds</span>
+      </li>
+      <li>
+        <span>The number keys pick a mode and then its option, and Esc steps back</span>
+      </li>
+      <li>
+        <span>Nothing to set up and no new permission: it's the chord you already press</span>
+      </li>
+    </ul>
+    <a class="feature__more" href="#faq-capture-menu">How the hold works<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </div>
+  <div class="selection feature__selection">
+    <span class="handle handle--tl"></span><span class="handle handle--tm"></span><span class="handle handle--tr"></span>
+    <span class="handle handle--ml"></span><span class="handle handle--mr"></span>
+    <span class="handle handle--bl"></span><span class="handle handle--bm"></span><span class="handle handle--br"></span>
+    <span class="selection__readout feature__readout" aria-hidden="true"></span>
+  <div class="capmenu__demo mac-scene" aria-hidden="true" data-nosnippet>
+    <div class="capmenu__stage mac-stage">
+      <!-- Safari, with a real page open: the window the Record overlay picks. -->
+      <div class="mac-win capmenu__page">
+        <div class="mac-win__toolbar mac-safari__bar">
+          <span class="mac-win__lights"><i></i><i></i><i></i></span>
+          <span class="mac-win__tools mac-safari__nav">
+            <svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="2.5"/><path d="M7.5 4v12"/></svg>
+            <svg viewBox="0 0 20 20"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg>
+            <svg viewBox="0 0 20 20" class="is-off"><path d="M8 4.5 13.5 10 8 15.5"/></svg>
+          </span>
+          <span class="mac-safari__url"><svg viewBox="0 0 20 20"><rect x="5" y="9" width="10" height="7.5" rx="1.6"/><path d="M7.2 9V7a2.8 2.8 0 0 1 5.6 0v2"/></svg>app.northwind.example</span>
+          <span class="mac-win__tools">
+            <svg viewBox="0 0 20 20"><path d="M10 12.5V2.8M6.6 6 10 2.6 13.4 6"/><path d="M7 8.5H5.5a1.5 1.5 0 0 0-1.5 1.5v6.5A1.5 1.5 0 0 0 5.5 18h9a1.5 1.5 0 0 0 1.5-1.5V10a1.5 1.5 0 0 0-1.5-1.5H13"/></svg>
+            <svg viewBox="0 0 20 20"><path d="M10 4.5v11M4.5 10h11"/></svg>
+          </span>
+        </div>
+        <div class="capmenu__web" data-bake="capmenu-page"><picture><source media="(max-width: 600px)" srcset="/assets/scenes/capmenu-page-narrow.webp?v=42476755" width="960" height="590"><img class="baked" src="/assets/scenes/capmenu-page.webp?v=27592196" alt="" width="840" height="590" loading="lazy" decoding="async"></picture></div>
+        <!-- The Record overlay's window hover (ShroudView): an accent wash and a 2-point border inside the edge, the title tag 26 points above. -->
+        <span class="capmenu__target"><span class="capmenu__tag">Create your workspace</span></span>
+      </div>
+      <!-- The wheel as the app draws it in Dark Mode (ADR 0113): the Spin
+           entrance, then Record's ring of Region, Window and Display, with
+           the hub reading out the option under the pointer. Every string and
+           every radius is the app's own. The CSS resting state is that ring
+           open with Window under the pointer, so STATIC needs nothing. -->
+      <div class="capmenu__menu">
+        <span class="capmenu__glass"></span>
+        <svg class="capmenu__wheel" viewBox="-182 -182 364 364">
+          <defs>
+            <filter id="cm-shadow" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#000" flood-opacity=".35"/></filter>
+            <symbol id="cm-viewfinder" viewBox="0 0 24 24"><path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/></symbol>
+            <symbol id="cm-updown" viewBox="0 0 24 24"><path d="M8.5 19.5v-15M5 8l3.5-3.5L12 8M15.5 4.5v15M12 16l3.5 3.5L19 16"/></symbol>
+            <symbol id="cm-video" viewBox="0 0 24 24"><rect x="3" y="6.5" width="12.5" height="11" rx="2.5"/><path d="m15.5 10.5 5-3v9l-5-3"/></symbol>
+            <symbol id="cm-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5"/><path d="M12 13V9.5M10 2.8h4M12 2.8v2.7"/></symbol>
+            <symbol id="cm-textfinder" viewBox="0 0 24 24"><path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5M8.5 10h7M8.5 14h4.5"/></symbol>
+            <symbol id="cm-squares" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2"/><path d="M15.5 8.5V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h2.5"/></symbol>
+            <symbol id="cm-clipboard" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1.2"/><path d="M9 12h6M9 16h4"/></symbol>
+            <symbol id="cm-history" viewBox="0 0 24 24"><path d="M4.6 13.5A7.5 7.5 0 1 0 6 7.4"/><path d="M4.2 4.2v4h4"/><path d="M12 8.5V13l3 2"/></symbol>
+            <symbol id="cm-region" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12" rx="1.5" stroke-dasharray="3 2.4"/></symbol>
+            <symbol id="cm-window" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9.5h17"/></symbol>
+            <symbol id="cm-display" viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></symbol>
+            <symbol id="cm-xmark" viewBox="0 0 24 24"><path d="M8 8l8 8M16 8l-8 8"/></symbol>
+          </defs>
+          <g class="capmenu__ring" filter="url(#cm-shadow)">
+            <g class="capmenu__opt"><path d="M110.31 -110.31A156 156 0 0 1 150.68 -40.38L97.56 -26.14A101 101 0 0 0 71.42 -71.42Z"/><use href="#cm-region" x="103.28" y="-80.25" width="16" height="16"/><text x="111.28" y="-49.25">Region</text></g>
+            <g class="capmenu__opt is-hover"><path d="M150.68 -40.38A156 156 0 0 1 150.68 40.38L97.56 26.14A101 101 0 0 0 97.56 -26.14Z"/><use href="#cm-window" x="120.5" y="-16" width="16" height="16"/><text x="128.5" y="15">Window</text></g>
+            <g class="capmenu__opt"><path d="M150.68 40.38A156 156 0 0 1 110.31 110.31L71.42 71.42A101 101 0 0 0 97.56 26.14Z"/><use href="#cm-display" x="103.28" y="48.25" width="16" height="16"/><text x="111.28" y="79.25">Display</text></g>
+          </g>
+          <g class="capmenu__inner">
+            <g class="capmenu__wedge is-dim" data-mode="Screenshot"><path d="M-38.65 -93.31A101 101 0 0 1 38.65 -93.31L17.6 -42.5A46 46 0 0 0 -17.6 -42.5Z"/><use href="#cm-viewfinder" x="-9" y="-83" width="18" height="18"/></g>
+            <g class="capmenu__wedge is-dim" data-mode="Scrolling Capture"><path d="M38.65 -93.31A101 101 0 0 1 93.31 -38.65L42.5 -17.6A46 46 0 0 0 17.6 -42.5Z"/><use href="#cm-updown" x="43.33" y="-61.33" width="18" height="18"/></g>
+            <g class="capmenu__wedge is-accent" data-mode="Record"><path d="M93.31 -38.65A101 101 0 0 1 93.31 38.65L42.5 17.6A46 46 0 0 0 42.5 -17.6Z"/><use href="#cm-video" x="65" y="-9" width="18" height="18"/></g>
+            <g class="capmenu__wedge is-dim" data-mode="Self-Timer"><path d="M93.31 38.65A101 101 0 0 1 38.65 93.31L17.6 42.5A46 46 0 0 0 42.5 17.6Z"/><use href="#cm-timer" x="43.33" y="43.33" width="18" height="18"/></g>
+            <g class="capmenu__wedge is-dim" data-mode="Capture Text"><path d="M38.65 93.31A101 101 0 0 1 -38.65 93.31L-17.6 42.5A46 46 0 0 0 17.6 42.5Z"/><use href="#cm-textfinder" x="-9" y="65" width="18" height="18"/></g>
+            <g class="capmenu__wedge is-dim" data-mode="Capture Set"><path d="M-38.65 93.31A101 101 0 0 1 -93.31 38.65L-42.5 17.6A46 46 0 0 0 -17.6 42.5Z"/><use href="#cm-squares" x="-61.33" y="43.33" width="18" height="18"/></g>
+            <g class="capmenu__wedge is-dim" data-mode="Open from Clipboard"><path d="M-93.31 38.65A101 101 0 0 1 -93.31 -38.65L-42.5 -17.6A46 46 0 0 0 -42.5 17.6Z"/><use href="#cm-clipboard" x="-83" y="-9" width="18" height="18"/></g>
+            <g class="capmenu__wedge is-dim" data-mode="History"><path d="M-93.31 -38.65A101 101 0 0 1 -38.65 -93.31L-17.6 -42.5A46 46 0 0 0 -42.5 -17.6Z"/><use href="#cm-history" x="-61.33" y="-61.33" width="18" height="18"/></g>
+          </g>
+          <g class="capmenu__hub">
+            <circle r="44"/>
+            <g class="capmenu__close"><use href="#cm-xmark" x="-10" y="-10" width="20" height="20"/></g>
+            <g class="capmenu__read"><text class="capmenu__small" y="-5">Record</text><text class="capmenu__title" y="12">Window</text></g>
+          </g>
+        </svg>
+      </div>
+      <span class="mac-pointer capmenu__cursor" data-cursor="arrow">
+        <img class="mac-cur--arrow" src="/assets/macos/cursor-arrow.png" alt="" width="28" height="40">
+        <img class="mac-cur--camera" src="/assets/macos/cursor-camera.png" alt="" width="24" height="24">
+      </span>
+      <div class="capmenu__hold"><span class="capmenu__key">⌥⌘S</span><span class="capmenu__holdword">held</span><i class="capmenu__holdbar"><i></i></i></div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- ══ Scrolling capture ═══════════════════════════════════════════════════ -->
+<section class="feature scrollcap" id="scrolling">
+  <div class="feature__rule" aria-hidden="true"><span class="keycap">⌥</span><span class="keycap">⌘</span><span class="keycap">L</span><span class="feature__line"></span></div>
+  <div class="feature__copy">
+    <h2>You scroll. It stitches.</h2>
+    <p>
+      Hit <span class="kbd-inline">⌥⌘L</span>, pick a region or a window, and
+      scroll it yourself. Snapline joins the frames live while a preview grows
+      beside you. Sticky headers and docked footers are detected automatically
+      and kept <em>once</em>, not once per join. Scroll back up, pause to read,
+      overshoot with elastic bounce: none of it corrupts the stitch.
+    </p>
+    <p>
+      The result is one tall PNG that behaves like any screenshot: annotate
+      it, search it, pin it. More on
+      <a href="/scrolling-screenshot/">Scrolling Capture</a>, or see
+      <a href="/how-to/scrolling-screenshot-mac/">how to take a scrolling
+      screenshot on a Mac</a>, from your browser's free full-page export to
+      this.
+    </p>
+    <p class="feature__assurance">
+      Snapline only reads pixels. It never scrolls for you, never injects
+      input, and needs nothing beyond the Screen Recording grant to do it.
+    </p>
+  </div>
+  <div class="selection feature__selection">
+    <span class="handle handle--tl"></span><span class="handle handle--tm"></span><span class="handle handle--tr"></span>
+    <span class="handle handle--ml"></span><span class="handle handle--mr"></span>
+    <span class="handle handle--bl"></span><span class="handle handle--bm"></span><span class="handle handle--br"></span>
+    <span class="selection__readout feature__readout" aria-hidden="true"></span>
+  <div class="scrollcap__demo mac-scene" aria-hidden="true" data-nosnippet>
+    <!-- A Scrolling Capture of a region (the page under Safari's toolbar) in
+         progress, as the app draws it: the Capture Scrim dimming the rest of
+         the screen (CaptureScrim, the selection overlay's own dim), the
+         strong ring outside the region (RecordingFrameIndicator, .scrolling:
+         3 points of the accent, a 1-point halo, a glow outside only), the two
+         Ring Tabs hanging from it until the scroll settles a direction
+         (ScrollDirectionHint), and the stitch preview rail 8 points beside
+         it, top-aligned with the region (StitchPreviewPanel: the glass panel,
+         the stitched image in its well, the "pt tall" headline, screens and
+         scale, the status, Cancel and Done at its foot). The page scrolls
+         under a resting pointer: the user scrolls, the app only reads. The
+         rail's image is the page itself, cloned by the script and drawn at
+         the scale the preview would show it. -->
+    <div class="scrollcap__stage mac-stage">
+      <div class="mac-win capwin">
+        <div class="mac-win__toolbar mac-safari__bar">
+          <span class="mac-win__lights"><i></i><i></i><i></i></span>
+          <span class="mac-win__tools mac-safari__nav">
+            <svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="2.5"/><path d="M7.5 4v12"/></svg>
+            <svg viewBox="0 0 20 20"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg>
+          </span>
+          <span class="mac-safari__url"><svg viewBox="0 0 20 20"><rect x="5" y="9" width="10" height="7.5" rx="1.6"/><path d="M7.2 9V7a2.8 2.8 0 0 1 5.6 0v2"/></svg>journal.example.com</span>
+          <span class="mac-win__tools">
+            <svg viewBox="0 0 20 20"><path d="M10 12.5V2.8M6.6 6 10 2.6 13.4 6"/><path d="M7 8.5H5.5a1.5 1.5 0 0 0-1.5 1.5v6.5A1.5 1.5 0 0 0 5.5 18h9a1.5 1.5 0 0 0 1.5-1.5V10a1.5 1.5 0 0 0-1.5-1.5H13"/></svg>
+          </span>
+        </div>
+        <div class="capwin__view">
+          <!-- The site's sticky header: the stitcher keeps it once. -->
+          <div class="cw-head" data-bake="journal-head"><img class="baked" src="/assets/scenes/journal-head.webp?v=93ec5a1a" alt="" width="962" height="82" loading="lazy" decoding="async"></div>
+          <div class="capwin__content" data-bake="journal-page"><img class="baked baked--flow" src="/assets/scenes/journal-page.webp?v=696a6fb4" alt="" width="962" height="2796" loading="lazy" decoding="async" style="margin: calc(var(--pt) * -60) calc(var(--pt) * -30) calc(var(--pt) * -66) calc(var(--pt) * -30); width: calc(100% + calc(var(--pt) * 60))"><figure class="cw-photo cw-photo--hero baked-live" style="--x: 6.250%; --y: 10.586%; --w: 87.500%; --h: 16.912%"><img src="/assets/tiles/journal-hero.webp" alt="" width="1200" height="675" loading="eager"></figure><figure class="cw-photo cw-photo--4x3 baked-live" style="--x: 6.250%; --y: 42.641%; --w: 42.917%; --h: 11.060%"><img src="/assets/tiles/journal-sketch.webp" alt="" width="800" height="600" loading="eager"></figure><figure class="cw-photo cw-photo--4x3 baked-live" style="--x: 50.833%; --y: 42.641%; --w: 42.917%; --h: 11.060%"><img src="/assets/tiles/journal-shelf.webp" alt="" width="800" height="600" loading="eager"></figure><figure class="cw-photo cw-photo--wide baked-live" style="--x: 6.250%; --y: 72.815%; --w: 87.500%; --h: 12.885%"><img src="/assets/tiles/journal-bench.webp" alt="" width="1200" height="514" loading="eager"></figure></div>
+          <!-- A docked footer: the other thing the stitcher keeps once. -->
+          <div class="capwin__footer" data-bake="journal-footer"><img class="baked" src="/assets/scenes/journal-footer.webp?v=3540e3af" alt="" width="962" height="90" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+      <span class="capwin__scrim"></span>
+      <span class="capwin__ring"></span>
+      <span class="ringtab ringtab--top">
+        <span class="ringtab__slide">
+          <span class="ringtab__circle"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.5"/><circle class="ringtab__arc" cx="9" cy="9" r="7.5" pathLength="1" transform="rotate(-90 9 9)"/></svg><img src="/assets/macos/sf/arrow-up-tab.png" alt="" width="18" height="18" loading="lazy" decoding="async"></span>
+          <span class="ringtab__label">Scroll up</span>
+        </span>
+      </span>
+      <span class="ringtab ringtab--bottom">
+        <span class="ringtab__slide">
+          <span class="ringtab__circle"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="7.5"/><circle class="ringtab__arc" cx="9" cy="9" r="7.5" pathLength="1" transform="rotate(-90 9 9)"/></svg><img src="/assets/macos/sf/arrow-down-tab.png" alt="" width="18" height="18" loading="lazy" decoding="async"></span>
+          <span class="ringtab__label">Scroll down</span>
+        </span>
+      </span>
+      <span class="mac-pointer capwin__pointer" data-cursor="arrow">
+        <img class="mac-cur--arrow" src="/assets/macos/cursor-arrow.png" alt="" width="28" height="40">
+      </span>
+      <div class="rail">
+        <div class="rail__stage"><div class="rail__image"><div class="rail__canvas"></div></div><span class="rail__seam"></span></div>
+        <span class="rail__headline"><span class="scrollcap__pt">593</span> pt tall</span>
+        <span class="rail__detail">≈ <span class="scrollcap__screens">1.0</span> screens · shown at 1:<span class="rail__ratio">3</span></span>
+        <span class="rail__label"></span>
+        <span class="rail__buttons"><span class="rail__btn">Cancel</span><span class="rail__btn rail__done">Done</span></span>
+      </div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- ══ Editor ══════════════════════════════════════════════════════════════ -->
+<section class="feature feature--flip editor" id="editor">
+  <div class="feature__rule" aria-hidden="true"><span class="feature__line"></span></div>
+  <div class="feature__copy">
+    <h2>Annotate like you mean&nbsp;it.</h2>
+    <p>
+      A full vector toolset, with redaction by solid box, blur, or pixelate
+      (solid is the one image analysis cannot reverse) and a non-destructive
+      crop. Every shape stays a shape: annotations are stored as vectors, so
+      you can reopen a shot a week later and nudge the arrow.
+    </p>
+    <p>
+      An eyedropper copies any pixel as hex or rgb(), a measure tool reads
+      distances in pixels or points, and the Background stage wraps a shot in
+      a backdrop before it goes somewhere public. See
+      <a href="/how-to/annotate-screenshot-mac/">how to annotate a screenshot
+      on Mac</a>, from Preview's free Markup tool to this.
+    </p>
+    <ul class="editor__tools" aria-label="Editor tools">
+      <li data-tool="select">Select</li><li data-tool="crop">Crop</li><li data-tool="pen">Pen</li><li data-tool="highlighter">Highlighter</li>
+      <li data-tool="arrow">Arrow</li><li data-tool="rect">Rectangle</li><li data-tool="ellipse">Ellipse</li><li data-tool="polygon">Polygon</li><li data-tool="text">Text</li>
+      <li data-tool="redact">Redact</li><li data-tool="counter">Counter</li><li data-tool="emoji">Emoji</li><li data-tool="eyedropper">Eyedropper</li><li data-tool="measure">Measure</li><li data-tool="background">Background</li>
+    </ul>
+  </div>
+  <div class="selection feature__selection">
+    <span class="handle handle--tl"></span><span class="handle handle--tm"></span><span class="handle handle--tr"></span>
+    <span class="handle handle--ml"></span><span class="handle handle--mr"></span>
+    <span class="handle handle--bl"></span><span class="handle handle--bm"></span><span class="handle handle--br"></span>
+    <span class="selection__readout feature__readout" aria-hidden="true"></span>
+  <div class="editor__demo mac-scene" aria-hidden="true" data-nosnippet>
+    <!-- The editor as the app draws it in Dark Mode: the unified toolbar
+         (undo and redo, the file's name, Smart Redact, Copy, Pin, Save, the
+         two text actions, the Inspector toggle, Done), the tool rail in its
+         four groups with every tool's key under its symbol (EditorToolRail),
+         the canvas on the stage matte, the Inspector whose rows follow the
+         tool (EditorInspector), and the status bar with Drag me. Symbols are
+         the system's own, rendered to images. The shot being marked up is a
+         team page with one real portrait and labelled demo data. -->
+    <div class="editor__stage mac-stage">
+      <div class="mac-win ewin">
+        <div class="ewin__bar">
+          <span class="mac-win__lights"><i></i><i></i><i></i></span>
+          <span class="ewin__cap"><img src="/assets/macos/sf/arrow-uturn-backward.png" alt="" width="20" height="20" loading="lazy" decoding="async"><img class="is-off" src="/assets/macos/sf/arrow-uturn-forward.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+          <span class="ewin__title">Screenshot 2026-09-28 at 16.12.07.png</span>
+          <span class="ewin__round"><img src="/assets/macos/sf/sparkles.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+          <span class="ewin__cap"><span class="ewin__copy"><img src="/assets/macos/sf/doc-on-doc.png" alt="" width="20" height="20" loading="lazy" decoding="async">Copy</span><img src="/assets/macos/sf/pin.png" alt="" width="20" height="20" loading="lazy" decoding="async"><img src="/assets/macos/sf/square-and-arrow-down.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+          <span class="ewin__cap"><img src="/assets/macos/sf/rectangle-and-text-magnifyingglass.png" alt="" width="20" height="20" loading="lazy" decoding="async"><img src="/assets/macos/sf/text-viewfinder.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+          <span class="ewin__round is-on"><img src="/assets/macos/sf/sidebar-trailing.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+          <span class="ewin__done">Done</span>
+        </div>
+        <div class="ewin__body">
+          <div class="ewin__rail">
+              <span class="etool etool--active" data-tool="select"><img src="/assets/macos/sf/cursorarrow.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i>V</i></span>
+              <span class="etool" data-tool="selectText"><img src="/assets/macos/sf/character-cursor-ibeam.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i>I</i></span>
+              <span class="etool" data-tool="crop"><img src="/assets/macos/sf/crop.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i>C</i></span>
+              <b class="ewin__div"></b>
+              <span class="etool" data-tool="arrow"><img src="/assets/macos/sf/arrow-up-right.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i>A</i></span>
+              <span class="etool" data-tool="rect"><img src="/assets/macos/sf/square.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i>R</i></span>
+              <span class="etool" data-tool="ellipse"><img src="/assets/macos/sf/circle.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i>O</i></span>
+              <span class="etool" data-tool="polygon"><img src="/assets/macos/sf/hexagon.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i>G</i></span>
+              <span class="etool" data-tool="text"><img src="/assets/macos/sf/textformat.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i>T</i></span>
+              <span class="etool" data-tool="counter"><img src="/assets/macos/sf/1-circle.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i>N</i></span>
+              <span class="etool" data-tool="emoji"><img src="/assets/macos/sf/face-smiling.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i>J</i></span>
+              <b class="ewin__div"></b>
+              <span class="etool" data-tool="pen"><img src="/assets/macos/sf/pencil-tip.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i>P</i></span>
+              <span class="etool" data-tool="highlighter"><img src="/assets/macos/sf/highlighter.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i>H</i></span>
+              <span class="etool" data-tool="highlightArea"><img src="/assets/macos/sf/rectangle-inset-filled.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i>U</i></span>
+              <b class="ewin__div"></b>
+              <span class="etool" data-tool="redact"><img src="/assets/macos/sf/checkerboard-rectangle.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i>B</i></span>
+              <span class="etool" data-tool="measure"><img src="/assets/macos/sf/ruler.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i>M</i></span>
+              <span class="etool" data-tool="eyedropper"><img src="/assets/macos/sf/eyedropper.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i>E</i></span>
+          </div>
+          <div class="editor__canvas">
+            <div class="editor__frame">
+            <div class="editor__bg"></div>
+            <div class="editor__shot">
+              <!-- The screenshot and the ink share one coordinate space, so
+                   the annotations stay pinned to what they mark at every width. -->
+              <svg class="editor__ink" viewBox="0 0 440 250" fill="none">
+                <defs>
+                  <pattern id="editor-pix" width="6" height="6" patternUnits="userSpaceOnUse">
+                    <rect width="3" height="3" fill="#9aa0aa"/><rect x="3" width="3" height="3" fill="#d3d6dc"/>
+                    <rect y="3" width="3" height="3" fill="#c3c7cf"/><rect x="3" y="3" width="3" height="3" fill="#7a808b"/>
+                  </pattern>
+                </defs>
+                <g class="editor__page" data-bake="editor-shot"><image href="/assets/scenes/editor-shot.webp?v=07d47a4e" x="0" y="0" width="440" height="250" preserveAspectRatio="none"/></g>
+
+                <rect class="ink ink--hl" x="132" y="137" width="164" height="15" fill="#ffcc00" opacity="0.5" style="mix-blend-mode: multiply"/>
+                <rect class="ink ink--redact" x="132" y="110" width="124" height="16" rx="2" fill="url(#editor-pix)"/>
+                <path class="ink ink--arrow" fill="#ff3b30" d="M395.85 60.98L374.97 63.91L354.08 66.80L333.18 69.68L312.29 72.55L291.39 75.40L270.49 78.25L249.59 81.09L228.69 83.92L207.79 86.74L186.88 89.56L165.98 92.37L145.07 95.18L145.82 100.41L166.68 97.25L187.53 94.09L208.39 90.95L229.24 87.80L250.10 84.67L270.96 81.54L291.82 78.42L312.68 75.31L333.54 72.21L354.41 69.13L375.27 66.06L396.15 63.02ZM394.97 62.00a1.03 1.03 0 1 0 2.06 0a1.03 1.03 0 1 0 -2.06 0Z"/>
+                <path class="ink ink--head" fill="#ff3b30" d="M130.00 100.00L147.71 90.63Q149.35 89.76 148.91 91.56L147.70 96.43Q147.43 97.51 147.99 98.47L150.51 102.81Q151.45 104.41 149.63 104.04Z"/>
+                <g class="ink ink--badge">
+                  <circle cx="34" cy="70" r="13" fill="#ff3b30"/>
+                  <text x="34" y="75" text-anchor="middle" class="es es--badge">1</text>
+                </g>
+                <g class="ink ink--badge ink--badge2">
+                  <circle cx="236" cy="178" r="13" fill="#ff3b30"/>
+                  <text x="236" y="183" text-anchor="middle" class="es es--badge">2</text>
+                </g>
+                <g class="ink ink--label" transform="translate(318 158)">
+                  <rect x="0" y="-13" width="78" height="26" rx="7" fill="#ff3b30"/>
+                  <text x="39" y="4.5" text-anchor="middle" class="es es--label">Ship this</text>
+                  <rect class="ink--caret" x="0" y="-7" width="1" height="14" fill="#fff" opacity="0"/>
+                </g>
+              </svg>
+            </div>
+            </div>
+          </div>
+          <div class="einsp" data-tool="select">
+            <div class="einsp__group">
+              <span class="einsp__head"><b class="einsp__tool">Select / move</b><i class="einsp__key">V</i></span>
+              <span class="einsp__row" data-tools="arrow highlighter text counter"><b>Color<small class="einsp__cname">Red</small></b><span class="einsp__sw"><i style="--c:#ffffff" data-c="#ffffff"></i><i style="--c:#ff3b30" data-c="#ff3b30"></i><i style="--c:#007aff" data-c="#007aff"></i><i style="--c:#ffcc00" data-c="#ffcc00"></i><i style="--c:#a2d631" data-c="#a2d631"></i><i style="--c:#34c759" data-c="#34c759"></i><i style="--c:#5ac8fa" data-c="#5ac8fa"></i><i style="--c:#af52de" data-c="#af52de"></i><i style="--c:#000000" data-c="#000000"></i><i class="einsp__well"></i></span></span>
+              <span class="einsp__row" data-tools="arrow highlighter"><b>Stroke</b><span class="einsp__seg"><i>Thin</i><i class="is-on">Medium</i><i>Thick</i></span></span>
+              <span class="einsp__row" data-tools="arrow highlighter"><b>Opacity</b><span class="einsp__slider"><i style="--v:100%"></i></span><em>100%</em></span>
+              <span class="einsp__row" data-tools="arrow"><b>Heads</b><span class="einsp__seg"><i class="is-on">End</i><i>None</i><i>Both</i></span></span>
+              <span class="einsp__row" data-tools="redact"><b>Style</b><span class="einsp__seg"><i>Blur</i><i class="is-on">Pixelate</i><i>Solid</i></span></span>
+              <span class="einsp__row" data-tools="text"><b>Style</b><span class="einsp__seg"><i>Outline</i><i>Plain</i><i class="is-on">Label</i></span></span>
+              <span class="einsp__hint"></span>
+            </div>
+            <div class="einsp__group">
+              <span class="einsp__sec"><img src="/assets/macos/sf/chevron-down.png" alt="" width="20" height="20" loading="lazy" decoding="async">Background</span>
+              <span class="einsp__bg"><i class="einsp__none" data-bg="none"></i><i style="--g:linear-gradient(135deg,#4f46e5,#9333ea)" data-bg="indigo" class="is-on"></i><i style="--g:linear-gradient(135deg,#0ea5e9,#2563eb)" data-bg="ocean"></i><i style="--g:linear-gradient(135deg,#f97316,#db2777)" data-bg="sunset"></i><i style="--g:linear-gradient(135deg,#ec4899,#8b5cf6)" data-bg="berry"></i><i style="--g:linear-gradient(135deg,#10b981,#047857)" data-bg="forest"></i><i style="--g:linear-gradient(135deg,#6ee7b7,#3b82f6)" data-bg="mint"></i><i style="--g:linear-gradient(135deg,#fde68a,#f97316)" data-bg="peach"></i><i style="--g:linear-gradient(135deg,#0f172a,#334155)" data-bg="dusk"></i><i style="--g:linear-gradient(135deg,#64748b,#1e293b)" data-bg="steel"></i><i style="--g:linear-gradient(135deg,#2c2c2e,#0c0c0d)" data-bg="graphite"></i></span>
+              <span class="einsp__row einsp__row--always"><b>Padding</b><span class="einsp__slider"><i class="einsp__pad" style="--v:40%"></i></span><em class="einsp__padv">7%</em></span>
+              <span class="einsp__row einsp__row--always"><b>Corners</b><span class="einsp__slider"><i class="einsp__corner" style="--v:30%"></i></span><em class="einsp__cornv">12 px</em></span>
+            </div>
+          </div>
+        </div>
+        <div class="ewin__status"><span class="ewin__zoom">100%<img src="/assets/macos/sf/chevron-down.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span><span>1280 × 728 px</span><span class="ewin__drag"><img src="/assets/macos/sf/circle-grid-3x3-fill.png" alt="" width="20" height="20" loading="lazy" decoding="async">Drag me</span></div>
+      </div>
+      <span class="mac-pointer editor__cursor" data-cursor="arrow">
+        <img class="mac-cur--arrow" src="/assets/macos/cursor-arrow.png" alt="" width="28" height="40">
+        <img class="mac-cur--cross" src="/assets/macos/cursor-crosshair.png" alt="" width="24" height="24">
+      </span>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- ══ Recording: the bento ════════════════════════════════════════════════ -->
+<section class="bento" id="recording" aria-labelledby="bento-title">
+  <div class="feature__rule" aria-hidden="true"><span class="keycap">⌥</span><span class="keycap">⌘</span><span class="keycap">R</span><span class="feature__line"></span></div>
+  <div class="bento__head">
+    <div class="bento__intro">
+      <h2 id="bento-title">One take, ready to&nbsp;send.</h2>
+      <p>
+        <span class="kbd-inline">⌥⌘R</span> records a region, a window, or a
+        whole display, straight to MP4. Everything that makes a take worth
+        watching is already in the record bar, and every overlay (the zoom
+        included) is drawn into the frames themselves, so trims, GIFs and
+        shares keep it. To style a take and place its zooms afterwards, record
+        it in <a href="/studio/">Snapline Studio</a>, included with every
+        license on a Mac with Apple silicon.
+      </p>
+    </div>
+    <a class="feature__more bento__cta" href="/how-to/screen-recording-to-gif-mac/">Recording to GIF, step by step<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </div>
+
+  <div class="bento__grid">
+
+    <article class="tile tile--zoom tile--full" id="zoom">
+      <div class="tile__copy">
+        <h3>Zoom in while you're talking.</h3>
+        <p>
+          Press <span class="kbd-inline">⌥⌘Z</span> mid-take and the recording
+          pushes in to 2× on whatever the pointer is over, then follows it.
+          Press it again to come back out. A yellow guide shows what is being
+          filmed and stays out of the movie. See
+          <a href="/how-to/zoom-in-screen-recording-mac/">how to zoom in during
+          a screen recording on a Mac</a>.
+        </p>
+      </div>
+      <div class="tile__art zoom__demo is-zoomed is-guided" aria-hidden="true" data-nosnippet>
+        <!-- A window take of Safari, running, with the picture pushed in to
+             2x. Left is the screen: the recording ring hugging the window
+             from outside (RecordingFrameIndicator: 2 points of system red at
+             0.9, square), the guide inside it (black at 0.12 outside the
+             crop, a square outline of system yellow over a black halo, and
+             "Zoom 2.0x" in a dark badge 8 points in from the crop's corner),
+             the floating controls 8 points above the window's corner
+             (RecordingControlsPanel) and the status item counting in the
+             menu bar. Right is the movie: the same window, cloned by the
+             script and cropped by the same numbers, so the two panes cannot
+             disagree. The guide, the ring and the controls stay out of it;
+             the pointer is in it, because the capture films the cursor.
+             Every position is in window points, held as custom properties on
+             this element (--lv level, --cx/--cy/--cw/--ch the crop, --px/--py
+             the pointer), which the script writes and the CSS reads. -->
+        <figure class="zoom__pane zoom__pane--screen">
+          <div class="mac-scene">
+            <div class="zoom__stage mac-stage">
+              <div class="zoom__menubar">
+                <span class="zoom__menus"><b>Safari</b><span>File</span><span>Edit</span><span>View</span><span>History</span><span>Window</span></span>
+                <span class="zoom__extras">
+                  <!-- StatusIcon.recordingControl: pause, a hairline, the stop
+                       square and the time, all in system red. -->
+                  <span class="zoom__status"><span class="zoom__bars"><i></i><i></i></span><i class="zoom__hair"></i><i class="zoom__square"></i><span class="zoom__time">0:21</span></span>
+                  <img src="/assets/macos/sf/wifi.png" alt="" width="20" height="20" loading="lazy" decoding="async"><img src="/assets/macos/sf/battery-75percent.png" alt="" width="20" height="20" loading="lazy" decoding="async">
+                  <span class="zoom__clock">Mon 9:41</span>
+                </span>
+              </div>
+              <div class="zoom__pill">
+                <span class="zoom__btn zoom__btn--stop"><i></i></span>
+                <span class="zoom__btn"><img src="/assets/macos/sf/pause-fill.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+                <span class="zoom__btn zoom__btn--zoom"><img class="zoom__glyph zoom__glyph--in" src="/assets/macos/sf/plus-magnifyingglass.png" alt="" width="20" height="20"><img class="zoom__glyph zoom__glyph--out" src="/assets/macos/sf/minus-magnifyingglass.png" alt="" width="20" height="20"></span>
+                <span class="zoom__timer zoom__time">0:21</span>
+                <i class="zoom__divider"></i>
+                <span class="zoom__btn is-off"><img src="/assets/macos/sf/cursorarrow-rays.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+                <span class="zoom__btn is-off"><img src="/assets/macos/sf/keyboard.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+                <span class="zoom__btn is-off"><img src="/assets/macos/sf/camera.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+                <span class="zoom__chevron"><img src="/assets/macos/sf/chevron-left.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+              </div>
+              <div class="mac-win zoom__win">
+                <div class="mac-win__toolbar mac-safari__bar">
+                  <span class="mac-win__lights"><i></i><i></i><i></i></span>
+                  <span class="mac-win__tools mac-safari__nav">
+                    <svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="2.5"/><path d="M7.5 4v12"/></svg>
+                    <svg viewBox="0 0 20 20"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg>
+                  </span>
+                  <span class="mac-safari__url"><svg viewBox="0 0 20 20"><rect x="5" y="9" width="10" height="7.5" rx="1.6"/><path d="M7.2 9V7a2.8 2.8 0 0 1 5.6 0v2"/></svg>code.northwind.example</span>
+                  <span class="mac-win__tools">
+                    <svg viewBox="0 0 20 20"><path d="M10 12.5V2.8M6.6 6 10 2.6 13.4 6"/><path d="M7 8.5H5.5a1.5 1.5 0 0 0-1.5 1.5v6.5A1.5 1.5 0 0 0 5.5 18h9a1.5 1.5 0 0 0 1.5-1.5V10a1.5 1.5 0 0 0-1.5-1.5H13"/></svg>
+                  </span>
+                </div>
+                <div class="zoom__web" data-bake="zoom-page"><img class="baked" src="/assets/scenes/zoom-page.webp?v=2ff8a8be" alt="" width="1283" height="663" loading="lazy" decoding="async"><i class="zw-box zw-box--approvals is-on baked-live" style="--x: 27.930%; --y: 53.101%; --w: 2.734%; --h: 5.303%"></i><span class="zw-mark zw-mark--approvals baked-live" style="--x: 32.422%; --y: 52.799%; --w: 61.914%; --h: 5.907%"></span><span class="zw-save baked-live" style="--x: 25.781%; --y: 85.825%; --w: 19.855%; --h: 9.446%">Save changes</span><span class="zw-saved is-on baked-live" style="--x: 47.589%; --y: 87.719%; --w: 9.692%; --h: 5.658%"><i></i>Saved</span></div>
+                <span class="mac-pointer zoom__pointer" data-cursor="arrow"><img class="mac-cur--arrow" src="/assets/macos/cursor-arrow.png" alt="" width="28" height="40"></span>
+              </div>
+              <div class="zoom__ring"></div>
+              <div class="zoom__capture">
+                <div class="zoom__crop"><span class="zoom__level">Zoom 2.0×</span></div>
+              </div>
+            </div>
+          </div>
+          <figcaption>On your screen <span class="zoom__chord">⌥⌘Z</span></figcaption>
+        </figure>
+        <figure class="zoom__pane">
+          <div class="mac-scene">
+            <div class="zoom__film mac-stage"><div class="zoom__frame"></div></div>
+          </div>
+          <figcaption>In the movie</figcaption>
+        </figure>
+      </div>
+    </article>
+
+    <article class="tile tile--camera tile--full tile--flip" id="camera">
+      <div class="tile__copy">
+        <h3>Your face, where you drop it.</h3>
+        <p>
+          Flip on Camera and your webcam floats over the recording as a
+          bubble, a real window the capture films, so it lands in the movie
+          exactly where you drop it. Drag it, nudge it with the arrow keys,
+          pick a camera, a shape and a border.
+        </p>
+      </div>
+      <div class="tile__art cam__demo is-cam is-rec is-rect" data-border="gradient" aria-hidden="true" data-nosnippet>
+        <!-- Record Screen, set up and then started. The region is drawn with
+             the setup shroud (CaptureSelectionShroudView: the screen dimmed
+             at 0.42 outside it, a 1-point white line over a dark outline,
+             eight accent handles) and the Record Screen bar centred 12 points
+             under it (CommandBarPanel). Camera goes on from the bar and the
+             bubble opens where the app puts it, 168 points square, 20 in
+             from the region's bottom-right corner, over the chart; the hand
+             drags it clear, the rim's shape badge makes it a rectangle and
+             the style badge's menu gives it the brand gradient. Record takes
+             the shroud and the bar away, the ring goes round the region 2
+             points outside, and the floating controls sit 8 points above its
+             corner with the camera on. Every position is in screen points:
+             the bubble at --bx/--by, the pointer at --px/--py, both written
+             by the script, read by the CSS. The CSS rest is the take
+             running. -->
+        <div class="mac-scene">
+          <div class="cam__stage mac-stage">
+            <!-- The zoom scene's menu bar and status item. -->
+            <div class="zoom__menubar">
+              <span class="zoom__menus"><b>Safari</b><span>File</span><span>Edit</span><span>View</span><span>History</span><span>Bookmarks</span><span>Window</span><span>Help</span></span>
+              <span class="zoom__extras">
+                <img class="cam__idle" src="/assets/macos/status-normal.png" alt="" width="18" height="18">
+                <span class="zoom__status cam__rec"><span class="zoom__bars"><i></i><i></i></span><i class="zoom__hair"></i><i class="zoom__square"></i><span class="zoom__time cam__time">0:02</span></span>
+                <img src="/assets/macos/sf/wifi.png" alt="" width="20" height="20"><img src="/assets/macos/sf/battery-75percent.png" alt="" width="20" height="20">
+                <span class="zoom__clock">Mon 9:41</span>
+              </span>
+            </div>
+
+            <div class="mac-win cam__win">
+              <div class="mac-win__toolbar mac-safari__bar">
+                <span class="mac-win__lights"><i></i><i></i><i></i></span>
+                <span class="mac-win__tools mac-safari__nav">
+                  <svg viewBox="0 0 20 20"><rect x="2.5" y="4" width="15" height="12" rx="2.5"/><path d="M7.5 4v12"/></svg>
+                  <svg viewBox="0 0 20 20"><path d="M12 4.5 6.5 10l5.5 5.5"/></svg>
+                </span>
+                <span class="mac-safari__url"><svg viewBox="0 0 20 20"><rect x="5" y="9" width="10" height="7.5" rx="1.6"/><path d="M7.2 9V7a2.8 2.8 0 0 1 5.6 0v2"/></svg>app.northwind.example</span>
+                <span class="mac-win__tools">
+                  <svg viewBox="0 0 20 20"><path d="M10 12.5V2.8M6.6 6 10 2.6 13.4 6"/><path d="M7 8.5H5.5a1.5 1.5 0 0 0-1.5 1.5v6.5A1.5 1.5 0 0 0 5.5 18h9a1.5 1.5 0 0 0 1.5-1.5V10a1.5 1.5 0 0 0-1.5-1.5H13"/></svg>
+                  <svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg>
+                </span>
+              </div>
+              <div class="cam__web" data-bake="camera-page"><img class="baked" src="/assets/scenes/camera-page.webp?v=5da82f9c" alt="" width="1520" height="1070" loading="lazy" decoding="async"></div>
+            </div>
+
+            <!-- Setup: the shroud round the region, with its eight handles. -->
+            <div class="cam__sel"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+            <!-- Recording: the ring outside the region, and the controls. -->
+            <div class="cam__ring"></div>
+            <div class="zoom__pill cam__pill">
+              <span class="zoom__btn zoom__btn--stop"><i></i></span>
+              <span class="zoom__btn"><img src="/assets/macos/sf/pause-fill.png" alt="" width="20" height="20"></span>
+              <span class="zoom__btn"><img src="/assets/macos/sf/plus-magnifyingglass.png" alt="" width="20" height="20"></span>
+              <span class="zoom__timer cam__time">0:02</span>
+              <i class="zoom__divider"></i>
+              <span class="zoom__btn is-off"><img src="/assets/macos/sf/cursorarrow-rays.png" alt="" width="20" height="20"></span>
+              <span class="zoom__btn is-off"><img src="/assets/macos/sf/keyboard.png" alt="" width="20" height="20"></span>
+              <span class="zoom__btn cam__pillcam"><img src="/assets/macos/sf/camera.png" alt="" width="20" height="20"></span>
+              <span class="zoom__chevron"><img src="/assets/macos/sf/chevron-left.png" alt="" width="20" height="20"></span>
+            </div>
+
+            <!-- The bubble (CameraOverlayWindow): the feed cropped to the
+                 shape, the border stroked inside its edge, and the three rim
+                 badges that show on hover. -->
+            <div class="cam__bubble">
+              <span class="cam__feed"><video src="/assets/people/webcam-take.mp4" poster="/assets/people/webcam-take.webp" width="400" height="400" muted loop playsinline preload="none" disablepictureinpicture></video></span>
+              <span class="cam__spin"></span>
+              <span class="cam__badge cam__badge--resize"><img src="/assets/macos/sf/arrow-up-left-and-arrow-down-right.png" alt="" width="20" height="20"></span>
+              <span class="cam__badge cam__badge--shape"><img class="cam__to-rect" src="/assets/macos/sf/square.png" alt="" width="20" height="20"><img class="cam__to-circle" src="/assets/macos/sf/circle.png" alt="" width="20" height="20"></span>
+              <span class="cam__badge cam__badge--style"><i class="cam__swatch"></i></span>
+            </div>
+
+            <!-- The style badge's menu, popped 4 points under the badge and
+                 slid up to fit the screen, the way AppKit places a menu. -->
+            <div class="cam__menu">
+              <span class="cam__item" data-preset="hairline"><i class="cam__swatch"></i>Hairline</span>
+              <span class="cam__item" data-preset="bold"><i class="cam__swatch"></i>Bold white</span>
+              <span class="cam__item" data-preset="black"><i class="cam__swatch"></i>Black</span>
+              <span class="cam__item" data-preset="accent"><i class="cam__swatch"></i>Accent</span>
+              <span class="cam__item" data-preset="gradient"><i class="cam__swatch"></i>Brand gradient</span>
+              <span class="cam__item" data-preset="glow"><i class="cam__swatch"></i>Soft glow</span>
+              <hr>
+              <span class="cam__item">Customize…</span>
+            </div>
+
+            <!-- The Record Screen bar. -->
+            <div class="cam__bar">
+              <img class="cam__mark" src="/assets/macos/status-normal.png" alt="" width="18" height="18">
+              <span class="cam__seg"><span class="is-on"><img src="/assets/macos/sf/rectangle-dashed.png" alt="" width="20" height="20">Region</span><span><img src="/assets/macos/sf/macwindow.png" alt="" width="20" height="20">Window</span><span><img src="/assets/macos/sf/display.png" alt="" width="20" height="20">Full Screen</span></span>
+              <span class="cam__chev"><img src="/assets/macos/sf/chevron-down.png" alt="" width="20" height="20"></span>
+              <i class="cam__sep"></i>
+              <span class="cam__pair"><span class="cam__tog"><img src="/assets/macos/sf/mic-slash-fill.png" alt="" width="20" height="20"></span><span class="cam__chev"><img src="/assets/macos/sf/chevron-down.png" alt="" width="20" height="20"></span></span>
+              <span class="cam__tog"><img src="/assets/macos/sf/speaker-slash-fill.png" alt="" width="20" height="20"></span>
+              <span class="cam__pair"><span class="cam__tog cam__tog--camera"><img class="cam__off" src="/assets/macos/sf/video-slash-fill.png" alt="" width="20" height="20"><i class="cam__on"></i></span><span class="cam__chev"><img src="/assets/macos/sf/chevron-down.png" alt="" width="20" height="20"></span></span>
+              <span class="cam__tog"><img src="/assets/macos/sf/cursorarrow.png" alt="" width="20" height="20"></span>
+              <span class="cam__tog"><img src="/assets/macos/sf/keyboard.png" alt="" width="20" height="20"></span>
+              <i class="cam__sep"></i>
+              <span class="cam__record"><img src="/assets/macos/sf/record-circle.png" alt="" width="20" height="20">Record</span>
+              <span class="cam__cancel"><img src="/assets/macos/sf/xmark.png" alt="" width="20" height="20"></span>
+            </div>
+
+            <span class="mac-pointer cam__pointer" data-cursor="arrow"><img class="mac-cur--arrow" src="/assets/macos/cursor-arrow.png" alt="" width="28" height="40"><img class="mac-cur--open" src="/assets/macos/cursor-openhand.png" alt="" width="32" height="32"><img class="mac-cur--closed" src="/assets/macos/cursor-closedhand.png" alt="" width="32" height="32"></span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="tile tile--clicks">
+      <div class="tile__copy">
+        <h3>Every click, ringed.</h3>
+        <p>Turn on Highlight Clicks and a ring animates at every mouse click, on display and region recordings.</p>
+      </div>
+      <div class="tile__art" aria-hidden="true" data-nosnippet>
+        <div class="clicks">
+          <div class="clicks__field">maya@example.com</div>
+          <div class="clicks__button">
+            Continue
+            <!-- The click, at the pointer's hot spot: the app's ring, a white
+                 1.5-point line over a dark one, growing and fading. -->
+            <span class="clicks__at"><span class="clicks__ring"></span><img class="clicks__cursor" src="/assets/macos/cursor-arrow.png" alt="" width="28" height="40"></span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="tile tile--keys">
+      <div class="tile__copy">
+        <h3>The keys, as you press them.</h3>
+        <p>The keys you press appear in a capsule at the bottom of the movie, shortcuts in real ⌃⌥⇧⌘ symbols. Input Monitoring is asked for once, only when you switch it on. See <a href="/how-to/record-screen-with-keystrokes-mac/">every way to show keystrokes on a Mac</a>.</p>
+      </div>
+      <div class="tile__art" aria-hidden="true" data-nosnippet>
+        <div class="keys">
+          <span class="keys__capsule">⇧⌘V</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="tile tile--audio tile--dark">
+      <div class="tile__copy">
+        <h3>Two tracks, off until you ask.</h3>
+        <p>Your mic and what the Mac plays each land on their own track, in sync with the picture. Both stay off until you ask.</p>
+      </div>
+      <div class="tile__art" aria-hidden="true" data-nosnippet>
+        <div class="wave">
+          <i style="--h:22%;--i:0"></i>
+          <i style="--h:38%;--i:1"></i>
+          <i style="--h:56%;--i:2"></i>
+          <i style="--h:70%;--i:3"></i>
+          <i style="--h:48%;--i:4"></i>
+          <i style="--h:84%;--i:5"></i>
+          <i style="--h:62%;--i:6"></i>
+          <i style="--h:30%;--i:7"></i>
+          <i style="--h:44%;--i:8"></i>
+          <i style="--h:78%;--i:9"></i>
+          <i style="--h:92%;--i:10"></i>
+          <i style="--h:66%;--i:11"></i>
+          <i style="--h:40%;--i:12"></i>
+          <i style="--h:58%;--i:13"></i>
+          <i style="--h:86%;--i:14"></i>
+          <i style="--h:50%;--i:15"></i>
+          <i style="--h:28%;--i:16"></i>
+          <i style="--h:64%;--i:17"></i>
+          <i style="--h:96%;--i:18"></i>
+          <i style="--h:72%;--i:19"></i>
+          <i style="--h:46%;--i:20"></i>
+          <i style="--h:34%;--i:21"></i>
+          <i style="--h:60%;--i:22"></i>
+          <i style="--h:88%;--i:23"></i>
+          <i style="--h:54%;--i:24"></i>
+          <i style="--h:36%;--i:25"></i>
+          <i style="--h:74%;--i:26"></i>
+          <i style="--h:90%;--i:27"></i>
+          <i style="--h:58%;--i:28"></i>
+          <i style="--h:42%;--i:29"></i>
+          <i style="--h:68%;--i:30"></i>
+          <i style="--h:80%;--i:31"></i>
+          <i style="--h:52%;--i:32"></i>
+          <i style="--h:30%;--i:33"></i>
+          <i style="--h:62%;--i:34"></i>
+          <i style="--h:76%;--i:35"></i>
+          <i style="--h:44%;--i:36"></i>
+          <i style="--h:26%;--i:37"></i>
+          <i style="--h:48%;--i:38"></i>
+          <i style="--h:34%;--i:39"></i>
+        </div>
+      </div>
+    </article>
+
+    <article class="tile tile--gif tile--dark">
+      <div class="tile__copy">
+        <h3>Cut the GIF. Then cut it again.</h3>
+        <p>Convert to GIF opens the Trim Editor: crop the frame, set the range, pick Chat, Docs or Full, and read the file size before you click. The GIF plays in Snapline afterwards, and Adjust GIF reopens it from the recording to re-cut it in place.</p>
+      </div>
+      <div class="tile__art" aria-hidden="true" data-nosnippet>
+        <div class="gifsheet">
+          <div class="gifsheet__head"><span>Convert to GIF</span><span class="gifsheet__est">≈ 2.8 MB</span></div>
+          <div class="gifsheet__strip">
+            <span class="gifsheet__seg gifsheet__seg--on">Chat</span>
+            <span class="gifsheet__seg">Docs</span>
+            <span class="gifsheet__seg">Full</span>
+            <span class="gifsheet__seg">Custom</span>
+          </div>
+          <div class="gifsheet__scrub" aria-hidden="true"><span class="gifsheet__range"></span></div>
+          <div class="gifsheet__row">cropped to 1200 × 750 px, 15.0 s → 800 × 500 px · 150 frames · 0:15</div>
+          <div class="gifsheet__buttons"><span>Cancel</span><span class="gifsheet__convert">Convert</span></div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ══ OCR ═════════════════════════════════════════════════════════════════ -->
+<section class="feature studio-take" id="studio">
+  <div class="feature__rule" aria-hidden="true"><span class="feature__line"></span></div>
+  <div class="feature__copy">
+    <h2>Record a take.<br>Cut a&nbsp;movie.</h2>
+    <p>
+      Snapline Studio records your screen as parts, not a finished movie: the
+      screen, your camera on the same clock, and where the pointer moved and
+      clicked. The editor redraws the cursor in any style, zooms in where your
+      clicks cluster, and lays the take out on a timeline you can cut,
+      caption and restyle.
+    </p>
+    <p>
+      It comes with every license and the free 14-day trial, on a Mac with
+      Apple silicon, and its projects never leave your Mac.
+    </p>
+    <ul class="feature__list">
+      <li><span>Every zoom is a block on the timeline: drag it, trim it, or add your own</span></li>
+      <li><span>Captions from Apple's on-device speech, on macOS 26 and later</span></li>
+      <li><span>Delete words from the transcript and the video they were spoken over goes too</span></li>
+      <li><span>Export for YouTube, X, LinkedIn or Slack, or as ProRes for further editing</span></li>
+    </ul>
+    <a class="feature__more" href="/studio/">Everything Studio does<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </div>
+  <div class="selection feature__selection">
+    <span class="handle handle--tl"></span><span class="handle handle--tm"></span><span class="handle handle--tr"></span>
+    <span class="handle handle--ml"></span><span class="handle handle--mr"></span>
+    <span class="handle handle--bl"></span><span class="handle handle--bm"></span><span class="handle handle--br"></span>
+    <span class="selection__readout feature__readout" aria-hidden="true"></span>
+    <!-- A Studio take being edited, recorded from the Studio page's own scene
+         (site/clips, clip 15). Muted and looping, it plays only while in view
+         and never under reduced motion or ?static=1, where the poster stays. -->
+    <div class="feature__film" aria-hidden="true" data-nosnippet>
+      <video muted loop playsinline preload="none" disablepictureinpicture
+             poster="/assets/clips/studio.webp?v=20261017" width="1600" height="1230">
+        <source src="/assets/clips/studio.mp4?v=20261017" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+<section class="feature ocr" id="ocr">
+  <div class="feature__rule" aria-hidden="true"><span class="keycap">⌥</span><span class="keycap">⌘</span><span class="keycap">E</span><span class="feature__line"></span></div>
+  <div class="feature__copy">
+    <h2>Find the shot by what it&nbsp;says.</h2>
+    <p>
+      Every screenshot is OCR'd in the background, on your Mac, in your
+      preferred languages. Search <em>invoice</em> and the shots that say it
+      surface instantly. And when you only want the words,
+      <span class="kbd-inline">⌥⌘E</span> reads them straight off the screen:
+      <a href="/how-to/copy-text-from-screen-mac/">copy text from anywhere</a>,
+      no screenshot saved.
+    </p>
+    <ul class="feature__list">
+      <li>
+        <span>Search the text inside any shot</span>
+      </li>
+      <li>
+        <span>Paragraphs, tables and code copy in shape</span>
+      </li>
+      <li>
+        <span>Copy its text from the card, or select it on the image</span>
+      </li>
+      <li>
+        <span>Text View translates on device (macOS 15+), original in view</span>
+      </li>
+    </ul>
+    <a class="feature__more" href="#faq-privacy">What stays on your Mac<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </div>
+  <div class="selection feature__selection">
+    <span class="handle handle--tl"></span><span class="handle handle--tm"></span><span class="handle handle--tr"></span>
+    <span class="handle handle--ml"></span><span class="handle handle--mr"></span>
+    <span class="handle handle--bl"></span><span class="handle handle--bm"></span><span class="handle handle--br"></span>
+    <span class="selection__readout feature__readout" aria-hidden="true"></span>
+  <div class="ocr__demo mac-scene" aria-hidden="true" data-nosnippet>
+    <!-- History, as the app draws it: the sidebar, the native search field
+         in the toolbar ("Search captures"), the type filter's count chips,
+         and the grid of captures under the day they were taken. A search
+         narrows the grid to the captures whose recognized text matches, in
+         one untitled section, and the chips count what is left
+         (HistoryWindow, MediumFilterBar, ThumbCard). -->
+    <div class="ocr__stage mac-stage">
+      <div class="mac-win hwin">
+        <div class="hwin__side">
+          <span class="mac-win__lights"><i></i><i></i><i></i></span>
+          <span class="hwin__item is-on"><img src="/assets/macos/sf/photo-on-rectangle.png" alt="" width="20" height="20" loading="lazy" decoding="async">All Captures<em>24</em></span>
+          <span class="hwin__item"><img src="/assets/macos/sf/star.png" alt="" width="20" height="20" loading="lazy" decoding="async">Starred<em>3</em></span>
+          <span class="hwin__head">Collections</span>
+          <span class="hwin__item"><i style="--c:#34c759"></i>Onboarding<em>8</em></span>
+          <span class="hwin__item"><i style="--c:#007aff"></i>Q3 review<em>5</em></span>
+          <span class="hwin__item"><i style="--c:#ff9500"></i>Invoices<em>2</em></span>
+        </div>
+        <div class="hwin__main">
+          <div class="hwin__bar">
+            <b>All Captures</b>
+            <span class="ocr__search"><img src="/assets/macos/sf/magnifyingglass.png" alt="" width="20" height="20" loading="lazy" decoding="async"><span class="ocr__query"></span><span class="ocr__caret"></span><span class="ocr__ph">Search captures</span></span>
+          </div>
+          <div class="hwin__chips">
+            <span class="is-on">All <em data-all="24" data-hit="1">24</em></span>
+            <span>Screenshots <em data-all="19" data-hit="1">19</em></span>
+            <span>Recordings <em data-all="3" data-hit="0">3</em></span>
+            <span>GIFs <em data-all="1" data-hit="0">1</em></span>
+            <span>Text <em data-all="1" data-hit="0">1</em></span>
+          </div>
+          <span class="hwin__day">Today</span>
+          <div class="ocr__grid">
+            <span class="htile" data-match="false"><span class="hshot hshot--photo"><img src="/assets/tiles/journal-hero.webp" alt="" width="1200" height="675" loading="lazy"></span><span class="htile__cap">4:12 PM</span></span>
+            <span class="htile" data-match="false"><span class="hshot hshot--chart" data-bake="history-chart"><picture><source media="(max-width: 600px)" srcset="/assets/scenes/history-chart-narrow.webp?v=cb875709" width="412" height="242"><img class="baked" src="/assets/scenes/history-chart.webp?v=1a92075a" alt="" width="300" height="242" loading="lazy" decoding="async"></picture></span><span class="htile__cap">3:58 PM</span></span>
+            <span class="htile" data-match="false"><span class="hshot hshot--code" data-bake="history-code"><picture><source media="(max-width: 600px)" srcset="/assets/scenes/history-code-narrow.webp?v=26cbc2b0" width="412" height="242"><img class="baked" src="/assets/scenes/history-code.webp?v=589e3a6b" alt="" width="300" height="242" loading="lazy" decoding="async"></picture></span><span class="htile__cap">2:31 PM</span></span>
+            <span class="htile" data-match="true"><span class="hshot hshot--invoice" data-bake="history-invoice"><picture><source media="(max-width: 600px)" srcset="/assets/scenes/history-invoice-narrow.webp?v=52b69b9c" width="412" height="242"><img class="baked" src="/assets/scenes/history-invoice.webp?v=1be2b715" alt="" width="300" height="242" loading="lazy" decoding="async"></picture></span><span class="htile__cap">11:05 AM</span></span>
+            <span class="htile" data-match="false"><span class="hshot hshot--photo"><img src="/assets/tiles/studio-reference.webp" alt="" width="800" height="600" loading="lazy"></span><span class="htile__cap">10:47 AM</span></span>
+            <span class="htile" data-match="false"><span class="hshot hshot--photo hshot--face"><img src="/assets/people/portrait.webp" alt="" width="256" height="256" loading="lazy"></span><span class="htile__cap">9:20 AM</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- ══ The card after the shot ═════════════════════════════════════════════ -->
+<section class="feature feature--flip cardact" id="card">
+  <div class="feature__rule" aria-hidden="true"><span class="feature__line"></span></div>
+  <div class="feature__copy">
+    <h2>The shot is done. So is the&nbsp;file.</h2>
+    <p>
+      Every capture lands on a card, its actions labelled around the picture.
+      Convert, compress or redact in place, and the result is already on your
+      clipboard.
+    </p>
+    <ul class="feature__list">
+      <li>
+        <span>Switch to <em>PNG</em>, <em>JPEG</em>, <em>HEIC</em> or <em>WebP</em>, same History entry</span>
+      </li>
+      <li>
+        <span>Compress is one press, with a receipt of what it saved</span>
+      </li>
+      <li>
+        <span>Smart Redact bakes in, a second press brings the original back</span>
+      </li>
+    </ul>
+    <a class="feature__more" href="#faq-formats">Which formats, and when<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </div>
+  <div class="selection feature__selection">
+    <span class="handle handle--tl"></span><span class="handle handle--tm"></span><span class="handle handle--tr"></span>
+    <span class="handle handle--ml"></span><span class="handle handle--mr"></span>
+    <span class="handle handle--bl"></span><span class="handle handle--bm"></span><span class="handle handle--br"></span>
+    <span class="selection__readout feature__readout" aria-hidden="true"></span>
+  <div class="qa__demo mac-scene" aria-hidden="true" data-nosnippet>
+    <!-- A close-up of the screen's bottom-left corner, where the card waits.
+         The card is the app's (StackCardView, CaptureCardFrame): a 184 x 128
+         frosted tile, and on hover a frame of flat cells around the picture,
+         pin, the size caption and dismiss along the top, Convert and Copy at
+         the sides, Edit, Redact, Copy Text, View Text and Save along the
+         bottom. Convert opens the picker over the whole card; Compress
+         rewrites the file and the caption flashes the saving. -->
+    <div class="qa__stage mac-stage">
+      <div class="mac-win mac-win--inactive qa__behind">
+        <div class="mac-win__toolbar mac-safari__bar">
+          <span class="mac-win__lights"><i></i><i></i><i></i></span>
+          <span class="mac-safari__url">journal.example.com</span>
+        </div>
+        <div class="qa__behindpage" data-bake="qa-behind"><img class="baked" src="/assets/scenes/qa-behind.webp?v=6712ceb0" alt="" width="825" height="463" loading="lazy" decoding="async"></div>
+      </div>
+      <div class="qa">
+        <div class="qa__picture" data-bake="qa-picture"><img class="baked" src="/assets/scenes/qa-picture.webp?v=98bac428" alt="" width="504" height="339" loading="lazy" decoding="async"><img src="/assets/tiles/journal-hero.webp" alt="" width="1200" height="675" loading="eager" class="baked-live" style="--x: 4.167%; --y: 33.371%; --w: 91.667%; --h: 77.344%"></div>
+        <div class="qa__frame">
+          <span class="qa__cell" data-cell="pin"><img src="/assets/macos/sf/pin.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+          <span class="qa__cell qa__cell--caption"><b>2880×1800</b><em class="qa__size">2.2 MB · PNG</em></span>
+          <span class="qa__cell" data-cell="dismiss"><img src="/assets/macos/sf/xmark.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+          <span class="qa__cell qa__cell--swap" data-cell="convert"><img src="/assets/macos/sf/arrow-left-arrow-right.png" alt="" width="20" height="20" loading="lazy" decoding="async"><i class="qa__tick"><img src="/assets/macos/sf/checkmark.png" alt="" width="20" height="20"></i></span>
+          <span class="qa__hole"></span>
+          <span class="qa__cell" data-cell="copy"><img src="/assets/macos/sf/doc-on-doc.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+          <span class="qa__cell" data-cell="edit"><img src="/assets/macos/sf/pencil.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+          <span class="qa__cell" data-cell="redact"><img src="/assets/macos/sf/checkerboard-rectangle.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+          <span class="qa__cell" data-cell="text"><img src="/assets/macos/sf/text-viewfinder.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+          <span class="qa__cell" data-cell="view"><img src="/assets/macos/sf/rectangle-and-text-magnifyingglass.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+          <span class="qa__cell" data-cell="save"><img src="/assets/macos/sf/square-and-arrow-down.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span>
+        </div>
+        <div class="qa__sheet">
+          <span class="qa__sheethead"><b>Convert</b><span class="qa__done">Done</span></span>
+          <span class="qa__strip"><span class="qa__seg qa__seg--on">PNG<img src="/assets/macos/sf/checkmark.png" alt="" width="20" height="20" loading="lazy" decoding="async"></span><span class="qa__seg">JPEG</span><span class="qa__seg">HEIC</span><span class="qa__seg">WebP</span></span>
+          <span class="qa__compress"><img src="/assets/macos/sf/bolt.png" alt="" width="20" height="20" loading="lazy" decoding="async">Compress</span>
+        </div>
+      </div>
+      <!-- FeedbackHUD: the frosted capsule near the bottom of the screen. -->
+      <div class="qa__hud"><img src="/assets/macos/sf/checkmark-circle.png" alt="" width="20" height="20" loading="lazy" decoding="async"><span>Compressed 8.2 MB → 2.2 MB, copied</span></div>
+      <span class="mac-pointer qa__cursor" data-cursor="arrow">
+        <img class="mac-cur--arrow" src="/assets/macos/cursor-arrow.png" alt="" width="28" height="40">
+      </span>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- ══ Drag out ════════════════════════════════════════════════════════════ -->
+<section class="feature drag" id="drag">
+  <div class="feature__rule" aria-hidden="true"><span class="feature__line"></span></div>
+  <div class="feature__copy">
+    <h2>Grab it. Drop it&nbsp;anywhere.</h2>
+    <p>
+      The moment a capture lands on its card it is ready to leave: drag it
+      straight into a message, a doc, an issue, or a folder. No Finder window
+      to open, no Downloads folder to dig through, no flow to break.
+    </p>
+    <p>
+      The same drag works from the History shelf and from the editor's
+      <em>Drag me</em> chip, so a shot from last week leaves as easily as the
+      one you just took. Recordings drag out the same way.
+    </p>
+  </div>
+  <div class="selection feature__selection">
+    <span class="handle handle--tl"></span><span class="handle handle--tm"></span><span class="handle handle--tr"></span>
+    <span class="handle handle--ml"></span><span class="handle handle--mr"></span>
+    <span class="handle handle--bl"></span><span class="handle handle--bm"></span><span class="handle handle--br"></span>
+    <span class="selection__readout feature__readout" aria-hidden="true"></span>
+  <div class="drag__demo mac-scene" aria-hidden="true" data-nosnippet>
+    <!-- One desktop, drawn at one scale: every size inside is in points on a
+         720-point-wide screen (--pt), so the whole scene shrinks as a single
+         picture. What happens is what the app does: the crosshair drags the
+         owned selector's white marquee and size pill (no dim, no handles),
+         the card slides in from the screen edge, and its drag carries the
+         system's copy cursor into Messages. -->
+    <div class="drag__stage mac-stage">
+      <svg class="drag__defs" width="0" height="0">
+        <symbol id="q3-chart" viewBox="0 0 344 96" data-bake="q3-chart"><image href="/assets/scenes/q3-chart.webp?v=a8bb3361" x="0" y="0" width="344" height="96" preserveAspectRatio="none"/></symbol>
+        <!-- The capture: the chart with the 8 points of page the marquee took around it. -->
+        <symbol id="q3-shot" viewBox="-8 -8 360 112">
+          <rect x="-8" y="-8" width="360" height="112" fill="#fff"/>
+          <use href="#q3-chart" x="0" y="0" width="344" height="96"/>
+        </symbol>
+      </svg>
+
+      <!-- Preview, behind: the report, an inactive window. -->
+      <div class="mac-win mac-win--inactive drag__back">
+        <div class="mac-win__toolbar">
+          <span class="mac-win__lights"><i></i><i></i><i></i></span>
+          <span class="drag__doctitle"><b>Q3 Report.pdf</b><small>Page 1 of 4</small></span>
+          <span class="mac-win__tools">
+            <svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M6 8.5h5M12.6 12.6 17 17"/></svg>
+            <svg viewBox="0 0 20 20"><path d="M10 12.5V2.8M6.6 6 10 2.6 13.4 6"/><path d="M7 8.5H5.5a1.5 1.5 0 0 0-1.5 1.5v6.5A1.5 1.5 0 0 0 5.5 18h9a1.5 1.5 0 0 0 1.5-1.5V10a1.5 1.5 0 0 0-1.5-1.5H13"/></svg>
+            <svg viewBox="0 0 20 20"><path d="M12.8 3.6l3.6 3.6-9 9H3.8v-3.6z"/><path d="M11 5.4l3.6 3.6"/></svg>
+          </span>
+        </div>
+        <div class="drag__canvas">
+          <div class="drag__page" data-bake="report-page"><img class="baked" src="/assets/scenes/report-page.webp?v=a4aef010" alt="" width="762" height="574" loading="lazy" decoding="async"><span class="drag__chart baked-live" style="--x: 3.684%; --y: 25.568%; --w: 92.632%; --h: 34.342%"></span></div>
+        </div>
+      </div>
+
+      <!-- Messages, in front: the conversation the shot is for. -->
+      <div class="mac-win drag__chat">
+        <div class="mac-win__toolbar drag__chathead">
+          <span class="mac-win__lights"><i></i><i></i><i></i></span>
+          <span class="drag__to"><span>To:</span> Maya Chen</span>
+          <span class="mac-win__tools">
+            <svg viewBox="0 0 20 20"><rect x="2.5" y="5.5" width="10.5" height="9" rx="2.2"/><path d="m13 9 4.5-2.6v7.2L13 11"/></svg>
+            <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.2"/><path d="M10 9v4.6"/><circle cx="10" cy="6.4" r=".4" fill="currentColor"/></svg>
+          </span>
+        </div>
+        <div class="drag__thread">
+          <div class="drag__history" data-bake="messages"><img class="baked baked--flow" src="/assets/scenes/messages.webp?v=d0023112" alt="" width="782" height="314" loading="lazy" decoding="async" style="margin: 0 calc(var(--pt) * -16) 0 calc(var(--pt) * -16); width: calc(100% + calc(var(--pt) * 32))"></div>
+          <div class="drag__sent">
+            <svg class="drag__sentimg" viewBox="0 0 360 112"><use href="#q3-shot"/></svg>
+            <span class="drag__delivered">Delivered</span>
+          </div>
+        </div>
+        <div class="drag__composer">
+          <span class="drag__plusbtn"><svg viewBox="0 0 20 20"><path d="M10 5v10M5 10h10"/></svg></span>
+          <span class="drag__field">
+            <span class="drag__attach"><svg viewBox="0 0 360 112"><use href="#q3-shot"/></svg></span>
+            <span class="drag__placeholder">iMessage</span>
+            <svg class="drag__wave" viewBox="0 0 20 20"><path d="M4 8.5v3M7 6v8M10 3.5v13M13 6v8M16 8.5v3"/></svg>
+          </span>
+        </div>
+      </div>
+
+      <!-- The Quick Access stack, at the screen's bottom-left corner. -->
+      <div class="drag__cards">
+        <span class="drag__card"><img src="/assets/people/portrait.webp" alt="" width="256" height="256" loading="lazy"></span>
+        <span class="drag__card drag__card--new"><svg viewBox="0 0 360 112"><use href="#q3-shot"/></svg></span>
+      </div>
+
+      <!-- The owned selector: a white marquee over a grey lift, the HUD size pill under its trailing corner. -->
+      <div class="drag__sel"><span class="drag__readout"></span></div>
+
+      <!-- The drag image, and the pointer that carries it. -->
+      <svg class="drag__ghost" viewBox="0 0 360 112"><use href="#q3-shot"/></svg>
+      <span class="mac-pointer drag__pointer" data-cursor="arrow">
+        <img class="mac-cur--arrow" src="/assets/macos/cursor-arrow.png" alt="" width="28" height="40">
+        <img class="mac-cur--copy" src="/assets/macos/cursor-copy.png" alt="" width="28" height="40">
+        <img class="mac-cur--cross" src="/assets/macos/cursor-crosshair.png" alt="" width="24" height="24">
+      </span>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- ══ The MCP server: an assistant asks, the reader answers ═══════════════ -->
+<section class="feature feature--flip mcp" id="mcp">
+  <div class="feature__rule" aria-hidden="true"><span class="feature__line"></span></div>
+  <div class="feature__copy">
+    <h2>Your assistant asks.<br>You&nbsp;decide.</h2>
+    <p>
+      Snapline runs a local MCP server, so Claude Code, Cursor, VS Code, Codex
+      and Antigravity can look at a window, read an error dialog, or find a
+      shot you already took. No more pasting screenshots into a chat.
+    </p>
+    <ul class="feature__list">
+      <li>
+        <span>Off until you turn it on. An update never turns it on</span>
+      </li>
+      <li>
+        <span>An Allow or Deny card names the assistant and the window it wants</span>
+      </li>
+      <li>
+        <span>Redactions hold: it gets the flattened image, never the original</span>
+      </li>
+      <li>
+        <span>Local only: <span class="kbd-inline">127.0.0.1</span>, with the token in your Keychain</span>
+      </li>
+    </ul>
+    <a class="feature__more" href="/how-to/screenshot-mcp-server-mac/">Set it up in two minutes<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h9.5M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </div>
+  <div class="selection feature__selection">
+    <span class="handle handle--tl"></span><span class="handle handle--tm"></span><span class="handle handle--tr"></span>
+    <span class="handle handle--ml"></span><span class="handle handle--mr"></span>
+    <span class="handle handle--bl"></span><span class="handle handle--bm"></span><span class="handle handle--br"></span>
+    <span class="selection__readout feature__readout" aria-hidden="true"></span>
+  <div class="mcp__demo mac-scene" aria-hidden="true" data-nosnippet>
+    <!-- A desk with a question on it, on a 660-point screen (a .mac-stage):
+         the menu bar with Snapline's own status icon (StatusIcon, the MCP
+         badge solid because a client is connected), the checkout page the
+         assistant was asked about, the assistant's terminal, the approval
+         card hanging from the status item (ApprovalBubble: 320 points, the
+         accent glyph, the question, the footnote, Deny beside Allow), and the
+         toast that names the client once the capture is taken. Every string
+         the app shows is the app's own. -->
+    <div class="mcp__stage mac-stage">
+      <div class="mcp__menubar">
+        <span class="mcp__menus"><b>Terminal</b><span>Shell</span><span>Edit</span><span>View</span><span>Window</span><span>Help</span></span>
+        <span class="mcp__extras">
+          <span class="mcp__item"><img src="/assets/macos/status-mcp.png" alt="" width="18" height="18" loading="lazy" decoding="async"></span>
+          <img src="/assets/macos/sf/wifi.png" alt="" width="20" height="20" loading="lazy" decoding="async"><img src="/assets/macos/sf/battery-75percent.png" alt="" width="20" height="20" loading="lazy" decoding="async"><img src="/assets/macos/sf/switch-2.png" alt="" width="20" height="20" loading="lazy" decoding="async">
+          <span class="mcp__clock">Mon 9:41</span>
+        </span>
+      </div>
+      <div class="mac-win mac-win--inactive mcp__page">
+        <div class="mac-win__toolbar mac-safari__bar">
+          <span class="mac-win__lights"><i></i><i></i><i></i></span>
+          <span class="mac-safari__url"><svg viewBox="0 0 20 20"><rect x="5" y="9" width="10" height="7.5" rx="1.6"/><path d="M7.2 9V7a2.8 2.8 0 0 1 5.6 0v2"/></svg>shop.example.com/checkout</span>
+        </div>
+        <div class="mcp__web" data-bake="checkout-page"><img class="baked" src="/assets/scenes/checkout-page.webp?v=9b12facd" alt="" width="720" height="582" loading="lazy" decoding="async"></div>
+      </div>
+      <div class="mac-win mcp__term">
+        <div class="mcp__termbar"><span class="mac-win__lights"><i></i><i></i><i></i></span><span class="mcp__termtitle">claude · ~/dev/shop</span></div>
+        <div class="mcp__termbody">
+          <p class="mcp__line mcp__line--you"><b>&gt;</b> <span class="mcp__typed">why does checkout fail?</span></p>
+          <p class="mcp__line mcp__line--call"><i class="mcp__dot"></i> <b>snapline - capture_window</b> (MCP)(title: "Checkout")</p>
+          <p class="mcp__line mcp__line--wait"><span class="mcp__elbow">⎿</span> <span class="mcp__result">Running…</span></p>
+          <p class="mcp__line mcp__reply" data-bake="assistant-reply"><img class="baked baked--flow" src="/assets/scenes/assistant-reply.webp?v=23ad462b" alt="" width="748" height="94" loading="lazy" decoding="async"></p>
+        </div>
+      </div>
+      <div class="mcp__ask">
+        <i class="mcp__arrow"></i>
+        <div class="mcp__card">
+          <p class="mcp__prompt">
+            <i class="mcp__glyph"></i>
+            <span>Claude Code wants to run capture_window on Safari, “Checkout”.</span>
+          </p>
+          <p class="mcp__foot">Allow also trusts this client, calling itself Claude Code, to capture until it restarts or Snapline quits.</p>
+          <div class="mcp__buttons"><span class="mcp__btn mcp__btn--deny">Deny</span><span class="mcp__btn mcp__btn--allow">Allow</span></div>
+        </div>
+      </div>
+      <div class="mcp__toast"><img src="/assets/macos/sf/camera-viewfinder.png" alt="" width="20" height="20" loading="lazy" decoding="async">Claude Code took a screenshot</div>
+      <span class="mac-pointer mcp__cursor" data-cursor="arrow">
+        <img class="mac-cur--arrow" src="/assets/macos/cursor-arrow.png" alt="" width="28" height="40">
+      </span>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- ══ The whole studio - a slider of one card per feature ═════════════════ -->
+<section class="studio" id="features" aria-labelledby="features-title">
+  <div class="studio__head">
+    <div class="studio__intro">
+      <h2 id="features-title">Everything in the studio.</h2>
+      <p>The rest of what the menu-bar app does, one card each. For the jobs themselves, the <a href="/how-to/">how-to guides</a> start with the free macOS route.</p>
+    </div>
+    <div class="studio__nav">
+      <button class="studio__arrow" type="button" data-dir="-1" aria-label="Previous cards">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg>
+      </button>
+      <button class="studio__arrow" type="button" data-dir="1" aria-label="Next cards">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="studio__track" role="region" aria-label="Feature cards" tabindex="0">
+
+    <!-- 1 · Capture anything: the selection grammar on a window -->
+    <article class="slide">
+      <header class="slide__head">
+        <svg viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 14v-3a3 3 0 0 1 3-3h3M34 8h3a3 3 0 0 1 3 3v3M40 34v3a3 3 0 0 1-3 3h-3M14 40h-3a3 3 0 0 1-3-3v-3" stroke="currentColor"/>
+          <path class="fi-acc" d="M24 17v14M17 24h14"/>
+        </svg>
+        <div>
+          <h3>Capture anything</h3>
+          <p>A region, a window, or a whole display. <span class="kbd-inline">⌥⌘S</span>, rebindable; hold it for the Capture Menu.</p>
+        </div>
+      </header>
+      <div class="slide__art slide__art--powder" aria-hidden="true" data-nosnippet>
+        <div class="macwin sl-win sl-win--capture">
+          <div class="macwin__bar"><span class="macwin__lights"><i></i><i></i><i></i></span><span class="macwin__title">Quarterly report: Safari</span></div>
+          <div class="macwin__body" data-bake="card-capture"><img class="baked baked--flow" src="/assets/scenes/card-capture.webp?v=f7267576" alt="" width="600" height="312" loading="lazy" decoding="async" style="margin: -14px -14px -14px -14px; width: calc(100% + 28px)"></div>
+        </div>
+        <div class="sl-sel">
+          <span class="sl-readout" aria-hidden="true"></span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2 · Capture Text: a captioned selection over words in a paused video, and the confirmation -->
+    <article class="slide">
+      <header class="slide__head">
+        <svg viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 16v-3a2 2 0 0 1 2-2h3M35 11h3a2 2 0 0 1 2 2v3M40 32v3a2 2 0 0 1-2 2h-3M13 37h-3a2 2 0 0 1-2-2v-3" stroke="currentColor"/>
+          <path class="fi-acc" d="M16 20h16M16 27h10"/>
+        </svg>
+        <div>
+          <h3>Capture Text</h3>
+          <p>Drag over any words on screen with <span class="kbd-inline">⌥⌘E</span> and they're on your clipboard, no screenshot saved; see <a href="/how-to/copy-text-from-screen-mac/">how to copy text from anywhere on your Mac's screen</a>.</p>
+        </div>
+      </header>
+      <div class="slide__art slide__art--solar" aria-hidden="true" data-nosnippet>
+        <div class="macwin sl-win sl-win--doc">
+          <div class="macwin__bar"><span class="macwin__lights"><i></i><i></i><i></i></span><span class="macwin__title">Kickoff recording.mp4</span></div>
+          <div class="macwin__body" data-bake="card-kickoff"><img class="baked baked--flow" src="/assets/scenes/card-kickoff.webp?v=f4e9c53b" alt="" width="500" height="276" loading="lazy" decoding="async" style="margin: -14px -14px -14px -14px; width: calc(100% + 28px)"></div>
+        </div>
+        <div class="sl-sel sl-sel--text">
+          <span class="sl-readout" aria-hidden="true"></span>
+        </div>
+        <span class="sl-caption">Capture Text</span>
+        <div class="sl-pill sl-pill--hud"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Copied: Launch checklist…</div>
+      </div>
+    </article>
+
+    <!-- 3 · Capture Set: the strip pill and the composed image -->
+    <article class="slide">
+      <header class="slide__head">
+        <svg viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="14" width="20" height="15" rx="2" stroke="currentColor"/>
+          <rect x="14" y="21" width="20" height="15" rx="2" stroke="currentColor"/>
+          <circle class="fi-acc-fill" cx="38" cy="13" r="7" stroke="none"/>
+        </svg>
+        <div>
+          <h3>Capture Set</h3>
+          <p>Arm a set and every shot joins the strip. Finish, and they lay out as one image.</p>
+        </div>
+      </header>
+      <div class="slide__art slide__art--lavender" aria-hidden="true" data-nosnippet>
+        <div class="sl-composed" data-bake="card-set"><img class="baked" src="/assets/scenes/card-set.webp?v=cd331aa1" alt="" width="624" height="422" loading="lazy" decoding="async"><img src="/assets/tiles/journal-hero.webp" alt="" width="1200" height="675" loading="eager" class="baked-live" style="--x: 70.297%; --y: 30.476%; --w: 20.087%; --h: 55.238%"></div>
+        <div class="sl-pill sl-pill--set">
+          <span class="sl-pill__thumbs"><i></i><i></i><i></i></span>
+          Capture Set · 3 shots
+        </div>
+      </div>
+    </article>
+
+    <!-- 4 · Combine shots: two History picks and the layout picker -->
+    <article class="slide">
+      <header class="slide__head">
+        <svg viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="15" width="14" height="18" rx="2" stroke="currentColor"/>
+          <rect x="28" y="15" width="14" height="18" rx="2" stroke="currentColor"/>
+          <path class="fi-acc" d="M24 19v10M19 24h10"/>
+        </svg>
+        <div>
+          <h3>Combine shots</h3>
+          <p>Pick captures in History and flatten them into one image. The originals stay.</p>
+        </div>
+      </header>
+      <div class="slide__art slide__art--mint" aria-hidden="true" data-nosnippet>
+        <div class="sl-picks">
+          <span class="sl-thumb sl-thumb--on"><img src="/assets/tiles/journal-sketch.webp" alt="" width="800" height="600" loading="lazy"><i class="sl-tick"></i></span>
+          <span class="sl-thumb sl-thumb--on sl-thumb--chart"><svg viewBox="0 0 344 96"><use href="#q3-chart"/></svg><i class="sl-tick"></i></span>
+          <span class="sl-thumb"><img src="/assets/tiles/journal-shelf.webp" alt="" width="800" height="600" loading="lazy"></span>
+        </div>
+        <div class="sl-sheet">
+          <div class="sl-seg"><span class="sl-seg__on">Side by side</span><span>Stacked</span><span>Grid</span></div>
+          <span class="sl-button">Combine 2 shots</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 5 · Pin anywhere: a photo floating over the work -->
+    <article class="slide">
+      <header class="slide__head">
+        <svg viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="16" width="30" height="22" rx="3" stroke="currentColor"/>
+          <g class="fi-acc-fill" stroke="none" transform="translate(33 5.5) rotate(45)">
+            <path d="M-4.5 4.5a4.5 4.5 0 0 1 9 0V9c0 1.2.6 1.8 1.8 2.4l1.2.7c1 .6.6 2.4-.6 2.4h-13.8c-1.2 0-1.6-1.8-.6-2.4l1.2-.7C-5.1 10.8-4.5 10.2-4.5 9z"/>
+            <path d="M-1.4 14.5 0 22l1.4-7.5z"/>
+          </g>
+        </svg>
+        <div>
+          <h3>Pin anywhere</h3>
+          <p>Float a capture above every app. Reference that stays put while you work; see <a href="/how-to/pin-screenshot-mac/">how to pin a screenshot on Mac</a>.</p>
+        </div>
+      </header>
+      <div class="slide__art slide__art--solar" aria-hidden="true" data-nosnippet>
+        <div class="macwin sl-win sl-win--doc">
+          <div class="macwin__bar"><span class="macwin__lights"><i></i><i></i><i></i></span><span class="macwin__title">Brief.pages</span></div>
+          <div class="macwin__body sl-doc" data-bake="card-brief"><img class="baked baked--flow" src="/assets/scenes/card-brief.webp?v=36cf7eb7" alt="" width="500" height="286" loading="lazy" decoding="async" style="margin: -14px -14px -14px -14px; width: calc(100% + 28px)"></div>
+        </div>
+        <img class="sl-pinned" src="/assets/tiles/studio-reference.webp" alt="" width="960" height="720" loading="lazy">
+      </div>
+    </article>
+
+    <!-- 6 · Smart Redact: three finds, each covered -->
+    <article class="slide">
+      <header class="slide__head">
+        <svg viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 10h24M8 17h16" stroke="currentColor" stroke-width="2.5"/>
+          <rect class="fi-acc-fill" x="8" y="23" width="19" height="8" rx="1.5" stroke="none"/>
+          <circle class="fi-acc" cx="37" cy="30" r="5"/>
+          <path class="fi-acc" d="M29 44a8 8 0 0 1 16 0"/>
+        </svg>
+        <div>
+          <h3>Smart Redact</h3>
+          <p>One scan finds emails, card numbers, and API keys, and covers each. On device; see <a href="/how-to/redact-screenshot-mac/">how to redact a screenshot on Mac</a>.</p>
+        </div>
+      </header>
+      <div class="slide__art slide__art--blush" aria-hidden="true" data-nosnippet>
+        <div class="macwin sl-win sl-win--form">
+          <div class="macwin__bar"><span class="macwin__lights"><i></i><i></i><i></i></span><span class="macwin__title">Account</span></div>
+          <div class="macwin__body sl-form" data-bake="card-account"><img class="baked baked--flow" src="/assets/scenes/card-account.webp?v=b68afe7b" alt="" width="600" height="224" loading="lazy" decoding="async" style="margin: -14px -14px -14px -14px; width: calc(100% + 28px)"></div>
+        </div>
+        <div class="sl-pill sl-pill--hud"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Smart Redact · 3 found</div>
+      </div>
+    </article>
+
+    <!-- 7 · Copy the text: the Text View's blocks -->
+    <article class="slide">
+      <header class="slide__head">
+        <svg viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 16v-3a2 2 0 0 1 2-2h3M35 11h3a2 2 0 0 1 2 2v3M40 32v3a2 2 0 0 1-2 2h-3M13 37h-3a2 2 0 0 1-2-2v-3" stroke="currentColor"/>
+          <text class="fi-acc-text" x="24" y="29" text-anchor="middle" font-size="13" font-weight="700">abc</text>
+        </svg>
+        <div>
+          <h3>Copy the text</h3>
+          <p>Every capture beside its recognized text, in copyable blocks, with tables and code copied in shape. Translated on device if you like, on macOS 15 or later; see <a href="/how-to/extract-text-from-screenshot-mac/">how to extract text from a screenshot on Mac</a> and <a href="/how-to/translate-screenshot-mac/">how to translate one</a>.</p>
+        </div>
+      </header>
+      <div class="slide__art slide__art--sand" aria-hidden="true" data-nosnippet>
+        <div class="sl-textview">
+          <span class="sl-thumb sl-thumb--tall" data-bake="card-invoice"><img class="baked baked--flow" src="/assets/scenes/card-invoice.webp?v=9cba6223" alt="" width="184" height="230" loading="lazy" decoding="async" style="margin: -10px -10px -10px -10px; width: calc(100% + 20px)"></span>
+          <div class="sl-blocks">
+            <div class="sl-block"><span class="sl-block__kind">Heading</span><strong>Invoice #2841</strong><i class="sl-copy"></i></div>
+            <div class="sl-block"><span class="sl-block__kind">Paragraph</span><span>Due on receipt: $1,250.00</span><i class="sl-copy"></i></div>
+            <div class="sl-block sl-block--code"><span class="sl-block__kind">Code</span><code>curl -X POST /v1/pay<br>&nbsp;&nbsp;-d id=2841</code><i class="sl-copy"></i></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 8 · Eyedropper: the loupe over a marquee-blue button -->
+    <article class="slide">
+      <header class="slide__head">
+        <svg viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="24" cy="24" r="15" stroke="currentColor"/>
+          <path d="M12 19.5h24M12 28.5h24M19.5 12v24M28.5 12v24" stroke="currentColor" stroke-width="2"/>
+          <rect class="fi-acc-fill" x="19.5" y="19.5" width="9" height="9" stroke="none"/>
+        </svg>
+        <div>
+          <h3>Eyedropper</h3>
+          <p>Hover any pixel for a loupe and its value. Click to copy it as hex or rgb().</p>
+        </div>
+      </header>
+      <div class="slide__art slide__art--powder" aria-hidden="true" data-nosnippet>
+        <div class="macwin sl-win sl-win--ui">
+          <div class="macwin__bar"><span class="macwin__lights"><i></i><i></i><i></i></span><span class="macwin__title">Sign in</span></div>
+          <div class="macwin__body" data-bake="card-signin"><img class="baked baked--flow" src="/assets/scenes/card-signin.webp?v=c16ddeda" alt="" width="500" height="312" loading="lazy" decoding="async" style="margin: -14px -14px -14px -14px; width: calc(100% + 28px)"></div>
+        </div>
+        <div class="sl-loupe"><i class="sl-loupe__px"></i></div>
+        <span class="sl-swatch"><i></i>#0069E0</span>
+      </div>
+    </article>
+
+    <!-- 9 · Four formats: the format picker and one Quality slider -->
+    <article class="slide">
+      <header class="slide__head">
+        <svg viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 12v22a2 2 0 0 0 2 2h20" stroke="currentColor"/>
+          <path d="M12 8v20a2 2 0 0 0 2 2h20" stroke="currentColor"/>
+          <path class="fi-acc" d="M20 4h12l8 8v14a2 2 0 0 1-2 2H20a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/>
+          <path class="fi-acc" d="M32 4v8h8"/>
+        </svg>
+        <div>
+          <h3>Four formats, one slider</h3>
+          <p>PNG, JPEG, HEIC, or WebP, with one Quality slider for the lossy three.</p>
+        </div>
+      </header>
+      <div class="slide__art slide__art--lavender" aria-hidden="true" data-nosnippet>
+        <div class="sl-sheet sl-sheet--settings">
+          <span class="sl-label">Format</span>
+          <div class="sl-seg sl-seg--four"><span>PNG</span><span>JPEG</span><span class="sl-seg__on">HEIC</span><span>WebP</span></div>
+          <span class="sl-label">Quality</span>
+          <div class="sl-slider"><i class="sl-slider__fill"></i><i class="sl-slider__knob"></i></div>
+          <span class="sl-note">Keeps transparency. A PNG rides along on the clipboard.</span>
+          <span class="sl-compress"><img src="/assets/macos/sf/bolt.png" alt="" width="20" height="20" loading="lazy" decoding="async">Compress</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- 10 · History: the day-grouped gallery, one shot starred -->
+    <article class="slide">
+      <header class="slide__head">
+        <svg viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="6" y="18" width="24" height="18" rx="3" stroke="currentColor"/>
+          <path d="M10 13h24M14 8h20" stroke="currentColor" stroke-width="2.5"/>
+          <circle class="fi-acc" cx="37" cy="32" r="8"/>
+          <path class="fi-acc" d="M37 28v4l3 2.5"/>
+        </svg>
+        <div>
+          <h3>History that keeps up</h3>
+          <p>An edge shelf for recent shots, a day-grouped gallery for the rest. Star what stays for good.</p>
+        </div>
+      </header>
+      <div class="slide__art slide__art--mint" aria-hidden="true" data-nosnippet>
+        <div class="sl-gallery">
+          <span class="sl-day">Today</span>
+          <div class="sl-row">
+            <span class="sl-thumb sl-thumb--chart"><svg viewBox="0 0 344 96"><use href="#q3-chart"/></svg><i class="sl-star"></i></span>
+            <span class="sl-thumb"><img src="/assets/tiles/journal-hero.webp" alt="" width="1200" height="675" loading="lazy"></span>
+            <span class="sl-thumb sl-thumb--text" data-bake="card-history-invoice"><img class="baked" src="/assets/scenes/card-history-invoice.webp?v=b8b5bd22" alt="" width="192" height="106" loading="lazy" decoding="async"></span>
+          </div>
+          <span class="sl-day">Yesterday</span>
+          <div class="sl-row">
+            <span class="sl-thumb"><img src="/assets/tiles/studio-reference.webp" alt="" width="960" height="720" loading="lazy"></span>
+            <span class="sl-thumb sl-thumb--text" data-bake="card-history-checklist"><img class="baked" src="/assets/scenes/card-history-checklist.webp?v=bd84984d" alt="" width="192" height="106" loading="lazy" decoding="async"></span>
+            <span class="sl-thumb"><img src="/assets/tiles/journal-bench.webp" alt="" width="1200" height="514" loading="lazy"></span>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 11 · Clean desktop shots: icons behind a wallpaper -->
+    <article class="slide">
+      <header class="slide__head">
+        <svg viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="7" y="10" width="34" height="24" rx="3" stroke="currentColor"/>
+          <path d="M20 40h8" stroke="currentColor"/>
+          <path class="fi-acc" d="M10 27c4-6 8-6 12-2s8 4 13-3"/>
+        </svg>
+        <div>
+          <h3>Clean desktop shots</h3>
+          <p>One toggle hides your desktop icons behind a wallpaper, an image, or a flat color while you capture.</p>
+        </div>
+      </header>
+      <div class="slide__art slide__art--solar" aria-hidden="true" data-nosnippet>
+        <div class="sl-desktop">
+          <span class="sl-desktop__bar"></span>
+          <img src="/assets/tiles/studio-wallpaper.webp" alt="" width="1200" height="750" loading="lazy">
+        </div>
+        <div class="sl-switchcard">
+          <span>Hide desktop icons</span>
+          <i class="sl-switch"></i>
+        </div>
+      </div>
+    </article>
+
+    <!-- 12 · Self-timer: the countdown over a staged menu -->
+    <article class="slide">
+      <header class="slide__head">
+        <svg viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="24" cy="27" r="14" stroke="currentColor"/>
+          <path d="M20 6h8M24 6v7" stroke="currentColor"/>
+          <path class="fi-acc" d="M24 27v-8"/>
+        </svg>
+        <div>
+          <h3>Self-timer</h3>
+          <p>Stage the menu or tooltip you want in the shot. It counts down where you can see it and fires by itself.</p>
+        </div>
+      </header>
+      <div class="slide__art slide__art--blush" aria-hidden="true" data-nosnippet>
+        <div class="macwin sl-win sl-win--menu">
+          <div class="macwin__bar"><span class="macwin__lights"><i></i><i></i><i></i></span><span class="macwin__title">Preferences</span></div>
+          <div class="macwin__body">
+            <span class="sl-popup">Appearance<i class="sl-chev"></i></span>
+            <div class="sl-menu">
+              <span>Automatic</span>
+              <span class="sl-menu__on">Light</span>
+              <span>Dark</span>
+              <span>High Contrast</span>
+            </div>
+          </div>
+        </div>
+        <div class="sl-sel sl-sel--timer">
+        </div>
+        <span class="sl-count">3</span>
+      </div>
+    </article>
+
+    <!-- 13 · Takes that survive: the recovered recording -->
+    <article class="slide">
+      <header class="slide__head">
+        <svg viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="7" y="12" width="34" height="24" rx="4" stroke="currentColor"/>
+          <path class="fi-acc" d="M17 24l5 5 10-11"/>
+        </svg>
+        <div>
+          <h3>Takes that survive</h3>
+          <p>A recording cut short by a crash or a power cut comes back on the next launch, playable to the last frame.</p>
+        </div>
+      </header>
+      <div class="slide__art slide__art--sand" aria-hidden="true" data-nosnippet>
+        <div class="sl-take">
+          <span class="sl-take__frame">
+            <svg class="sl-take__chart" viewBox="0 0 344 96"><use href="#q3-chart"/></svg>
+            <i class="sl-play"></i>
+          </span>
+          <span class="sl-take__meta"><span class="sl-take__name">Recording 2026-09-28 at 09.12.44</span><span class="sl-mono">0:42 · MP4</span></span>
+        </div>
+        <div class="sl-pill sl-pill--hud"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>Recovered on launch</div>
+      </div>
+    </article>
+
+    <!-- 14 · Annotate any image: Open With from the Finder -->
+    <article class="slide">
+      <header class="slide__head">
+        <svg viewBox="0 0 48 48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="7" y="10" width="28" height="22" rx="3" stroke="currentColor"/>
+          <circle cx="15" cy="17" r="2.5" stroke="currentColor"/>
+          <path d="M11 28l7-7 6 6 4-4 6 6" stroke="currentColor"/>
+          <path class="fi-acc" d="M40 25v13m0 0-4-4.5m4 4.5 4-4.5"/>
+        </svg>
+        <div>
+          <h3>Annotate any image</h3>
+          <p>Open a PNG, JPEG, TIFF, or HEIC with <span class="kbd-inline">⌘O</span>, Open With, or a drop on the menu-bar icon. Copied an image? <span class="kbd-inline">⌃⌘V</span> opens it straight from the clipboard. See <a href="/how-to/annotate-screenshot-mac/">how to annotate a screenshot on Mac</a>.</p>
+        </div>
+      </header>
+      <div class="slide__art slide__art--powder" aria-hidden="true" data-nosnippet>
+        <span class="sl-file">
+          <img src="/assets/tiles/studio-reference.webp" alt="" width="960" height="720" loading="lazy">
+          <span class="sl-file__name">reference.jpeg</span>
+        </span>
+        <div class="sl-ctx">
+          <span>Open</span>
+          <span class="sl-ctx__on">Open With<i class="sl-chev sl-chev--right"></i></span>
+          <span>Move to Trash</span>
+          <span>Get Info</span>
+        </div>
+        <div class="sl-ctx sl-ctx--sub">
+          <span>Preview</span>
+          <span class="sl-ctx__on"><img src="/assets/logo.webp?v=2" alt="" width="16" height="16" loading="lazy" decoding="async">Snapline</span>
+          <span>Photos</span>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<!-- ══ Who it is for ═══════════════════════════════════════════════════════ -->
+<section class="audience" aria-labelledby="audience-title">
+  <h2 id="audience-title">Built for the screenshots you take all&nbsp;day.</h2>
+  <ul class="audience__list">
+    <li class="audience__row">
+      <h3>Developers</h3>
+      <p>Grab the error, copy the text straight off the screen, and let your coding assistant read your captures through the local MCP server. A new capture waits for your yes.</p>
+    </li>
+    <li class="audience__row">
+      <h3>Designers</h3>
+      <p>Measure in pixels or points, lift any colour as hex, and pin a reference above your work while you build it.</p>
+    </li>
+    <li class="audience__row">
+      <h3>Support and QA</h3>
+      <p>Record the bug with every click ringed and every key shown, trim it, and send it as a GIF. Blur a customer's details out of a screenshot before it leaves your Mac.</p>
+    </li>
+    <li class="audience__row">
+      <h3>Writers</h3>
+      <p>Capture a whole page as one tall image, number the steps with counter badges, and find any old shot by the words inside it.</p>
+    </li>
+    <li class="audience__row">
+      <h3>Anyone past ⇧⌘5</h3>
+      <p>Keep the habit and gain the rest: a history you can search, an editor that keeps every shape editable, and shortcuts you can rebind.</p>
+    </li>
+  </ul>
+</section>
+
+<!-- ══ Native & private - the dimmed interlude ═════════════════════════════ -->
+<section class="native">
+  <div class="native__inner">
+    <h2>Built like a Mac app, because it is one.</h2>
+    <div class="native__claims">
+      <div class="native__claim">
+        <h3>Native to its core</h3>
+        <p>Written in Swift, on AppKit and SwiftUI, Snapline launches instantly, stays light on memory, and feels like part of macOS.</p>
+      </div>
+      <div class="native__claim">
+        <h3>Private by design</h3>
+        <p>Captures, OCR, and translation are all processed on your Mac and stay there. Screen Recording enables capture; Microphone, Camera, and Input Monitoring are requested only for the optional recording features that use them.</p>
+      </div>
+      <div class="native__claim">
+        <h3>Works offline</h3>
+        <p>Paid licenses work offline after activation, with status refreshes when connected. Trials need periodic connectivity. OCR runs locally; offline translation needs the language packs downloaded first. See <a href="/compare/offline-screenshot-app-mac/">offline screenshot apps for Mac</a>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ Pricing ═════════════════════════════════════════════════════════════ -->
+<section class="pricing" id="pricing">
+  <div class="selection pricing__selection">
+    <span class="handle handle--tl"></span><span class="handle handle--tm"></span><span class="handle handle--tr"></span>
+    <span class="handle handle--ml"></span><span class="handle handle--mr"></span>
+    <span class="handle handle--bl"></span><span class="handle handle--bm"></span><span class="handle handle--br"></span>
+    <span class="selection__readout pricing__readout" aria-hidden="true"></span>
+    <div class="pricing__pane">
+      <div class="pricing__offer">
+        <h2>One purchase. Yours for&nbsp;good.</h2>
+        <div class="price">
+                    <!-- The list price lives in the markup so the page always names
+               one: for no-JS readers, for blocked price fetches, and for
+               Paddle's domain review, which needs visible pricing but runs
+               before the live price service will answer. When the localized
+               preview succeeds it replaces this, and it can only be lower. -->
+          <span class="price__amount" id="price" data-state="loading">$25</span>
+          <s class="price__was" id="was" hidden></s>
+          <span class="price__unit">once, including tax where it applies</span>
+          <!-- Empty and hidden on purpose: launch.js writes "Launch price
+               ends <when>: <how long> left." here while the launch is on,
+               and nothing while it is not, so no page text ever says
+               "launch price" past the date. -->
+          <p class="price__ends" id="launch" aria-live="off" hidden></p>
+        </div>
+        <div class="pricing__actions">
+          <a class="btn" href="/buy/">Buy Snapline</a>
+          <a class="btn btn--ghost" href="/download/"><svg class="btn__apple" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Download first</a>
+        </div>
+        <p class="pricing__renew">Already own it? <a href="/renew/">Renew your year of updates</a>.</p>
+      </div>
+      <ul class="pricing__terms">
+        <li>The license is permanent. Snapline keeps working whether or not you ever pay again.</li>
+        <li>Every version published within a year of purchase is yours forever. Later versions need a renewal, and Snapline tells you when there is one.</li>
+        <li>One seat per Mac, moveable anytime: deactivate on one Mac to activate on another. No account to sign in to.</li>
+        <li>The key arrives by email; one quick online check activates it, then it works offline.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FAQ ═════════════════════════════════════════════════════════════════ -->
+<section class="faq" id="faq">
+  <h2>Frequently asked questions</h2>
+  <div class="faq__cols">
+    <div class="faq__col">
+    <details class="faq__item">
+      <summary>What is Snapline?</summary>
+      <p>
+        Snapline is a native macOS screenshot app that lives in the menu bar. It
+        captures regions, windows, and displays; stitches scrolling pages into
+        one tall image; records the screen to MP4 and GIF; annotates with
+        re-editable vector tools; and OCRs every capture on device, so
+        screenshots can be searched by the text inside them. It requires
+        macOS 14 or later and is sold as a one-time purchase; the download is
+        a 9&nbsp;MB DMG.
+      </p>
+    </details>
+    <details class="faq__item">
+      <summary>Is there a Windows version of Snapline?</summary>
+      <p>
+        No. Snapline is a macOS app only, for macOS 14 or later, and it comes
+        from snap-line.app. A Windows screenshot app on the Microsoft Store is
+        also called Snapline; it is a separate product by another developer,
+        with its own pricing and privacy terms, and nothing on this site
+        describes it.
+      </p>
+    </details>
+    <details class="faq__item">
+      <summary>Is Snapline a subscription?</summary>
+      <p>
+        No. You buy Snapline once and the license is yours permanently. The
+        purchase includes a year of new versions; after that the app keeps
+        working exactly as it is, and you can renew whenever a newer version is
+        worth it to you.
+      </p>
+    </details>
+    <details class="faq__item">
+      <summary>Is Snapline free?</summary>
+      <p>
+        The full app is free for 14 days: every feature, no card, no account.
+        After the trial a real chunk of the app stays open: history, the editor,
+        Snapline Studio projects already made, text recognition, and
+        translation all keep working. Capturing, new Studio takes included, is
+        the part you buy: a one-time license, not a subscription.
+      </p>
+    </details>
+    <details class="faq__item">
+      <summary>How many Macs can I use it on?</summary>
+      <p>
+        As many as your license covers. One seat is one Mac, and a seat moves
+        anytime: deactivate in Settings on one Mac, activate on another. There's
+        no account to sign in to.
+      </p>
+    </details>
+    <details class="faq__item" id="faq-privacy">
+      <summary>Does Snapline collect any data?</summary>
+      <p>
+        Nothing you capture, and nothing about how you use it. Capturing, OCR,
+        and translation all run on your Mac, and your captures are ordinary
+        local files; nothing is uploaded anywhere unless you export it
+        yourself. What the app does send is for licensing and updates:
+        activation and the daily license check carry your key (a trial needs
+        none) and a salted hash that identifies this Mac, and a trial's start
+        is stored with the two-letter country of the connection. Snapline asks
+        for Screen Recording, which is what capturing the screen requires;
+        microphone or camera access only if you switch on Microphone or Camera
+        for a screen recording; and Input Monitoring only if you switch on Show
+        Keystrokes, whose keys are drawn straight into the recorded frames and
+        never stored or sent anywhere, or Record Keystrokes for a Snapline
+        Studio take, whose keys are kept in the project on your Mac and never
+        sent anywhere. Recorded audio and video stay inside the
+        movie file on your Mac. The <a href="/privacy/">privacy policy</a> lists
+        all of it, including how this website counts its readers.
+      </p>
+    </details>
+    <details class="faq__item" id="faq-mcp">
+      <summary>Can an AI assistant see my screen through Snapline?</summary>
+      <p>
+        Only if you turn that on, and only when you say so. Snapline's MCP
+        server ships off, and updating does not turn it on. Switching it on lets
+        an assistant running on your Mac (Claude Code, Cursor, VS Code, Codex or
+        Antigravity) read the captures already in History. Taking new captures
+        is a separate switch, on in a new install, and a capture raises an Allow
+        or Deny card under the menu bar icon that names the assistant and the
+        window it wants; you choose whether Snapline asks every time, once per
+        session, or not at all, and a card nobody answers within 20 seconds is a
+        refusal. Every capture an assistant takes shows a notice naming it. The
+        server listens on 127.0.0.1 only and refuses anything that reaches it
+        from a web page. Snapline itself sends nothing over the network for
+        this, but what the assistant does with what it receives, including
+        sending it to its own provider, is governed by that assistant's policy,
+        not Snapline's.
+      </p>
+    </details>
+    <details class="faq__item" id="faq-mcp-setup">
+      <summary>How do I connect Claude Code or Cursor to Snapline?</summary>
+      <p>
+        Open Settings → MCP, start the server, and pick your assistant under
+        Connect an assistant. Snapline shows a copy-ready snippet for Claude
+        Code, Cursor, VS Code, Codex and Antigravity with the address and the
+        token already filled in, and says where it goes; for Claude Code and
+        Codex, Install Skill adds Snapline's Agent Skill so the assistant knows
+        when to look. The token lives in your Keychain. Then ask the assistant
+        to look at a window. It takes about two minutes. The <a
+        href="/how-to/screenshot-mcp-server-mac/">setup guide</a> has each
+        client's snippet.
+      </p>
+    </details>
+    <details class="faq__item">
+      <summary>What are the system requirements?</summary>
+      <p>
+        macOS 14 (Sonoma) or later, on Apple Silicon or Intel;
+        <a href="/studio/">Snapline Studio</a>, included with every license,
+        needs a Mac with Apple silicon. Snapline is signed with an Apple
+        Developer ID and installs like any Mac app: open the DMG, drag it to
+        Applications. Homebrew users can run
+        <code>brew install --cask snapline</code> instead; the official cask
+        installs the same signed build.
+      </p>
+    </details>
+    <details class="faq__item">
+      <summary>How do I get my license after buying?</summary>
+      <p>
+        Your license key arrives by email right after checkout. Paste it into
+        Snapline once; one quick online check claims this Mac's seat, and after
+        that everything works offline.
+      </p>
+    </details>
+    </div>
+    <div class="faq__col">
+    <details class="faq__item">
+      <summary>How is it different from ⇧⌘5 or CleanShot&nbsp;X?</summary>
+      <p>
+        The built-in tool captures what's on screen, once, and forgets it:
+        no scrolling capture, no history, no text search. The full rundown is in
+        <a href="/compare/snapline-vs-macos-screenshot/">Snapline vs. the
+        built-in macOS tool</a>. Against other paid apps the difference is
+        architectural: Snapline keeps everything local and searchable instead of
+        building around a sharing cloud; that one is
+        <a href="/compare/snapline-vs-cleanshot-x/">Snapline vs. CleanShot X</a>.
+        Weighing more than one option? See every
+        <a href="/compare/cleanshot-x-alternatives/">CleanShot X alternative</a>,
+        the three-way
+        <a href="/compare/shottr-vs-cleanshot-x/">Shottr vs CleanShot X (vs Snapline)</a>,
+        or <a href="/compare/">all the comparisons on one page</a>.
+      </p>
+    </details>
+    <details class="faq__item" id="faq-formats">
+      <summary>Which file formats can Snapline save?</summary>
+      <p>
+        PNG, JPEG, HEIC, or WebP, chosen in Settings, with one Quality slider
+        for the lossy formats. A shot already taken can be converted from its
+        Quick Access card or from History; the file is replaced in place and the
+        History entry stays where it was. WebP cannot hold an image wider or
+        taller than 16,383 pixels, so a very tall capture is saved as PNG and
+        the app says so.
+      </p>
+    </details>
+    <details class="faq__item">
+      <summary>Will HEIC or WebP break pasting into other apps?</summary>
+      <p>
+        No. Both go on the clipboard with a PNG rendition on the same item, so
+        an app that reads neither format still gets the picture.
+      </p>
+    </details>
+    <details class="faq__item" id="faq-capture-menu">
+      <summary>Is there a quick way to pick a capture mode without learning every shortcut?</summary>
+      <p>
+        Hold ⌥⌘S instead of tapping it. After half a second (longer if you set
+        a longer Delay Until Repeat in Keyboard settings) the Capture Menu opens
+        at the pointer: one wheel with Screenshot, Scrolling Capture, Record,
+        Self-Timer, Capture Text, Capture Set, Open from Clipboard and History.
+        Rest on a mode to see its options, such as Region, Window and Display,
+        or 3, 5 and 10 seconds for the self-timer, and click one; or press a
+        number key for the mode and another for its option. Esc steps back and
+        a click outside closes it. A tap of ⌥⌘S still starts a capture at once.
+        If you moved Capture to another shortcut, hold that one instead, and
+        Settings → Shortcuts also offers an Open capture menu row of its own,
+        unbound until you set it. The hold needs no extra permission.
+      </p>
+    </details>
+    <details class="faq__item" id="faq-capture-text">
+      <summary>Can Snapline copy text from the screen without taking a screenshot?</summary>
+      <p>
+        Yes. Press ⌥⌘E (Capture Text) and drag over any text on screen, in a
+        video, an image, a slide in a call or a dialog that won't let you
+        select, and the text is on your clipboard, recognized on your Mac. No
+        screenshot is saved. Lines that wrapped on screen paste as paragraphs,
+        a table can be copied as tab-separated cells and code with its
+        indentation, and each read is kept in History as a searchable text clip
+        unless you turn off Keep text clips in History. The full walkthrough,
+        with the free Live Text route too, is
+        <a href="/how-to/copy-text-from-screen-mac/">how to copy text from anywhere on your Mac's screen</a>.
+      </p>
+    </details>
+    <details class="faq__item" id="faq-zoom">
+      <summary>Can I zoom in during a screen recording on a Mac?</summary>
+      <p>
+        macOS itself can't: neither ⇧⌘5 nor QuickTime offers a zoom while a
+        recording runs, so the usual answer is to zoom in an editor afterwards.
+        Snapline does it live. Press ⌥⌘Z mid-take and the recording pushes in to
+        2× on whatever the pointer is over, eased over a third of a second;
+        press it again to come back out. The framing then follows the pointer,
+        moving only once it nears the edge. The same action is on the floating
+        recording control and in the menu bar.
+      </p>
+      <p>
+        It works on region, window and whole-display recordings, and because the
+        zoom is composited into the frames, a trim, a Convert to GIF and a share
+        all keep it, with nothing to re-export. A yellow guide on screen shows
+        what is being filmed while you're zoomed in and never appears in the
+        movie. It cannot be removed from a finished recording, so a stray press
+        is undone by pressing again while the take is still running.
+      </p>
+      <p>
+        In a <a href="/studio/">Snapline Studio</a> take (on a Mac with Apple
+        silicon), ⌥⌘Z marks the moment instead of zooming. When the take opens,
+        the editor turns each mark into a zoom and auto zoom adds one wherever
+        your clicks cluster; every zoom, from 1.1× to 3×, is a block on the
+        timeline that you can move, trim or delete before you export.
+      </p>
+    </details>
+    <details class="faq__item">
+      <summary>Can Snapline turn a screen recording into a GIF?</summary>
+      <p>
+        Yes. Record with ⌥⌘R, then click GIF on the finished recording's card
+        or choose Convert to GIF… in History. The Trim Editor opens in Convert
+        mode: crop the frame over the player, set the range on the scrubber,
+        and pick Chat (800 px, 10 fps), Docs (half size, 15 fps) or Full
+        (every pixel, 20 fps), or your own size, frame rate up to 30 fps, 1×
+        to 2× speed, dithering and loop. It quotes the file's size and
+        conversion time before you click and warns past 10 MB, where GitHub
+        and most chat apps stop playing a GIF inline. Recordings up to three
+        minutes convert; untick "Show these options each time" and the GIF
+        button converts straight away with your last options. The full
+        walkthrough, with the free Gifski and ffmpeg routes too, is
+        <a href="/how-to/screen-recording-to-gif-mac/">how to convert a screen
+        recording to GIF on Mac</a>.
+      </p>
+    </details>
+    <details class="faq__item">
+      <summary>Can I change a GIF after Snapline has made it?</summary>
+      <p>
+        Yes. A GIF opens in Snapline's own player, with a frame scrubber and a
+        counter that reads position over total in frames and seconds. Every
+        GIF remembers the recording it was converted from, so
+        <strong>Adjust GIF…</strong> reopens the Trim Editor on that recording
+        with the GIF's crop and range already set. Change the crop, the range
+        or any option and click <strong>Replace GIF</strong>: the new GIF takes
+        the old one's place, same History entry and same file name. The export
+        runs beside the original and is swapped in only when it succeeds, so
+        cancelling or a failure leaves the GIF you had untouched.
+      </p>
+    </details>
+    <details class="faq__item">
+      <summary>How do I get help?</summary>
+      <p>
+        Email <a href="mailto:support@snap-line.app">support@snap-line.app</a>
+        and we'll get you sorted. To request a feature or report a bug in the
+        open, where others can add to it, join the
+        <a href="/discord">Snapline&nbsp;Discord</a>.
+      </p>
+    </details>
+    </div>
+  </div>
+</section>
+
+<!-- ══ Close ═══════════════════════════════════════════════════════════════ -->
+<section class="close">
+  <img class="close__logo" src="/assets/logo.webp?v=2" alt="Snapline logo" width="72" height="72" loading="lazy">
+  <h2>Put a studio <span class="close__serif">in the menu&nbsp;bar.</span></h2>
+  <div class="close__actions">
+    <a class="btn" href="/download/"><svg class="btn__apple" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Download for macOS</a>
+    <a class="btn btn--ghost" href="/buy/">Buy a license</a>
+  </div>
+  <p class="close__fine">macOS 14+ · a 9&nbsp;MB DMG · signed and notarized by Apple · or <code>brew install --cask snapline</code></p>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__cols">
+    <div class="footer__brand">
+      <a class="footer__mark" href="#top"><img src="/assets/snapline-mark.svg" alt="" width="28" height="28">Snapline</a>
+      <p>The screenshot app for your Mac's menu&nbsp;bar.</p>
+      <a class="footer__mail" href="mailto:support@snap-line.app">support@snap-line.app</a>
+    </div>
+    <nav class="footer__col" aria-label="Snapline">
+      <p class="footer__head">Snapline</p>
+      <ul>
+        <li><a href="/download/">Download</a></li>
+        <li><a href="/buy/">Pricing</a></li>
+        <li><a href="/scrolling-screenshot/">Scrolling Capture</a></li>
+        <li><a href="/renew/">Renew</a></li>
+        <li><a href="/changelog/">Changelog</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/discord">Discord</a></li>
+      </ul>
+    </nav>
+    <nav class="footer__col footer__col--wide" aria-label="Compare">
+      <p class="footer__head">Compare</p>
+      <ul>
+        <li><a href="/compare/">Compare</a></li>
+        <li><a href="/compare/snapline-vs-macos-screenshot/">vs macOS Screenshot</a></li>
+        <li><a href="/compare/snapline-vs-cleanshot-x/">vs CleanShot X</a></li>
+        <li><a href="/compare/cleanshot-x-alternatives/">CleanShot X alternatives</a></li>
+        <li><a href="/compare/shottr-vs-cleanshot-x/">Shottr vs CleanShot</a></li>
+        <li><a href="/compare/offline-screenshot-app-mac/">Offline screenshot apps</a></li>
+        <li><a href="/compare/best-screenshot-app-mac/">Best screenshot app</a></li>
+        <li><a href="/compare/screen-studio-alternatives/">Screen Studio alternatives</a></li>
+        <li><a href="/compare/snagit-alternatives-mac/">Snagit alternatives</a></li>
+        <li><a href="/compare/shottr-alternatives/">Shottr alternatives</a></li>
+        <li><a href="/compare/free-screenshot-apps-mac/">Free screenshot apps</a></li>
+        <li><a href="/compare/no-subscription-screenshot-apps-mac/">No-subscription apps</a></li>
+        <li><a href="/compare/screenshot-tools-for-developers-mac/">Developer tools</a></li>
+      </ul>
+    </nav>
+    <nav class="footer__col footer__col--wide" aria-label="Guides">
+      <p class="footer__head">Guides</p>
+      <ul>
+        <li><a href="/how-to/">Guides</a></li>
+        <li><a href="/how-to/scrolling-screenshot-mac/">Scrolling screenshots</a></li>
+        <li><a href="/how-to/record-screen-with-keystrokes-mac/">Record with keystrokes</a></li>
+        <li><a href="/how-to/screen-recording-to-gif-mac/">Recording to GIF</a></li>
+        <li><a href="/how-to/zoom-in-screen-recording-mac/">Zoom while recording</a></li>
+        <li><a href="/how-to/pin-screenshot-mac/">Pin a screenshot</a></li>
+        <li><a href="/how-to/extract-text-from-screenshot-mac/">Extract text</a></li>
+        <li><a href="/how-to/copy-text-from-screen-mac/">Copy text from the screen</a></li>
+        <li><a href="/how-to/translate-screenshot-mac/">Translate a screenshot</a></li>
+        <li><a href="/how-to/search-screenshots-by-text-mac/">Search by text</a></li>
+        <li><a href="/how-to/annotate-screenshot-mac/">Annotate a screenshot</a></li>
+        <li><a href="/how-to/redact-screenshot-mac/">Redact a screenshot</a></li>
+        <li><a href="/how-to/screen-record-with-audio-mac/">Record with audio</a></li>
+        <li><a href="/how-to/record-screen-with-webcam-mac/">Record with webcam</a></li>
+        <li><a href="/how-to/hide-notifications-screen-recording-mac/">Hide notifications</a></li>
+        <li><a href="/how-to/screenshot-mcp-server-mac/">MCP server</a></li>
+      </ul>
+    </nav>
+    <nav class="footer__col" aria-label="Legal">
+      <p class="footer__head">Legal</p>
+      <ul>
+        <li><a href="/privacy/">Privacy</a></li>
+        <li><a href="/terms/">Terms</a></li>
+        <li><a href="/refund/">Refunds</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="footer__word" aria-hidden="true">
+    <span class="selection footer__selection">
+      <span class="handle handle--tl"></span><span class="handle handle--tm"></span><span class="handle handle--tr"></span>
+      <span class="handle handle--ml"></span><span class="handle handle--mr"></span>
+      <span class="handle handle--bl"></span><span class="handle handle--bm"></span><span class="handle handle--br"></span>
+      <span class="selection__readout footer__readout"></span>
+      Snapline
+    </span>
+  </div>
+</footer>
+
+</body>
+</html>

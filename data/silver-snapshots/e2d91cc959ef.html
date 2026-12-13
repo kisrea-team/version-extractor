@@ -1,0 +1,4273 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=yes">
+        <meta http-equiv="origin-trial" content="AhpXzfniPvEP1IDb+iic0mEHI3qBeHIIHkfFuzYrvPaHfR4vaiDoQNkOubj3TilcW0HC4De/JLKhLdJYVuVlpgoAAABHeyJvcmlnaW4iOiJodHRwczovL2R1by5jb206NDQzIiwiZmVhdHVyZSI6IldlYk1DUCIsImV4cGlyeSI6MTgwNjM2NDgwMH0=">
+        
+<meta name="robots" content="index, follow, archive">
+
+
+        
+    
+
+
+
+
+
+    
+
+
+
+
+<title>Duo Unix - Two-Factor Authentication for SSH with PAM Support (pam_duo) | Cisco Duo</title>
+<meta property="og:title" content="Duo Unix - Two-Factor Authentication for SSH with PAM Support (pam_duo) | Cisco Duo">
+<meta name="twitter:title" content="Duo Unix - Two-Factor Authentication for SSH with PAM Support (pam_duo) | Cisco Duo">
+
+        
+    <meta property="article:modified_time" content="2026-12-11T19:41:54+00:00">
+    <meta name="dateModified" content="2026-12-11T19:41:54+00:00">
+
+
+        
+    <meta name="description" content="Duo SSH - Duo can be easily added to any Unix system to protect remote (SSH) or local logins with the addition of a simple pam_duo PAM module. It has been tested on Linux, BSD, Solaris, and AIX. The code is open-source and available on GitHub. Look at the walk through video to protect a Unix system with Pam Duo">
+    <meta property="og:description" content="Duo SSH - Duo can be easily added to any Unix system to protect remote (SSH) or local logins with the addition of a simple pam_duo PAM module. It has been tested on Linux, BSD, Solaris, and AIX. The code is open-source and available on GitHub. Look at the walk through video to protect a Unix system with Pam Duo">
+    <meta name="twitter:description" content="Duo SSH - Duo can be easily added to any Unix system to protect remote (SSH) or local logins with the addition of a simple pam_duo PAM module. It has been tested on Linux, BSD, Solaris, and AIX. The code is open-source and available on GitHub. Look at the walk through video to protect a Unix system with Pam Duo">
+
+
+    <meta name="twitter:image" content="https://duo.com/images/socialshare-generic.jpg">
+    <meta property="og:image" content="https://duo.com/images/socialshare-generic.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Cisco Duo logo next to a photo of diverse people in a meeting, with a green fingerprint icon.">
+
+
+    <link rel="canonical" href="https://duo.com/docs/duounix">
+    
+
+
+        
+    <meta name="author" content="Cisco Duo">
+
+
+        <meta name="msvalidate.01" content="27FB624DBD3F07315A4BF69F5D649C68">
+<meta name="google-site-verification" content="ZEIy_BC6KR_V48Qb0ecwTZiOKPs_VXKReQrtd-RF6Uc">
+<meta name="bitly-verification" content="040b99f315c6">
+<meta name="facebook-domain-verification" content="bpi5sepi5vh4jmwjekocnzsgh0lr1s">
+<meta property="fb:app_id" content="896409090480292">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cisco Duo">
+<meta property="og:url" content="https://duo.com/docs/duounix">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@duosec">
+<meta name="twitter:creator" content="@duosec">
+
+        <link rel="icon" href="/images/favicon/favicon.ico" type="image/x-icon">
+<link rel="icon" type="image/png" sizes="16x16" href="/images/favicon/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/images/favicon/favicon-96x96.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/images/favicon/favicon-192x192.png">
+<link rel="apple-touch-icon" sizes="57x57" href="/images/favicon/favicon-57x57.png">
+<link rel="apple-touch-icon" sizes="72x72" href="/images/favicon/favicon-72x72.png">
+<link rel="apple-touch-icon" sizes="114x114" href="/images/favicon/favicon-114x114.png">
+<link rel="apple-touch-icon" sizes="120x120" href="/images/favicon/favicon-120x120.png">
+<link rel="apple-touch-icon" sizes="152x152" href="/images/favicon/favicon-152x152.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/favicon-180x180.png">
+
+        
+        
+        
+        
+        
+
+
+
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org/",
+    "@type": "WebPage",
+    "name": "Duo Unix - Two-Factor Authentication for SSH with PAM Support (pam_duo)",
+    "description": "Duo SSH - Duo can be easily added to any Unix system to protect remote (SSH) or local logins with the addition of a simple pam_duo PAM module. It has been tested on Linux, BSD, Solaris, and AIX. The code is open-source and available on GitHub. Look at the walk through video to protect a Unix system with Pam Duo",
+    "url": "https://duo.com/docs/duounix",
+    "image": "https://duo.com/images/socialshare-generic.jpg",
+    "publisher": {
+      "@id": "https://duo.com/#organization"
+    },
+    "lastReviewed": "2026-12-11"
+  }
+</script>
+
+        
+    <script type="text/javascript" src="https://www.cisco.com/c/dam/cdc/t/ctm-core.js"></script>
+
+
+
+        
+        
+        <link rel="preload" href="/fonts/CircularXXWeb-Black.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="/fonts/CircularXXWeb-BlackItalic.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="/fonts/CircularXXWeb-Bold.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="/fonts/CircularXXWeb-BoldItalic.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="/fonts/CircularXXWeb-Book.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="/fonts/CircularXXWeb-BookItalic.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="/fonts/CircularXXWeb-ExtraBlack.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="/fonts/CircularXXWeb-ExtraBlackItalic.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="/fonts/CircularXXWeb-Italic.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="/fonts/CircularXXWeb-Light.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="/fonts/CircularXXWeb-LightItalic.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="/fonts/CircularXXWeb-Medium.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="/fonts/CircularXXWeb-MediumItalic.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="/fonts/CircularXXWeb-Regular.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="/fonts/CircularXXWeb-Thin.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="preload" href="/fonts/CircularXXWeb-ThinItalic.woff2" as="font" type="font/woff2" crossorigin="anonymous">
+<link rel="prefetch" href="/fonts/duo-icons.ttf" as="font" type="font/ttf" crossorigin="anonymous">
+<style>
+    /* Define the font-face for the preloaded font */
+    @font-face {
+        font-family: 'Circular';
+        src: url('/fonts/CircularXXWeb-Thin.woff2') format('woff2'),
+            url('/fonts/CircularXXWeb-Thin.woff') format('woff');
+        font-weight: 200;
+        font-style: normal;
+        font-display: swap;
+    }
+
+    @font-face {
+        font-family: 'Circular';
+        src: url('/fonts/CircularXXWeb-ThinItalic.woff2') format('woff2'),
+            url('/fonts/CircularXXWeb-ThinItalic.woff') format('woff');
+        font-weight: 200;
+        font-style: italic;
+        font-display: swap;
+    }
+
+    @font-face {
+        font-family: 'Circular';
+        src: url('/fonts/CircularXXWeb-Light.woff2') format('woff2'),
+            url('/fonts/CircularXXWeb-Light.woff') format('woff');
+        font-weight: 300;
+        font-style: normal;
+        font-display: swap;
+    }
+
+    @font-face {
+        font-family: 'Circular';
+        src: url('/fonts/CircularXXWeb-LightItalic.woff2') format('woff2'),
+            url('/fonts/CircularXXWeb-LightItalic.woff') format('woff');
+        font-weight: 300;
+        font-style: italic;
+        font-display: swap;
+    }
+
+    @font-face {
+        font-family: 'Circular';
+        src: url('/fonts/CircularXXWeb-Regular.woff2') format('woff2'),
+            url('/fonts/CircularXXWeb-Regular.woff') format('woff');
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+    }
+
+    @font-face {
+        font-family: 'Circular';
+        src: url('/fonts/CircularXXWeb-Italic.woff2') format('woff2'),
+            url('/fonts/CircularXXWeb-Italic.woff') format('woff');
+        font-weight: 400;
+        font-style: italic;
+        font-display: swap;
+    }
+
+    @font-face {
+        font-family: 'Circular';
+        src: url('/fonts/CircularXXWeb-BookItalic.woff2') format('woff2'),
+            url('/fonts/CircularXXWeb-BookItalic.woff') format('woff');
+        font-weight: 450;
+        font-style: italic;
+        font-display: swap;
+    }
+
+    @font-face {
+        font-family: 'Circular';
+        src: url('/fonts/CircularXXWeb-Book.woff2') format('woff2'),
+            url('/fonts/CircularXXWeb-Book.woff') format('woff');
+        font-weight: 450;
+        font-style: normal;
+        font-display: swap;
+    }
+
+    @font-face {
+        font-family: 'Circular';
+        src: url('/fonts/CircularXXWeb-MediumItalic.woff2') format('woff2'),
+            url('/fonts/CircularXXWeb-MediumItalic.woff') format('woff');
+        font-weight: 500;
+        font-style: italic;
+        font-display: swap;
+    }
+
+    @font-face {
+        font-family: 'Circular';
+        src: url('/fonts/CircularXXWeb-Medium.woff2') format('woff2'),
+            url('/fonts/CircularXXWeb-Medium.woff') format('woff');
+        font-weight: 500;
+        font-style: normal;
+        font-display: swap;
+    }
+
+    @font-face {
+        font-family: 'Circular';
+        src: url('/fonts/CircularXXWeb-BoldItalic.woff2') format('woff2'),
+            url('/fonts/CircularXXWeb-BoldItalic.woff') format('woff');
+        font-weight: 700;
+        font-style: italic;
+        font-display: swap;
+    }
+
+    @font-face {
+        font-family: 'Circular';
+        src: url('/fonts/CircularXXWeb-Bold.woff2') format('woff2'),
+            url('/fonts/CircularXXWeb-Bold.woff') format('woff');
+        font-weight: 700;
+        font-style: normal;
+        font-display: swap;
+    }
+
+    @font-face {
+        font-family: 'Circular';
+        src: url('/fonts/CircularXXWeb-BlackItalic.woff2') format('woff2'),
+            url('/fonts/CircularXXWeb-BlackItalic.woff') format('woff');
+        font-weight: 800;
+        font-style: italic;
+        font-display: swap;
+    }
+
+    @font-face {
+        font-family: 'Circular';
+        src: url('/fonts/CircularXXWeb-Black.woff2') format('woff2'),
+            url('/fonts/CircularXXWeb-Black.woff') format('woff');
+        font-weight: 800;
+        font-style: normal;
+        font-display: swap;
+    }
+
+    @font-face {
+        font-family: 'Circular';
+        src: url('/fonts/CircularXXWeb-ExtraBlackItalic.woff2') format('woff2'),
+            url('/fonts/CircularXXWeb-ExtraBlackItalic.woff') format('woff');
+        font-weight: 900;
+        font-style: italic;
+        font-display: swap;
+    }
+
+    @font-face {
+        font-family: 'Circular';
+        src: url('/fonts/CircularXXWeb-ExtraBlack.woff2') format('woff2'),
+            url('/fonts/CircularXXWeb-ExtraBlack.woff') format('woff');
+        font-weight: 900;
+        font-style: normal;
+        font-display: swap;
+    }
+
+    html body {
+        font-family: Circular, sans-serif;
+    }
+
+    @font-face {
+        font-family: "duo-icons";
+        src: url("/fonts/duo-icons.woff2") format("woff2"),
+            url("/fonts/duo-icons.ttf") format("truetype"),
+            url("/fonts/duo-icons.woff") format("woff");
+        font-weight: normal;
+        font-style: normal;
+        font-display: block;
+    }
+    .icon, [class^="icon-"], [class*=" icon-"] {
+        /* Use !important to prevent extensions from overriding this font. */
+        font-family: "duo-icons" !important;
+        font-style: normal;
+        font-weight: normal;
+        font-variant: normal;
+        text-transform: none;
+        line-height: 1;
+
+        /* Better Font Rendering =========== */
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+    .icon-reset:before {
+        content: "\f000";
+    }
+    .icon-umbrella:before {
+        content: "\e91a";
+    }
+    .icon-arrows-left-right:before {
+        content: "\e919";
+    }
+    .icon-youtube:before {
+        content: "\e918";
+    }
+    .icon-copy:before {
+        content: "\e917";
+    }
+    .icon-tooltip:before {
+        content: "\e916";
+    }
+    .icon-calendar-blank:before {
+        content: "\e915";
+    }
+    .icon-email:before {
+        content: "\e914";
+    }
+    .icon-ellipse:before {
+        content: "\e913";
+    }
+    .icon-facebook:before {
+        content: "\e912";
+    }
+    .icon-twitter-x:before {
+        content: "\e911";
+    }
+    .icon-sound-on:before {
+        content: "\e910";
+    }
+    .icon-pause:before {
+        content: "\e90f";
+    }
+    .icon-play:before {
+        content: "\e90e";
+    }
+    .icon-instagram:before {
+        content: "\e90d";
+    }
+    .icon-linkedin:before {
+        content: "\e90c";
+    }
+    .icon-chevron-down:before {
+        content: "\e90b";
+    }
+    .icon-chevron-right:before {
+        content: "\e90a";
+    }
+    .icon-chevron-up:before {
+        content: "\e909";
+    }
+    .icon-user:before {
+        content: "\e908";
+    }
+    .icon-magnifier:before {
+        content: "\e907";
+    }
+    .icon-hamburger:before {
+        content: "\e906";
+    }
+    .icon-close:before {
+        content: "\e905";
+    }
+    .icon-globe:before {
+        content: "\e904";
+    }
+    .icon-arrow-right:before {
+        content: "\e903";
+    }
+    .icon-sound-off:before {
+        content: "\e902";
+    }
+    .icon-quote:before {
+        content: "\e901";
+    }
+    .icon-rotate:before {
+        content: "\e900";
+    }
+</style>
+        <link rel="stylesheet" href="/css/production.min.css?v=1797018316">
+        
+    </head>
+    
+    <body id="top" class="production no-js">
+        <a class="skpnav" href="#main-content">Skip navigation</a>
+        <div id="site-container">
+            <div class="top-navigation-container">
+                
+                <div id="utility-bar" class="utility-bar background-navy-50" aria-label="Utility navigation">
+    <div class="section-wrap">
+        <div class="content-wrap">
+            <ul class="unstyled">
+                
+                
+                <li>
+    <a class="" href="/search" >
+        
+            <i class="icon-magnifier"></i>
+        
+        <span>Search</span>
+    </a>
+
+</li>
+                
+                <li>
+    <a class="" href="/support" >
+        
+        <span>Support</span>
+    </a>
+
+</li>
+                
+                <li>
+    <a class="" href="https://admin.duosecurity.com/" target="_blank" >
+        
+            <i class="icon-user"></i>
+        
+        <span>Admin Login</span>
+    </a>
+
+</li>
+                
+                
+            </ul>
+        </div>
+    </div>
+</div>
+
+                
+                
+<header id="site-header" class="site-header">
+    <div class="section-wrap">
+        <div class="content-wrap nav-bar">
+            <div class="logo-container">
+                <a href="/" class="logo">
+                    <img src="/images/duo-logo.svg" alt="Cisco Duo logo">
+                </a>
+                
+                <div class="mobile-menu-toggle-container">
+                    <button id="nav-icon" class="nav-icon background-color-white" aria-expanded="false" aria-label="Toggle navigation menu">
+                        <i class="icon-hamburger"></i>
+                        <i class="icon-close" hidden></i>
+                    </button>
+                </div>
+                
+            </div>
+            
+            <nav class="nav-menu" role="navigation">
+                <div class="main-menu-container">
+                    <div class="scrollable-menu-container">
+    <ul class="top-level-items unstyled">
+        
+        <li class="top-level-item">
+            <a href="/product" class="top-level-link" aria-expanded="false" aria-haspopup="true">Products
+                <i class="icon-chevron-down"></i>
+            </a>
+            
+            <div class="nav-dropdown layout-one">
+                <div class="box-shadow-container section-wrap">
+                    <div class="grid-container content-wrap">
+                        <div class="submenu-section">
+                            <div class="submenu-summary">
+                                
+                                <img src="/img/asset/aW1nL21lbnUtaW1hZ2VzL3Byb2R1Y3QtbWVudS1pbWFnZS5wbmc/product-menu-image.png?s=340b688efb6ce1cc8c6f4b34e668afef" width="294" height="196" alt="Woman using smartphone with floating icons for biometrics, facial recognition, and global connectivity.">
+                                
+                                <p>A comprehensive overview of Duo's product capabilities.</p>
+                            </div>
+                            <ul class="unstyled">
+                                
+                                <li>
+                                    
+    <a class="secondary-link button button-link no-underline" href="/product" >
+        
+        <span>Capabilities Overview</span><i class="icon-chevron-right"></i><i class="icon-arrow-right"></i>
+    </a>
+
+
+                                </li>
+                                
+                            </ul>
+                            <hr>
+                        </div>
+                        <div class="submenu-section">
+                            <ul class="column-menu unstyled">
+                                
+                                <li>
+    
+    <span>IDENTITY AND ACCESS MANAGEMENT</span>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/product/duo-directory" >
+        
+        <span>Duo Directory</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/product/multi-factor-authentication-mfa" >
+        
+        <span>Multi-Factor Authentication (MFA)</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/product/single-sign-on-sso" >
+        
+        <span>Single Sign-On (SSO)</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/product/identity-access-management-platform" >
+        
+        <span>Duo IAM</span>
+    </a>
+
+
+    
+</li>
+                                
+                            </ul>
+                            <hr>
+                        </div>
+                        <div class="submenu-section">
+                            <ul class="column-menu unstyled">
+                                
+                                <li>
+    
+    <span>PHISHING-RESISTANT MFA</span>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/product/passwordless" >
+        
+        <span>Passwordless</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/product/passport" >
+        
+        <span>Duo Passport</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/product/device-trust" >
+        
+        <span>Device Trust</span>
+    </a>
+
+
+    
+</li>
+                                
+                            </ul>
+                            <hr>
+                        </div>
+                        <div class="submenu-section">
+                            <ul class="column-menu unstyled">
+                                
+                                <li>
+    
+    <span>IDENTITY INTELLIGENCE</span>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/product/cisco-identity-intelligence" >
+        
+        <span>Cisco Identity Intelligence</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/product/identity-threat-detection-and-response-itdr" >
+        
+        <span>Identity Threat Detection and Response (ITDR)</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/product/identity-security-posture-management-ispm" >
+        
+        <span>Identity Security Posture Management (ISPM)</span>
+    </a>
+
+
+    
+</li>
+                                
+                            </ul>
+                            <hr>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </li>
+        
+        <li class="top-level-item">
+            <a href="/solutions" class="top-level-link" aria-expanded="false" aria-haspopup="true">Solutions
+                <i class="icon-chevron-down"></i>
+            </a>
+            
+            <div class="nav-dropdown layout-one">
+                <div class="box-shadow-container section-wrap">
+                    <div class="grid-container content-wrap">
+                        <div class="submenu-section">
+                            <div class="submenu-summary">
+                                
+                                <img src="/img/asset/aW1nL21lbnUtaW1hZ2VzL25hdmltYWdlMi53ZWJw/navimage2.webp?s=acc212c6c67324f9b640496fa1c23ac1" width="294" height="196" alt="A person sitting indoors, looking at their smartphone with a laptop open on their lap.">
+                                
+                                <p>Comprehensive, customizable identity solutions tailored for all.</p>
+                            </div>
+                            <ul class="unstyled">
+                                
+                                <li>
+                                    
+    <a class="secondary-link button button-link no-underline" href="/solutions" >
+        
+        <span>Solutions Overview</span><i class="icon-chevron-right"></i><i class="icon-arrow-right"></i>
+    </a>
+
+
+                                </li>
+                                
+                            </ul>
+                            <hr>
+                        </div>
+                        <div class="submenu-section">
+                            <ul class="column-menu unstyled">
+                                
+                                <li>
+    
+    <span>FOR WHOM</span>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/small-to-medium-business" >
+        
+        <span>Small and Medium Business</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/enterprise" >
+        
+        <span>Enterprise</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/government" >
+        
+        <span>Federal, State, and Local Government</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/partnerships/managed-service-providers" >
+        
+        <span>Managed Service Providers (MSP)</span>
+    </a>
+
+
+    
+</li>
+                                
+                            </ul>
+                            <hr>
+                        </div>
+                        <div class="submenu-section">
+                            <ul class="column-menu unstyled">
+                                
+                                <li>
+    
+    <span>USE CASES</span>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/security-first-iam" >
+        
+        <span>Security-First IAM</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/phishing-prevention" >
+        
+        <span>End-to-End Phishing Resistance</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/compliance" >
+        
+        <span>Compliance Solutions</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/access-management" >
+        
+        <span>Access Management</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/zero-trust-security" >
+        
+        <span>Zero Trust Security</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/active-directory-defense" >
+        
+        <span>Active Directory Defense</span>
+    </a>
+
+
+    
+    <span class="highlight-text background-color-green-100">NEW</span>
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/agentic-ai-security" >
+        
+        <span>Agentic IAM</span>
+    </a>
+
+
+    
+    <span class="highlight-text background-color-green-100">NEW</span>
+    
+</li>
+                                
+                            </ul>
+                            <hr>
+                        </div>
+                        <div class="submenu-section">
+                            <ul class="column-menu unstyled">
+                                
+                                <li>
+    
+    <span>INDUSTRIES</span>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/higher-ed" >
+        
+        <span>Higher Education</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/k-12" >
+        
+        <span>K-12 Education</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/financial" >
+        
+        <span>Finance</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/legal" >
+        
+        <span>Legal</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/retail" >
+        
+        <span>Retail</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/technology" >
+        
+        <span>Technology</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/solutions/healthcare" >
+        
+        <span>Healthcare</span>
+    </a>
+
+
+    
+</li>
+                                
+                            </ul>
+                            <hr>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </li>
+        
+        <li class="top-level-item">
+            <a href="/docs-and-resources" class="top-level-link" aria-expanded="false" aria-haspopup="true">Docs and Resources
+                <i class="icon-chevron-down"></i>
+            </a>
+            
+            <div class="nav-dropdown layout-one">
+                <div class="box-shadow-container section-wrap">
+                    <div class="grid-container content-wrap">
+                        <div class="submenu-section">
+                            <div class="submenu-summary">
+                                
+                                <img src="/img/asset/aW1nL21lbnUtaW1hZ2VzL25hdmltYWdlMy53ZWJw/navimage3.webp?s=68875f2364e4fb49bfecae3d9b6ee898" width="294" height="196" alt="A person holds an eBook titled &quot;Attack Vectors Decoded: Securing Organizations Against Identity-Based Threats&quot; with the Duo logo visible.">
+                                
+                                <p>Browse hundreds of Duo assets.</p>
+                            </div>
+                            <ul class="unstyled">
+                                
+                                <li>
+                                    
+    <a class="secondary-link button button-link no-underline" href="https://resources.duo.com/" >
+        
+        <span>Top Resources</span><i class="icon-chevron-right"></i><i class="icon-arrow-right"></i>
+    </a>
+
+
+                                </li>
+                                
+                            </ul>
+                            <hr>
+                        </div>
+                        <div class="submenu-section">
+                            <ul class="column-menu unstyled">
+                                
+                                <li>
+    
+    <span>RESOURCES OVERVIEW</span>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/docs" >
+        
+        <span>Docs</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/events" >
+        
+        <span>Events and Webinars</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="https://resources.duo.com/?contentType=ebook" >
+        
+        <span>Ebooks</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/demos" >
+        
+        <span>Demos</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/blog" >
+        
+        <span>Blogs</span>
+    </a>
+
+
+    
+    <span class="highlight-text background-color-green-100">NEW</span>
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/ciso" >
+        
+        <span>CISO Perspectives</span>
+    </a>
+
+
+    
+    <span class="highlight-text background-color-green-100">NEW</span>
+    
+</li>
+                                
+                            </ul>
+                            <hr>
+                        </div>
+                        <div class="submenu-section">
+                            <ul class="column-menu unstyled">
+                                
+                                <li>
+    
+    <span>OUR COMPANY</span>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/about" >
+        
+        <span>About Duo</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/why-duo" >
+        
+        <span>Why Choose Duo?</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="https://resources.duo.com/?contentType=case-study" >
+        
+        <span>Customer Success</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/editions-and-pricing/roi-calculator" >
+        
+        <span>Duo ROI Calculator</span>
+    </a>
+
+
+    
+    <span class="highlight-text background-color-green-100">NEW</span>
+    
+</li>
+                                
+                            </ul>
+                            <hr>
+                        </div>
+                        <div class="submenu-section">
+                            <ul class="column-menu unstyled">
+                                
+                                <li>
+    
+    <span>SUPPORT</span>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/support" >
+        
+        <span>Duo Support</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/support#admins" >
+        
+        <span>For Admins</span>
+    </a>
+
+
+    
+</li>
+                                
+                                <li>
+    
+    <a class="" href="/support#users" >
+        
+        <span>For Users</span>
+    </a>
+
+
+    
+</li>
+                                
+                            </ul>
+                            <hr>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </li>
+        
+        <li class="top-level-item">
+            <a href="/editions-and-pricing" class="top-level-link" aria-expanded="false" aria-haspopup="true">Pricing
+                <i class="icon-chevron-down"></i>
+            </a>
+            
+            <div class="nav-dropdown layout-two">
+                <div class="box-shadow-container section-wrap">
+                    <div class="grid-container content-wrap">
+                        <div class="submenu-section">
+                            <div class="columns-wrap-12">
+                                
+                                <div class="submenu-card background-light-grey-gradient col-3-12-lg col-6-12-md col-12-12">
+                                    <div class="header">
+                                        
+    
+    
+    
+
+
+
+    <a class="card-header" href="/editions-and-pricing" >
+        
+        <span><span>Compare</span>Duo Editions</span>
+    </a>
+
+
+                                        
+                                    </div>
+                                    <div class="description mb-12">Affordable editions for teams of all sizes</div>
+                                    
+                                    <div class="additional-links">
+                                        
+                                        <div>
+                                            
+    <a class="additional-link button button-link no-underline" href="/editions-and-pricing" >
+        
+        <span>Compare Editions</span><i class="icon-chevron-right"></i><i class="icon-arrow-right"></i>
+    </a>
+
+
+                                        </div>
+                                        
+                                        <div>
+                                            
+    <a class="additional-link button button-link no-underline" href="/editions-and-pricing/ready-to-buy-now" >
+        
+        <span>Buy Now</span><i class="icon-chevron-right"></i><i class="icon-arrow-right"></i>
+    </a>
+
+
+                                        </div>
+                                        
+                                        <div>
+                                            
+    <a class="additional-link button button-link no-underline" href="/editions-and-pricing/roi-calculator" >
+        
+        <span>Duo ROI Calculator</span><i class="icon-chevron-right"></i><i class="icon-arrow-right"></i>
+    </a>
+
+
+                                        </div>
+                                        
+                                    </div>
+                                    
+                                </div>
+                                
+                                <div class="submenu-card background-light-grey-gradient col-3-12-lg col-6-12-md col-12-12">
+                                    <div class="header">
+                                        
+    
+    
+    
+
+
+
+    <a class="card-header" href="/editions-and-pricing/duo-essentials" >
+        
+        <span><span>Duo</span>Essentials</span>
+    </a>
+
+
+                                        
+                                    </div>
+                                    <div class="description mb-12">Essential authentication for broader organizational security.<br />
+$3/user/month</div>
+                                    
+                                    <div class="additional-links">
+                                        
+                                        <div>
+                                            
+    <a class="additional-link button button-link no-underline" href="/editions-and-pricing/duo-essentials" >
+        
+        <span>View Essentials</span><i class="icon-chevron-right"></i><i class="icon-arrow-right"></i>
+    </a>
+
+
+                                        </div>
+                                        
+                                    </div>
+                                    
+                                </div>
+                                
+                                <div class="submenu-card background-light-grey-gradient col-3-12-lg col-6-12-md col-12-12">
+                                    <div class="header">
+                                        
+    
+    
+    
+
+
+
+    <a class="card-header" href="/editions-and-pricing/duo-advantage" >
+        
+        <span><span>Duo</span>Advantage</span>
+    </a>
+
+
+                                        
+                                        <span class="highlight">Most Popular</span>
+                                        
+                                    </div>
+                                    <div class="description mb-12">Comprehensive control over user and device security.<br />
+$6/user/month</div>
+                                    
+                                    <div class="additional-links">
+                                        
+                                        <div>
+                                            
+    <a class="additional-link button button-link no-underline" href="/editions-and-pricing/duo-advantage" >
+        
+        <span>View Advantage</span><i class="icon-chevron-right"></i><i class="icon-arrow-right"></i>
+    </a>
+
+
+                                        </div>
+                                        
+                                    </div>
+                                    
+                                </div>
+                                
+                                <div class="submenu-card background-light-grey-gradient col-3-12-lg col-6-12-md col-12-12">
+                                    <div class="header">
+                                        
+    
+    
+    
+
+
+
+    <a class="card-header" href="/editions-and-pricing/duo-premier" >
+        
+        <span><span>Duo</span>Premier</span>
+    </a>
+
+
+                                        
+                                    </div>
+                                    <div class="description mb-12">The most security coverage for any size organization.<br />
+$9/user/month</div>
+                                    
+                                    <div class="additional-links">
+                                        
+                                        <div>
+                                            
+    <a class="additional-link button button-link no-underline" href="/editions-and-pricing/duo-premier" >
+        
+        <span>View Premier</span><i class="icon-chevron-right"></i><i class="icon-arrow-right"></i>
+    </a>
+
+
+                                        </div>
+                                        
+                                    </div>
+                                    
+                                </div>
+                                
+                            </div>
+                            <div class="standalone-links-container">
+                                
+                                
+    <a class="button button-link no-underline additional-link" href="/editions-and-pricing/duo-free" >
+        
+        <span>Duo Free for teams of 10 or less</span><i class="icon-chevron-right"></i><i class="icon-arrow-right"></i>
+    </a>
+
+
+                                
+                            </div>
+                        </div>
+                        <hr>
+                    </div>
+                </div>
+            </div>
+            
+        </li>
+        
+    </ul>
+    
+    <ul class="utility-items unstyled">
+        
+        <li>
+            
+    <a class="utility-item" href="/search" >
+        
+        <span>Search</span>
+    </a>
+
+
+        </li>
+        
+        <li>
+            
+    <a class="utility-item" href="/support" >
+        
+        <span>Support</span>
+    </a>
+
+
+        </li>
+        
+        <li>
+            
+    <a class="utility-item" href="https://admin.duosecurity.com/" target="_blank" >
+        
+        <span>Admin Login</span>
+    </a>
+
+
+        </li>
+        
+    </ul>
+    
+</div>
+
+                    <div class="cta-btns background-color-white">
+    
+        
+<div class="buttons-wrap mt-default mb-default">
+    
+        
+            
+    <a class="button button-secondary" href="/about/contact" >
+        
+        <span>Contact sales</span>
+    </a>
+
+
+
+        
+    
+        
+            
+    <a class="button button-primary" href="https://signup.duo.com/" >
+        
+        <span>Free trial</span>
+    </a>
+
+
+
+        
+    
+    
+</div>
+
+    
+</div>
+
+                </div>
+            </nav>
+            
+        </div>
+    </div>
+</header>
+
+
+            </div>
+            <div id="main-content" name="main-content">
+                <section class="section-wrap doc-details">
+    <div class="content-wrap columns-wrap-12">
+        <div class="col-12-12 col-3-12-lg hide-mobile-tablet">
+            <nav class="table-of-content-container" aria-label="Content">
+                <div class="columns-wrap-12">
+                    <div class="col-8-12-lg">
+                        <h4 class="doc-nav-header">Content</h4>
+                        <hr>
+                    </div>
+                </div>
+                <div id="toc" class="toc pb-sm"></div>
+                
+                <div class="doc-related-links pb-xxl">
+                    <div class="columns-wrap-12">
+                        <div class="col-8-12-lg">
+                            <h4 class="doc-nav-header">Related</h4>
+                            <hr>
+                        </div>
+                    </div>
+                    <ul class="checklist-wrap checklist-wrap--with-icons unstyled">
+                        
+                            
+                            <li class="with-icon">
+                                <img src="/images/icon-fieldtype/Document.svg" alt="Document icon">
+                                <a href="/docs/duounix" class="muted no-underline"> pam_duo Instructions</a>
+                            </li>
+                            
+                        
+                            
+                            <li class="with-icon">
+                                <img src="/images/icon-fieldtype/Document.svg" alt="Document icon">
+                                <a href="/docs/loginduo" class="muted no-underline"> login_duo Instructions</a>
+                            </li>
+                            
+                        
+                            
+                            <li class="with-icon">
+                                <img src="/images/icon-fieldtype/Document.svg" alt="Document icon">
+                                <a href="/docs/duounix-faq" class="muted no-underline"> Duo Unix FAQ</a>
+                            </li>
+                            
+                        
+                            
+                            <li class="with-icon">
+                                <img src="/images/icon-fieldtype/Document.svg" alt="Document icon">
+                                <a href="/docs/duounix-notes" class="muted no-underline"> Duo Unix Release Notes</a>
+                            </li>
+                            
+                        
+                    </ul>
+                </div>
+                
+            </nav>
+        </div>
+        <div class="col-12-12 col-9-12-lg" data-progress-bar-target>
+            <div class="pb-lg">
+                <h1 class="h2">Duo Unix - Two-Factor Authentication for SSH with PAM Support (pam_duo)</h1>
+                <p class="body-small" itemprop="dateModified">Last updated:
+                    <time datetime="2026-12-07">December 7th, 2026</time>
+                </p>
+            </div>
+            <div class="doc-content pb-xxl">
+                
+                <div class="intro">
+                    <i class="icon-tooltip" aria-hidden="true"></i>
+                    <div class="intro-message">
+                        <p>Duo can be easily added to any Unix system to protect remote (SSH) or local logins with the addition of a simple <code>pam_duo</code> PAM module. It has been tested on Linux (RedHat, Fedora, CentOS, Debian, Ubuntu, Amazon Linux), BSD (FreeBSD, NetBSD, OpenBSD), Solaris, and AIX. The code is open-source and <a href="https://github.com/duosecurity/duo_unix">available on GitHub</a>.</p>
+
+                    </div>
+                </div>
+                
+                <div class="callout info" markdown="1">
+<p>Duo Network Gateway provides SSH access to internal hosts without a VPN or jump host with trusted endpoint detection and session awareness. <a href="/docs/dng">Learn more</a>.</div></p>
+<h2>Overview</h2>
+<p>Duo Unix with <a href="https://en.wikipedia.org/wiki/Pluggable_authentication_module">Pluggable Authentication Modules (PAM)</a> support provides a secure and customizable method for protecting Unix and Linux logins. We recommend deploying the <code>pam_duo</code> module in most scenarios, but if you are unable to use PAM see our <a href="/docs/loginduo">login_duo</a> instructions.</p>
+<p><div class="callout info" markdown="1">
+
+  <div class="callout-heading">Connectivity Requirements</div>
+  
+  <p>This application communicates with Duo's service on SSL TCP port 443 using TLS 1.2 or later.</p>
+  
+  <p>Firewall configurations that restrict outbound access to Duo's service with rules using destination IP addresses or IP address ranges aren't recommended, since these may change over time to maintain our service's high availability. If your organization requires IP-based rules, please review <a href="https://help.duo.com/s/article/1337" title="Link to Duo's Knowledge Base article about IP ranges." target="_blank" rel="noreferrer nofollow">Duo Knowledge Base article 1337</a>.</p>
+  <p>See <a href="https://help.duo.com/s/article/2152" title="Link to Duo's Knowledge Base article about TLS support." target="_blank" rel="noreferrer nofollow">Duo Knowledge Base article 2152</a> for additional TLS version and SSL cipher support details.</p>
+
+</div></p>
+<h3>FIPS Support</h3>
+<p>Duo Unix is FIPS-compliant as of version 1.10.4 when run on any machine that has an operating system-wide FIPS mode (like CentOS/RedHat 7, Ubuntu 16.04, etc.). No additional flags or options are required.</p>
+<h2>Duo Factor Support</h2>
+<p>Duo Unix supports these <a href="/docs/policy#authentication-methods">Duo authentication methods</a> for MFA:</p>
+<ul>
+<li>Duo Push
+<ul>
+<li>Verified Duo Push (as of v2.2.0; verification codes only; SSH logins require v2.4.0)</li>
+</ul>
+</li>
+<li>Duo Mobile Passcodes</li>
+<li>SMS Passcodes</li>
+<li>Hardware Token OTP passcodes (including Yubikey OTP)</li>
+<li>Phone Call</li>
+<li>Bypass Codes</li>
+</ul>
+<p><h2>First Steps</h2>
+
+<p>Before moving on to the deployment steps, it's a good idea to familiarize yourself with <a href="/docs/administration" title="Administration Overview Documentation" target="_blank" rel="noreferrer nofollow">Duo administration</a> concepts and features like <a href="/docs/protecting-applications#application-options" title="Application Options in the Protecting Applications Documentation" target="_blank" rel="noreferrer nofollow">options for applications</a>, <a href="/docs/enrolling-users" title="Enrolling Users Documentation" target="_blank" rel="noreferrer nofollow">available methods for enrolling Duo users</a>, and <a href="/docs/policy" title="Duo Policy Documentation" target="_blank" rel="noreferrer nofollow">Duo policy settings and how to apply them</a>. <a href="/docs#intro-to-duo" title="Duo Administration Documentation" target="_blank" rel="noreferrer nofollow">See all Duo Administrator documentation</a>.</p>
+
+<p>Then you'll need to:</p>
+
+<ol>
+  <li> <a href="https://signup.duo.com" title="Launch the Duo Signup Page" target="_blank" rel="noreferrer nofollow">Sign up for a Duo account</a>.</li>
+  <li>Log in to the <a href="https://admin.duosecurity.com" title="Launch the Duo Admin Panel" target="_blank" rel="noreferrer nofollow" class="external">Duo Admin Panel</a> and navigate to <span class="keyword">Applications</span> &rarr; <span class="keyword">Application Catalog</span>.</li>
+  <li>Locate the entry for <span class="keyword">UNIX Application</span> with the &quot;2FA&quot; label in the catalog. Click the <span class="keyword">Add</span> button to create the application and get your <span class="keyword">integration key</span>, <span class="keyword">secret key</span>, and <span class="keyword">API hostname</span>. You'll need this information to complete your setup. See <a href="/docs/protecting-applications" title="Protecting Applications Documentation">Protecting Applications</a> for more information about protecting applications with Duo and additional application options.
+  <li>If you plan to build Duo Unix from source, download the <a href="https://dl.duosecurity.com/duo_unix-latest.tar.gz">latest version of the <code class="param">duo_unix</code> tarball</a> (<a href="/docs/checksums#duo-unix">view checksum</a>). From the command line you can use <code class="param">curl</code> or <code class="param">wget</code> to download the file, like <code class="param">$ wget --content-disposition https://dl.duosecurity.com/duo_unix-latest.tar.gz</code>.</li>
+</ol>
+
+<div class="callout warning">
+<div class="callout-heading">Treat your secret key like a password</div>
+<p>The security of your Duo application is tied to the security of your secret key (skey). Secure it as you would any sensitive credential. Don't share it with unauthorized individuals or email it to anyone under any circumstances!</p>
+</div>
+</p>
+<h2>Verified Duo Push for Duo Unix</h2>
+<p><em>Available in: <a href="/editions-and-pricing">Duo Essentials, Duo Advantage, and Duo Premier</a></em></p>
+<p>Duo Unix version 2.2.0 and later supports <a href="/docs/policy#verified-push">Verified Duo Push</a> with a numeric code. Verified Duo Push requires Duo Mobile 4.16.0 or later on Android 8+ or Duo Mobile 4.17.0 or later on iOS 16+, <a href="/docs/administration-devices#activate-duo-mobile">activated for Duo Push</a>. Verified Duo Push over SSH requires Duo Unix 2.4.0 or later.</p>
+<p>Applying an <a href="/docs/policy#authentication-methods">Authentication Methods policy</a> enabling Verified Duo Push with a verification code to a Duo Unix application will require users to enter the verification code into the Duo Mobile app when performing a Duo Push to authenticate.</p>
+<div class="callout warning" markdown="1">
+<p>Do not apply a policy to your Duo Unix application enabling either of the following authentication methods:</p>
+<ul>
+  <li><b><a href="/docs/policy#duo-mobile-proximity-verification">Require proximity verification with Bluetooth</a></b></li>
+  <li><b><a href="/docs/policy#verified-duo-push-with-bluetooth-autofill">Autofill the verification code with Bluetooth</a></b></li>
+</ul>
+<p>These methods do not work with Duo Unix and can block your users from authenticating.</p>
+</div>
+<p>To enable Verified Duo Push for Duo Unix:</p>
+<ol>
+<li>
+<p>Set <code>verified_push=yes</code> in your local <a href="#duo-configuration">Duo configuration</a> <code>pam_duo.conf</code> file (and <code>autopush=no</code> if currently enabled).</p>
+</li>
+<li>
+<p><a href="/docs/policy#custom-policies">Create a new custom policy</a> or <a href="/docs/policy#modify-a-custom-policy">update an existing policy</a> which enables both the <strong>Require Verified Duo Push</strong> and <strong>Require users to enter a verification code</strong> options in the <a href="/docs/policy#authentication-methods">Authentication Methods policy settings</a>. Click <strong>Save Policy</strong> when done.</p>
+</li>
+<li>
+<p>Apply the custom policy to your Duo Unix application. If you made the change in your global policy then the setting applies to all your Duo Unix applications.</p>
+<p>The policy setting takes immediate effect — there is no need to reinstall Duo Unix as long as clients have already installed v2.2.0 or later (v2.4.0 or later for SSH logins). Systems with older versions of Duo Unix will continue offering the standard Duo Push experience and must upgrade to a supported release to use Verified Duo Push.</p>
+</li>
+</ol>
+<p>With this policy setting applied, users must <a href="#test-your-setup">enter the verification code shown in the Duo Unix text prompt into the Duo Mobile authentication request</a>. Where the code appears depends on how the user logs in:</p>
+<ul>
+<li><strong>Over SSH (version 2.4.0 and later)</strong>: Duo Unix shows the code in the authentication method menu before the user chooses an option, for example &quot;If Duo Mobile asks for a code, enter 123456&quot;.</li>
+<li><strong>Other PAM services, like <code>sudo</code> or console logins</strong>: Duo Unix shows the code after the user chooses Duo Push, for example &quot;Please enter verification code 123456 into Duo Mobile&quot;.</li>
+</ul>
+<p>The code expires about 60 seconds after the menu appears. If the user waits longer before choosing Duo Push, Duo Unix shows a new menu with a new code.</p>
+<h2>Build and Install from Source</h2>
+<p><a name="installation"></a></p>
+<h3>Install <code>pam_duo</code> Prerequisites</h3>
+<p><a href="https://www.openssl.org">OpenSSL</a> 1.0.2 or later development headers and libraries are required for <code>pam_duo</code>, as well as <code>libpam</code>. When compiling on SUSE/SLES, the zlib package is also necessary.</p>
+<table class="hasheader" cellpadding="0" cellspacing="0">
+  <tbody>
+    <tr>
+      <th>Dependency</th>
+      <th>Platform</th>
+      <th>Installation</th>
+    </tr>
+    <tr>
+  <td rowspan="6">OpenSSL</td>
+  <td>FreeBSD, NetBSD</td>
+  <td>Installed by default</td>
+</tr>
+<tr>
+  <td>Debian, Ubuntu</td>
+  <td><code>apt-get install libssl-dev</code></td>
+</tr>
+<tr>
+  <td>Red Hat, Fedora, CentOS, Amazon Linux</td>
+  <td><code>yum install openssl-devel</code></td>
+</tr>
+<tr>
+  <td>SUSE/SLES</td>
+  <td><code>zypper install libopenssl-devel</code></td>
+</tr>
+<tr>
+  <td>Solaris</td>
+  <td><code>pkg install openssl</code></td>
+<tr>
+  <td>AIX</td>
+  <td>3rd party packages or source build</td>
+</tr>
+
+    <tr>
+      <td rowspan="4">libpam</td>
+      <td>FreeBSD, NetBSD, Solaris, AIX</td>
+      <td>Installed by default</td>
+    </tr>
+    <tr>
+      <td>Debian, Ubuntu</td>
+      <td><code>apt-get install libpam-dev</code></td>
+    </tr>
+    <tr>
+      <td>Red Hat, Fedora, CentOS Linux/Stream, Amazon Linux</td>
+      <td><code>yum install pam-devel</code></td>
+    </tr>
+    <tr>
+      <td>SUSE/SLES</td>
+      <td><code>zypper install pam-devel</code></td>
+    </tr>
+    <tr>
+      <td>selinux-policy-devel</td>
+      <td>CentOS Linux 7-8, CentOS Stream 8-10, Red Hat 7-9 (if using SELinux)</td>
+      <td><code>yum install selinux-policy-devel</code></td>
+    </tr>
+    <tr>
+      <td>bzip2</td>
+      <td>CentOS Linux 7-8, CentOS Stream 8-9, Red Hat 7-9</td>
+      <td><code>yum install bzip2</code></td>
+    </tr>
+    <tr>
+      <td>zlib</td>
+      <td>SUSE/SLES</td>
+      <td><code>zypper install zlib-devel</code></td>
+    </tr>
+  </tbody>
+</table>
+<p>You also need a compiler like <code>gcc</code> installed on your system to build Duo Unix.</p>
+<h3>Install <code>pam_duo</code></h3>
+<p>Once the required dependencies are built and installed, build and install duo_unix.</p>
+<ol>
+<li>
+<p>Extract the downloaded tarball for <code>duo_unix</code> and change to the extracted directory (note your actual extracted directory name reflects the actual version downloaded; the example syntax below references version 2.5.0). View checksums for Duo downloads <a href="/docs/checksums#duo-unix">here</a>.</p>
+ <pre class=""><code>$ tar zxf duo_unix-latest.tar.gz
+ $ cd duo_unix-2.5.0</code></pre>
+</li>
+<li>
+<p>Build and install <code>duo_unix</code> with PAM support ( <code>pam_duo</code>).</p>
+ <pre class=""><code>$ ./configure --with-pam --prefix=/usr && make && sudo make install</code></pre>
+<p>For advanced build options, see the <code>README</code> file in the source tarball.</p>
+</li>
+<li>
+<p>Once installed, proceed to <a href="#duo-configuration">Duo configuration</a>.</p>
+</li>
+</ol>
+<h2>Install from Linux Packages</h2>
+<p><a id="linux-distribution-packages"></a></p>
+<p>To more easily install and maintain Duo Unix deployments, we've built Linux packages for some popular Linux distributions. Duo tests these packages against the specific listed versions of their respective distributions.</p>
+<p>Please test all packages thoroughly prior to deploying them into your environment to ensure a great experience. Note that we exclusively provide Duo Unix install packages at pkg.duosecurity.com and cannot guarantee packages obtained from other sources.</p>
+<p>When installing Duo Unix from packages, there is no need to also install the <a href="#install-pam_duo-prerequisites">build-from-source prerequisites</a> on the target systems.</p>
+<p>To download the packages, you'll need Duo's GPG key. The GPG key verifies the Duo Unix package for currently supported OS distributions and versions.</p>
+<p>We updated the Duo GPG key for packages on supported distros on June 2, 2022. If you installed Duo Unix from packages before June 2022, be sure to update your previously imported GPG key using command for your distro the before the next time you install or upgrade Duo Unix.</p>
+<p>The current Duo GPG key expires in May 2032.</p>
+<p>OS distributions identified as no longer supported in the distro-specific packages sections use a previous GPG key. We won't replace or update the GPG key on these EOL versions when it expires, and urge you to update to a supported OS.</p>
+<div class="docs-tabs">
+  <ul>
+        <li><a href="#" class="tab current" data-tab="centosstreampkg">CentOS Stream</a></li>
+        <li><a href="#" class="tab" data-tab="centospkg">CentOS Linux</a></li>
+        <li><a href="#" class="tab" data-tab="fedorapkg">Fedora</a></li>
+        <li><a href="#" class="tab" data-tab="ubuntupkg">Ubuntu</a></li>
+        <li><a href="#" class="tab" data-tab="rhelpkg">Red Hat Enterprise Linux</a></li>
+        <li><a href="#" class="tab" data-tab="debianpkg">Debian</a></li>
+        <li><a href="#" class="tab" data-tab="alpkg">Amazon Linux</a></li>
+  </ul>
+<div class="tab-content current" data-tab="centosstreampkg" markdown="1">
+<p><strong>CentOS Stream</strong></p>
+<p><em>Tested against 9 and 10 64-bit</em></p>
+<p><strong>IMPORTANT</strong>:</p>
+<ul>
+<li>CentOS Stream 8 reached end of life on May 31, 2024. Duo Unix 2.0.3 was the last release with CentOS Stream 8 package support.</li>
+</ul>
+<p><strong>Create /etc/yum.repos.d/duosecurity.repo with the following contents:</strong></p>
+<pre class="code-block-copy-button"><code>[duosecurity]
+name=Duo Security Repository
+baseurl=https://pkg.duosecurity.com/CentOSStream/$releasever/$basearch
+enabled=1
+gpgcheck=1</code></pre>
+<p><strong>Execute the following shell commands for CentOS Stream 8 and later:</strong></p>
+<pre><code># rpm --import https://duo.com/DUO-GPG-PUBLIC-KEY.asc
+# yum install duo_unix
+</code></pre>
+</div><!--centosstreampkg-->
+<div class="tab-content" data-tab="centospkg" markdown="1">
+<p><strong>CentOS Linux</strong></p>
+<p>Consider migrating to CentOS Stream.</p>
+<p><strong>IMPORTANT</strong>:</p>
+<ul>
+<li>
+<p>CentOS 5 reached end of life on March 31, 2017. Duo Unix 1.10.5 was the last release with CentOS 5 package support.</p>
+</li>
+<li>
+<p>CentOS 6 reached end of life on November 30, 2020. Duo Unix 1.11.4 was the last release with CentOS 6 package support.</p>
+</li>
+<li>
+<p>CentOS 7 reached end of life on June 30, 2024. Duo Unix 2.0.3 was the last release with CentOS 7 package support.</p>
+</li>
+<li>
+<p>CentOS 8 reached end of life on December 31, 2021. Duo Unix 1.12.0 was the last release with CentOS 8 package support.</p>
+</li>
+</ul>
+<p>Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>Create /etc/yum.repos.d/duosecurity.repo with the following contents:</strong></p>
+<pre class="code-block-copy-button"><code>[duosecurity]
+name=Duo Security Repository
+baseurl=https://pkg.duosecurity.com/CentOS/$releasever/$basearch
+enabled=1
+gpgcheck=1</code></pre>
+<p><strong>Execute the following shell commands for CentOS 7 and later:</strong></p>
+<pre><code># rpm --import https://duo.com/DUO-GPG-PUBLIC-KEY.asc
+# yum install duo_unix
+</code></pre>
+</div><!--centospkg-->
+<div class="tab-content" data-tab="fedorapkg" markdown="1">
+<p><strong>Fedora</strong></p>
+<p><em>Tested against Fedora 43 and 44 64-bit</em></p>
+<p><strong>IMPORTANT</strong>:</p>
+<ul>
+<li>
+<p>Fedora 34 reached end of life on June 7, 2022. Duo Unix 2.0.2 was the last release with Fedora 34 package support.</p>
+</li>
+<li>
+<p>Fedora 37 reached end of life on November 14, 2023. Duo Unix 2.0.2 was the last release with Fedora 37 package support.</p>
+</li>
+<li>
+<p>Fedora 38 reached end of life on May 31, 2024. Duo Unix 2.0.3 was the last release with Fedora 38 package support.</p>
+</li>
+<li>
+<p>Fedora 39 reached end of life on November 26, 2024. Duo Unix 2.1.0 was the last release with Fedora 39 package support.</p>
+</li>
+<li>
+<p>Fedora 40 reached end of life on May 13, 2025. Duo Unix 2.1.0 was the last release with Fedora 40 package support.</p>
+</li>
+<li>
+<p>Fedora 41 reached end of life on December 15, 2025. Duo Unix 2.4.0 was the last release with Fedora 41 package support.</p>
+</li>
+<li>
+<p>Fedora 42 reached end of life on May 27, 2026. Duo Unix 2.4.0 was the last release with Fedora 42 package support.</p>
+</li>
+<li>
+<p>Fedora 43 reached end of life on December 2, 2026. Duo Unix 2.5.0 is the last release with Fedora 43 package support.</p>
+</li>
+</ul>
+<p>Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>Create /etc/yum.repos.d/duosecurity.repo with the following contents:</strong></p>
+<pre class="code-block-copy-button"><code>[duosecurity]
+name=Duo Security Repository
+baseurl=https://pkg.duosecurity.com/Fedora/$releasever/$basearch
+enabled=1
+gpgcheck=1</code></pre>
+<p><strong>Execute the following shell commands for Fedora 34 and later:</strong></p>
+<pre><code># rpm --import https://duo.com/DUO-GPG-PUBLIC-KEY.asc
+# yum install duo_unix
+</code></pre>
+</div><!--fedorapkg-->
+<div class="tab-content" data-tab="ubuntupkg" markdown="1">
+<p><strong>Ubuntu</strong></p>
+<p><em>Tested against 26.04 <code>resolute</code> 64-bit, 24.04 <code>noble</code> 64-bit, and 22.04 <code>jammy</code> 64-bit</em></p>
+<p><strong>IMPORTANT</strong>:</p>
+<ul>
+<li>
+<p>Ubuntu 12.04 reached end of life in April 2017. Duo Unix 1.11.3 was the last release with Ubuntu 12.04 package support.</p>
+</li>
+<li>
+<p>Ubuntu 14.04 reached end of life in April 2019. Duo Unix 1.12.0 was the last release with Ubuntu 14.04 package support.</p>
+</li>
+<li>
+<p>Ubuntu 16.04 reached end of life in April 2021. Duo Unix 1.12.0 was the last release with Ubuntu 16.04 package support.</p>
+</li>
+<li>
+<p>Ubuntu 18.04 reached end of life in May 2023. Duo Unix 2.0.1 was the last release with Ubuntu 18.04 package support.</p>
+</li>
+<li>
+<p>Ubuntu 20.04 reached end of life in May 2025. Duo Unix 2.1.0 was the last release with Ubuntu 20.04 package support.</p>
+</li>
+</ul>
+<p>Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>Create /etc/apt/sources.list.d/duosecurity.list with the following contents:</strong></p>
+<p>For 22.04 <code>jammy</code>:</p>
+<pre class="code-block-copy-button"><code>deb [arch=amd64] https://pkg.duosecurity.com/Ubuntu jammy main</code></pre>
+<p><strong>or</strong></p>
+<p>For 24.04 <code>noble</code>:</p>
+<pre class="code-block-copy-button"><code>deb [arch=amd64] https://pkg.duosecurity.com/Ubuntu noble main</code></pre>
+<p><strong>or</strong></p>
+<p>For 26.04 <code>resolute</code>:</p>
+<pre class="code-block-copy-button"><code>deb [arch=amd64] https://pkg.duosecurity.com/Ubuntu resolute main</code></pre>
+<p><strong>Execute the following shell commands for Ubuntu 18.04 and 20.04:</strong></p>
+<pre><code># curl -s https://duo.com/DUO-GPG-PUBLIC-KEY.asc | sudo apt-key add -
+# apt-get update &amp;&amp; apt-get install duo-unix
+</code></pre>
+<p><strong>Execute the following shell commands for Ubuntu 22.04 and later:</strong></p>
+<pre><code># curl -s https://duo.com/DUO-GPG-PUBLIC-KEY.asc | sudo gpg --dearmor -o  /etc/apt/trusted.gpg.d/duo.gpg
+# apt-get update &amp;&amp; apt-get install duo-unix
+</code></pre>
+<div class="callout warning" markdown="1">
+<div class="callout-heading">Warning: Upgrading Ubuntu from 20.04 to 22.04 can break Duo Unix</div>
+<p>Upgrading from 20.04 to 22.04 with <code>do-release-upgrade</code> requires use of the <code>--allow-third-party</code> flag. Without this flag <code>do-release-upgrade</code> disables third-party libraries, including those used by Duo Unix. This could prevent logins after upgrading.</p>
+<p>Please see the Duo Knowledge Base article <a href="https://help.duo.com/s/article/7803" title="Link to Duo Knowledge Base Article 7803">How do I upgrade Ubuntu from version 20.04 to 22.04 with Duo Unix installed?</a> for more information, including recovery steps if you have already performed the upgrade without allowing third-party libraries.</p>
+</div><!--ubuntupkg-->
+</div>
+<div class="tab-content" data-tab="rhelpkg" markdown="1">
+<p><strong>Red Hat Enterprise Linux</strong></p>
+<p><em>Tested against 10.0 64-bit and 8.0 64-bit.</em></p>
+<p><strong>IMPORTANT</strong>:</p>
+<ul>
+<li>
+<p>Red Hat 5 reached full end of life on November 30, 2020. Duo Unix 1.10.5 was the last release with Red Hat 5 package support.</p>
+</li>
+<li>
+<p>Red Hat 6 reached the end of maintenance support on November 30, 2020. Duo Unix 1.11.4 was the last release with Red Hat 6 package support.</p>
+</li>
+<li>
+<p>Red Hat 7 reached the end of maintenance support on June 30, 2024. Duo Unix 2.0.3 was the last regular release with Red Hat 7 package support.</p>
+</li>
+</ul>
+<p><strong>February 4, 2026</strong>: One-off 2.2.3 package release for RHEL 7 to upgrade impacted systems before the <a href="https://help.duo.com/s/article/9451">March 31, 2026 Duo CA bundle expiration hard cutoff</a>. This does not reinstate ongoing package support for RHEL 7 in future versions.</p>
+<p>Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>Create /etc/yum.repos.d/duosecurity.repo with the following contents:</strong></p>
+<pre class="code-block-copy-button"><code>[duosecurity]
+name=Duo Security Repository
+baseurl=https://pkg.duosecurity.com/RedHat/$releasever/$basearch
+enabled=1
+gpgcheck=1</code></pre>
+<p><strong>Execute the following shell commands for Red Hat 6 and later:</strong></p>
+<pre><code># rpm --import https://duo.com/DUO-GPG-PUBLIC-KEY.asc
+# yum install duo_unix
+</code></pre>
+</div><!--rhelpkg-->
+<div class="tab-content" data-tab="debianpkg" markdown="1">
+<p><strong>Debian</strong></p>
+<p><em>Tested against 13.0 64-bit.</em></p>
+<p><strong>IMPORTANT</strong>:</p>
+<ul>
+<li>
+<p>Debian 6 reached end of life on May 31, 2015. Duo Unix 1.9.18 was the last release with Debian 6 package support.</p>
+</li>
+<li>
+<p>Debian 7 reached end of life on April 26, 2016. Duo Unix 1.11.1 was the last release with Debian 7 package support.</p>
+</li>
+<li>
+<p>Debian 8 reached end of life on June 30, 2020. Duo Unix 1.11.4 was the last release with Debian 8 package support.</p>
+</li>
+<li>
+<p>Debian 9 reached end of life on June 30, 2022. Duo Unix 2.0.1 was the last release with Debian 9 package support.</p>
+</li>
+<li>
+<p>Debian 10 reached end of life on June 30, 2024. Duo Unix 2.0.3 was the last release with Debian 10 package support.</p>
+</li>
+<li>
+<p>Debian 11 reached end of life on August 31, 2026. Duo Unix 2.3.0 was the last release with Debian 11 package support.</p>
+</li>
+<li>
+<p>Duo Unix 2.3.0 was the last release with 32-bit Debian 12 package support.</p>
+</li>
+<li>
+<p>Debian 12 reached end of regular support on July 11, 2026. Duo Unix 2.4.0 was the last release with Debian 12 package support.</p>
+</li>
+</ul>
+<p>Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>Create /etc/apt/sources.list.d/duosecurity.list with the following contents:</strong></p>
+<pre class="code-block-copy-button"><code>deb https://pkg.duosecurity.com/Debian trixie main</code></pre>
+<p><strong>Execute the following shell commands for Debian 13 and later:</strong></p>
+<pre><code># curl -s https://duo.com/DUO-GPG-PUBLIC-KEY.asc | sudo gpg --dearmor -o /etc/apt/trusted.gpg.d/duo.gpg
+# apt-get update &amp;&amp; apt-get install duo-unix
+</code></pre>
+</div><!--debianpkg-->
+<div class="tab-content" data-tab="alpkg" markdown="1">
+<p><strong>Amazon Linux</strong></p>
+<p><em>Tested against Amazon Linux 2023.</em></p>
+<p><strong>Create /etc/yum.repos.d/duosecurity.repo with the following contents:</strong></p>
+<pre class="code-block-copy-button"><code>[duosecurity]
+name=Duo Security Repository
+baseurl=https://pkg.duosecurity.com/AmazonLinux/$releasever/$basearch
+enabled=1
+gpgcheck=1</code></pre>
+<p><strong>Execute the following shell commands for Amazon Linux:</strong></p>
+<pre><code># rpm --import https://duo.com/DUO-GPG-PUBLIC-KEY.asc
+# yum install duo_unix
+</code></pre>
+</div><!--alpkg-->
+</div><!--pkginstall-->
+<p>Once the Duo Unix package is installed, proceed to <a href="#duo-configuration">Duo configuration</a>.</p>
+<h2>Duo Configuration</h2>
+<div class="callout warning" markdown="1">
+Duo Unix fails open to allow access without MFA if the configuration file is missing, unreadable, or contains invalid information. Use care when editing to avoid unwanted behavior.
+</div>
+<p>The <code>pam_duo.conf</code> configuration file uses the <a href="https://en.wikipedia.org/wiki/INI_file">INI format</a>.</p>
+<p>Once <code>duo_unix</code> is installed, edit <code>pam_duo.conf</code><br />
+(in <code>/etc/duo</code> or <code>/etc/security</code>) to add the <span class="important">integration key</span>, <span class="important">secret key</span>, and <span class="important">API hostname</span> from your Duo Unix application.</p>
+<p>You may also add optional Duo configuration options to <code>pam_duo.conf</code>. See the table below for all available settings.</p>
+<p>Example configuration file with additional options:</p>
+<pre><code>[duo]
+; Duo integration key
+ikey = <span class="toreplace">INTEGRATION_KEY</span>
+; Duo secret key
+skey = <span class="toreplace">SECRET_KEY</span>
+; Duo API hostname
+host = <span class="toreplace">API_HOSTNAME</span>
+pushinfo=yes
+autopush=yes</code></pre>
+<h3>Duo Configuration Options</h3>
+<p>Options that accept <code class="param">yes</code> or <code class="param">no</code> are case-sensitive. Duo Unix treats only the lowercase values <code class="param">yes</code>, <code class="param">true</code>, <code class="param">on</code>, and <code class="param">1</code> as enabled and treats any other value, such as <code class="param">Yes</code>, as <code class="param">no</code>.</p>
+<table class="hasheader" cellpadding="0" cellspacing="0">
+  <tbody>
+    <tr>
+      <th>
+        Key
+      </th>
+      <th>
+        Required?
+      </th>
+      <th>
+        Description
+      </th>
+    </tr>
+    <tr>
+      <td>
+        <code>ikey</code>
+      </td>
+      <td>
+        <span class="important">Required</span>
+      </td>
+      <td>
+        Your integration key
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>skey</code>
+      </td>
+      <td>
+        <span class="important">Required</span>
+      </td>
+      <td>
+        Your secret key
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>host</code>
+      </td>
+      <td>
+        <span class="important">Required</span>
+      </td>
+      <td>
+        Your API hostname i.e. <code>api-XXXXXXXX.duosecurity.com</code>
+      </td>
+    </tr>
+    <tr>
+        <td>
+          <code>accept_env_factor</code>
+        </td>
+        <td>
+          Optional
+        </td>
+        <td>
+          <p>Look for factor selection or passcode in the <code>$DUO_PASSCODE</code> environment variable before prompting the user for input. When <code>$DUO_PASSCODE</code> is non-empty, it will override autopush.</p>
+          <p>The SSH client will need <code>SendEnv DUO_PASSCODE</code> in its configuration, and the SSH server will similarly need <code>AcceptEnv DUO_PASSCODE</code>.</p>
+          <p>Default is <code class="param">no</code>.</p>
+          <p>This option is only available for <code>login_duo</code>.</p>
+        </td>
+      </tr>
+    <tr>
+      <td>
+        <code>autopush</code>
+      </td>
+      <td>
+        Optional
+      </td>
+      <td>
+        <p>Either <code class="param">yes</code> or <code class="param">no</code>. Default is <code class="param">no</code>.</p>
+        <p>If <code class="param">no</code>, the user will be prompted to choose an authentication method.</p>
+        <p>If <code class="param">yes</code>, Duo Unix will automatically send a push login request to the user's phone, falling back to a phone call if push is unavailable. Note that this effectively disables SMS, hardware token, or Duo Mobile passcode authentication as there is no opportunity for the user to enter a passcode. If you enable autopush and a user has not enrolled a device capable of automatic push or phone call, or if the effective policy prevents use of Duo Push or phone call authentication, the login attempt will fail with an error.</p>
+        <p>When configured with <code>autopush = yes</code>, we recommend setting <code>prompts = 1</code>.</p>
+        <p>Mutually exclusive with <code>verified_push</code>.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>disable_ca_pinning</code>
+      </td>
+      <td>
+        Optional
+      </td>
+      <td>
+        <p>Requires version 2.4.0 or later.</p>
+        <p>Either <code class="param">yes</code> or <code class="param">no</code>. Default is <code class="param">no</code>.</p>
+        <p>If <code class="param">yes</code>, Duo Unix validates Duo's certificate against the operating system's trust store instead of its built-in certificate authority (CA) bundle. Duo Unix still enforces TLS verification; only the set of trusted root certificates changes. Use this option only when TLS inspection or your organization's own public key infrastructure (PKI) requires it.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>failmode</code>
+      </td>
+      <td>
+        Optional
+      </td>
+      <td>
+        <p>On service or configuration errors that prevent Duo authentication, fail <code class="param">safe</code> (allow access) or <code class="param">secure</code> (deny access). The default is <code class="param">safe</code>.</p>
+      </td>
+    </tr>
+    <tr>
+        <td>
+          <code>fallback_local_ip</code>
+        </td>
+        <td>
+          Optional
+        </td>
+        <td>
+          <p>Duo Unix reports the IP address of the authorizing user, for the purposes of authorization and network allow/deny. If Duo Unix cannot detect the IP address of the client, setting <code>fallback_local_ip = yes</code> will cause Duo Unix to send the IP address of the server it is running on.</p>
+          <p>If you are using <a href="/docs/policy#authorized-networks">Authorized Networks</a>, enabling this option could cause unauthorized logins if the local IP is listed in the allow list.</p>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>gecos_delim</code>
+        </td>
+        <td>
+          Optional
+        </td>
+        <td>
+          <p>Specify this option to change the default value of the GECOS delimiter from a comma to another character. The new delimiter specified must be exactly one character, and must a valid punctuation character other than a colon (<code>:</code>).</p>
+          <p>For example, if the <code>/etc/passwd</code> entry for a user is:</p>
+          <p><code>test_user:x:UID:GID:gecos1/gecos2/gecos3:/home/test_user:/bin/bash</code></p>
+          <p>Then setting <code>gecos_username_pos=3</code> and <code>gecos_delim=/</code> sends <code>gecos3</code> as the Duo username.</p>
+          <p>If not configured, the default comma (<code>,</code>) GECOS field delimiter is used.</p>
+        </td>
+      </tr>
+      <tr>
+        <td>
+          <code>gecos_username_pos</code>
+        </td>
+        <td>
+          Optional
+        </td>
+        <td>
+          <p>Specify this option to select what position from the GECOS field will be used as the username. Positions are separated by whatever you specify in <code>gecos_delim</code> or the default delimiter, a comma (<code>,</code>).</p>
+          <p>For example, if the <code>/etc/passwd</code> entry for a user is:</p>
+          <p><code>test_user:x:UID:GID:gecos1,gecos2,gecos3:/home/test_user:/bin/bash</code></p>
+          <p>Then setting <code>gecos_username_pos=2</code> sends <code>gecos2</code> as the Duo username.</p>
+          <p>If not configured, the GECOS field is not parsed for the username.</p>
+          <p>Overrides <code>send_gecos</code>, if set.</p>
+          <p><strong>Warning:</strong> The GECOS field is not a trusted attribute. On most systems <code>chfn(1)</code> allows an unprivileged user to edit their own GECOS field (subject to <code>CHFN_RESTRICT</code> in <code>login.defs</code>). Enabling <code>gecos_username_pos</code> therefore lets a user choose the Duo username presented for their own second-factor challenge, decoupling it from the operating-system identity established by primary authentication. Consider using <a href="/docs/administration-users#duo-user-fields" title="Duo User Fields Descriptions">Duo username aliases</a> instead, which are stored server-side and cannot be edited by the end user. If you must enable this option, first restrict <code>chfn</code> &mdash; for example by removing the mapped fields from the <code>CHFN_RESTRICT</code> allowlist in <code>login.defs</code> (which controls which GECOS fields regular users may change), or by removing the <code>chfn</code> setuid bit.</p>
+        </td>
+      </tr>
+      <tr>
+      <td>
+        <code>groups</code>
+      </td>
+      <td>
+        Optional
+      </td>
+      <td>
+        <p>If specified, Duo authentication is required only for users whose primary group or supplementary group list matches one of the space-separated pattern lists.</p>
+        <p>A pattern consists of zero or more non-whitespace characters, "<code>&#42;</code>" (a wild card that matches zero or more characters), or "<code>&#63;</code>" (a wildcard that matches exactly one character).</p>
+        <p>A pattern-list is a comma-separated list of patterns. A comma-separated list of patterns indicates AND, whereas a space-separated list of patterns indicates OR. Patterns within pattern-lists may be negated by preceding them with an exclamation mark ("<code>&#33;</code>"). For example, to specify Duo authentication for all users (except those that are also admins), and for guests:<p>
+        <p><pre><code>groups=staff,&#33;wheel,&#33;&#42;admin guests</code></pre></p>
+        <p><b>Important:</b> Negation is a filter, not a rule on its own. A pattern-list made up entirely of negated patterns (for example, <code>groups = &#33;wheel</code> or <code>groups = &#33;wheel,&#33;admins</code>) matches no user, which silently disables Duo two-factor authentication for everyone on the host. To require Duo for all users except a specific group, include a positive wildcard pattern:</p>
+        <p><pre><code>groups=&#42;,&#33;wheel</code></pre></p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>http_proxy</code>
+      </td>
+      <td>
+        Optional
+      </td>
+      <td>
+        <p>Use the specified HTTP proxy. If the HTTP proxy requires authentication, include the credentials in the proxy URL. Example format: <pre><code>http_proxy=http://username:password@proxy.example.org:8080</pre></code></p>
+      </td>
+    </tr>
+     <tr>
+        <td>
+          <code>https_timeout</code>
+        </td>
+        <td>
+          Optional
+        </td>
+        <td>
+          <p>Set to the number of seconds to wait for HTTPS responses from Duo Security. If Duo Security takes longer than the configured number of seconds to respond to the preauth API call, the configured failmode is triggered. Other network operations such as DNS resolution, TCP connection establishment, and the SSL handshake have their own independent timeout and retry logic.</p>
+          <p>Default is <code class="param">0</code>, which disables the HTTPS timeout.</p>
+          <p>If you specify an <code>https_timeout</code> value for Duo Unix, be sure that you do not set a conflicting socket timeout.</p>
+        </td>
+      </tr>
+      <tr>
+      <td>
+        <code>min_tls</code>
+      </td>
+      <td>
+        Optional
+      </td>
+      <td>
+        <p>Requires version 2.3.0 or later.</p>
+        <p>Requires at least the given TLS protocol version when connecting to Duo. Accepts <code class="param">1.0</code>, <code class="param">1.1</code>, <code class="param">1.2</code>, or <code class="param">1.3</code>. Connections that cannot negotiate at least this version will fail. When unset, system-default negotiation is used. Setting <code class="param">1.2</code> or higher is recommended.</p>
+      </td>
+    </tr>
+      <tr>
+      <td>
+        <code>motd</code>
+      </td>
+      <td>
+        Optional
+      </td>
+      <td>
+        <p>Print the contents of <code>/etc/motd</code> to screen after a successful login. Either <code class="param">yes</code> or <code class="param">no</code>. The default is <code class="param">no</code>.</p>
+        <p>This option is only available for <code>login_duo</code>.</p>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <code>prompts</code>
+      </td>
+      <td>
+        Optional
+      </td>
+      <td>
+        <p>If a user fails to authenticate with a second factor, Duo Unix will prompt the user to authenticate again. This option sets the maximum number of prompts that Duo Unix will display before denying access. Must be <code class="param">1</code>, <code class="param">2</code>, or <code class="param">3</code>. Default is <code class="param">3</code>.</p>
+        <p>For example, when <code>prompts = 1</code>, the user will have to successfully authenticate on the first prompt, whereas if <code>prompts = 2</code>, if the user enters incorrect information at the initial prompt, he/she will be prompted to authenticate again.</p>
+        <p>When configured with <code>autopush = yes</code>, we recommend setting <code>prompts = 1</code>.</p>
+      </td>
+    </tr>
+      <tr>
+      <td>
+        <code>pushinfo</code>
+      </td>
+      <td>
+        Optional
+      </td>
+      <td>
+        <p>Include information such as the command to be executed in the <a href="/product/multi-factor-authentication-mfa/authentication-methods/duo-push">Duo Push</a> message. Either <code class="param">yes</code> or <code class="param">no</code>. The default is <code class="param">no</code>.</p>
+      </td>
+    </tr>
+    <tr>
+        <td>
+          <code>send_gecos</code>
+        </td>
+        <td>
+          Optional
+        </td>
+        <td>
+          <p>Sends the entire GECOS field as the Duo username.</p>
+          <p>Default is <code class="param">no</code>; the GECOS field is not used or parsed.</p>
+          <p>If you specify <code>gecos_username_pos</code> and <code>gecos_delim</code>, this setting is ignored.</p>
+          <p><strong>Warning:</strong> The GECOS field is not a trusted attribute. On most systems <code>chfn(1)</code> allows an unprivileged user to edit their own GECOS field (subject to <code>CHFN_RESTRICT</code> in <code>login.defs</code>). Enabling <code>send_gecos</code> therefore lets a user choose the Duo username presented for their own second-factor challenge, decoupling it from the operating-system identity established by primary authentication. Consider using <a href="/docs/administration-users#duo-user-fields" title="Duo User Fields Descriptions">Duo username aliases</a> instead, which are stored server-side and cannot be edited by the end user. If you must enable this option, first restrict <code>chfn</code> &mdash; for example by removing the mapped fields from the <code>CHFN_RESTRICT</code> allowlist in <code>login.defs</code> (which controls which GECOS fields regular users may change), or by removing the <code>chfn</code> setuid bit.</p>
+        </td>
+      </tr>
+    <tr>
+      <td>
+        <code>verified_push</code>
+      </td>
+      <td>
+        Optional
+      </td>
+      <td>
+        <p>Either <code class="param">yes</code> or <code class="param">no</code>. Default is <code class="param">no</code>.</p>
+        <p>If <code class="param">no</code>, a Duo Push request will not prompt the user to enter a verification code from the Duo Unix prompt.</p>
+        <p>If <code class="param">yes</code>, the Duo Unix prompt will include a verification code the user must enter into a Duo Push request to complete login approval if the effective authentication methods policy requires Verified Duo Push with a static code. See <a href="#verified-duo-push-for-duo-unix" title="Duo Unix Verified Duo Push Details">Verified Duo Push for Duo Unix</a> above for more information.</p>
+        <p>Mutually exclusive with <code>autopush</code>.</p>
+      </td>
+    </tr>
+  </tbody>
+</table>
+<p>For more information, see the <code>man</code> page for <code>pam_duo</code>.</p>
+<h2>System Configuration</h2>
+<p><a id="configuration"></a></p>
+<div class="callout warning" markdown="1">
+<p>We recommend leaving a root shell open while making any changes to your PAM or sshd configuration, in order to prevent accidentally locking yourself out. Additionally, always make sure your PAM configuration works locally before testing it with SSH logins.</p>
+</div>
+<h3>Public Key Authentication</h3>
+<p>If you would like to use <code>pam_duo</code> with SSH public key authentication, make the following changes to your <code>sshd_config</code> file (usually in <code>/etc</code> or <code>/etc/ssh</code>).</p>
+<p>This feature is only available with OpenSSH 6.2+, SSH protocol 2, and Duo Unix 1.9.15 or later.</p>
+<pre><code>PubkeyAuthentication <span class="variable">yes</span>
+PasswordAuthentication <span class="variable">no</span>
+AuthenticationMethods <span class="variable">publickey,keyboard-interactive</span></code></pre>
+<h3>PAM Configuration</h3>
+<p>You'll need to modify your system's PAM configuration to include a line like the following:</p>
+<pre class=""><code>auth required pam_duo.so</code></pre>
+<div class="callout info" markdown="1">
+<p>Depending on your OS or architecture, the <code>pam_duo.so</code> module might be in <code>/lib64/security</code> instead of the default location <code>/lib/security</code>. If so, specify the full path to <code>pam_duo.so</code> in the PAM config file, such as <code>/lib64/security/pam_duo.so</code>.</p>
+</div>
+<p>The location of this line and the specified control flag (e.g. &quot;required&quot;, &quot;requisite&quot;, &quot;sufficient&quot;) varies. For most common configurations, place <code>pam_duo</code> directly after <code>pam_unix</code> (frequently found in <code>common-auth</code> or <code>system-auth</code> on Linux), set <code>pam_unix</code>'s control flag to &quot;requisite&quot;, and set <code>pam_duo</code>'s control flag to whatever <code>pam_unix</code> used to be.</p>
+<p>If you want to use <code>pam_duo</code> with your installation of OpenSSH <code>sshd</code>, set both <span class="important">UsePAM</span> and <span class="important">ChallengeResponseAuthentication</span> to <span class="important">yes</span> in your <code>sshd_config</code> file (usually<br />
+in <code>/etc</code> or <code>/etc/ssh</code>). You should also set <span class="important">UseDNS</span> to <span class="important">no</span> so that PAM Duo is always passed the IP address of the connecting user, rather than the resolved hostname.</p>
+<pre><code>UsePAM <span class="variable">yes</span>
+ChallengeResponseAuthentication <span class="variable">yes</span>
+UseDNS <span class="variable">no</span></code></pre>
+<p>On systems where <span class="important">KbdInteractiveAuthentication</span> is present in <code>sshd_config</code> instead of <span class="important">ChallengeResponseAuthentication</span> (such as Ubuntu 22.04), set that to yes instead:</p>
+<pre><code>UsePAM <span class="variable">yes</span>
+KbdInteractiveAuthentication <span class="variable">yes</span>
+UseDNS <span class="variable">no</span></code></pre>
+<p>If both <span class="important">KbdInteractiveAuthentication</span> and <span class="important">ChallengeResponseAuthentication</span> are present, the first value set in the file takes effect. Set both to <strong>yes</strong> for consistency if you leave both lines in the file.</p>
+<p>Be sure to restart the SSH service after making edits to <code>sshd</code> and <code>sshd_config</code> to apply the updated configuration with Duo.</p>
+<h4>Additional sshd Configuration for Fedora Derivatives</h4>
+<p>Additional sshd configuration may be needed when configuring Duo PAM on Fedora and its derivatives such as:</p>
+<ul>
+<li>Fedora 33 and later</li>
+<li>RHEL 9</li>
+<li>CentOS Stream 9</li>
+<li>Amazon Linux 2022</li>
+</ul>
+<p>Edit the <code>/etc/ssh/sshd_config.d/50-redhat.conf</code> and comment out the following directive:</p>
+<pre><code>ChallengeResponseAuthentication no</code></pre>
+<p>If your SSH sessions are silently rejected from your server after that change, refer to the Duo knowledge base article <a href="https://help.duo.com/s/article/7571">Why are SSH sessions being denied when using keyboard-interactive authentication with Duo Unix on Fedora 33- and 34-based systems?</a> for more information and additional troubleshooting steps.</p>
+<h3>PAM Examples</h3>
+<p>PAM configuration examples for common Linux systems:</p>
+<div class="callout info" markdown="1">
+<p>Remember that you may need to specify the full path to <code>pam_duo.so</code> in the PAM config file, such as <code>/lib64/security/pam_duo.so</code> if the module is not in the default location <code>/lib/security</code>.</p>
+</div>
+<div class="docs-tabs">
+  <ul>
+    <li><a href="#" class="tab current" data-tab="centosstream">CentOS Stream</a></li>
+    <li><a href="#" class="tab" data-tab="centos">CentOS Linux</a></li>
+    <li><a href="#" class="tab" data-tab="fedora">Fedora</a></li>
+    <li><a href="#" class="tab" data-tab="ubuntu">Ubuntu</a></li>
+    <li><a href="#" class="tab" data-tab="rhel">Red Hat Enterprise Linux</a></li>
+    <li><a href="#" class="tab" data-tab="debian">Debian</a></li>
+    <li><a href="#" class="tab" data-tab="awslinux">Amazon Linux</a></li>
+    <li><a href="#" class="tab" data-tab="freebsd">FreeBSD</a></li>
+    <li><a href="#" class="tab" data-tab="AIX">AIX</a></li>
+  </ul>
+<div class="tab-content current" data-tab="centosstream" markdown="1">
+<p>Note: Running <code>authconfig</code> after editing your PAM config files will overwrite your changes. Do not run <code>authconfig</code> once you edit your PAM files to add Duo.</p>
+<p>If you must preserve your ability to run <code>authconfig</code> in the future, use the symbolic link method described in <a href="https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/7/html/security_guide/chap-hardening_your_system_with_tools_and_services#sect-Security_Guide-Workstation_Security-Account_Locking" title="Red Hat Security Guide">the "Keeping Custom Settings with authconfig" topic in section 4.1.2 of the Red Hat Security Guide</a>.</p>
+<div class="docs-tabs">
+  <ul>
+    <li><a href="#" class="tab current" data-tab="stream9">9 and 10</a></li>
+    <li><a href="#" class="tab" data-tab="stream8">8</a></li>
+  </ul>
+<div class="tab-content current" data-tab="stream9" markdown="1">
+<h4>CentOS Stream 9 and 10</h4>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/system-auth</code></p>
+<p>Before:</p><pre><code>auth        required      pam_env.so
+auth        sufficient    pam_unix.so try_first_pass nullok
+auth        required      pam_deny.so</code></pre>
+<p>After:</p><pre><code>auth        required        pam_env.so
+<span class="code-comment">#auth       sufficient      pam_unix.so try_first_pass nullok</span>
+<span class="variable">auth        requisite       pam_unix.so try_first_pass nullok
+auth        sufficient      pam_duo.so</span>
+auth        required        pam_deny.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>auth       substack     password-auth
+auth       include      postlogin</code></pre>
+<p>After:</p>
+<pre><code>auth       required       pam_sepermit.so
+<span class="variable">auth       required       pam_env.so</span>
+<span class="code-comment">#auth      substack       password-auth</span>
+<span class="variable">auth       sufficient     pam_duo.so
+auth       required       pam_deny.so</span>
+auth       include        postlogin</code></pre>
+<div class="callout info" markdown="1">
+<div class="callout-heading">SELinux</div>
+<p>If SELinux is blocking pam_duo from contacting Duo's service then it will invoke the your configured failmode (either safe or secure) and not show a Duo prompt.</p>
+<p>If you are running SELinux you <b>must</b> install the <code>selinux-policy-devel</code> and <code>policycoreutils-python</code> prerequisite packages and also update your policies to include authlogin_duo (run from the location where you <a href="/docs/duounix#install-pam_duo" title="Build and Install">built Duo Unix</a>):</p>
+<pre><code>sudo make -C pam_duo semodule
+sudo make -C pam_duo semodule-install
+</code></pre>
+<p>This allows sshd to make outgoing HTTP connections, which is required for Duo authentication to complete.</p>
+<p>Verify that your SELinux configuration has been updated to include Duo:</p>
+<pre><code>$ semodule -l | grep duo
+</code></pre>
+<p>The <code>semodule</code> output should include:</p>
+<pre><code>authlogin_duo
+</code></pre>
+<p>There are two adjustable tunables:</p>
+<p><code>pam_duo_permit_local_login</code> allows local logins to use pam_duo (off by default)</p>
+<p><code>pam_duo_permit_sshd</code> allows sshd to use pam_duo (on by default)</p>
+<p>To turn on and off the tunables:</p>
+<pre><code>sudo setsebool -P pam_duo_permit_sshd on/off
+sudo setsebool -P pam_duo_permit_local_login on/off
+</code></pre>
+<p>The -P flag causes the boolean to persist through server restarts.</p>
+<p>Note: If the <code>nis_enabled</code> tunable is on then regardless of the value of <code>pam_duo_permit_sshd</code> pam_duo will always be able to access Duo via ssh.</p>
+</div>
+</div> <!-- stream9 -->
+<div class="tab-content" data-tab="stream8" markdown="1">
+<h4>CentOS Stream 8</h4>
+<p><strong>IMPORTANT</strong>: CentOS Stream 8 reached end of life on May 31, 2024. Duo Unix 2.0.3 was the last release with CentOS Stream 8 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/system-auth</code></p>
+<p>Before:</p><pre><code>auth        required      pam_env.so
+auth        sufficient    pam_unix.so try_first_pass nullok
+auth        required      pam_deny.so</code></pre>
+<p>After:</p><pre><code>auth        required        pam_env.so
+<span class="code-comment">#auth       sufficient      pam_unix.so try_first_pass nullok</span>
+<span class="variable">auth        requisite       pam_unix.so try_first_pass nullok
+auth        sufficient      pam_duo.so</span>
+auth        required        pam_deny.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>auth       substack     password-auth
+auth       include      postlogin</code></pre>
+<p>After:</p>
+<pre><code>auth       required       pam_sepermit.so
+<span class="variable">auth       required       pam_env.so</span>
+<span class="code-comment">#auth      substack       password-auth</span>
+<span class="variable">auth       sufficient     pam_duo.so
+auth       required       pam_deny.so</span>
+auth       include        postlogin</code></pre>
+<div class="callout info" markdown="1">
+<div class="callout-heading">SELinux</div>
+<p>If SELinux is blocking pam_duo from contacting Duo's service then it will invoke the your configured failmode (either safe or secure) and not show a Duo prompt.</p>
+<p>If you are running SELinux you <b>must</b> install the <code>selinux-policy-devel</code> and <code>policycoreutils-python</code> prerequisite packages and also update your policies to include authlogin_duo (run from the location where you <a href="/docs/duounix#install-pam_duo" title="Build and Install">built Duo Unix</a>):</p>
+<pre><code>sudo make -C pam_duo semodule
+sudo make -C pam_duo semodule-install
+</code></pre>
+<p>This allows sshd to make outgoing HTTP connections, which is required for Duo authentication to complete.</p>
+<p>Verify that your SELinux configuration has been updated to include Duo:</p>
+<pre><code>$ semodule -l | grep duo
+</code></pre>
+<p>The <code>semodule</code> output should include:</p>
+<pre><code>authlogin_duo
+</code></pre>
+<p>There are two adjustable tunables:</p>
+<p><code>pam_duo_permit_local_login</code> allows local logins to use pam_duo (off by default)</p>
+<p><code>pam_duo_permit_sshd</code> allows sshd to use pam_duo (on by default)</p>
+<p>To turn on and off the tunables:</p>
+<pre><code>sudo setsebool -P pam_duo_permit_sshd on/off
+sudo setsebool -P pam_duo_permit_local_login on/off
+</code></pre>
+<p>The -P flag causes the boolean to persist through server restarts.</p>
+<p>Note: If the <code>nis_enabled</code> tunable is on then regardless of the value of <code>pam_duo_permit_sshd</code> pam_duo will always be able to access Duo via ssh.</p>
+</div>
+</div> <!-- stream8 -->
+</div> <!-- docs-tabs -->
+</div> <!-- centosstream -->
+<div class="tab-content" data-tab="centos" markdown="1">
+<p>Consider migrating to CentOS Stream.</p>
+<p>Note: Running <code>authconfig</code> after editing your PAM config files will overwrite your changes. Do not run <code>authconfig</code> once you edit your PAM files to add Duo.</p>
+<p>If you must preserve your ability to run <code>authconfig</code> in the future, use the symbolic link method described in <a href="https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/7/html/security_guide/chap-hardening_your_system_with_tools_and_services#sect-Security_Guide-Workstation_Security-Account_Locking" title="Red Hat Security Guide">the "Keeping Custom Settings with authconfig" topic in section 4.1.2 of the Red Hat Security Guide</a>.</p>
+<div class="docs-tabs">
+  <ul>
+    <li><a href="#" class="tab current" data-tab="centos8">8</a></li>
+    <li><a href="#" class="tab" data-tab="centos7">7</a></li>
+    <li><a href="#" class="tab" data-tab="centos6">6</a></li>
+    <li><a href="#" class="tab" data-tab="centos5">5</a></li>
+  </ul>
+<div class="tab-content current" data-tab="centos8" markdown="1">
+<h4>CentOS 8</h4>
+<p><strong>IMPORTANT</strong>: CentOS 8 reached end of life on December 31, 2021. Duo Unix 1.12.0 was the last release with CentOS 8 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/system-auth</code></p>
+<p>Before:</p><pre><code>auth  required pam_env.so
+auth  sufficient pam_unix.so nullok try_first_pass
+auth  requisite	pam_succeed_if.so uid >= 500 quiet
+auth  required pam_deny.so</code></pre>
+<p>After:</p><pre><code>auth  required pam_env.so
+<span class="code-comment"># auth  sufficient pam_unix.so nullok try_first_pass</span>
+<span class="variable">auth  requisite pam_unix.so nullok try_first_pass
+auth  sufficient pam_duo.so</span>
+auth  requisite	pam_succeed_if.so uid >= 500 quiet
+auth  required pam_deny.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code><span class="code-comment">#%PAM-1.0</span>
+auth  required pam_sepermit.so
+auth  substack password-auth
+auth  include postlogin</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#%PAM-1.0</span>
+auth  required pam_sepermit.so
+<span class="code-comment">#auth  substack password-auth</span>
+<span class="variable">auth  required pam_env.so
+auth  sufficient pam_duo.so
+auth  required pam_deny.so</span>
+auth  include postlogin</code></pre>
+<div class="callout info" markdown="1">
+<div class="callout-heading">SELinux</div>
+If SELinux is blocking pam_duo from contacting Duo's service then it will invoke the your configured failmode (either safe or secure) and not show a Duo prompt.
+<p>If you are running SELinux you <b>must</b> install the <code>selinux-policy-devel</code> and <code>policycoreutils-python</code> prerequisite packages and also update your policies to include authlogin_duo (run from the location where you <a href="/docs/duounix#install-pam_duo" title="Build and Install">built Duo Unix</a>):</p>
+<pre><code>sudo make -C pam_duo semodule
+sudo make -C pam_duo semodule-install
+</code></pre>
+<p>This allows sshd to make outgoing HTTP connections, which is required for Duo authentication to complete.</p>
+<p>Verify that your SELinux configuration has been updated to include Duo:</p>
+<pre><code>$ semodule -l | grep duo
+</code></pre>
+<p>The <code>semodule</code> output should include:</p>
+<pre><code>authlogin_duo
+</code></pre>
+<p>There are two adjustable tunables:</p>
+<p><code>pam_duo_permit_local_login</code> allows local logins to use pam_duo (off by default)</p>
+<p><code>pam_duo_permit_sshd</code> allows sshd to use pam_duo (on by default)</p>
+<p>To turn on and off the tunables:</p>
+<pre><code>sudo setsebool -P pam_duo_permit_sshd on/off
+sudo setsebool -P pam_duo_permit_local_login on/off
+</code></pre>
+<p>The -P flag causes the boolean to persist through server restarts.</p>
+<p>Note: If the <code>nis_enabled</code> tunable is on then regardless of the value of <code>pam_duo_permit_sshd</code> pam_duo will always be able to access Duo via ssh.</p>
+</div>
+</div> <!-- centos8 -->
+<div class="tab-content" data-tab="centos7" markdown="1">
+<h4>CentOS 7</h4>
+<p><strong>IMPORTANT</strong>: CentOS 7 reached end of life on June 30, 2024. Duo Unix 2.0.3 was the last release with CentOS 7 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/system-auth</code></p>
+<p>Before:</p><pre><code>auth  required pam_env.so
+auth  sufficient pam_unix.so nullok try_first_pass
+auth  requisite	pam_succeed_if.so uid >= 500 quiet
+auth  required pam_deny.so</code></pre>
+<p>After:</p><pre><code>auth  required pam_env.so
+<span class="code-comment"># auth  sufficient pam_unix.so nullok try_first_pass</span>
+<span class="variable">auth  requisite pam_unix.so nullok try_first_pass
+auth  sufficient pam_duo.so</span>
+auth  requisite	pam_succeed_if.so uid >= 500 quiet
+auth  required pam_deny.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code><span class="code-comment">#%PAM-1.0</span>
+auth  required pam_sepermit.so
+auth  substack password-auth
+auth  include postlogin</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#%PAM-1.0</span>
+auth  required pam_sepermit.so
+<span class="code-comment">#auth  substack password-auth</span>
+<span class="variable">auth  required pam_env.so
+auth  sufficient pam_duo.so
+auth  required pam_deny.so</span>
+auth  include postlogin</code></pre>
+<div class="callout info" markdown="1">
+<div class="callout-heading">SELinux</div>
+If SELinux is blocking pam_duo from contacting Duo's service then it will invoke the your configured failmode (either safe or secure) and not show a Duo prompt.
+<p>If you are running SELinux you <b>must</b> install the <code>selinux-policy-devel</code> prerequisite package and also update your policies to include authlogin_duo (run from the location where you <a href="/docs/duounix#install-pam_duo" title="Build and Install">built Duo Unix</a>):</p>
+<pre><code>sudo make -C pam_duo semodule
+sudo make -C pam_duo semodule-install
+</code></pre>
+<p>This allows sshd to make outgoing HTTP connections, which is required for Duo authentication to complete.</p>
+<p>Verify that your SELinux configuration has been updated to include Duo:</p>
+<pre><code>$ semodule -l | grep duo
+</code></pre>
+<p>The <code>semodule</code> output should include (depending on your specific v7 version):</p>
+<pre><code>authlogin_duo   2.0.3
+</code></pre>
+<p>or</p>
+<pre><code>authlogin_duo
+</code></pre>
+<p>There are two adjustable tunables:</p>
+<p><code>pam_duo_permit_local_login</code> allows local logins to use pam_duo (off by default)</p>
+<p><code>pam_duo_permit_sshd</code> allows sshd to use pam_duo (on by default)</p>
+<p>To turn on and off the tunables:</p>
+<pre><code>sudo setsebool -P pam_duo_permit_sshd on/off
+sudo setsebool -P pam_duo_permit_local_login on/off
+</code></pre>
+<p>The -P flag causes the boolean to persist through server restarts.</p>
+<p>Note: If the <code>nis_enabled</code> tunable is on then regardless of the value of <code>pam_duo_permit_sshd</code> pam_duo will always be able to access Duo via ssh.</p>
+</div>
+</div> <!-- centos7 -->
+<div class="tab-content" data-tab="centos6" markdown="1">
+<h4>CentOS 6</h4>
+<p><strong>IMPORTANT</strong>: CentOS 6 reached end of life on November 30, 2020. Duo Unix 1.11.4 was the last release with CentOS 6 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+</div> <!-- centos6 -->
+<div class="tab-content" data-tab="centos5" markdown="1">
+<h4>CentOS 5</h4>
+<p><strong>IMPORTANT</strong>: CentOS 5 reached end of life on March 31, 2017. Duo Unix 1.10.5 was the last release with CentOS 5 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+</div> <!-- centos5 -->
+</div> <!-- docs-tabs -->
+</div> <!-- centos -->
+<div class="tab-content" data-tab="fedora" markdown="1">
+<div class="docs-tabs">
+  <ul>
+    <li><a href="#" class="tab current" data-tab="fedora40">40 - 44</a></li>
+    <li><a href="#" class="tab" data-tab="fedora39">39</a></li>
+    <li><a href="#" class="tab" data-tab="fedora38">38</a></li>
+    <li><a href="#" class="tab" data-tab="fedora37">37</a></li>
+    <li><a href="#" class="tab" data-tab="fedora34">34</a></li>
+  </ul>
+<div class="tab-content current" data-tab="fedora40" markdown="1">
+<h4>Fedora 40, 41, 42, 43, and 44</h4>
+<p><strong>IMPORTANT</strong>: Fedora 40 reached end of life on May 13, 2025. Duo Unix 2.1.0 was the last release with Fedora 40 package support. Fedora 41 reached end of life on December 15, 2025, and Fedora 42 reached end of life on May 27, 2026. Duo Unix 2.4.0 was the last release with Fedora 41 and Fedora 42 package support. Fedora 43 reached end of life on December 2, 2026. Duo Unix 2.5.0 is the last release with Fedora 43 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/system-auth</code></p>
+<p>Before:</p><pre><code>auth        required      pam_env.so
+auth        sufficient    pam_unix.so try_first_pass nullok
+auth        required      pam_deny.so</code></pre>
+<p>After:</p><pre><code>auth        required        pam_env.so
+<span class="code-comment">#auth       sufficient      pam_unix.so try_first_pass nullok</span>
+<span class="variable">auth        requisite       pam_unix.so try_first_pass nullok
+auth        sufficient      /lib64/security/pam_duo.so</span>
+auth        required        pam_deny.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>auth       substack     password-auth
+auth       include      postlogin</code></pre>
+<p>After:</p>
+<pre><code>auth       required       pam_sepermit.so
+<span class="variable">auth       required       pam_env.so</span>
+<span class="code-comment">#auth      substack       password-auth</span>
+<span class="variable">auth       sufficient     pam_duo.so
+auth       required       pam_deny.so</span>
+auth       include        postlogin</code></pre>
+<div class="callout info" markdown="1">
+<div class="callout-heading">SELinux</div>
+<p>If SELinux is blocking pam_duo from contacting Duo's service then it will invoke the your configured failmode (either safe or secure) and not show a Duo prompt.</p>
+<p>If you are running SELinux you <b>must</b> install the <code>selinux-policy-devel</code> and <code>policycoreutils-python</code> prerequisite packages and also update your policies to include authlogin_duo (run from the location where you <a href="/docs/duounix#install-pam_duo" title="Build and Install">built Duo Unix</a>):</p>
+<pre><code>sudo make -C pam_duo semodule
+sudo make -C pam_duo semodule-install
+</code></pre>
+<p>This allows sshd to make outgoing HTTP connections, which is required for Duo authentication to complete.</p>
+<p>Verify that your SELinux configuration has been updated to include Duo:</p>
+<pre><code>$ semodule -l | grep duo
+</code></pre>
+<p>The <code>semodule</code> output should include:</p>
+<pre><code>authlogin_duo
+</code></pre>
+<p>There are two adjustable tunables:</p>
+<p><code>pam_duo_permit_local_login</code> allows local logins to use pam_duo (off by default)</p>
+<p><code>pam_duo_permit_sshd</code> allows sshd to use pam_duo (on by default)</p>
+<p>To turn on and off the tunables:</p>
+<pre><code>sudo setsebool -P pam_duo_permit_sshd on/off
+sudo setsebool -P pam_duo_permit_local_login on/off
+</code></pre>
+<p>The -P flag causes the boolean to persist through server restarts.</p>
+<p>Note: If the <code>nis_enabled</code> tunable is on then regardless of the value of <code>pam_duo_permit_sshd</code> pam_duo will always be able to access Duo via ssh.</p>
+</div><!--- selinux -->
+</div> <!-- fedora40 -->
+<div class="tab-content" data-tab="fedora39" markdown="1">
+<h4>Fedora 39</h4>
+<p><strong>IMPORTANT</strong>: Fedora 39 reached end of life on November 26, 2024. Duo Unix 2.1.0 was the last release with Fedora 39 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/system-auth</code></p>
+<p>Before:</p><pre><code>auth        required      pam_env.so
+auth        sufficient    pam_unix.so try_first_pass nullok
+auth        required      pam_deny.so</code></pre>
+<p>After:</p><pre><code>auth        required        pam_env.so
+<span class="code-comment">#auth       sufficient      pam_unix.so try_first_pass nullok</span>
+<span class="variable">auth        requisite       pam_unix.so try_first_pass nullok
+auth        sufficient      /lib64/security/pam_duo.so</span>
+auth        required        pam_deny.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>auth       substack     password-auth
+auth       include      postlogin</code></pre>
+<p>After:</p>
+<pre><code>auth       required       pam_sepermit.so
+<span class="variable">auth       required       pam_env.so</span>
+<span class="code-comment">#auth      substack       password-auth</span>
+<span class="variable">auth       sufficient     pam_duo.so
+auth       required       pam_deny.so</span>
+auth       include        postlogin</code></pre>
+<div class="callout info" markdown="1">
+<div class="callout-heading">SELinux</div>
+<p>If SELinux is blocking pam_duo from contacting Duo's service then it will invoke the your configured failmode (either safe or secure) and not show a Duo prompt.</p>
+<p>If you are running SELinux you <b>must</b> install the <code>selinux-policy-devel</code> and <code>policycoreutils-python</code> prerequisite packages and also update your policies to include authlogin_duo (run from the location where you <a href="/docs/duounix#install-pam_duo" title="Build and Install">built Duo Unix</a>):</p>
+<pre><code>sudo make -C pam_duo semodule
+sudo make -C pam_duo semodule-install
+</code></pre>
+<p>This allows sshd to make outgoing HTTP connections, which is required for Duo authentication to complete.</p>
+<p>Verify that your SELinux configuration has been updated to include Duo:</p>
+<pre><code>$ semodule -l | grep duo
+</code></pre>
+<p>The <code>semodule</code> output should include:</p>
+<pre><code>authlogin_duo
+</code></pre>
+<p>There are two adjustable tunables:</p>
+<p><code>pam_duo_permit_local_login</code> allows local logins to use pam_duo (off by default)</p>
+<p><code>pam_duo_permit_sshd</code> allows sshd to use pam_duo (on by default)</p>
+<p>To turn on and off the tunables:</p>
+<pre><code>sudo setsebool -P pam_duo_permit_sshd on/off
+sudo setsebool -P pam_duo_permit_local_login on/off
+</code></pre>
+<p>The -P flag causes the boolean to persist through server restarts.</p>
+<p>Note: If the <code>nis_enabled</code> tunable is on then regardless of the value of <code>pam_duo_permit_sshd</code> pam_duo will always be able to access Duo via ssh.</p>
+</div><!--- selinux -->
+</div> <!-- fedora39 -->
+<div class="tab-content" data-tab="fedora38" markdown="1">
+<h4>Fedora 38</h4>
+<p><strong>IMPORTANT</strong>: Fedora 38 reached end of life on May 31, 2024. Duo Unix 2.0.3 was the last release with Fedora 38 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/system-auth</code></p>
+<p>Before:</p><pre><code>auth        required      pam_env.so
+auth        sufficient    pam_unix.so try_first_pass nullok
+auth        required      pam_deny.so</code></pre>
+<p>After:</p><pre><code>auth        required        pam_env.so
+<span class="code-comment">#auth       sufficient      pam_unix.so try_first_pass nullok</span>
+<span class="variable">auth        requisite       pam_unix.so try_first_pass nullok
+auth        sufficient      /lib64/security/pam_duo.so</span>
+auth        required        pam_deny.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>auth       substack     password-auth
+auth       include      postlogin</code></pre>
+<p>After:</p>
+<pre><code>auth       required       pam_sepermit.so
+<span class="variable">auth       required       pam_env.so</span>
+<span class="code-comment">#auth      substack       password-auth</span>
+<span class="variable">auth       sufficient     pam_duo.so
+auth       required       pam_deny.so</span>
+auth       include        postlogin</code></pre>
+<div class="callout info" markdown="1">
+<div class="callout-heading">SELinux</div>
+<p>If SELinux is blocking pam_duo from contacting Duo's service then it will invoke the your configured failmode (either safe or secure) and not show a Duo prompt.</p>
+<p>If you are running SELinux you <b>must</b> install the <code>selinux-policy-devel</code> and <code>policycoreutils-python</code> prerequisite packages and also update your policies to include authlogin_duo (run from the location where you <a href="/docs/duounix#install-pam_duo" title="Build and Install">built Duo Unix</a>):</p>
+<pre><code>sudo make -C pam_duo semodule
+sudo make -C pam_duo semodule-install
+</code></pre>
+<p>This allows sshd to make outgoing HTTP connections, which is required for Duo authentication to complete.</p>
+<p>Verify that your SELinux configuration has been updated to include Duo:</p>
+<pre><code>$ semodule -l | grep duo
+</code></pre>
+<p>The <code>semodule</code> output should include:</p>
+<pre><code>authlogin_duo
+</code></pre>
+<p>There are two adjustable tunables:</p>
+<p><code>pam_duo_permit_local_login</code> allows local logins to use pam_duo (off by default)</p>
+<p><code>pam_duo_permit_sshd</code> allows sshd to use pam_duo (on by default)</p>
+<p>To turn on and off the tunables:</p>
+<pre><code>sudo setsebool -P pam_duo_permit_sshd on/off
+sudo setsebool -P pam_duo_permit_local_login on/off
+</code></pre>
+<p>The -P flag causes the boolean to persist through server restarts.</p>
+<p>Note: If the <code>nis_enabled</code> tunable is on then regardless of the value of <code>pam_duo_permit_sshd</code> pam_duo will always be able to access Duo via ssh.</p>
+</div><!--- selinux -->
+</div> <!-- fedora38 -->
+<div class="tab-content" data-tab="fedora37" markdown="1">
+<h4>Fedora 37</h4>
+<p><strong>IMPORTANT</strong>: Fedora 37 reached end of life on September 14, 2023. Duo Unix 2.0.2 was the last release with Fedora 37 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/system-auth</code></p>
+<p>Before:</p><pre><code>auth        required      pam_env.so
+auth        sufficient    pam_unix.so try_first_pass nullok
+auth        required      pam_deny.so</code></pre>
+<p>After:</p><pre><code>auth        required        pam_env.so
+<span class="code-comment">#auth       sufficient      pam_unix.so try_first_pass nullok</span>
+<span class="variable">auth        requisite       pam_unix.so try_first_pass nullok
+auth        sufficient      /lib64/security/pam_duo.so</span>
+auth        required        pam_deny.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>auth       substack     password-auth
+auth       include      postlogin</code></pre>
+<p>After:</p>
+<pre><code>auth       required       pam_sepermit.so
+<span class="variable">auth       required       pam_env.so</span>
+<span class="code-comment">#auth      substack       password-auth</span>
+<span class="variable">auth       sufficient     pam_duo.so
+auth       required       pam_deny.so</span>
+auth       include        postlogin</code></pre>
+<div class="callout info" markdown="1">
+<div class="callout-heading">SELinux</div>
+<p>If SELinux is blocking pam_duo from contacting Duo's service then it will invoke the your configured failmode (either safe or secure) and not show a Duo prompt.</p>
+<p>If you are running SELinux you <b>must</b> install the <code>selinux-policy-devel</code> and <code>policycoreutils-python</code> prerequisite packages and also update your policies to include authlogin_duo (run from the location where you <a href="/docs/duounix#install-pam_duo" title="Build and Install">built Duo Unix</a>):</p>
+<pre><code>sudo make -C pam_duo semodule
+sudo make -C pam_duo semodule-install
+</code></pre>
+<p>This allows sshd to make outgoing HTTP connections, which is required for Duo authentication to complete.</p>
+<p>Verify that your SELinux configuration has been updated to include Duo:</p>
+<pre><code>$ semodule -l | grep duo
+</code></pre>
+<p>The <code>semodule</code> output should include:</p>
+<pre><code>authlogin_duo
+</code></pre>
+<p>There are two adjustable tunables:</p>
+<p><code>pam_duo_permit_local_login</code> allows local logins to use pam_duo (off by default)</p>
+<p><code>pam_duo_permit_sshd</code> allows sshd to use pam_duo (on by default)</p>
+<p>To turn on and off the tunables:</p>
+<pre><code>sudo setsebool -P pam_duo_permit_sshd on/off
+sudo setsebool -P pam_duo_permit_local_login on/off
+</code></pre>
+<p>The -P flag causes the boolean to persist through server restarts.</p>
+<p>Note: If the <code>nis_enabled</code> tunable is on then regardless of the value of <code>pam_duo_permit_sshd</code> pam_duo will always be able to access Duo via ssh.</p>
+</div><!--- selinux -->
+</div> <!-- fedora37 -->
+<div class="tab-content" data-tab="fedora34" markdown="1">
+<h4>Fedora 34</h4>
+<p><strong>IMPORTANT</strong>: Fedora 34 reached end of life on June 7, 2022. Duo Unix 2.0.2 was the last release with Fedora 34 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/system-auth</code></p>
+<p>Before:</p><pre><code>auth        required      pam_env.so
+auth        sufficient    pam_unix.so try_first_pass nullok
+auth        required      pam_deny.so</code></pre>
+<p>After:</p><pre><code>auth        required        pam_env.so
+<span class="code-comment">#auth       sufficient      pam_unix.so try_first_pass nullok</span>
+<span class="variable">auth        requisite       pam_unix.so try_first_pass nullok
+auth        sufficient      /lib64/security/pam_duo.so</span>
+auth        required        pam_deny.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>auth       substack     password-auth
+auth       include      postlogin</code></pre>
+<p>After:</p>
+<pre><code>auth       required       pam_sepermit.so
+<span class="variable">auth       required       pam_env.so</span>
+<span class="code-comment">#auth      substack       password-auth</span>
+<span class="variable">auth       sufficient     pam_duo.so
+auth       required       pam_deny.so</span>
+auth       include        postlogin</code></pre>
+<div class="callout info" markdown="1">
+<div class="callout-heading">SELinux</div>
+<p>If SELinux is blocking pam_duo from contacting Duo's service then it will invoke the your configured failmode (either safe or secure) and not show a Duo prompt.</p>
+<p>If you are running SELinux you <b>must</b> install the <code>selinux-policy-devel</code> and <code>policycoreutils-python</code> prerequisite packages and also update your policies to include authlogin_duo (run from the location where you <a href="/docs/duounix#install-pam_duo" title="Build and Install">built Duo Unix</a>):</p>
+<pre><code>sudo make -C pam_duo semodule
+sudo make -C pam_duo semodule-install
+</code></pre>
+<p>This allows sshd to make outgoing HTTP connections, which is required for Duo authentication to complete.</p>
+<p>Verify that your SELinux configuration has been updated to include Duo:</p>
+<pre><code>$ semodule -l | grep duo
+</code></pre>
+<p>The <code>semodule</code> output should include:</p>
+<pre><code>authlogin_duo
+</code></pre>
+<p>There are two adjustable tunables:</p>
+<p><code>pam_duo_permit_local_login</code> allows local logins to use pam_duo (off by default)</p>
+<p><code>pam_duo_permit_sshd</code> allows sshd to use pam_duo (on by default)</p>
+<p>To turn on and off the tunables:</p>
+<pre><code>sudo setsebool -P pam_duo_permit_sshd on/off
+sudo setsebool -P pam_duo_permit_local_login on/off
+</code></pre>
+<p>The -P flag causes the boolean to persist through server restarts.</p>
+<p>Note: If the <code>nis_enabled</code> tunable is on then regardless of the value of <code>pam_duo_permit_sshd</code> pam_duo will always be able to access Duo via ssh.</p>
+</div><!--- selinux -->
+</div> <!-- fedora34 -->
+</div> <!-- docs-tabs -->
+</div> <!-- fedora -->
+<div class="tab-content" data-tab="ubuntu" markdown="1">
+<div class="docs-tabs">
+  <ul>
+    <li><a href="#" class="tab current" data-tab="ubuntu26.04">Ubuntu 22.04 - 26.04</a></li>
+    <li><a href="#" class="tab" data-tab="ubuntu20.04">20.04</a></li>
+    <li><a href="#" class="tab" data-tab="ubuntu18.04">18.04</a></li>
+    <li><a href="#" class="tab" data-tab="ubuntu16.04">16.04</a></li>
+    <li><a href="#" class="tab" data-tab="ubuntu14.04">14.04</a></li>
+    <li><a href="#" class="tab" data-tab="ubuntu12.04">12.04</a></li>
+  </ul>
+<div class="tab-content current" data-tab="ubuntu26.04" markdown="1">
+<h4>Ubuntu 22.04, 24.04, and 26.04</h4>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/common-auth</code></p>
+<p>Before:</p>
+<pre><code>auth  [success=1 default=ignore]	pam_unix.so nullok_secure
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment"># auth  [success=1 default=ignore] pam_unix.so nullok_secure</span>
+<span class="variable">auth  requisite pam_unix.so nullok_secure
+auth  [success=1 default=ignore] pam_duo.so</span>
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>@include common-auth</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#@include common-auth</span>
+<span class="variable">auth  [success=1 default=ignore] pam_duo.so
+auth  requisite pam_deny.so
+auth  required pam_permit.so</span></code></pre>
+</div> <!-- ubuntu22.04 -->
+<div class="tab-content" data-tab="ubuntu20.04" markdown="1">
+<h4>Ubuntu 20.04</h4>
+<p><strong>IMPORTANT</strong>: Ubuntu 20.04 reached end of life in May 2025. Duo Unix 2.1.0 was the last release with Ubuntu 20.04 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/common-auth</code></p>
+<p>Before:</p>
+<pre><code>auth  [success=1 default=ignore]	pam_unix.so nullok_secure
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment"># auth  [success=1 default=ignore] pam_unix.so nullok_secure</span>
+<span class="variable">auth  requisite pam_unix.so nullok_secure
+auth  [success=1 default=ignore] pam_duo.so</span>
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>@include common-auth</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#@include common-auth</span>
+<span class="variable">auth  [success=1 default=ignore] pam_duo.so
+auth  requisite pam_deny.so
+auth  required pam_permit.so</span></code></pre>
+</div> <!-- ubuntu20.04 -->
+<div class="tab-content" data-tab="ubuntu18.04" markdown="1">
+<h4>Ubuntu 18.04</h4>
+<p><strong>IMPORTANT</strong>: Ubuntu 18.04 reached end of life in May 2023. Duo Unix 2.0.1 is the last release with Ubuntu 18.04 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/common-auth</code></p>
+<p>Before:</p>
+<pre><code>auth  [success=1 default=ignore]	pam_unix.so nullok_secure
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment"># auth  [success=1 default=ignore] pam_unix.so nullok_secure</span>
+<span class="variable">auth  requisite pam_unix.so nullok_secure
+auth  [success=1 default=ignore] pam_duo.so</span>
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>@include common-auth</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#@include common-auth</span>
+<span class="variable">auth  [success=1 default=ignore] pam_duo.so
+auth  requisite pam_deny.so
+auth  required pam_permit.so</span></code></pre>
+</div> <!-- ubuntu18.04 -->
+<div class="tab-content" data-tab="ubuntu16.04" markdown="1">
+<h4>Ubuntu 16.04</h4>
+<p><strong>IMPORTANT</strong>: Ubuntu 16.04 reached end of life in April 2021. Duo Unix 1.12.0 is the last release with Ubuntu 16.04 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/common-auth</code></p>
+<p>Before:</p>
+<pre><code>auth  [success=1 default=ignore]	pam_unix.so nullok_secure
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment"># auth  [success=1 default=ignore] pam_unix.so nullok_secure</span>
+<span class="variable">auth  requisite pam_unix.so nullok_secure
+auth  [success=1 default=ignore] pam_duo.so</span>
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>@include common-auth</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#@include common-auth</span>
+<span class="variable">auth  [success=1 default=ignore] pam_duo.so
+auth  requisite pam_deny.so
+auth  required pam_permit.so</span></code></pre>
+</div> <!-- ubuntu16.04 -->
+<div class="tab-content" data-tab="ubuntu14.04" markdown="1">
+<h4>Ubuntu 14.04</h4>
+<p><strong>IMPORTANT</strong>: Ubuntu 14.04 reached end of life in April 2019. Duo Unix 1.12.0 is the last release with Ubuntu 14.04 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/common-auth</code></p>
+<p>Before:</p>
+<pre><code>auth  [success=1 default=ignore]	pam_unix.so nullok_secure
+auth  requisite pam_deny.so</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment"># auth  [success=1 default=ignore] pam_unix.so nullok_secure</span>
+<span class="variable">auth  requisite pam_unix.so nullok_secure
+auth  [success=1 default=ignore] pam_duo.so</span>
+auth  requisite pam_deny.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>@include common-auth</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#@include common-auth</span>
+<span class="variable">auth  [success=1 default=ignore] pam_duo.so
+auth  requisite pam_deny.so
+auth  required pam_permit.so
+auth  optional pam_cap.so</span></code></pre>
+</div> <!-- ubuntu14.04 -->
+<div class="tab-content" data-tab="ubuntu12.04" markdown="1">
+<h4>Ubuntu 12.04</h4>
+<p><strong>IMPORTANT</strong>: Ubuntu 12.04 reached end of life in April 2017. Duo Unix 1.11.3 was the last release with Ubuntu 12.04 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+</div> <!-- ubuntu12.04 -->
+</div> <!-- docs-tab -->
+</div> <!-- ubuntu -->
+<div class="tab-content" data-tab="rhel" markdown="1">
+<h4>Red Hat Enterprise Linux</h4>
+<div class="docs-tabs">
+  <ul>
+    <li><a href="#" class="tab current" data-tab="rhel10">10</a></li>
+    <li><a href="#" class="tab" data-tab="rhel9">9</a></li>
+    <li><a href="#" class="tab" data-tab="rhel8">8</a></li>
+    <li><a href="#" class="tab" data-tab="rhel7">7</a></li>
+    <li><a href="#" class="tab" data-tab="rhel6">6</a></li>
+    <li><a href="#" class="tab" data-tab="rhel5">5</a></li>
+  </ul>
+<div class="tab-content current" data-tab="rhel10" markdown="1">
+<h4>Red Hat Enterprise Linux 10</h4>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/system-auth</code></p>
+<p>Before:</p><pre><code>auth        required      pam_env.so
+auth        sufficient    pam_unix.so try_first_pass nullok
+auth        required      pam_deny.so</code></pre>
+<p>After:</p><pre><code>auth        required        pam_env.so
+<span class="code-comment">#auth       sufficient      pam_unix.so try_first_pass nullok</span>
+<span class="variable">auth        requisite       pam_unix.so try_first_pass nullok
+auth        sufficient      pam_duo.so</span>
+auth        required        pam_deny.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>auth       substack     password-auth
+auth       include      postlogin</code></pre>
+<p>After:</p>
+<pre><code>auth       required       pam_sepermit.so
+<span class="variable">auth       required       pam_env.so</span>
+<span class="code-comment">#auth      substack       password-auth</span>
+<span class="variable">auth       sufficient     pam_duo.so
+auth       required       pam_deny.so</span>
+auth       include        postlogin</code></pre>
+<div class="callout info" markdown="1">
+<div class="callout-heading">SELinux</div>
+<p>If SELinux is blocking pam_duo from contacting Duo's service then it will invoke the your configured failmode (either safe or secure) and not show a Duo prompt.</p>
+<p>If you are running SELinux you <b>must</b> install the <code>selinux-policy-devel</code> and <code>policycoreutils-python</code> prerequisite packages and also update your policies to include authlogin_duo (run from the location where you <a href="/docs/duounix#install-pam_duo" title="Build and Install">built Duo Unix</a>):</p>
+<pre><code>sudo make -C pam_duo semodule
+sudo make -C pam_duo semodule-install
+</code></pre>
+<p>This allows sshd to make outgoing HTTP connections, which is required for Duo authentication to complete.</p>
+<p>Verify that your SELinux configuration has been updated to include Duo:</p>
+<pre><code>$ semodule -l | grep duo
+</code></pre>
+<p>The <code>semodule</code> output should include:</p>
+<pre><code>authlogin_duo
+</code></pre>
+<p>There are two adjustable tunables:</p>
+<p><code>pam_duo_permit_local_login</code> allows local logins to use pam_duo (off by default)</p>
+<p><code>pam_duo_permit_sshd</code> allows sshd to use pam_duo (on by default)</p>
+<p>To turn on and off the tunables:</p>
+<pre><code>sudo setsebool -P pam_duo_permit_sshd on/off
+sudo setsebool -P pam_duo_permit_local_login on/off
+</code></pre>
+<p>The -P flag causes the boolean to persist through server restarts.</p>
+<p>Note: If the <code>nis_enabled</code> tunable is on then regardless of the value of <code>pam_duo_permit_sshd</code> pam_duo will always be able to access Duo via ssh.</p>
+</div>
+</div> <!-- rhel10 -->
+<div class="tab-content" data-tab="rhel9" markdown="1">
+<h4>Red Hat Enterprise Linux 9</h4>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/system-auth</code></p>
+<p>Before:</p><pre><code>auth        required      pam_env.so
+auth        sufficient    pam_unix.so try_first_pass nullok
+auth        required      pam_deny.so</code></pre>
+<p>After:</p><pre><code>auth        required        pam_env.so
+<span class="code-comment">#auth       sufficient      pam_unix.so try_first_pass nullok</span>
+<span class="variable">auth        requisite       pam_unix.so try_first_pass nullok
+auth        sufficient      pam_duo.so</span>
+auth        required        pam_deny.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>auth       substack     password-auth
+auth       include      postlogin</code></pre>
+<p>After:</p>
+<pre><code>auth       required       pam_sepermit.so
+<span class="variable">auth       required       pam_env.so</span>
+<span class="code-comment">#auth      substack       password-auth</span>
+<span class="variable">auth       sufficient     pam_duo.so
+auth       required       pam_deny.so</span>
+auth       include        postlogin</code></pre>
+<div class="callout info" markdown="1">
+<div class="callout-heading">SELinux</div>
+<p>If SELinux is blocking pam_duo from contacting Duo's service then it will invoke the your configured failmode (either safe or secure) and not show a Duo prompt.</p>
+<p>If you are running SELinux you <b>must</b> install the <code>selinux-policy-devel</code> and <code>policycoreutils-python</code> prerequisite packages and also update your policies to include authlogin_duo (run from the location where you <a href="/docs/duounix#install-pam_duo" title="Build and Install">built Duo Unix</a>):</p>
+<pre><code>sudo make -C pam_duo semodule
+sudo make -C pam_duo semodule-install
+</code></pre>
+<p>This allows sshd to make outgoing HTTP connections, which is required for Duo authentication to complete.</p>
+<p>Verify that your SELinux configuration has been updated to include Duo:</p>
+<pre><code>$ semodule -l | grep duo
+</code></pre>
+<p>The <code>semodule</code> output should include:</p>
+<pre><code>authlogin_duo
+</code></pre>
+<p>There are two adjustable tunables:</p>
+<p><code>pam_duo_permit_local_login</code> allows local logins to use pam_duo (off by default)</p>
+<p><code>pam_duo_permit_sshd</code> allows sshd to use pam_duo (on by default)</p>
+<p>To turn on and off the tunables:</p>
+<pre><code>sudo setsebool -P pam_duo_permit_sshd on/off
+sudo setsebool -P pam_duo_permit_local_login on/off
+</code></pre>
+<p>The -P flag causes the boolean to persist through server restarts.</p>
+<p>Note: If the <code>nis_enabled</code> tunable is on then regardless of the value of <code>pam_duo_permit_sshd</code> pam_duo will always be able to access Duo via ssh.</p>
+</div>
+</div> <!-- rhel9 -->
+<div class="tab-content" data-tab="rhel8" markdown="1">
+<h4>Red Hat Enterprise Linux 8</h4>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/system-auth</code></p>
+<p>Before:</p>
+<pre><code>auth  required pam_env.so
+auth  sufficient pam_unix.so nullok try_first_pass
+auth  requisite pam_succeed_if.so uid >= 1000 quiet_success
+auth  required pam_deny.so</code></pre>
+<p>After:</p>
+<pre><code>auth  required pam_env.so
+<span class="code-comment"># auth  sufficient pam_unix.so nullok try_first_pass</span>
+<span class="variable">auth  requisite pam_unix.so nullok try_first_pass
+auth  sufficient pam_duo.so</span>
+auth  requisite pam_succeed_if.so uid >= 1000 quiet_success
+auth  required pam_deny.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code><span class="code-comment">#%PAM-1.0</span>
+auth  required pam_sepermit.so
+auth  substack password-auth
+auth  include postlogin</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#%PAM-1.0</span>
+auth  required pam_sepermit.so
+<span class="code-comment">#auth  substack password-auth</span>
+<span class="variable">auth  required pam_env.so
+auth  sufficient pam_duo.so
+auth  requisite pam_succeed_if.so uid >= 1000 quiet_success
+auth  required pam_deny.so</span>
+auth  include postlogin</code></pre>
+<div class="callout info" markdown="1">
+<div class="callout-heading">SELinux</div>
+<p>If SELinux is blocking pam_duo from contacting Duo's service then it will invoke the your configured failmode (either safe or secure) and not show a Duo prompt.</p>
+<p>If you are running SELinux you <b>must</b> install the <code>selinux-policy-devel</code> prerequisite package and also update your policies to include authlogin_duo (run from the location where you <a href="/docs/duounix#install-pam_duo" title="Build and Install">built Duo Unix</a>):</p>
+<pre><code>sudo make -C pam_duo semodule
+sudo make -C pam_duo semodule-install
+</code></pre>
+<p>This allows sshd to make outgoing HTTP connections, which is required for Duo authentication to complete.</p>
+<p>Verify that your SELinux configuration has been updated to include Duo:</p>
+<pre><code>$ semodule -l | grep duo
+</code></pre>
+<p>The <code>semodule</code> output should include:</p>
+<pre><code>authlogin_duo
+</code></pre>
+<p>There are two adjustable tunables:</p>
+<p><code>pam_duo_permit_local_login</code> allows local logins to use pam_duo (off by default)</p>
+<p><code>pam_duo_permit_sshd</code> allows sshd to use pam_duo (on by default)</p>
+<p>To turn on and off the tunables:</p>
+<pre><code>sudo setsebool -P pam_duo_permit_sshd on/off
+sudo setsebool -P pam_duo_permit_local_login on/off
+</code></pre>
+<p>The -P flag causes the boolean to persist through server restarts.</p>
+<p>Note: If the <code>nis_enabled</code> tunable is on then regardless of the value of <code>pam_duo_permit_sshd</code> pam_duo will always be able to access Duo via ssh.</p>
+</div>
+</div> <!-- rhel8 -->
+<div class="tab-content" data-tab="rhel7" markdown="1">
+<h4>Red Hat Enterprise Linux 7</h4>
+<p><strong>IMPORTANT</strong>: Red Hat 7 reached the end of maintenance support on June 30, 2024. Duo Unix 2.0.3 was the last regular release with Red Hat 7 package support.</p>
+<p><strong>February 4, 2026</strong>: One-off 2.2.3 package release for RHEL 7 to upgrade impacted systems before the <a href="https://help.duo.com/s/article/9451">March 31, 2026 Duo CA bundle expiration hard cutoff</a>. This does not reinstate ongoing package support for RHEL 7 in future versions.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/system-auth</code></p>
+<p>Before:</p>
+<pre><code>auth  required pam_env.so
+auth  sufficient pam_unix.so nullok try_first_pass
+auth  requisite pam_succeed_if.so uid >= 1000 quiet_success
+auth  required pam_deny.so</code></pre>
+<p>After:</p>
+<pre><code>auth  required pam_env.so
+<span class="code-comment"># auth  sufficient pam_unix.so nullok try_first_pass</span>
+<span class="variable">auth  requisite pam_unix.so nullok try_first_pass
+auth  sufficient pam_duo.so</span>
+auth  requisite pam_succeed_if.so uid >= 1000 quiet_success
+auth  required pam_deny.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code><span class="code-comment">#%PAM-1.0</span>
+auth  required pam_sepermit.so
+auth  substack password-auth
+auth  include postlogin</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#%PAM-1.0</span>
+auth  required pam_sepermit.so
+<span class="code-comment">#auth  substack password-auth</span>
+<span class="variable">auth  required pam_env.so
+auth  sufficient pam_duo.so
+auth  requisite pam_succeed_if.so uid >= 1000 quiet_success
+auth  required pam_deny.so</span>
+auth  include postlogin</code></pre>
+<div class="callout info" markdown="1">
+<div class="callout-heading">SELinux</div>
+<p>If SELinux is blocking pam_duo from contacting Duo's service then it will invoke the your configured failmode (either safe or secure) and not show a Duo prompt.</p>
+<p>If you are running SELinux you <b>must</b> install the <code>selinux-policy-devel</code> prerequisite package and also update your policies to include authlogin_duo (run from the location where you <a href="/docs/duounix#install-pam_duo" title="Build and Install">built Duo Unix</a>):</p>
+<pre><code>sudo make -C pam_duo semodule
+sudo make -C pam_duo semodule-install
+</code></pre>
+<p>This allows sshd to make outgoing HTTP connections, which is required for Duo authentication to complete.</p>
+<p>Verify that your SELinux configuration has been updated to include Duo:</p>
+<pre><code>$ semodule -l | grep duo
+</code></pre>
+<p>The <code>semodule</code> output should include (depending on your specific v7 version):</p>
+<pre><code>authlogin_duo   2.0.3
+</code></pre>
+<p>or</p>
+<pre><code>authlogin_duo
+</code></pre>
+<p>There are two adjustable tunables:</p>
+<p><code>pam_duo_permit_local_login</code> allows local logins to use pam_duo (off by default)</p>
+<p><code>pam_duo_permit_sshd</code> allows sshd to use pam_duo (on by default)</p>
+<p>To turn on and off the tunables:</p>
+<pre><code>sudo setsebool -P pam_duo_permit_sshd on/off
+sudo setsebool -P pam_duo_permit_local_login on/off
+</code></pre>
+<p>The -P flag causes the boolean to persist through server restarts.</p>
+<p>Note: If the <code>nis_enabled</code> tunable is on then regardless of the value of <code>pam_duo_permit_sshd</code> pam_duo will always be able to access Duo via ssh.</p>
+</div>
+</div> <!-- rhel7 -->
+<div class="tab-content" data-tab="rhel6" markdown="1">
+<h4>Red Hat Enterprise Linux 6</h4>
+<p><strong>IMPORTANT</strong>: Red Hat 6 entered extended life on November 30, 2020. Duo Unix 1.11.4 was the last release with Red Hat 6 package support.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/system-auth</code></p>
+<p>Before:</p>
+<pre><code>auth  required pam_env.so
+auth  sufficient pam_unix.so nullok try_first_pass
+auth  requisite pam_succeed_if.so uid >= 1000 quiet_success
+auth  required pam_deny.so</code></pre>
+<p>After:</p>
+<pre><code>auth  required pam_env.so
+<span class="code-comment"># auth  sufficient pam_unix.so nullok try_first_pass</span>
+<span class="variable">auth  requisite pam_unix.so nullok try_first_pass
+auth  sufficient pam_duo.so</span>
+auth  requisite pam_succeed_if.so uid >= 1000 quiet_success
+auth  required pam_deny.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code><span class="code-comment">#%PAM-1.0</span>
+auth  required pam_sepermit.so
+auth  include password-auth</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#%PAM-1.0</span>
+auth  required pam_sepermit.so
+<span class="code-comment">#auth  include password-auth</span>
+<span class="variable">auth  required pam_env.so
+auth  sufficient pam_duo.so
+auth  required pam_deny.so</span></code></pre>
+<div class="callout info" markdown="1">
+<div class="callout-heading">SELinux</div>
+If SELinux is blocking pam_duo from contacting Duo's service then it will invoke the your configured failmode (either safe or secure) and not show a Duo prompt.
+<p>If you are running SELinux you <b>must</b> also update your policies to include authlogin_duo (run from the location where you <a href="/docs/duounix#install-pam_duo" title="Build and Install">built Duo Unix</a>):</p>
+<pre><code>sudo make -C pam_duo semodule
+sudo make -C pam_duo semodule-install
+</code></pre>
+<p>This allows sshd to make outgoing HTTP connections, which is required for Duo authentication to complete.</p>
+<p>Verify that your SELinux configuration has been updated to include Duo:</p>
+<pre><code>$ semodule -l | grep duo
+</code></pre>
+<p>The <code>semodule</code> output should include:</p>
+<pre><code>authlogin_duo   1.11.4
+</code></pre>
+<p><code>pam_duo_permit_local_login</code> is a tunable that allows users to use pam_duo with local logins (off by default).</p>
+<p>To turn on or off tunable:</p>
+<pre><code>sudo setsebool -P pam_duo_permit_local_login on/off
+</code></pre>
+<p>The -P flag causes the boolean to persist through server restarts.</p>
+<p>The tunable <code>pam_duo_permit_sshd</code> has no effect. The default SELinux policy allows sshd to use tcp ports so turning this tunable off will not block pam_duo via ssh.</p>
+</div>
+</div> <!-- rhel6 -->
+<div class="tab-content" data-tab="rhel5" markdown="1">
+<h4>Red Hat Enterprise Linux 5</h4>
+<p><strong>IMPORTANT</strong>: Red Hat 5 reached full end of life on November 30, 2020. Duo Unix 1.10.5 was the last release with Red Hat 5 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+</div> <!-- rhel5 -->
+</div> <!-- docs-tab -->
+</div> <!-- rhel -->
+<div class="tab-content" data-tab="debian" markdown="1">
+<div class="docs-tabs">
+  <ul>
+    <li><a href="#" class="tab current" data-tab="debian13">13</a></li>
+    <li><a href="#" class="tab" data-tab="debian12">12</a></li>
+    <li><a href="#" class="tab" data-tab="debian11">11</a></li>
+    <li><a href="#" class="tab" data-tab="debian10">10</a></li>
+    <li><a href="#" class="tab" data-tab="debian9">9</a></li>
+    <li><a href="#" class="tab" data-tab="debian8">8</a></li>
+    <li><a href="#" class="tab" data-tab="debian7">7</a></li>
+    <li><a href="#" class="tab" data-tab="debian6">6</a></li>
+  </ul>
+<div class="tab-content current" data-tab="debian13" markdown="1">
+<h4>Debian 13</h4>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/common-auth</code></p>
+<p>Before:</p>
+<pre><code>auth  [success=1 default=ignore]	pam_unix.so nullok
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#auth  [success=1 default=ignore] pam_unix.so nullok</span>
+<span class="variable">auth  requisite pam_unix.so nullok
+auth  [success=1 default=ignore] pam_duo.so</span>
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>@include common-auth</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#@include common-auth</span>
+<span class="variable">auth  [success=1 default=ignore] pam_duo.so
+auth  requisite pam_deny.so
+auth  required pam_permit.so</span></code></pre>
+</div> <!-- debian13 -->
+<div class="tab-content" data-tab="debian12" markdown="1">
+<h4>Debian 12</h4>
+<p><strong>IMPORTANT</strong>: Debian 12 reached end of regular support on July 11, 2026. Duo Unix 2.4.0 was the last release with Debian 12 package support. Duo Unix 2.3.0 was the last release with 32-bit Debian 12 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/common-auth</code></p>
+<p>Before:</p>
+<pre><code>auth  [success=1 default=ignore]	pam_unix.so nullok
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#auth  [success=1 default=ignore] pam_unix.so nullok</span>
+<span class="variable">auth  requisite pam_unix.so nullok
+auth  [success=1 default=ignore] pam_duo.so</span>
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>@include common-auth</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#@include common-auth</span>
+<span class="variable">auth  [success=1 default=ignore] pam_duo.so
+auth  requisite pam_deny.so
+auth  required pam_permit.so</span></code></pre>
+</div> <!-- debian12 -->
+<div class="tab-content" data-tab="debian11" markdown="1">
+<h4>Debian 11</h4>
+<p><strong>IMPORTANT</strong>: Debian 11 reached end of life on August 31, 2026. Duo Unix 2.3.0 was the last release with Debian 11 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/common-auth</code></p>
+<p>Before:</p>
+<pre><code>auth  [success=1 default=ignore]	pam_unix.so nullok
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#auth  [success=1 default=ignore]  pam_unix.so nullok</span>
+<span class="variable">auth  [success=2 default=ignore]  pam_unix.so nullok</span>
+<span class="variable">auth  sufficient /lib64/security/pam_duo.so</span>
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>@include common-auth</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#@include common-auth</span>
+<span class="variable">auth  [success=1 default=ignore] pam_duo.so
+auth  requisite pam_deny.so
+auth  required pam_permit.so</span></code></pre>
+</div> <!-- debian11 -->
+<div class="tab-content" data-tab="debian10" markdown="1">
+<h4>Debian 10</h4>
+<p><strong>IMPORTANT</strong>: Debian 10 reached end of life on June 30, 2024. Duo Unix 2.0.3 was the last release with Debian 10 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/common-auth</code></p>
+<p>Before:</p>
+<pre><code>auth  [success=1 default=ignore]	pam_unix.so nullok_secure
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#auth  [success=1 default=ignore] pam_unix.so nullok_secure</span>
+<span class="variable">auth  requisite pam_unix.so nullok_secure</span>
+<span class="variable">auth  [success=1 default=ignore] pam_duo.so</span>
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>@include common-auth</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#@include common-auth</span>
+<span class="variable">auth  [success=1 default=ignore] pam_duo.so
+auth  requisite pam_deny.so
+auth  required pam_permit.so</span></code></pre>
+</div> <!-- debian10 -->
+<div class="tab-content" data-tab="debian9" markdown="1">
+<h4>Debian 9</h4>
+<p><strong>IMPORTANT</strong>: Debian 9 reached end of life on June 30, 2022. Duo Unix 2.0.1 was the last release with Debian 9 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/common-auth</code></p>
+<p>Before:</p>
+<pre><code>auth  [success=1 default=ignore]	pam_unix.so nullok_secure
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#auth  [success=1 default=ignore] pam_unix.so nullok_secure</span>
+<span class="variable">auth  requisite pam_unix.so nullok_secure</span>
+<span class="variable">auth  [success=1 default=ignore] pam_duo.so</span>
+auth  requisite pam_deny.so
+auth  required pam_permit.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>@include common-auth</code></pre>
+<p>After:</p>
+<pre><code><span class="code-comment">#@include common-auth</span>
+<span class="variable">auth  [success=1 default=ignore] pam_duo.so
+auth  requisite pam_deny.so
+auth  required pam_permit.so</span></code></pre>
+</div> <!-- debian9 -->
+<div class="tab-content" data-tab="debian8" markdown="1">
+<h4>Debian 8</h4>
+<p><strong>IMPORTANT</strong>: Debian 8 reached end of life on June 30, 2020. Duo Unix 1.11.4 was the last release with Debian 8 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+</div> <!-- debian8 -->
+<div class="tab-content" data-tab="debian7" markdown="1">
+<h4>Debian 7</h4>
+<p><strong>IMPORTANT</strong>: Debian 7 reached end of life on April 26, 2016. Duo Unix 1.11.1 was the last release with Debian 7 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+</div> <!-- debian7 -->
+<div class="tab-content" data-tab="debian6" markdown="1">
+<h4>Debian 6</h4>
+<p><strong>IMPORTANT</strong>: Debian 6 reached end of life on May 31, 2015. Duo Unix 1.9.18 was the last release with Debian 6 package support. Please review the <a href="https://duo.com/docs/eos-eol-policy">Duo End of Sale, Last Date of Support, and End of Life Policy</a>.</p>
+</div> <!-- debian6 -->
+</div> <!-- docs-tab -->
+</div> <!-- debian -->
+<div class="tab-content" data-tab="awslinux" markdown="1">
+<p><strong>Amazon Linux</strong></p>
+<p>Note: Running <code>authconfig</code> after editing your PAM config files will overwrite your changes. Do not run <code>authconfig</code> once you edit your PAM files to add Duo.</p>
+<p>If you must preserve your ability to run <code>authconfig</code> in the future, use the symbolic link method described in <a href="https://access.redhat.com/documentation/en-us/red_hat_enterprise_linux/7/html/security_guide/chap-hardening_your_system_with_tools_and_services#sect-Security_Guide-Workstation_Security-Account_Locking" title="Red Hat Security Guide">the "Keeping Custom Settings with authconfig" topic in section 4.1.2 of the Red Hat Security Guide</a>.</p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/system-auth</code></p>
+<p>Before:</p>
+<pre><code>auth  required pam_env.so
+auth  sufficient pam_unix.so nullok try_first_pass
+auth  requisite pam_succeed_if.so uid >= 500 quiet
+auth  required pam_deny.so</code></pre>
+<p>After:</p>
+<pre><code>auth  required pam_env.so
+<span class="code-comment"># auth  sufficient pam_unix.so nullok try_first_pass</span>
+<span class="variable">auth  requisite pam_unix.so nullok try_first_pass
+auth  sufficient pam_duo.so</span>
+auth  requisite pam_succeed_if.so uid >= 500 quiet
+auth  required pam_deny.so</code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code>auth  required pam_sepermit.so
+auth  substack password-auth</code></pre>
+<p>After:</p>
+<pre><code>auth  required pam_sepermit.so
+<span class="code-comment"># auth  substack password-auth</span>
+<span class="variable">auth  required pam_duo.so</span></code></pre>
+</div> <!-- AWS Linux -->
+<div class="tab-content" data-tab="freebsd" markdown="1">
+<p><strong>FreeBSD</strong></p>
+<p><strong>System-wide Authentication</strong></p>
+<p><code>/etc/pam.d/system</code></p>
+<p>Before:</p>
+<pre><code># auth
+auth            sufficient      pam_opie.so             no_warn no_fake_prompts
+auth            requisite       pam_opieaccess.so       no_warn allow_local
+<span class="code-comment"># auth           sufficient      pam_krb5.so             no_warn try_first_pass</span>
+<span class="code-comment"># auth           sufficient      pam_ssh.so              no_warn try_first_pass</span>
+auth            required        pam_unix.so             no_warn try_first_pass nullok</code></pre>
+<p>After:</p>
+<pre><code># auth
+auth            sufficient      pam_opie.so             no_warn no_fake_prompts
+auth            requisite       pam_opieaccess.so       no_warn allow_local
+<span class="code-comment"># auth           sufficient      pam_krb5.so             no_warn try_first_pass
+# auth           sufficient      pam_ssh.so              no_warn try_first_pass
+# auth           required        pam_unix.so             no_warn try_first_pass nullok</span>
+<span class="variable">auth            requisite       pam_unix.so             no_warn try_first_pass nullok
+auth            requisite       pam_duo.so</span></code></pre>
+<p><strong>SSH Public Key Authentication</strong></p>
+<p><code>/etc/pam.d/sshd</code></p>
+<p>Before:</p>
+<pre><code># auth
+auth            sufficient      pam_opie.so             no_warn no_fake_prompts
+auth            requisite       pam_opieaccess.so       no_warn allow_local
+<span class="code-comment"># auth           sufficient      pam_krb5.so             no_warn try_first_pass</span>
+<span class="code-comment"># auth           sufficient      pam_ssh.so              no_warn try_first_pass</span>
+auth            required        pam_unix.so             no_warn try_first_pass</code></pre>
+<p>After:</p>
+<pre><code># auth
+auth            sufficient      pam_opie.so             no_warn no_fake_prompts
+auth            requisite       pam_opieaccess.so       no_warn allow_local
+<span class="code-comment"># auth           sufficient      pam_krb5.so             no_warn try_first_pass</span>
+<span class="code-comment"># auth           sufficient      pam_ssh.so              no_warn try_first_pass</span>
+<span class="code-comment"># auth           required        pam_unix.so             no_warn try_first_pass</span>
+<span class="variable">auth            required        pam_duo.so</span></code></pre>
+</div> <!-- aix7 -->
+<div class="tab-content" data-tab="AIX" markdown="1">
+<p><strong>AIX 7</strong></p>
+<p>Edit <code>/etc/security/login.cfg</code> and change this line near the bottom of the file:</p>
+<pre><code>auth_type = STD_AUTH</code></pre>
+<p>to read:</p>
+<pre><code>auth_type = <span class="variable">PAM_AUTH</span></code></pre>
+<p><code>/etc/pam.conf</code></p>
+<p>Before:</p>
+<pre><code># Authentication
+#
+authexec    auth    required        pam_aix
+dtaction    auth    required        pam_aix
+dtsession   auth    required        pam_aix
+dtlogin     auth    required        pam_aix
+ftp         auth    required        pam_aix
+imap        auth    required        pam_aix
+login       auth    required        pam_aix
+rexec       auth    required        pam_aix
+rlogin      auth    sufficient      pam_rhosts_auth
+rlogin      auth    required        pam_aix
+rsh         auth    required        pam_rhosts_auth
+snapp       auth    required        pam_aix
+su          auth    required        pam_aix
+swrole      auth    required        pam_aix
+telnet      auth    required        pam_aix
+xdm         auth    required        pam_aix
+sshd        auth    required        pam_aix
+OTHER       auth    required        pam_prohibit</code></pre>
+<p>After (protecting both <span class="param">su</span> and <span class="param">ssh</span> with Duo):</p>
+<pre><code># Authentication
+#
+authexec    auth    required        pam_aix
+dtaction    auth    required        pam_aix
+dtsession   auth    required        pam_aix
+dtlogin     auth    required        pam_aix
+ftp         auth    required        pam_aix
+imap        auth    required        pam_aix
+login       auth    required        pam_aix
+rexec       auth    required        pam_aix
+rlogin      auth    sufficient      pam_rhosts_auth
+rlogin      auth    required        pam_aix
+rsh         auth    required        pam_rhosts_auth
+snapp       auth    required        pam_aix
+<span class="variable">su          auth    requisite       pam_aix
+su          auth    required        /usr/lib/security/pam_duo.so</span>
+swrole      auth    required        pam_aix
+telnet      auth    required        pam_aix
+xdm         auth    required        pam_aix
+<span class="variable">sshd        auth    requisite       pam_aix
+sshd        auth    required        /usr/lib/security/pam_duo.so</span>
+OTHER       auth    required        pam_prohibit</code></pre>
+<p>If <span class="param">sshd</span> entries do not already exist in <span class="param">/etc/pam.conf</span> then add them after all the other sections:</p>
+<pre><code><span class="variable">sshd    account     required    pam_aix
+sshd    password    required    pam_aix
+sshd    session     required    pam_aix</span></code></pre>
+</div> <!-- aix7 -->
+</div> <!-- end of pam examples -->
+<p></p>
+<p>See additional advanced authentication and PAM examples in the following Duo Knowledge Base articles:</p>
+<ul>
+<li><a href="https://help.duo.com/s/article/3745">How do I enable <code>pam_duo</code> to use both passwords and public key authentication?</a></li>
+<li><a href="https://help.duo.com/s/article/2231">How do I enable <code>pam_duo</code> to use passwords instead of public key authentication?</a></li>
+<li><a href="https://help.duo.com/s/article/5085">Guide to Protecting Unix Logins with Kerberos and Duo</a></li>
+</ul>
+<h2>Test Your Setup</h2>
+<p>SSH into your system newly configured with <code>pam_duo</code>. If everything is set up correctly, and your username doesn't already exist in Duo, you'll be given an enrollment link:</p>
+<img src="/assets/img/documentation/duounix/enroll-prompt_2x.png" alt="Duo Unix Enrollment Prompt" width="650">
+<p>Copy the enrollment link and paste it into a web browser to complete Duo's <a href="https://guide.duo.com/enrollment">enrollment process</a>.</p>
+<p>After enrolling your authentication device with Duo (or if your test user was already enrolled in Duo), you'll receive the prompt for additional verification. Choose your authentication method and approve the request using your phone or other device.</p>
+<p>In this example, Duo Push was selected and the effective <a href="/docs/policy#authentication-methods">authentication methods policy</a> did not require Verified Duo Push. Login access was granted after approving the Duo Push request from the selected device.</p>
+<img src="/assets/img/documentation/duounix/auth-prompt_2x.png" alt="Duo Unix Authentication Prompt" width="650">
+<p>In the following example, Duo Push was selected and the effective <a href="/docs/policy#authentication-methods">authentication methods policy</a> required Verified Duo Push with a verification code. Login access was granted after entering the verification code shown into Duo Mobile on the selected device in response to the Duo Push request.</p>
+<img src="/assets/img/documentation/duounix/auth-prompt-vp-ssh_2x.png" alt="Duo Unix Authentication Prompt with Verified Duo Push Code over SSH" width="650">
+<p>Learn more about completing Verified Duo Push authentication on <a href="https://guide.duo.com/android#verified-push">Android</a> or <a href="https://guide.duo.com/iphone#verified-push">iOS/iPadOS</a>.</p>
+<p><h2 id="troubleshooting">Troubleshooting</h2>
+
+<p>Need some help? Take a look at the Duo UNIX <a href="/docs/duounix-faq"> Frequently Asked Questions (FAQ) page</a> or try searching our <a href="https://help.duo.com/s/global-search/Duo UNIX" title="Knowledge Base articles">Duo UNIX Knowledge Base articles</a> or <a href="https://community.cisco.com/t5/duo-security/ct-p/duo-security" title="Community discussions">Community discussions</a>. For further assistance, contact <a href="/support">Support</a>.</p>
+</p>
+<p>If you open a support case with Duo, be sure to use the <a href="/docs/duounix-faq#how-do-i-use-the-support-tool?">Duo Unix Support Tool</a> to create a tarball you can send to the support engineer to aid with troubleshooting.</p>
+<h2>Uninstall Duo</h2>
+<p>To remove Duo Unix (<code>pam_duo</code>) from your system, reverse the PAM or SSH configuration changes you made during installation, then uninstall the Duo package using your system's package manager (<code>duo-unix</code> on Debian/Ubuntu or <code>duo_unix</code> on RPM-based systems), or run <code>sudo make uninstall</code> if you installed from source.</p>
+<div class="callout error" markdown="1">
+<p>Do not delete the Duo Unix application from the Duo Admin Panel until you have uninstalled the Duo application from all systems using that application. If you delete the Admin Panel application before uninstalling the Duo software, users may be unable to log in to those systems.</p>
+</div>
+<h2>Network Diagram</h2>
+<img src="/assets/img/documentation/duounix/unix_network_diagram.png" class="figure" alt="Unix Network Diagram">
+<ol>
+<li>SSH connection initiated</li>
+<li>Primary authentication</li>
+<li>Duo Unix connection established to Duo Security over TCP port 443</li>
+<li>Secondary authentication via Duo Security’s service</li>
+<li>Duo Unix receives authentication response</li>
+<li>SSH session logged in</li>
+</ol>
+<h2>Video Overview</h2>
+<p><em>Video shows the Duo Admin Panel experience prior to October 2024, Duo Unix versions prior to 2.0.0, and Duo Mobile version 3. Some concepts still apply.</em></p>
+<script src="//fast.wistia.com/embed/medias/8sevq0qcbt.jsonp" async></script><script src="//fast.wistia.com/assets/external/E-v1.js" async></script><div class="wistia_responsive_padding" style="padding:56.25% 0 0 0;position:relative;"><div class="wistia_responsive_wrapper" style="height:100%;left:0;position:absolute;top:0;width:100%;"><div class="wistia_embed wistia_async_8sevq0qcbt videoFoam=true" style="height:100%;width:100%">&nbsp;</div></div></div>
+
+            </div>
+        </div>
+    </div>
+</section>
+            </div>
+            <footer id="site-footer" class="section-wrap site-footer footer">
+    <div class="content-wrap">
+        
+        <div class="columns-wrap-12">
+            
+    
+        
+            <div class="col-3-12-md col-6-12-xs footer__item footer-menu-card">
+                
+                        
+                            
+                                <h2 class="body-small">
+    <span>Products</span>
+
+</h2>
+                                <ul class="footer__unordered-list unstyled">
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/product/identity-access-management-platform" >
+        
+        <span>Identity and Access Management</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/product/duo-directory" >
+        
+        <span>Duo Directory</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/product/passport" >
+        
+        <span>Duo Passport</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/product/multi-factor-authentication-mfa" >
+        
+        <span>Multi-Factor Authentication (MFA)</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/product/multi-factor-authentication-mfa/two-factor-authentication-2fa" >
+        
+        <span>Two-Factor Authentication (2FA)</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/product/single-sign-on-sso" >
+        
+        <span>Single Sign-On (SSO)</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/product/passwordless" >
+        
+        <span>Passwordless</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/integrations" >
+        
+        <span>Integrations</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/product/device-trust" >
+        
+        <span>Device Trust</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/product/adaptive-access-policies" >
+        
+        <span>Adaptive Access Policies</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/product/remote-access" >
+        
+        <span>Remote Access</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/product/cisco-identity-intelligence" >
+        
+        <span>Cisco Identity Intelligence</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/product/identity-threat-detection-and-response-itdr" >
+        
+        <span>Identity Threat Detection & Response</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/product/identity-security-posture-management-ispm" >
+        
+        <span>Identity Security Posture Management</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                
+            </div>
+        
+    
+        
+            <div class="col-3-12-md col-6-12-xs footer__item footer-menu-card">
+                
+                        
+                            
+                                <h2 class="body-small">
+    <span>Solutions</span>
+
+</h2>
+                                <ul class="footer__unordered-list unstyled">
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/solutions/enterprise" >
+        
+        <span>Enterprise</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/partnerships/managed-service-providers" >
+        
+        <span>Managed Service Provider</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/solutions/small-to-medium-business" >
+        
+        <span>Small & Medium Business</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/editions-and-pricing/duo-federal-editions" >
+        
+        <span>Federal, State & Local Government</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/solutions/security-first-iam" >
+        
+        <span>Security-First IAM</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/solutions/phishing-prevention" >
+        
+        <span>Phishing Prevention</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/solutions/compliance" >
+        
+        <span>Compliance</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/solutions/zero-trust-security" >
+        
+        <span>Zero Trust Security</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/solutions/active-directory-defense" >
+        
+        <span>Active Directory Defense</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/solutions/agentic-ai-security" >
+        
+        <span>Agentic IAM</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                </ul>
+                                <h2  class="body-small">
+    <span>PARTNERSHIPS</span>
+
+</h2>
+                                <ul class="footer__unordered-list unstyled">
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/partnerships" >
+        
+        <span>Partnerships Overview</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/partnerships/managed-service-providers" >
+        
+        <span>Managed Service Providers</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="https://ecosystem.duo.com/en-US/home" target="_blank" >
+        
+        <span>Duo Ecosystem</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                
+            </div>
+        
+    
+        
+            <div class="col-3-12-md col-6-12-xs footer__item footer-menu-card">
+                
+                        
+                            
+                                <h2 class="body-small">
+    <span>Support</span>
+
+</h2>
+                                <ul class="footer__unordered-list unstyled">
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/support" >
+        
+        <span>Duo Support</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/support/free-trial-onboarding-guide" >
+        
+        <span>Getting Started with Duo</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/support#admins" >
+        
+        <span>Support for Admins</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/support#users" >
+        
+        <span>Support for Users</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                </ul>
+                                <h2  class="body-small">
+    <span>Docs & Resources</span>
+
+</h2>
+                                <ul class="footer__unordered-list unstyled">
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="https://resources.duo.com/" >
+        
+        <span>Top Resources</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/docs" >
+        
+        <span>Docs</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/demos" >
+        
+        <span>Demos</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/events" >
+        
+        <span>Events</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/blog" >
+        
+        <span>Blogs</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/learn" >
+        
+        <span>Learn</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/ciso" >
+        
+        <span>CISO Perspectives</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                
+            </div>
+        
+    
+        
+            <div class="col-3-12-md col-6-12-xs footer__item footer-menu-card">
+                
+                        
+                            
+                                <h2 class="body-small">
+    <span>PRICING</span>
+
+</h2>
+                                <ul class="footer__unordered-list unstyled">
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/editions-and-pricing/duo-essentials" >
+        
+        <span>Essentials</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/editions-and-pricing/duo-advantage" >
+        
+        <span>Advantage</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/editions-and-pricing/duo-premier" >
+        
+        <span>Premier</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/editions-and-pricing" >
+        
+        <span>Compare Editions</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/editions-and-pricing/roi-calculator" >
+        
+        <span>Duo ROI Calculator</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                </ul>
+                                <h2  class="body-small">
+    <span>Company</span>
+
+</h2>
+                                <ul class="footer__unordered-list unstyled">
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="/about" >
+        
+        <span>About Duo</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="https://careers.cisco.com/global/en/home" target="_blank" >
+        
+        <span>Careers</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                </ul>
+                                <h2  class="body-small">
+    <span>Download our app</span>
+
+</h2>
+                                <ul class="footer__unordered-list unstyled">
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="https://apps.apple.com/us/app/duo-mobile/id422663827" target="_blank" >
+        
+        <span>Duo for iOS</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                            
+                                <li class="footer__list-item">
+                                    
+    <a class="" href="https://play.google.com/store/apps/details/Duo_Mobile?id=com.duosecurity.duomobile&hl=en_NZ" target="_blank" >
+        
+        <span>Duo for Android</span>
+    </a>
+
+
+                                </li>
+                            
+                        
+                
+            </div>
+        
+    
+
+
+        </div>
+        
+        <div class="footer-bottom-row">
+            <div class="footer-logo-social-row">
+                <div class="footer-logo-row">
+                    <div class="footer__item footer-logo">
+                        <a class="logo" href="/"><img src="/images/duo-logo-white.svg" alt="Cisco Duo logo"></a>
+                    </div>
+                </div>
+                <div class="footer-social-row">
+                    <div class="social-icon-group">
+                        <div class="social-icons">
+    <a class="social-icons__icon" href="https://www.facebook.com/duosec/" aria-label="Cisco Duo on Facebook" target="_blank">
+        <i class="icon-facebook" aria-hidden="true"></i>
+    </a>
+    <a class="social-icons__icon" href="https://x.com/duosec" aria-label="Cisco Duo on X" target="_blank">
+        <i class="icon-twitter-x" aria-hidden="true"></i>
+    </a>
+    <a class="social-icons__icon" href="https://www.youtube.com/@DuoSecurity" aria-label="Cisco Duo on YouTube" target="_blank">
+        <i class="icon-youtube" aria-hidden="true"></i>
+    </a>
+    <a class="social-icons__icon" href="https://www.instagram.com/duosec/" aria-label="Cisco Duo on Instagram" target="_blank">
+        <i class="icon-instagram" aria-hidden="true"></i>
+    </a>
+    <a class="social-icons__icon" href="https://www.linkedin.com/company/duosec" aria-label="Cisco Duo on LinkedIn" target="_blank">
+        <i class="icon-linkedin" aria-hidden="true"></i>
+    </a>
+</div>
+
+                    </div>
+                </div>
+            </div>
+            <hr />
+            <div class="footer-international-resources-links-row">
+                
+                <ul class="footer-links unstyled">
+                    
+                    
+                    <li>
+    <a class="" href="/legal/terms" >
+        
+        <span>Terms of Service</span>
+    </a>
+
+</li>
+                    
+                    <li>
+    <a class="" href="/legal/cisco-online-privacy-statement" >
+        
+        <span>Privacy Statement</span>
+    </a>
+
+</li>
+                    
+                    <li>
+    <a class="" href="/legal/sla" >
+        
+        <span>Service Level Agreement</span>
+    </a>
+
+</li>
+                    
+                    <li>
+    <a class="" href="https://www.cisco.com/c/en/us/about/legal/terms-conditions.html" >
+        
+        <span>Copyright Dispute Policy</span>
+    </a>
+
+</li>
+                    
+                    <li>
+    <a class="" href="/support/security-and-reliability/security-response" >
+        
+        <span>Security Response</span>
+    </a>
+
+</li>
+                    
+                    <li>
+    <a class="" href="/" onclick="event.preventDefault(); displayConsentManager();">
+        
+        <span>Cookies</span>
+    </a>
+
+</li>
+                    
+                    
+                </ul>
+                
+                <p class="copyright">
+                    &copy; 2026 Cisco Systems, Inc.
+                </p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+
+        </div>
+        
+        <script type="module" src="/js/production.min.js?v=1797018236"></script>
+
+
+    <script type="module" src="/js/docs.min.js?v=1797018236"></script>
+
+
+
+    <script type="text/javascript" src="https://www.cisco.com/c/dam/cdc/t/ctm.js"></script>
+    <script type="text/javascript">try { _satellite.pageBottom(); } catch (e) { };</script>
+
+
+    </body>
+</html>

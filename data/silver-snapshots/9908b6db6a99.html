@@ -1,0 +1,202 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<link rel="stylesheet" href="/style.css" type="text/css" />
+<script type="text/javascript" src="/jquery.min.js"></script>
+<title>CERN Computer Security Information</title>
+<script type="text/javascript">
+ $(document).ready(function(){
+   // Menu highlight
+   var path = location.pathname.split("/");
+   if ( path ) {
+      $('#main_menu a[href*="' + path[1] + '"][class!="noselect"]').addClass('selected'); // path[3] = /security/<xxxxx>/
+      $('#sidebar ul.sidemenu li[class!="noselect"]:has(a[href$="' + path.reverse()[0] + '"])').addClass('selected');
+   }
+
+   // Add icon to external links
+   $('a[id!=logo-img]').filter(function() {
+     return this.hostname && this.hostname !== location.hostname;
+   }).after(' <img src="/images/external_link.png" alt="external link" title="external link"/>');
+
+});
+</script>
+</head>
+
+<body>
+<div id="wrap">
+    <div id="top-bg"></div>
+    <!--header -->
+    <div id="header">
+      <div id="logo-text">
+        <a id="logo-img" href="https://home.cern/"><img src="/images/CERNLogo2.png" width="59" height="59" style="margin: 10px" alt="CERN Logo"/></a><div id="logo-text-big"><a href="/home/en/index.shtml" title="">CERN Computer Security</a></div>
+      </div>
+      <div id="header-logo"><a href="/services/en/emergency.shtml"><img width=335 src="/images/emergency.png" alt="Computer Emergencies"/></a></div>
+    </div>
+    <!--header ends-->
+    <div id="header-photo"></div>
+
+    <!-- navigation starts-->
+    <div id="nav">
+      <ul id="main_menu">
+	<li><a class="noselect" href="/home/fr/index.shtml"><img src="/images/fr.png" alt="FR"/></a></li> 
+        <li><a href="/home/en/index.shtml">Home</a></li>
+        <li><a href="/rules/en/index.shtml">Computing Rules</a></li>
+        <li><a href="/recommendations/en/index.shtml">Recommendations</a></li>
+        <li><a href="/training/en/index.shtml">Training</a></li>
+        <li><a href="/services/en/index.shtml">Services</a></li>
+        <li><a class="secured" href="/reports/en/index.shtml">Reports &amp; Presentations</a></li>
+      </ul>
+    </div>
+    <!-- navigation ends-->
+
+
+    <!-- content-wrap starts -->
+    <div id="content-wrap">
+      <div id="main">
+<h2>RATS</h2>
+<p>
+The Rough Auditing Tool for Security is an open source tool developed by Secure Software Engineers. Since then it has been acquired by Fortify, which continues to distribute it free of charge (<a href="https://code.google.com/p/rough-auditing-tool-for-security/downloads/list" class="urlextern" title="https://code.google.com/p/rough-auditing-tool-for-security/downloads/list"  rel="nofollow">here</a>). It scans various languages, including C, C++, Perl, PHP and Python.
+</p>
+<p>
+It is very fast and can easily be integrated into a building process without causing noticeable overhead.
+</p>
+
+<p>
+<table class="inline">
+	<tr class="row0">
+		<th class="col0 leftalign">C/C++</th>
+		<td>
+		  <ul>
+		    <li>Typical errors found (C/C++):
+		      <ul>
+			<li>Buffer overflows</li>
+			<li>TOCTOU race conditions</li>
+		      </ul>
+		    </li>
+		    <li>Typical errors not found (C/C++):
+		      <ul>
+			<li>Design flaws</li>
+			<li>…</li>
+		      </ul>
+		    </li>
+		  </ul>
+
+		</td>
+	</tr>
+	<tr>
+		<th class="col0 leftalign">Perl</th><td>In Perl code, it will mostly raise a flag when finding calls to risky built-in functions.</td>
+	</tr>
+	<tr>
+		<th class="col0 leftalign">PHP</th><td>Unfortunately its utility is rather limited for PHP as it does not find Cross-Site Scripting or SQL Injection vulnerabilities.</td>
+	</tr>
+	<tr>
+
+		<th class="col0 leftalign">Python</th><td>As far as python is concerned, RATS is fairly basic and will only check for risky built-in/library function calls.</td>
+	</tr>
+</table>
+</p>
+
+<h4>Installation</h4>
+<h5>Linux</h5>
+<pre class="code bash">
+wget http://downloads.sourceforge.net/project/expat/expat/2.0.1/expat-2.0.1.tar.gz
+tar -xvf expat-2.0.1.tar.gz
+cd expat-2.0.1
+./configure && make && sudo make install
+</pre>
+
+<pre class="code bash">
+wget https://rough-auditing-tool-for-security.googlecode.com/files/rats-2.4.tgz
+tar -xzvf rats-2.4.tgz
+cd rats-2.4
+./configure && make && sudo make install
+./rats
+</pre>
+
+<h4>Usage</h4>
+<h5>Basic run</h5>
+<pre class="code bash">rats <span class="re5">--resultsonly</span> <span class="sy0">&lt;</span>path_to_source_directory<span class="sy0">&gt;</span></pre>
+<h5>Advanced config</h5>
+<pre class="code bash">rats <span class="re5">--quiet</span> <span class="re5">--xml</span> <span class="re5">-w</span> <span class="nu0">3</span> <span class="sy0">&lt;</span>path_to_source_directory<span class="sy0">&gt;</span></pre>
+<ul>
+  <li class="level1"> <tt>-</tt><tt>-xml</tt>, <tt>-</tt><tt>-html</tt> generate output in the specified format</li>
+  <li class="level1"> <tt>-w &lt;1,<strong>[2]</strong>,3&gt;</tt> set the warning level:
+    <ul>
+      <li class="level2"> <tt>1</tt> will only include high level warnings (<em>i.e.</em> less false positives, but more false negatives)),</li>
+      <li class="level2"> <tt>2</tt> is the medium and default option,</li>
+      <li class="level2"> <tt>3</tt> will produce more output and miss less vulnerabilities, but might also report many false positives.</li>
+    </ul>
+  </li>
+</ul>
+
+
+      </div>
+      <!-- main ends -->
+
+    <!-- SIDEBAR -->      <!-- sidebar menu starts -->
+      <div id="sidebar">
+        <h3>For All Users<br/> (Experts or Not)</h3>
+        <ul class="sidemenu">
+          <li><a href="/recommendations/en/good_practises.shtml">Seven easy good practises</a></li>
+          <li><a href="/recommendations/en/how_to_secure_your_pc.shtml">How to secure your PC or Mac</a></li>
+          <li><a href="/recommendations/en/passwords.shtml">Passwords &amp; toothbrushes</a></li>
+          <li><a href="/recommendations/en/2FA.shtml">Starting with multi-factor authentication</a></li>
+	  <li><a href="/recommendations/en/bad_mails.shtml">Bad mails for you:<br/>"Phishing", "SPAM" &amp; fraud</a></li>
+	  <li><a href="/recommendations/en/malicious_email.shtml">How to identify malicious e-mails and attachments</a></li>
+          <li><a href="/recommendations/en/how_to_remove_malicious_browser_notifications.shtml">How to remove malicious browser notifications</a></li>
+          <li><a href="/recommendations/en/working_remotely.shtml">Working remotely</a></li>
+          <li><a href="/recommendations/en/connecting_to_cern.shtml">Connecting to CERN</a></li>
+	  <li><a href="/recommendations/en/ssh.shtml">Connecting using SSH</a></li>
+        </ul>
+
+        <h3>For Software Developers and ICT Service Managers</h3>
+        <ul class="sidemenu">
+           <li><a href="/recommendations/en/handling_vulnerabilities.shtml">Handling Vulnerabilities</a></li>
+           <li><a href="/rules/en/software-development.shtml">Security Checklist</a></li>
+           <li><a href="/rules/en/containers.shtml">Securing Containers</a></li>
+           <li><a href="/rules/en/web-applications.shtml">Securing Web Applications</a></li>
+           <li><a href="/recommendations/en/ddos.shtml">Protecting against DDoS Attacks</a></li>
+           <li><a href="/recommendations/en/password_alternatives.shtml">How to keep secrets secret<br/> (alternatives to passwords)</a></li>
+           <li><a href="/recommendations/en/sast.shtml">Static Application Security Testing (SAST) tools</a></li>
+           <li><a href="https://gitlab.docs.cern.ch/docs/Secure%20your%20application/">GitLab CI Security Tools</a></li>
+           <li><a href="https://ai-coding-tools.docs.cern.ch/considerations/">Using AI coding tools</a></li>
+           <li><a href="https://lms.cern.ch/ekp/servlet/ekp?TX=FORMAT1&LOTYPE=O&CID=EKP000044483">Developing secure software training</a></li>
+</ul>
+      </div>
+      <!-- sidebar menu ends -->
+
+
+    <!-- content-wrap ends-->
+  </div>
+
+  <!-- footer starts -->		
+  <div id="footer-wrap">
+    <div id="footer-bottom">		
+	&copy; Copyright 2026<strong> <a href="https://cern.ch/security">CERN Computer Security Office</a></strong>
+
+    <table>
+    <tr>
+	<td id="footer-info-left">
+	  e-mail: <a href="mailto:Computer.Security@cern.ch">Computer.Security@cern.ch</a><br/>
+	  Please use the following PGP key to encrypt your messages:<br/>
+          ID: 0x954CE234B4C6ED84<br/>
+          <a href="https://keys.openpgp.org/vks/v1/by-fingerprint/429D60460EBE8006B04CDF02954CE234B4C6ED84">429D 6046 0EBE 8006 B04C  DF02 954C E234 B4C6 ED84</a>
+	</td>
+	<td id="footer-info-right">
+	  Phone: +41 22 767 0500<br/>
+          Please listen to the recorded instructions.
+	</td>
+    </tr>
+    </table>
+
+   </div>
+  </div>
+  <!-- footer ends-->
+</div>
+<!-- wrap ends here -->
+	<!--img height=30px src="/home/en/CERNfooter_800.png"-->
+
+</body>
+</html>

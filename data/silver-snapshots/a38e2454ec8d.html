@@ -1,0 +1,183 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta http-equiv="Content-Script-Type" content="text/php" />
+<meta name="description" content="An advanced interactive monitor for Linux-systems to view the load on system-level and process-level." />
+<meta name="keywords" content="Atop, Netatop, tool, Atoptool, Linux, system activity, process activity, performance monitor, performance analysis, kernel module" />
+<script type="text/javascript">
+function areaOnFocus(element, inputText)
+{
+     if(element.value == inputText)
+     {
+          element.value='';
+     }
+}
+</script>
+<script type="text/javascript">
+function areaOnBlur(element, inputText)
+{
+     if(element.value=='')
+     {
+          element.value = inputText;
+     }
+}
+</script>
+<link rel="shortcut icon" href="images/favicon.ico">
+<link href="css/opmaakatop.css" rel="stylesheet" type="text/css" /><link rel="stylesheet" href="css/lightbox.css" type="text/css" media="screen" />
+
+
+<script type="text/javascript" src="js/prototype.js"></script>
+
+<script type="text/javascript" src="js/scriptaculous.js?load=effects,builder"></script>
+<script type="text/javascript" src="js/lightbox.js"></script>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<title>Atoptool.nl</title>
+</head>
+<body>
+	
+<div id="container">
+
+    <div id="tuxlogo"></div> 
+
+    <div id="header">
+    <div id="headertext"><h4>atoptool.nl</h4></div>
+
+    <div id="navbarv">
+<div id="navbuttonsel"><div class="navtext">Home</div></div>						
+<a href="screenshots.php"><div id="navbuttonstd"><div class="navtext">Screen<br />shots</div></div></a>
+<a href="systemreports.php"><div id="navbuttonstd"><div class="navtext">System<br />reports</div></div></a>              		    						
+<a href="downloadatop.php"><div id="navbuttonstd"><div class="navtext">Download<br />atop</div></div></a>						
+<a href="netatop.php"><div id="navbuttonstd"><div class="navtext">Module<br />netatop</div></div></a>						
+<a href="downloadnetatop.php"><div id="navbuttonstd"><div class="navtext">Download<br />netatop</div></div></a>
+<a href="extras.php"><div id="navbuttonstd"><div class="navtext">Extra<br />info</div></div></a>    					
+<a href="contactus.php"><div id="navbuttonstd"><div class="navtext">Contact<br />maintainer</div></div></a>			  </div>
+			</div>
+
+            <div id="newsbar">
+            	<div id="newsbartext">
+			<h1>News</h1>
+                </div>
+                    
+			<div class="newsdatum">July 18, 2026</div><br /><div class="newsdescription">Atop version 2.13.0</div><br /><div class="newsdatum">September 23, 2025</div><br /><div class="newsdescription">Atop version 2.12.1</div><br /><div class="newsdatum">June 14, 2025</div><br /><div class="newsdescription">Atop version 2.12.0</div><br /><div class="newsdatum">March 29, 2025</div><br /><div class="newsdescription">Atop version 2.11.1</div><br /><div class="newsdatum">July 27, 2024</div><br /><div class="newsdescription">Atop version 2.11.0</div><br /><div class="newsdatum">June 1, 2024</div><br /><div class="newsdescription">Netatop version 3.2.2</div><br />
+                <div class="allnews">
+                	<a href="allnews.php">Older news...</a>
+                </div>   
+            </div>
+           
+            <div id="copyright">
+        		2010-2026 &copy; Atoptool.nl
+        	</div>
+            
+            <div id="textbox">
+
+<p>
+Atop is an ASCII full-screen performance monitor for Linux that is capable of
+reporting the activity of all processes (even if processes have finished
+during the interval), daily logging of system and process activity for
+long-term analysis, highlighting overloaded system resources by using
+colors, etc.
+At regular intervals, it shows system-level activity related to the CPU,
+memory, swap, disks (including LVM) and network layers,
+and for every process (and thread) it shows e.g. the CPU utilization,
+memory growth, disk utilization, priority, username, state, and exit code.<br />
+In combination with the <i>optional</i> kernel module
+<a href="netatop.php">netatop</a>, it even shows network
+activity per process/thread.
+</p>
+
+<p>
+The command <em>atop</em> has some major advantages compared
+to other performance monitoring tools:
+<ul class="bullet">
+    <li> <b>Resource consumption by <i>all</i> processes</b><br />
+         It shows the resource consumption by <i>all</i> processes
+         that were active during the interval,
+         so also the resource consumption
+         by those processes that have finished during the interval.
+         <p> </p>
+    </li>
+    <li> <b>Utilization of all relevant resources &mdash; by text or bar graph</b><br />
+         Obviously it shows system-level counters concerning utilization of
+         cpu and memory/swap, however it also shows disk I/O and network
+         utilization counters on system level.
+         The utilization can be shown as (character-based) bar graphs or
+         (more detailed) by plain text.
+         <p> </p>
+    </li>
+    <li> <b>Permanent logging of resource utilization</b><br />
+         It is able to store raw counters in a file for
+         long-term analysis on system level and process level. These raw
+         counters are compressed at the moment of writing to minimize
+         disk space usage.
+         By default, the daily logfiles are preserved for 28 days.
+         <br />
+         System activity reports can be generated from a logfile by
+         using the <em>atopsar</em> command.
+         <p> </p>
+    </li>
+    <li> <b>Utilization on cgroup (v2) level</b><br />
+         It shows CPU, memory and disk I/O utilization on cgroup level,
+         sorted on one of the mentioned resources. Apart from the
+         utilization also pressure (PSI) values are shown to be able to
+         pinpoint overloaded resources related to a cgroup.
+         <p> </p>
+    </li>
+    <li> <b>Highlight critical resources</b><br />
+         It highlights resources that have (almost) reached a
+         critical load by using colors for the system statistics.
+         <p> </p>
+    </li>
+    <li> <b>Scalable window width</b><br />
+         It is able to add or remove columns dynamically at the moment
+         that you enlarge or shrink the width of your window.
+         <p> </p>
+    </li>
+    <li> <b>Resource consumption by individual threads</b><br />
+         It is able to show the resource consumption for each thread within
+         a process.
+         <p> </p>
+    </li>
+    <li> <b>Watch activity only</b><br />
+         By default, it only shows system resources and processes that were
+         really active during the last interval, so
+         output related to resources or processes that were completely
+         passive during the interval is by default suppressed.
+         <p> </p>
+    </li>
+    <li> <b>Watch deviations only</b><br />
+         For the active system resources and processes, only the load
+         during the last interval is shown (not the accumulated utilization
+         since system boot or process startup).
+         <p> </p>
+    </li>
+    <li> <b>Accumulated process activity per user</b><br />
+         For each interval, it is able to accumulate the resource
+         consumption for all processes per user.
+         <p> </p>
+    </li>
+    <li> <b>Accumulated process activity per program</b><br />
+         For each interval, it is able to accumulate the resource
+         consumption for all processes with the same name.
+         <p> </p>
+    </li>
+    <li> <b>Network activity per process</b><br />
+         In combination with the optional kernel module
+         <a href="netatop.php">netatop</a>,
+         it shows process-level counters concerning the number of
+         TCP and UDP packets transferred, and the consumed
+         network bandwidth per process.
+         <p> </p>
+    </li>
+  </ul>
+
+<script src="https://www.google-analytics.com/urchin.js" type="text/javascript">
+</script>
+<script type="text/javascript">
+_uacct = "UA-4578105-1";
+urchinTracker();
+</script>
+            </div>            		
+   		</div>
+</body>
+</html>

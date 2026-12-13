@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <title xmlns="http://www.w3.org/1999/xhtml">CRFsuite - A fast implementation of Conditional Random Fields (CRFs)</title>
+    <link xmlns="http://www.w3.org/1999/xhtml" rel="stylesheet" type="text/css" href="http://www.chokkan.org/chokkan.css" />
+    <link xmlns="http://www.w3.org/1999/xhtml" rel="stylesheet" type="text/css" href="http://www.chokkan.org/prettify.css" />
+    <meta xmlns="http://www.w3.org/1999/xhtml" name="generator" content="DocBook XSL Stylesheets V1.77.1" />
+    <meta xmlns="http://www.w3.org/1999/xhtml" name="keywords" content="CRFsuite, Conditional Random Fields, CRF, C, fast implementation" />
+    <script type="text/javascript" src="http://www.chokkan.org/prettify.js"></script>
+  </head>
+  <body onload="prettyPrint()">
+    <div class="body">
+      <div id="sitelogo_background">
+        <p id="sitelogo">
+          <a href="http://www.chokkan.org/">Naoaki Okazaki's website</a>
+        </p>
+      </div>
+      <div id="topmenu">
+        <ul>
+          <li>
+            <a href="http://www.chokkan.org/index.html.en">Home</a>
+          </li>
+          <li>
+            <a href="http://www.chokkan.org/research/index.html.en">Research</a>
+          </li>
+          <li>
+            <a href="http://www.chokkan.org/publication.html.en">Publication</a>
+          </li>
+          <li>
+            <a href="http://www.chokkan.org/software/index.html.en">Software</a>
+          </li>
+          <li>
+            <a href="http://www.chokkan.org/blog/">Blog</a>
+          </li>
+          <li>
+            <a href="http://www.chokkan.org/software/crfsuite/index.html.ja">Japanese</a>
+          </li>
+        </ul>
+      </div>
+      <div id="content">
+        <div xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" class="article" lang="en">
+          <div class="titlepage">
+            <div>
+              <div>
+                <h1 class="title"><a id="idp8852238896"></a>CRFsuite</h1>
+              </div>
+              <div>
+                <h3 class="subtitle">
+                  <em>A fast implementation of Conditional Random Fields (CRFs)</em>
+                </h3>
+              </div>
+            </div>
+          </div>
+          <div class="sect1">
+            <div class="titlepage">
+              <div>
+                <div>
+                  <h2 class="title" style="clear: both"><a id="idp8851078320"></a>Introduction</h2>
+                </div>
+              </div>
+            </div>
+            <p>
+<span class="emphasis"><em>CRFsuite</em></span> is an implementation of Conditional Random Fields (CRFs) [<a class="citation" href="#idp8853501200"><span class="citation">Lafferty 01</span></a>][<a class="citation" href="#idp8854546608"><span class="citation">Sha 03</span></a>][<a class="citation" href="#idp8854560656"><span class="citation">Sutton</span></a>] for labeling sequential data. Among the various implementations of CRFs, this software provides following features.
+</p>
+            <div class="itemizedlist">
+              <ul class="itemizedlist" style="list-style-type: disc; ">
+                <li class="listitem"><span class="bold"><strong>Fast training and tagging.</strong></span> The primary mission of this software is to train and use CRF models as fast as possible. See the <a class="ulink" href="benchmark.html" target="_top">benchmark result</a> for more information.</li>
+                <li class="listitem"><span class="bold"><strong>Simple data format for training and tagging.</strong></span> The data format is similar to those used in other machine learning tools; each line consists of a label and attributes (features) of an item, consequtive lines represent a sequence of items (an empty line denotes an end of item sequence). This means that users can design an arbitrary number of features for each item, which is impossible in <a class="ulink" href="http://crfpp.sourceforge.net/" target="_top">CRF++</a>.</li>
+                <li class="listitem"><span class="bold"><strong>State-of-the-art training methods.</strong></span> CRFsuite implements:
+<div class="itemizedlist"><ul class="itemizedlist" style="list-style-type: circle; "><li class="listitem">Limited-memory BFGS (L-BFGS) [<a class="citation" href="#idp8853522288"><span class="citation">Nocedal 80</span></a>]</li><li class="listitem">Orthant-Wise Limited-memory Quasi-Newton (OWL-QN) method [<a class="citation" href="#idp8853477872"><span class="citation">Andrew 07</span></a>]</li><li class="listitem">Stochastic Gradient Descent (SGD) [<a class="citation" href="#idp8854553248"><span class="citation">Shalev-Shwartz 07</span></a>]</li><li class="listitem">Averaged Perceptron [<a class="citation" href="#idp8853495008"><span class="citation">Collins 02</span></a>]</li><li class="listitem">Passive Aggressive [<a class="citation" href="#idp8853484784"><span class="citation">Crammer 06</span></a>]</li><li class="listitem">Adaptive Regularization Of Weight Vector (AROW) [<a class="citation" href="#idp8853515200"><span class="citation">Mejer 10</span></a>]</li></ul></div></li>
+                <li class="listitem"><span class="bold"><strong>Forward/backward algorithm using the scaling method</strong></span>[<a class="citation" href="#idp8853528816"><span class="citation">Rabiner 90</span></a>]. The scaling method seems faster than computing the forward/backward scores in logarithm domain.</li>
+                <li class="listitem">
+                  <span class="bold">
+                    <strong>Linear-chain (first-order Markov) CRF.</strong>
+                  </span>
+                </li>
+                <li class="listitem"><span class="bold"><strong>Performance evaluation on training.</strong></span> CRFsuite can output precision, recall, F1 scores of the model evaluated on test data.</li>
+                <li class="listitem"><span class="bold"><strong>An efficient file format for storing/accessing CRF models</strong></span> using <a class="ulink" href="http://www.chokkan.org/software/cqdb/" target="_top">Constant Quark Database (CQDB)</a>. It takes a little time to start up a tagger since a preparation is done only by reading an entire model file to a memory block. Retriving the weight of a feature is also very quick.</li>
+                <li class="listitem"><span class="bold"><strong>C++/SWIG API.</strong></span> CRFsuite provides an easy-to-use API for C++ language (crfsuite.hpp). CRFsuite also provides the SWIG interface for various languages (e.g., Python) on top of the C++ API. See the <a class="ulink" href="api/" target="_top">API Documentation</a> for more information.</li>
+              </ul>
+            </div>
+            <p>
+For more information about CRFsuite, please refer to these pages.
+</p>
+            <div class="itemizedlist">
+              <ul class="itemizedlist" style="list-style-type: disc; ">
+                <li class="listitem">
+                  <a class="ulink" href="tutorial.html" target="_top">Tutorial</a>
+                </li>
+                <li class="listitem">
+                  <a class="ulink" href="manual.html" target="_top">Documentation</a>
+                </li>
+                <li class="listitem">
+                  <a class="ulink" href="benchmark.html" target="_top">Benchmark evaluation</a>
+                </li>
+                <li class="listitem">
+                  <a class="ulink" href="api/" target="_top">API Documentation</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="sect1">
+            <div class="titlepage">
+              <div>
+                <div>
+                  <h2 class="title" style="clear: both"><a id="idp8849102400"></a>Download</h2>
+                </div>
+              </div>
+            </div>
+            <p>
+The current release is CRFsuite version 0.12.
+</p>
+            <div class="itemizedlist">
+              <ul class="itemizedlist" style="list-style-type: disc; ">
+                <li class="listitem"><a class="ulink" href="https://github.com/downloads/chokkan/crfsuite/crfsuite-0.12.tar.gz" target="_top">Source package</a> (the source package requires <a class="ulink" href="/software/liblbfgs/" target="_top">libLBFGS</a> 1.8 or later)</li>
+                <li class="listitem"><a class="ulink" href="https://github.com/downloads/chokkan/crfsuite/crfsuite-0.12_win32.zip" target="_top">Win32 binary</a> (this binary requires <a class="ulink" href="http://www.microsoft.com/download/en/details.aspx?id=5555" target="_top">Microsoft Visual C++ 2010 Redistributable Package (x86)</a> to be installed on your computers)</li>
+                <li class="listitem">
+                  <a class="ulink" href="https://github.com/downloads/chokkan/crfsuite/crfsuite-0.12-x86_64.tar.gz" target="_top">Linux 64bit binary</a>
+                </li>
+              </ul>
+            </div>
+            <p>
+CRFsuite is distributed under the <a class="ulink" href="http://www.opensource.org/licenses/bsd-license.php" target="_top">modified BSD license</a>.
+</p>
+            <p>
+Please use the following BibTex entry when you cite CRFsuite in your papers.
+</p>
+            <pre class="prettyprint">
+@misc{CRFsuite,
+	author = {Naoaki Okazaki},
+	title = {CRFsuite: a fast implementation of Conditional Random Fields (CRFs)},
+	url = {http://www.chokkan.org/software/crfsuite/},
+	year = {2007}
+}
+</pre>
+            <p>
+</p>
+          </div>
+          <div class="sect1">
+            <div class="titlepage">
+              <div>
+                <div>
+                  <h2 class="title" style="clear: both"><a id="idp8849110752"></a>Change log</h2>
+                </div>
+              </div>
+            </div>
+            <p>
+Refer to the <a class="ulink" href="https://github.com/chokkan/crfsuite/raw/master/ChangeLog" target="_top">full change log</a>. Updates for the latest release are:
+</p>
+            <div class="variablelist">
+              <dl class="variablelist">
+                <dt>
+                  <span class="term">CRFsuite 0.12 (2011-08-11)</span>
+                </dt>
+                <dd>
+                  <div class="itemizedlist">
+                    <ul class="itemizedlist" style="list-style-type: disc; ">
+                      <li class="listitem">[CORE] Optimized the implementation for faster training; approximately 1.4-1.5 x speed up.</li>
+                      <li class="listitem">[CORE] Faster routine for computing exp(x) using SSE2.</li>
+                      <li class="listitem">[CORE] Restructured the source code to separate routines for CRF graphical models and training algorithms; this is an initial attempt for implementing CRFs with different feature types (e.g., 2nd-order CRF, 1st-order transition features conditioned on observations) and different training algorithms.</li>
+                      <li class="listitem">[CORE] Implemented new training algorithms: Averaged Perceptron, Passive Aggressive, and Adaptive Regularization of Weights (AROW).</li>
+                      <li class="listitem">[CORE] Removed automatic generation of BOS/EOS features; one can use these features by inserting attributes to the first/last items (e.g., "__BOS__" at the first item and "__EOS__" at the last item).</li>
+                      <li class="listitem">[CORE] Fixed some memory-leak problems.</li>
+                      <li class="listitem">[CORE] Reduced memory usage in training.</li>
+                      <li class="listitem">[CORE] Fixed a crash problem when the model file does not exist in tagging.</li>
+                      <li class="listitem">[FRONTEND:LEARN] Training and test sets are maintained by group numbers; specify the group number for hold-out evaluation with "-e" option.</li>
+                      <li class="listitem">[FRONTEND:LEARN] Training algorithm is now specified by "-a" option instead of "-p algorithm=".</li>
+                      <li class="listitem">[FRONTEND:LEARN] Renamed some training parameters; for example, an L2 regularization coefficient is specified by "c2" instead of "regularization.sigma" (c2 = 0.5 / sigma * sigma).</li>
+                      <li class="listitem">[FRONTEND:LEARN] Show the list of parameters, default values, and descriptions with "-H" option.</li>
+                      <li class="listitem">[FRONTEND:LEARN] Removed the support of comment lines for simplicity; one may forget to escape '#' characters in a data set. CRFsuite now does not handle '#' as a special character.</li>
+                      <li class="listitem">[FRONTEND:TAGGER] Output probabilities of predicted sequences with "-p" option.</li>
+                      <li class="listitem">[FRONTEND:TAGGER] Output marginal probabilities of predicted items with "-i" option.</li>
+                      <li class="listitem">[API] Numerous changes in API for the enhancements.</li>
+                      <li class="listitem">[API] Renamed the library name "libcrf" to "libcrfsuite".</li>
+                      <li class="listitem">[API] Renamed the prefix "crf_" to "crfsuite_" in structure and function names.</li>
+                      <li class="listitem">[API] Implemented a high-level and easy-to-use API for C++/SWIG (crfsuite.hpp and crfsuite_api.hpp).</li>
+                      <li class="listitem">[API] Implemented the Python SWIG module and sample programs; writing a tagger is very easy with this module.</li>
+                      <li class="listitem">[SAMPLE] A new sample: Named Entity Recognition (NER) using the CoNLL2003 data set.</li>
+                      <li class="listitem">[SAMPLE] Rewritten samples.</li>
+                      <li class="listitem">[SAMPLE] A sample program (template.py) for using feature templates that are compatible with CRF++.</li>
+                      <li class="listitem">[SAMPLE] New samples in example directory: Named Entity Recognition (ner.py) using the CoNLL2003 data set, and part-of-speech tagging (pos.py).</li>
+                    </ul>
+                  </div>
+                </dd>
+              </dl>
+            </div>
+          </div>
+          <div class="sect1">
+            <div class="titlepage">
+              <div>
+                <div>
+                  <h2 class="title" style="clear: both"><a id="idp8853470336"></a>Related software</h2>
+                </div>
+              </div>
+            </div>
+            <div class="itemizedlist">
+              <ul class="itemizedlist" style="list-style-type: disc; ">
+                <li class="listitem">
+                  <a class="ulink" href="http://crfpp.sourceforge.net/" target="_top">CRF++: Yet Another CRF toolkit</a>
+                </li>
+                <li class="listitem">
+                  <a class="ulink" href="http://flexcrfs.sourceforge.net/" target="_top">FlexCRFs: Flexible Conditional Random Fields</a>
+                </li>
+                <li class="listitem">
+                  <a class="ulink" href="http://crf.sourceforge.net/" target="_top">CRF Project Page</a>
+                </li>
+                <li class="listitem">
+                  <a class="ulink" href="http://mallet.cs.umass.edu/" target="_top">MALLET</a>
+                </li>
+                <li class="listitem">
+                  <a class="ulink" href="http://hcrf.sourceforge.net/" target="_top">HCRF library (including CRF and LDCRF)</a>
+                </li>
+                <li class="listitem">
+                  <a class="ulink" href="http://leon.bottou.org/projects/sgd" target="_top">projects:sgd [Léon Bottou]</a>
+                </li>
+                <li class="listitem">
+                  <a class="ulink" href="http://wapiti.limsi.fr/" target="_top">Wapiti</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div class="bibliography">
+            <div class="titlepage">
+              <div>
+                <div>
+                  <h2 class="title"><a id="idp8853477296"></a>References</h2>
+                </div>
+              </div>
+            </div>
+            <div class="biblioentry">
+              <a id="idp8853477872"></a>
+              <p>[<abbr class="abbrev">Andrew 07</abbr>] <span class="biblioset"><span class="authorgroup"><span class="firstname">Galen</span> <span class="surname">Andrew</span> and <span class="firstname">Jianfeng</span> <span class="surname">Gao</span>. </span>“<a class="ulink" href="http://research.microsoft.com/users/galena/papers/andrew07scalable.pdf" target="_top">Scalable training of L1-regularized log-linear models</a>”. </span><span class="biblioset"><em>Proceedings of the 24th International Conference on Machine Learning (ICML 2007)</em>. </span><span class="biblioset"><span class="pagenums">33-40. </span><span class="pubdate">2007. </span></span></p>
+            </div>
+            <div class="biblioentry">
+              <a id="idp8853484784"></a>
+              <p>[<abbr class="abbrev">Crammer 06</abbr>] <span class="biblioset"><span class="authorgroup"><span class="firstname">Koby</span> <span class="surname">Crammer</span>, <span class="firstname">Ofer</span> <span class="surname">Dekel</span>, <span class="firstname">Joseph</span> <span class="surname">Keshet</span>, <span class="firstname">Shai</span> <span class="surname">Shalev-Shwartz</span>, and <span class="firstname">Yoram</span> <span class="surname">Singer</span>. </span>“<a class="ulink" href="http://jmlr.csail.mit.edu/papers/v7/crammer06a.html" target="_top">Online Passive-Aggressive Algorithms</a>”. </span><span class="biblioset"><em>Journal of Machine Learning Research</em>. </span><span class="biblioset"><span class="volumenum">7. </span><span class="issuenum">Mar. </span><span class="pagenums">551-585. </span><span class="pubdate">2006. </span></span></p>
+            </div>
+            <div class="biblioentry">
+              <a id="idp8853495008"></a>
+              <p>[<abbr class="abbrev">Collins 02</abbr>] <span class="biblioset"><span class="authorgroup"><span class="firstname">Michael</span> <span class="surname">Collins</span>. </span>“<a class="ulink" href="http://www.aclweb.org/anthology-new/W/W02/W02-1001.pdf" target="_top">Discriminative training methods for hidden Markov models: theory and experiments with perceptron algorithms</a>”. </span><span class="biblioset"><em>Proceedings of the Conference on Empirical Methods in Natural Language Processing (EMNLP 2002)</em>. </span><span class="biblioset"><span class="pagenums">1-8. </span><span class="pubdate">2002. </span></span></p>
+            </div>
+            <div class="biblioentry">
+              <a id="idp8853501200"></a>
+              <p>[<abbr class="abbrev">Lafferty 01</abbr>] <span class="biblioset"><span class="authorgroup"><span class="firstname">John</span> <span class="surname">Lafferty</span>, <span class="firstname">Andrew</span> <span class="surname">McCallum</span>, and <span class="firstname">Fernando</span> <span class="surname">Pereira</span>. </span>“<a class="ulink" href="http://www.cis.upenn.edu/~pereira/papers/crf.pdf" target="_top">Conditional Random Fields: Probabilistic Models for Segmenting and Labeling Sequence Data</a>”. </span><span class="biblioset"><em>Proceedings of the 18th International Conference on Machine Learning</em>. </span><span class="biblioset"><span class="pagenums">282-289. </span><span class="pubdate">2001. </span></span></p>
+            </div>
+            <div class="biblioentry">
+              <a id="idp8853509040"></a>
+              <p>[<abbr class="abbrev">Malouf 02</abbr>] <span class="biblioset"><span class="authorgroup"><span class="firstname">Robert</span> <span class="surname">Malouf</span>. </span>“<a class="ulink" href="http://bulba.sdsu.edu/malouf/papers/conll02.pdf" target="_top">A comparison of algorithms for maximum entropy parameter estimation</a>”. </span><span class="biblioset"><em>Proceedings of the 6th conference on Natural language learning (CoNLL-2002)</em>. </span><span class="biblioset"><span class="pagenums">49-55. </span><span class="pubdate">2002. </span></span></p>
+            </div>
+            <div class="biblioentry">
+              <a id="idp8853515200"></a>
+              <p>[<abbr class="abbrev">Mejer 10</abbr>] <span class="biblioset"><span class="authorgroup"><span class="firstname">Avihai</span> <span class="surname">Mejer</span> and <span class="firstname">Koby</span> <span class="surname">Crammer</span>. </span>“<a class="ulink" href="http://www.aclweb.org/anthology/D/D10/D10-1095.pdf" target="_top">Conﬁdence in Structured-Prediction using Conﬁdence-Weighted Models</a>”. </span><span class="biblioset"><em>Proceedings of the 2010 Conference on Empirical Methods in Natural Language Processing (EMNLP 2010)</em>. </span><span class="biblioset"><span class="pagenums">971-981. </span><span class="pubdate">2010. </span></span></p>
+            </div>
+            <div class="biblioentry">
+              <a id="idp8853522288"></a>
+              <p>[<abbr class="abbrev">Nocedal 80</abbr>] <span class="biblioset"><span class="authorgroup"><span class="firstname">Jorge</span> <span class="surname">Nocedal</span>. </span>“Updating Quasi-Newton Matrices with Limited Storage”. </span><span class="biblioset"><em>Mathematics of Computation</em>. </span><span class="biblioset"><span class="volumenum">35. </span><span class="issuenum">151. </span><span class="pagenums">773-782. </span><span class="pubdate">1980. </span></span></p>
+            </div>
+            <div class="biblioentry">
+              <a id="idp8853528816"></a>
+              <p>[<abbr class="abbrev">Rabiner 90</abbr>] <span class="biblioset"><span class="authorgroup"><span class="firstname">Lawrence</span> <span class="othername">R.</span> <span class="surname">Rabiner</span>. </span>“<a class="ulink" href="http://www.cs.ubc.ca/~murphyk/Bayes/rabiner.pdf" target="_top">A tutorial on hidden Markov models and selected applications in speech recognition</a>”. </span><span class="biblioset"><em>Readings in speech recognition</em>. </span><span class="biblioset"><span class="pagenums">267-296. </span><span class="pubdate">1990. </span><span class="publisher">Morgan Kaufmann Publishers Inc., <span class="address">San Francisco, CA, USA. </span></span></span></p>
+            </div>
+            <div class="biblioentry">
+              <a id="idp8854546608"></a>
+              <p>[<abbr class="abbrev">Sha 03</abbr>] <span class="biblioset"><span class="authorgroup"><span class="firstname">Fei</span> <span class="surname">Sha</span> and <span class="firstname">Fernando</span> <span class="surname">Pereira</span>. </span>“<a class="ulink" href="http://citeseer.ist.psu.edu/sha03shallow.html" target="_top">Shallow parsing with conditional random fields</a>”. </span><span class="biblioset"><em>NAACL '03: Proceedings of the 2003 Conference of the North American Chapter of the Association for Computational Linguistics on Human Language Technology</em>. </span><span class="biblioset"><span class="pagenums">134-141. </span><span class="pubdate">2003. </span></span></p>
+            </div>
+            <div class="biblioentry">
+              <a id="idp8854553248"></a>
+              <p>[<abbr class="abbrev">Shalev-Shwartz 07</abbr>] <span class="biblioset"><span class="authorgroup"><span class="firstname">Shai</span> <span class="surname">Shalev-Shwartz</span>, <span class="firstname">Yoram</span> <span class="surname">Singer</span>, and <span class="firstname">Nathan</span> <span class="surname">Srebro</span>. </span>“<a class="ulink" href="http://www.machinelearning.org/proceedings/icml2007/papers/587.pdf" target="_top">Pegasos: Primal Estimated sub-GrAdient SOlver for SVM</a>”. </span><span class="biblioset"><em>Proceedings of the 24th International Conference on Machine Learning (ICML 2007)</em>. </span><span class="biblioset"><span class="pagenums">807-814. </span><span class="pubdate">2007. </span></span></p>
+            </div>
+            <div class="biblioentry">
+              <a id="idp8854560656"></a>
+              <p>[<abbr class="abbrev">Sutton</abbr>] <span class="biblioset"><span class="authorgroup"><span class="firstname">Charles</span> <span class="surname">Sutton</span> and <span class="firstname">Andrew</span> <span class="surname">McCallum</span>. </span>“<a class="ulink" href="http://homepages.inf.ed.ac.uk/csutton/publications/crftutv2.pdf" target="_top">An Introduction to Conditional Random Fields</a>”. </span><span class="biblioset"><em>(submitting)</em>. </span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="footer">
+        <p class="footer">
+	Copyright (c) 2002-2016 by Naoaki Okazaki
+	<br /><i>Wed, 25 May 2016 23:24:13 +0900</i></p>
+      </div>
+    </div>
+  </body>
+</html>

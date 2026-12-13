@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CodeRunner &ndash; Programming Editor for macOS</title>
+<meta name="viewport" content="width=device-width">
+<meta name="description" content="A lightweight, multi-language programming text editor and IDE for macOS.">
+<meta name="keywords" content="CodeRunner,App,Mac,Code,Programming,Editor,IDE,Coding,Text,Python,C,C++,JavaScript,HTML,CSS,Objective-C,Perl,Ruby,Node.js,PHP,Java,LaTeX,Lua,Shell,Script,Bash,Swift,C#,AppleScript,jQuery,Go,Rust">
+<link rel="shortcut icon" href="/images/favicon.png" type="image/png">
+<link rel="icon" href="/images/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/images/icon.png" />
+<link rel="stylesheet" type="text/css" href="/style.css" />
+<link rel="alternate" type="application/rss+xml" href="/blog/feed" title="CodeRunner Blog">
+</head>
+
+<body>
+<nav id="menu">
+	<div id="menuContainer">
+		<a href="/">Home</a>
+		<a href="/download">Download</a>
+		<a href="/purchase">Purchase</a>
+		<a href="/support">Support</a>
+		<a href="/blog">Releases</a>
+					</div>
+</nav>
+<div id="main" >
+
+<script>
+	function resize() {
+		var elements = document.querySelectorAll(".box")
+		for (var i = 0; i < elements.length; i++) {
+			if (parseFloat(window.getComputedStyle(elements[i]).maxWidth) > elements[i].offsetWidth) {
+				elements[i].classList.add('centered')
+			} else {
+				elements[i].classList.remove('centered')
+			}
+		}
+		var screenshot = document.getElementById("screenshotContainer")
+		screenshot.style.opacity = 1;
+		var parentElement = screenshot.parentElement
+		screenshot.style.marginLeft = -parentElement.offsetLeft-parseFloat(window.getComputedStyle(parentElement).paddingLeft) + "px";
+		
+		if (window.innerWidth < 768) {
+			document.body.classList.add("mobile")
+		} else {
+			document.body.classList.remove("mobile")
+		}
+	}
+	window.addEventListener("resize", resize)
+	window.addEventListener("DOMContentLoaded", resize)
+</script>
+<div id="frontpage">
+		<div class="box" style="max-width: 760px; margin-top: 20px; margin-bottom: 20px;">
+		<img src="images/icon.png" alt="CodeRunner" style="display: block; width: 128px; height: 128px;"/>
+		<div style="width: 328px; margin-left: 40px; margin-top: 2px;">
+			<h1>CodeRunner <span style="color: gray;">4</span></h1>
+			<div style="font-size: 105%;">A lightweight, multi-language programming text editor and IDE for macOS.</div>
+		</div>
+		<div class="buttons" style="float: right; width: 226px; white-space: nowrap;">
+			<a href="/purchase" class="nohover"><div class="button buyButton">Buy &ndash; $22.99</div></a>
+			<a href="/download" class="nohover"><div class="button downloadButton" style="margin-top: 10px;">Download</div></a>
+						<div style="text-align: center; font-size: 75%; opacity: 0.9;">v4.6, macOS (Nov 2026)</div>
+			<div id="badges">
+				<div style="width: 124px; height: 40px; float: left; margin-top: 4px; margin-right: 3px; margin-left: -1px;"><a href="https://apps.apple.com/us/app/coderunner-4/id955297617?ls=1&mt=12"><img src="images/MacAppStore.svg" alt="Download on the Mac App Store" /></a></div>
+				<div class="available-on-setapp-122" style="width: 97px; height: 40px; float: left; margin-top: 4px; margin-left: 3px;"><a href="https://go.setapp.com/stp56?refAppID=122&stc=website&utm_campaign=website&utm_content=button&utm_medium=vendor_program"><img src="images/setapp.svg" alt="Available on Setapp" /></a></div>
+							</div>
+		</div>
+	</div>
+	<script>
+		function nextScreenshot() {
+			if (!current_screenshot) {
+				return;
+			}
+			var nodes = document.querySelectorAll("#thumb_images > a")
+			for (var i = 0; i < nodes.length; i++) {
+				if (nodes[i].getAttribute("href") == current_screenshot) {
+					if (i == nodes.length-1) {
+						displayScreenshot(nodes[0]);
+					} else {
+						displayScreenshot(nodes[i+1]);
+					}
+					return;
+				}
+			}
+		}
+		
+		function previousScreenshot() {
+			if (!current_screenshot) {
+				return;
+			}
+			var nodes = document.querySelectorAll("#thumb_images > a")
+			for (var i = nodes.length-1; i >= 0; i--) {
+				if (nodes[i].getAttribute("href") == current_screenshot) {
+					if (i == 0) {
+						displayScreenshot(nodes[nodes.length-1]);
+					} else {
+						displayScreenshot(nodes[i-1]);
+					}
+					return;
+				}
+			}
+		}
+		
+		function preloadScreenshots() {
+			var images = document.querySelectorAll("#thumb_images > a")
+			for (var i = 1; i < images.length; i++) {
+				var img = new Image()
+				img.src = images[i].getAttribute("href")
+			}
+		}
+		
+		function displayScreenshot(element) {
+			var first = false
+			if (!element) {
+				element = document.querySelector('#thumb_images > a')
+				first = true
+			}
+			current_screenshot = element.getAttribute("href")
+			var screenshot = document.getElementById("screenshot")
+			screenshot.onload = ""
+			if (first) {
+				screenshot_listener = screenshot.addEventListener('load', preloadScreenshots)
+			} else {
+				screenshot.removeEventListener('load', preloadScreenshots)
+			}
+			screenshot.src = element.getAttribute("href")
+			var current = document.querySelector("#thumb_images a.selected")
+			if (current) {
+				current.classList.remove("selected")
+			}
+			element.classList.add("selected")
+			return false
+		}
+		
+		function clickScreenshot(img) {
+			window.open(img.src)
+		}
+	</script>
+	<div id="screenshotContainer" style="opacity: 0;">
+		<img id="screenshot" alt="CodeRunner Screenshot" src="images/Screenshot_1_thumb.jpg" onload="displayScreenshot(false);" onclick="clickScreenshot(this)" />
+		<div id="thumbs">
+			<div id="thumb_images">
+				<a href="images/Screenshot_1.jpg" onclick="return displayScreenshot(this);"><img src="images/Screenshot_1_thumb.jpg" alt="Screenshot" class="selected" /></a>
+				<a href="images/Screenshot_2.jpg" onclick="return displayScreenshot(this);"><img src="images/Screenshot_2_thumb.jpg" alt="Screenshot" /></a>
+				<a href="images/Screenshot_3.jpg" onclick="return displayScreenshot(this);"><img src="images/Screenshot_3_thumb.jpg" alt="Screenshot" /></a>
+				<a href="images/Screenshot_4.jpg" onclick="return displayScreenshot(this);"><img src="images/Screenshot_4_thumb.jpg" alt="Screenshot" /></a>
+			</div>
+		</div>
+	</div>
+	<div id="frontpageContent" style="margin-top: 40px;">
+		<div class="frontpageItem reverse">
+			<div class="flexText">
+				<h2>Write and Run Code in Any Language</h2>
+				<p>CodeRunner was designed to support all of the most widely used programming languages and run them instantly. The app is configured to run code in <strong><a href="#languages">25 languages</a></strong> out-of-the-box, and additional languages can be configured to run by simply entering their terminal command.</p>
+				<p>With over 200 syntax modes, lots of advanced editing features and thoughtful details, CodeRunner will quickly become your go-to editor for any and all kinds of text files.</p>
+			</div>
+			<div class="flexSpace"></div>
+			<div style="min-width: 100px; max-width: 160px; flex-basis: 25%; flex-shrink: 0.6;">
+				<img src="images/languages.jpg" alt="Languages" class="featureimage" />
+			</div>
+		</div>
+		<div class="frontpageItem" style="margin-top: 30px;">
+			<div class="flexText">
+				<h2>Advanced Code Completion</h2>
+				<p>CodeRunner's code completion is the best you'll find in any IDE. Intelligent matching of typed text enables completions beyond single words.
+					Quickly find the right completion among thousands with the extra-fuzzy search algorithm, helpful documentation snippets, and smart ranking of results.</p>
+			</div>
+			<div class="flexSpace"></div>
+			<div style="flex-shrink: 0; flex-grow: 0; margin-left: -18px; margin-right: -18px;">
+				<img src="/images/completion.jpg" alt="Code Completion" class="featureimage" style="width: 485px;" />
+			</div>
+		</div>
+		<div class="frontpageItem" style="margin-top: 80px;">
+			<div class="flexText">
+				<h2>Debugging with Breakpoints</h2>
+				<p>Don't clutter your code with print-statements for debugging. Instead, use CodeRunner's built-in debugging features to set breakpoints and step through your code. Debugging is supported in <strong>more than a dozen languages.</strong></p>
+				<p>To start debugging, click the text margin to set a breakpoint, and run. When your breakpoint is hit, you can explore the call stack, view and edit variables, and interact directly with the debugger.</p>
+			</div>
+			<div class="flexSpace"></div>
+			<div style="flex-basis: 60%; flex-shrink: 0;">
+				<img src="/images/debugging.jpg" alt="Debugging" class="featureimage windowshadow" />
+			</div>
+		</div>
+		<div class="frontpageItem" style="flex-direction: column;">
+			<div>
+				<h2>Live Errors and Linting</h2>
+				<p>Get instant feedback on your code as you write it. CodeRunner checks your document for syntax errors and common issues, displaying errors directly inline with your code. Easily add support for your favorite linter just by entering its terminal command.</p>
+				<p>CodeRunner also intelligently includes compile and runtime issues from the console and displays them in the document.</p>
+			</div>
+			<div class="flexSpace"></div>
+			<div>
+				<img src="/images/errors.jpg" alt="Errors" class="featureimage" />
+			</div>
+		</div>
+		<div class="frontpageItem">
+			<div>
+				<h2>First-Class Text Editor</h2>
+				<p>At the heart of CodeRunner lies a lightning-fast editor that delivers everything that you would expect from a modern text editor, and more.</p>
+				<p><strong>Multiple Selections</strong> save you time by eliminating repetitive edits.</p>
+				<p><strong>Auto-Indent</strong> not only perfectly indents existing blocks of code, but is deeply integrated into the editor and indents your code as you type, without being excessively pedantic.</p>
+				<p><strong>Best-in-class syntax highlighting</strong> using TextMate language definitions is augmented with code tokenizers for local symbols, variables, and function names, providing even better highlighting and variable renaming features.</p>
+			</div>
+			<div class="flexSpace"></div>
+			<div style="flex-basis: 40%; flex-shrink: 0; max-width: 387px;">
+				<img src="/images/multiple_selections.jpg" alt="Multiple Selections" class="featureimage" />
+			</div>
+		</div>
+		<div style="clear: both; margin-top: 60px;">
+			<h2>More Features</h2>
+			<ul class="featurelist">
+				<li><span class="featurecheck">&#x2713;</span> Documentation sidebar</li>
+				<li><span class="featurecheck">&#x2713;</span> File navigator</li>
+				<li><span class="featurecheck">&#x2713;</span> Search & Replace in entire folders</li>
+				<li><span class="featurecheck">&#x2713;</span> Open Quickly navigation panel</li>
+				<li><span class="featurecheck">&#x2713;</span> Customizable key bindings</li>
+				<li><span class="featurecheck">&#x2713;</span> Vim mode</li>
+				<li><span class="featurecheck">&#x2713;</span> Regular expression find</li>
+				<li><span class="featurecheck">&#x2713;</span> Scriptable editor</li>
+				<li><span class="featurecheck">&#x2713;</span> TextMate syntaxes and themes</li>
+				<li><span class="featurecheck">&#x2713;</span> Code templates</li>
+				<li><span class="featurecheck">&#x2713;</span> Symbol navigator</li>
+				<li><span class="featurecheck">&#x2713;</span> Web inspector and web tools</li>
+				<li><span class="featurecheck">&#x2713;</span> Built-in fully capable console</li>
+				<li><span class="featurecheck">&#x2713;</span> Live running process statistics</li>
+				<li><span class="featurecheck">&#x2713;</span> Run with arguments &amp; input sets</li>
+				<li><span class="featurecheck">&#x2713;</span> Highly configurable</li>
+				<li><span class="featurecheck">&#x2713;</span> Software updates</li>
+			</ul>
+			<div style="font-size: 110%; margin-top: 40px;">
+				<p>To discover all of CodeRunner's features, <a href="/download">download now</a> and try it for yourself.</p>
+			</div>
+		</div>
+		<div id="languages" style="width: 100%; padding-top: 20px;">
+			<h2>Language Overview</h2>
+			<p>Below is a summary of the languages that CodeRunner supports out-of-the-box.</p>
+			<div id="languagetableContainer">
+				<div style="font-size: 80%;">
+					<table class="langtable" style="width: 100%;" cellspacing="0">
+						<tr style="font-size: 110%;">
+							<th width="115px" align="left">Language</th>
+							<th width="115px">Run Instantly</th>
+							<th width="153px">Code Completion</th>
+							<th width="197px">Debugger Support</th>
+							<th width="150px">Syntax Highlighting</th>
+						</tr>
+						<tr>
+							<td width="115px">AppleScript</td>
+							<td width="115px" align="center"><span class="check">&#x2713;</span></td>
+							<td width="153px" align="center">Basic</td>
+							<td width="197px" align="center">-</td>
+							<td width="150px" align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>C</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center"><strong class="green">IDE-level</strong></td>
+							<td align="center"><strong class="green">lldb</strong></td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>C#</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center">Basic</td>
+							<td align="center">-</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>C++</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center"><strong class="green">IDE-level</strong></td>
+							<td align="center"><strong class="green">lldb</strong></td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>Go</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center">Coming Soon</td>
+							<td align="center"><strong class="green">lldb</strong></td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>Haskell</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center">Coming Soon</td>
+							<td align="center">-</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>HTML/CSS</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center"><strong class="green">IDE-level</strong></td>
+							<td align="center">Web Inspector</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>Java</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center"><strong class="green">IDE-level</strong></td>
+							<td align="center"><strong class="green">jdb</strong></td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>JavaScript</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center"><strong class="green">IDE-level</strong></td>
+							<td align="center"><span>Web Inspector</span></td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>jQuery</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center"><strong class="green">IDE-level</strong></td>
+							<td align="center"><span>Web Inspector</span></td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>Kotlin</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center">Coming Soon</td>
+							<td align="center"><span>-</span></td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>LaTeX</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center">Coming Soon</td>
+							<td align="center">-</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>Lua</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center">Library Functions</td>
+							<td align="center">-</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>Markdown</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center">-</td>
+							<td align="center">-</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>Node.js</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center"><strong class="green">IDE-level</strong></td>
+							<td align="center"><strong class="green">node</strong></td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>Objective-C</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center"><strong class="green">IDE-level</strong></td>
+							<td align="center"><strong class="green">lldb</strong></td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>Objective-C++</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center"><strong class="green">IDE-level</strong></td>
+							<td align="center"><strong class="green">lldb</strong></td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>Perl</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center">Library Functions</td>
+							<td align="center"><strong class="green">perldebug</strong></td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>PHP</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center"><strong class="green">IDE-level</strong></td>
+							<td align="center"><strong class="green">Xdebug</strong></td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>Python</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center"><strong class="green">IDE-level</strong></td>
+							<td align="center"><strong class="green">pdb</strong></td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>Ruby</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center">Basic</td>
+							<td align="center">-</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>Rust</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center">Coming Soon</td>
+							<td align="center"><strong class="green">lldb</strong></td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>Shell Script</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center"><strong class="green">IDE-level</strong></td>
+							<td align="center"><strong class="green">bashdb</strong></td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>Swift</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center"><strong class="green">IDE-level</strong></td>
+							<td align="center"><strong class="green">lldb</strong></td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+						<tr>
+							<td>TypeScript</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+							<td align="center">Coming Soon</td>
+							<td align="center">Web Inspector</td>
+							<td align="center"><span class="check">&#x2713;</span></td>
+						</tr>
+					</table>
+				</div>
+				<br>
+				<span style="margin-top: 20px; font-size: 140%; display: block; text-align: center;">...and 200+ syntax highlighting modes.</span>
+			</div>
+		</div>
+		<br>
+		<div style="margin-top: 40px;">
+			<h2>What's New in CodeRunner 4</h2>
+			<p>
+				CodeRunner 4 is a huge update with hundreds of new features and improvements, including:
+				<ul>
+					<li><strong>Error Checking and Linting.</strong> Get instant feedback on your code as you write it. CodeRunner checks your document for errors and common issues, underlining mistakes and describing the problem directly inline with your code. Compile and runtime issues in the console are automatically highlighted and included in the document. It's also easy to add support for third-party linters.</li>
+					<li><strong>Multiple Selections.</strong> CodeRunner 4's new editor supports fully context-independent multiple selections. Hold Command, Option, or Control-Shift while clicking or dragging to add multiple selections anywhere, allowing you to quickly make similar edits in multiple locations at once.</li>
+					<li><strong>Improved Highlighting with Code Tokenizers.</strong> Local variables, functions, and other code tokens are now highlighted on top of CodeRunner's powerful grammar-based syntax highlighting. In addition to providing better highlighting, this allows for quick and precise renaming of variables and other symbol names.</li>
+					<li><strong>Auto-Indent.</strong> All indentation functionality has been rewritten to be smarter and more deeply integrated into the editor. You can explicitly Auto-Indent an existing block of code using Control-I, but this is rarely needed since Auto-Indent is applied automatically as you type and when pasting code.</li>
+					<li><strong>Customizable Key Bindings.</strong> You can now customize the hundreds of existing keyboard shortcuts, and even add new shortcuts and macros directly in CodeRunner Preferences. A new Vim mode is also included.</li>
+				</ul>
+				Other notable features and improvements:
+				<ul>
+					<li>New Find and Replace with support for regular expressions, multiple selections, and more.</li>
+					<li>Improved code completion with extra-fuzzy search, completions beyond single words, and better documentation.</li>
+					<li>Smart spell checking that ignores code and automatically checks segments of natural language.</li>
+					<li>Improved debug console with syntax highlighting, code completion, and output filtering.</li>
+					<li>Shell Script code completion for commands and their options, paths, and snippets, with built-in man-page lookups.</li>
+					<li>Performance improvements delivering extremely fast syntax highlighting, code completion, and overall performance.</li>
+					<li>Automatic closing of tags and other smart behaviors while typing.</li>
+					<li>More customizable editor with a large number of new preferences and tweak-able behaviors.</li>
+					<li>Select code structures by double-clicking edges of tag pairs, functions, if/else blocks, loops, etc.</li>
+					<li>Node.js debugger, atomic spaces indentation, language groups, improved help, new keyboard shortcuts, and more.</li>
+				</ul>
+			</p>
+		</div>
+		<div style="margin-top: 40px;">
+			<h2>Bought CodeRunner on the Mac App Store?</h2>
+			<p>If you have bought CodeRunner on the Mac App Store and would like to transition to using the website version, you can receive a license key to unlock it.
+				To generate your license key, <a href="/download">download CodeRunner</a> and follow the instructions in the licensing window. Don't replace your App Store copy of CodeRunner until after you've generated your license key.</p>
+		</div>
+	</div>
+</div>
+
+<script src="https://apis.google.com/js/platform.js" async defer></script>
+
+	<div id="footer">
+		<p>Copyright &copy; 2026 Nikolai Krill. All rights reserved.</p>
+	</div>
+</div>
+</body>
+
+</html>

@@ -1,0 +1,346 @@
+<html>
+<head>
+<script src="https://www.atnf.csiro.au/wp-content/plugins/nba-plugin-rest-api-remote-template/dist/js/nba-remote-template.min.js"></script>
+<script type="text/javascript">
+    nbaRemoteTemplate({
+      siteUrl:      'https://www.atnf.csiro.au/',
+      templateType: 'wp_template_part',
+      renderMethod: 'do_blocks',
+      templates: [
+        {
+          templateSlug: 'remote-header',
+          outputSelector: '.header_container',
+          filterContentRawHtmlCb: function(content) {
+            window.pageTitlePlaceholder = '{{page_title}}';
+            window.pageSummaryPlaceholder = '{{page_summary}}';
+            
+            var output = typeof content === 'string' ? content : '';
+            
+            // try to get first h1 (fallback to title) and populate banner
+            var pageTitleEl = document.querySelector('h1') || document.querySelector('title');
+            var titleText = pageTitleEl && pageTitleEl.innerText;
+            if (titleText) {
+              output = output.replaceAll(window.pageTitlePlaceholder, titleText);
+              pageTitleEl.remove();
+            }
+            
+            // try to get meta description
+            var pageMetaDescriptionEl = document.querySelector('meta[name="description"]');
+            var metaDescriptionText = pageMetaDescriptionEl && pageMetaDescriptionEl.getAttribute('content');
+            if (metaDescriptionText) {
+              output = output.replaceAll(window.pageSummaryPlaceholder, metaDescriptionText);
+            } 
+            
+            // return result
+            return output;
+          },
+          filterContentElCb: function(el) {
+            // clean up banner {{page_title}} if not populated
+            var titleXpath = "//h1[text()='"+window.pageTitlePlaceholder+"']";
+            var titleElement = document.evaluate(titleXpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
+            if (titleElement) {
+              var bannerWrapperEl = document.querySelector('.banner__content');
+              if (bannerWrapperEl) {
+                bannerWrapperEl.remove();
+              }
+            }
+            
+            // clean up banner {{page_summary}} if not populated
+            var summaryXpath = "//p[text()='"+window.pageSummaryPlaceholder+"']";
+            var summaryElement = document.evaluate(summaryXpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
+            if (summaryElement) {
+              summaryElement.remove();
+            }
+          },
+        },
+        {
+          templateSlug: 'csiro-fse/dist/footer',
+          outputSelector: '.footer_container',
+        },
+      ],
+    });
+  </script>
+
+    
+  <title>FITS World Coordinate Systems (FITSWCS)</title>
+<meta name="description" content="Representations of world coordinates in FITS">
+<meta name="keywords" content="World Coordinate Systems, WCS, FITS, FITSWCS, astronomy, astrometry">
+<meta name="author" content="Dr. M.R. Calabretta - Email: mcalabre@atnf.csiro.au">
+<meta name="updated" content="2026-09-27 15:20 +10:00">
+<script language="JavaScript1.2" src="js/pop_menu.js"></script>
+<script language="JavaScript1.2" src="js/fw_menu.js"></script>
+
+<link rel="icon" href="favicon.ico" type="image/vnd.microsoft.icon">
+<!-- Standard head --></head>
+
+<body>
+          <div class='content'>
+            <div class="header_container"></div>
+            <div class="page_body container section">
+  
+<table width="875" border="0" cellspacing="0" cellpadding="0" name="Content">
+  <tr valign="top">
+    <td>
+      <p><h3><b>Literature</b></h3></p>
+
+      <p>The <b>FITS World Coordinate System standard</b> (FITSWCS) defines
+	keywords and usage that provide for the description of astronomical
+	coordinate systems in a <a href="http://fits.gsfc.nasa.gov"><b>
+	FITS</b></a> image header.
+      </p>
+
+      <p>Electronic versions of the seven FITSWCS papers and related
+	<a href="TAN">background material</a> are available:
+      </p>
+      <table width="300" border="0" cellspacing="0" cellpadding="0"
+	style="border-collapse:separate; border-spacing:5px 0px;">
+	<tr>
+	  <td align="right" valign="top"><b>I:</b></td>
+	  <td>
+	    <p><a href="wcs.pdf"><b>Representations of world coordinates in
+	      FITS</b></a>,
+	      <a href="https://www.cv.nrao.edu/%7Eegreisen/">
+	      Greisen,&nbsp;E.W.</a> &amp; Calabretta,&nbsp;M.R., 2002,
+	      <a href="https://doi.org/10.1051/0004-6361:20021326">
+	      Astronomy &amp; Astrophysics, 395, 1061-1075.</a>
+	    </p>
+	  </td>
+	</tr>
+	<tr>
+	  <td align="right" valign="top"><b>+</b></td>
+	  <td>
+	    <p>Also a supplement to Paper I entitled
+	      <a href="https://www.ucolick.org/%7Esla/fits/"><b>Concatenation
+	      of FITS World Coordinate Systems</b></a> by
+	      <a href="https://www.ucolick.org/%7Esla/">Steve Allen</a> and
+	      <a href="http://tdc-www.harvard.edu/mink.html">Jessica
+	      Mink</a>.
+	    </p>
+	  </td>
+	</tr>
+	<tr>
+	  <td align="right" valign="top"><b>II:</b></td>
+	  <td>
+	    <p><a href="ccs.pdf"><b>Representations of celestial coordinates
+	      in FITS</b></a>, Calabretta,&nbsp;M.R., &amp;
+	      <a href="http://www.cv.nrao.edu/%7Eegreisen/">
+	      Greisen,&nbsp;E.W.</a>, 2002,
+	      <a href="https://doi.org/10.1051/0004-6361:20021327">
+	      Astronomy &amp; Astrophysics, 395, 1077-1122.</a>
+	    </p>
+	  </td>
+	</tr>
+	<tr>
+	  <td align="right" valign="top"><b>+</b></td>
+	  <td>
+	    <p><a href="notes_20040211.pdf"><b>Miscellaneous
+	      notes</b></a> on the derivation of some formulae and special
+	      conditions in <b>Paper&nbsp;II</b>, dated 2004-02-11. &nbsp;
+	    </p>
+	  </td>
+	</tr>
+	<tr>
+	  <td align="right" valign="top"><b>III:</b></td>
+	  <td>
+	    <p><a href="scs.pdf"><b>Representations of spectral coordinates in
+	      FITS</b></a>, <a href="http://www.cv.nrao.edu/%7Eegreisen/">
+	      Greisen,&nbsp;E.W.</a>, Calabretta,&nbsp;M.R.
+	      <a href="http://www.noao.edu/noao/scistaff/valdes.html">
+	      Valdes,&nbsp;F.G.</a>, &amp;
+	      <a href="http://www.ucolick.org/%7Esla">Allen,&nbsp;S.L.</a>,
+	      2006,
+	      <a href="https://doi.org/10.1051/0004-6361:20053818">
+	      Astronomy &amp; Astrophysics, 446, 747-771</a>.
+	    </p>
+	  </td>
+	</tr>
+	<tr>
+	  <td align="right" valign="top"><b>+</b></td>
+	  <td>
+	    <p><a href="errata_20130921.pdf"><b>Errata</b></a> dated
+	      2013-09-21 for <b>Papers&nbsp;I, II &amp; III</b>.
+	    </p>
+	  </td>
+	</tr>
+	<tr>
+	  <td align="right" valign="top"><b>IV:</b></td>
+	  <td>
+	    <p><a href="dcs_20040422.pdf"><b>Representations of
+	      distortions in FITS world coordinate systems</b></a>,
+	      Calabretta et al., draft dated 2004-04-22.
+	    </p>
+	  </td>
+	</tr>
+	<tr>
+	  <td align="right" valign="top"><b>V:</b></td>
+	  <td>
+	    <p><a href="hpx.pdf"><b>Mapping on the HEALPix
+	      grid</b></a>, Calabretta&nbsp;M.R. &amp; Roukema&nbsp;B.F.
+	      2007, 
+	      <a href="https://doi.org/10.1111/j.1365-2966.2007.12297.x">
+	      Monthly Notices of the Royal Astronomical Society, 381,
+	      865-872</a>.  Describes the HEALPix projection and introduces
+	      the <b><code>HPX</code></b> projection type in FITS.
+	    </p>
+	  </td>
+	</tr>
+      </table>
+    </td>
+    <td align="center">
+      <table width="275" border="1" cellspacing="0" cellpadding="10">
+	<tr>
+	  <td>
+	    <img src="WCSlogo.png" width="268" height="235"><br>
+	    <p>
+	      <font size="-2">
+	      This diagram illustrating Bonne's
+	      <a href="http://www.progonos.com/furuti/MapProj/Normal/TOC/cartTOC.html">
+	      projection</a> with conformal latitude +35&deg; was produced by
+	      <a href="wcslib/index.html"><b>WCSLIB</b></a>, a C
+	      implementation of the coordinate transformations defined in the
+	      FITS WCS papers.  The non-oblique native graticule is in dark
+	      green.
+	      </font>
+	    </p>
+
+	    <p>
+	      <font size="-2">
+	      The oblique 15&deg; celestial graticule centred on celestial
+	      coordinates (0&deg;, +45&deg;) with north celestial pole at
+	      native coordinates (45&deg;, 0&deg;) is colour-coded  blue, red
+	      and white (in increasing order) with the equator and prime
+	      meridian in yellow.
+	      </font>
+	    </p>
+	  </td>
+	</tr>
+      </table>
+
+      <br>
+
+      <table width="300" border="0" cellspacing="0" cellpadding="0"
+	style="border-collapse:separate; border-spacing:5px 0px;">
+	<tr>
+	  <td align="right" valign="top"><b>VI:</b></td>
+	  <td>
+	    <p><a href="xph.pdf"><b>Representing the <em>'Butterfly'</em>
+	      Projection in FITS &mdash; Projection Code
+	      <code>XPH</code></b></a>, Calabretta&nbsp;M.R. &amp; 
+	      Lowe&nbsp;S.R.</a> 2013,
+	      <a href="https://doi.org/10.1017/pasa.2013.30"> Publications of
+	      the Astronomical Society of Australia, 30, e050</a>.
+	    </p>
+	  </td>
+	</tr>
+	<tr>
+	  <td align="right" valign="top"><b>VII:</b></td>
+	  <td>
+	    <p><a href="tcs.pdf"><b>Representations of time coordinates in
+	      FITS - Time and relative dimension in space</b></a>,
+	      Rots,&nbsp;A.H., Bunclark,&nbsp;P.S., Calabretta,&nbsp;M.R.,
+	      Allen,&nbsp;S.L., Manchester,&nbsp;R.N., &amp;
+	      Thompson,&nbsp;W.T., 2015,
+	      <a href="https://doi.org/10.1051/0004-6361/201424653">
+	      Astronomy &amp; Astrophysics, 574, A36.
+	    </p>
+
+	    <hr>
+
+	    <p><a href="Intro"><b>Introduction to celestial coordinate
+	        systems</b></a>; slides (in HTML) from a talk explaining FITS
+	        world coordinate systems.
+	    </p>
+	  </td>
+	</tr>
+      </table>
+    </td>
+    <td>
+      <p><h3><b>Software and test data</b></h3></p>
+
+      <table width="275" border="0" cellspacing="0" cellpadding="0">
+	<tr>
+	  <td>
+	    <p>
+	      <a href="wcslib/index.html"><b>WCSLIB</b></a> is implemented in
+	      C, with support for FORTRAN via a set of wrapper functions.  A
+	      <a href="http://www.doxygen.org">doxygen</a>-generated
+	      programming manual (<a href="wcslib">HTML</a> and
+	      <a href="wcslib.pdf">PDF</a>) is provided.
+	    </p>
+
+	    <p><font color="#FF5500"><b>NEW! (2026-09-27)</b></font>
+	      <a href="./wcslib-releases/wcslib-8.10.tar.bz2"><b>WCSLIB
+	      8.10</b></a> contains a number of <a href="CHANGES">enhancements
+	      and bug fixes</a>.  <a href="./wcslib-releases">All older
+	      releases of WCSLIB</a> are also available.
+	    </p>
+        
+	    <p>
+	      As of release 8.5, WCSLIB's RCS version files are now included
+	      in the distribution, thereby providing a documented history of
+	      all changes made since v1.0.
+	    </p>
+
+	    <p>
+	      WCSLIB was honoured with the
+	      <a href="https://adass.org/softwareprize.html">ADASS software
+	      prize</a> for 2025 for which I gave the invited conference talk
+	      remotely <a href="https://indico.dzastro.de/event/4/timetable/#20251111.detailed">by video</a>.
+	    </p>
+
+	    <hr>
+
+	    <p>
+	      A general curvilinear axis drawing routine,
+	      <a href="PGSBOX"><b>PGSBOX</b></a>, for
+	      <a href="http://astro.caltech.edu/%7Etjp/pgplot/">PGPLOT</a>
+	      that can optionally interface to WCSLIB, is also included with
+	      WCSLIB.
+	    </p>
+
+	    <hr>
+
+	    <p>Utility program <em><b>HPXcvt</b></em> is included with WCSLIB.
+	      It converts 1D HEALPix pixelization data stored in a variety of
+	      forms in FITS, including ring or nested organization in a binary
+	      table extension, into a 2D primary image array with
+	      <a href="hpx.pdf"><b>HPX</b></a> or
+	      <a href="xph.pdf"><b>XPH</b></a> coordinate representation.
+	    </p>
+	
+	    <p>
+	      An <a href="data/wmap_ilc_3yr_v2-HPX.fits.bz2">example</a>
+	      (13MiB bzip'd) is provided of its application to the
+	      <a href="http://lambda.gsfc.nasa.gov/product/map/dr2/ilc_map_get.cfm">
+	      WMAP 3-year Internal Linear Combination map</a>.
+	    </p>
+
+	    <hr>
+
+	    <p><a href="example_data.html"><b>Example FITS files</b></a>
+	      produced for each of the projections in
+	      <a href="ccs.pdf">Paper&nbsp;II</a> and for a selection of
+	      spectral representations from
+	      <a href="scs.pdf">Paper&nbsp;III</a>, are available for testing
+	      purposes.
+	    </p>
+	  </td>
+	</tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="3">
+      Dr. Mark R. Calabretta
+      (<a href="mailto:mcalabre@atnf.csiro.au">mcalabre@atnf.csiro.au</a>)<br>
+      Last modified: 2026-09-27
+    </td>
+  </tr>
+</table>
+
+   
+             </div>
+             <div class="footer_container"></div>
+          </div> <!-- Content -->
+  </body>
+</html>

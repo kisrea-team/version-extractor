@@ -1,0 +1,629 @@
+
+<!DOCTYPE HTML PUBLIC
+	"-//W3C//DTD HTML 4.01 Transitional//EN"
+	"http://www.w3.org/TR/html4/loose.dtd">
+<html>
+  <head>
+     <title>abnfgen - ABNF-grammar test case generator</title>
+<style type="text/css"><!--
+:link    { color: #000; }
+:visited { color: #000; }
+a:active  { color: #900; }
+p, ul, li, dt, dd {
+font: normal 14px Georgia, Palatino, Palatino Linotype, serif;
+line-height: 140%;
+}
+li {
+line-height: 160% !important;
+}
+p + p {
+   text-indent: 1.5em;
+   margin-top: 0;
+}
+p.copyfirst {
+   margin-top: 0;
+   text-indent: 0 !important;
+}
+p.box{
+	border: dotted;
+	border-width: thin;
+	padding: 10;
+	font: normal 14px Georgia, Palatino, Palatino Linotype, serif;
+	margin-top: 15;
+	line-height: 120%;
+}
+p.signature {
+font: normal 12px Georgia, Palatino, Palatino Linotype, serif;
+line-height: 120%;
+}
+span.keyword {
+font: normal 12px Georgia, Palatino, Palatino Linotype, serif;
+}
+  
+}
+h1 {
+	font: bold 24px Georgia, Palatino, Palatino Linotype, serif;
+}
+h2 {
+font: bold 20px Georgia, Palatino, Palatino Linotype, serif;
+line-height: 120%;
+margin-bottom: 0.6em;
+margin-top: 1.5em;
+} 
+h3 {
+font: bold 16px Georgia, Palatino, Palatino Linotype, serif;
+line-height: 120%;
+margin-bottom: 0.4em;
+margin-top: 1.5em;
+} 
+table.box {
+	font: normal 14px Georgia, Palatino, Palatino Linotype, serif;
+	line-height: 140%;
+	margin-bottom: 1em;
+	margin-top: 1em;
+	margin-left: 2em;
+	margin-right: 3em;
+	border-style: dotted;
+	border-width: 1px;
+}
+font.small {
+font: normal 12px Georgia, Palatino, Palatino Linotype, serif;
+line-height: 140%;
+}
+p.small {
+font: normal 12px Georgia, Palatino, Palatino Linotype, serif;
+line-height: 140%;
+margin-bottom: 1em;
+margin-top: 1em;
+margin-left: 2em;
+margin-right: 2em;
+}
+img.logo {
+margin-top: 6em;
+}
+body {
+margin-bottom: 3em
+}
+-->
+      </style>
+  </head>
+  <body>
+     <br>
+     <br>
+     <br>
+     <center><table><tr><td width=100 rowspan=2>&nbsp;</td><td width=400 rowspan=2>
+				     <table width="100%"><tr><td>
+<h1>abnfgen</h1>
+</td>
+<td align=right>
+<font class="small" size=2>
+In memoriam Peter Naur<br>
+October 25 1928 - January 3 2016<br> 
+and John Backus<br>
+December 3 1924 - March 17 2007
+</font>
+</td></tr></table>
+
+	<h2><a name="What%20is%20it%3f">What is it?</a></h2>
+	
+
+		<p class="copyfirst">Given an Augmented Backus-Naur form (ABNF) grammar
+			(<a href="http://en.wikipedia.org/wiki/Augmented_Backus-Naur_form">Wikipedia</a>,
+			<a href="http://www.ietf.org/rfc/rfc4234.txt">RFC 4234</a>), abnfgen quickly
+		generates lots of random documents that match
+		that grammar.
+			
+		
+			</p>
+			<table width="70%" class=box cellpadding=10><tr><td><tt>
+			<b>$ cat GRAMMAR</b><br>
+			ring = 1*12("ding" SP) "dong" CRLF<br>
+			<b>$ ./abnfgen GRAMMAR</b><br>
+			DInG DiNg doNg</tt>
+			</td></tr></table>
+			<p class="copy">
+		
+		That's useful for
+		<ul>
+		<li> verifying an <span size="-1">ABNF</span> grammar's syntactical correctness
+		<li> illustrating a grammar with non-obvious examples
+		<li> testing software that is supposed to consume
+			documents described by a grammar
+		</ul>
+		<p>
+		The tool is in alpha and, while copyrighted, 
+		free for any use.
+		</p>
+
+	
+			<h3><a name="Download">Download</a></h3>
+			<p class="copyfirst"><a href=/abnfgen/abnfgen-0.21.tar.gz>abnfgen-0.21.tar.gz</a>
+			is the current version.  You'll need
+			a C compiler and a Unix-like environment
+			to build it.
+				</p>
+		
+			<h3><a name="Documentation">Documentation</a></h3>
+			<p class="copyfirst">Unix-style man page for <a href="/abnfgen/abnfgen.1.html">abnfgen(1)</a>.<br>
+			For a quickreference, run <tt>abnfgen -h</tt>.
+				</p>
+		
+			<h3><a name="Differences%20to%20abnf">Differences to abnf</a></h3>
+			<p class="copyfirst">The input grammar accepted by abnfgen differs from
+			<span size="-1">ABNF</span> in three ways:
+			</p><p class="copy">
+			<b>'abc'</b> &nbsp; In <span size="-1">ABNF</span>, single quotes have no special meaning.
+			With abnfgen input grammars, <code><b>'abc'</b></code>
+			means <code>abc</code> exactly as written, without upper/lower
+			case options.
+			I like case-insensitive protocols as much as the
+			next person, but if I want to generate some spcific text,
+			and I can't write it any other way than as hex, decimal, or binary
+			numbers, the results will be unpleasant to read, write, and maintain.
+			<br>
+			(Some years after I wrote the preceding paragraph,
+			the standards community has added a way
+			of spelling case-insensitive literals using the syntax
+			of <b><tt>%s"abc"</tt></b>.  If you
+			want to stay conforming, use that and mention that
+			you require support for RFC 7405.)
+			</p><p class="copy">
+			<b>{N}</b> &nbsp; In <span size="-1">ABNF</span>, curly braces have no special
+			meaning, either.  With abnfgen, a number in curly braces in front of an
+			alternative controls the chance that that branch is taken.
+			The default value is 1.  So, with
+			<code>coin = {2} heads / tails</code>, the toss will come
+			out "heads" in two cases out of three.
+			This works for repetition branches, too; the branch to the
+			left of the <code>*</code> is the shorter one, to the right, the longer. 
+			(If you're trying to make longer strings, you may also want to 
+			increase the maximum recursion depth using the -y runtime option.) 
+			</p><p class="copy">
+			<b>UTF-8</b> &nbsp; Numeric character codes (e.g. <code>%d13</code>)
+			are interpreted as Unicode and emitted as UTF-8.  (<span size="-1">ABNF</span> is wisely silent
+			on its character encoding.)
+			In retrospect, that's a bit of a hack.
+			It'll come out the same for 7-bit ASCII, and make things easier
+			if what you're trying to generate is UTF-8; otherwise,
+			complain to me.
+			</p><p class="copy">
+			The "legal" command-line flag, <code>-l</code>, turns all of this off.
+				</p>
+		
+			<h3><a name="Author%20%26amp%3b%20Homepage">Author &amp; Homepage</a></h3>
+			<p class="copyfirst">Jutta Degener &lt;jutta@pobox.com&gt; wrote 
+			abnfgen and maintains it.<br>
+			The tool's homepage is at
+			<a href="http://www.quut.com/abnfgen/">http://www.quut.com/abnfgen/</a>.
+				</p>
+		
+			<h3><a name="Recent%20Changes">Recent Changes</a></h3>
+			<p class="copyfirst">The release was last updated June 3rd, 2023
+			</p><p class="copy">
+			<b>0.21</b> &nbsp; Stop ignoring 
+				{chance} annotations for repetitions.
+			</p><p class="copy">
+			<b>0.20</b> &nbsp; Parenthesize macro arguments in
+				expressions.  (Yikes!)
+			</p><p class="copy">
+			<b>0.19</b> &nbsp; Forgot to increment the version
+				number for 0.18.
+			</p><p class="copy">
+			<b>0.18</b> &nbsp; Fix the usage message.
+				 Thanks to Tony R. for the improved version.
+			</p><p class="copy">
+			<b>0.17</b> &nbsp; Add support for RFC 7405 (%s"foo");
+				new option <tt>-7</tt> turns it off.
+				 Thanks to Martin Bjorklund for sending me a
+				 patch!
+			</p><p class="copy">
+			<b>0.16</b> &nbsp; New option <tt>-l</tt> ("legal")
+				turns off extensions.
+			</p><p class="copy">
+			<b>0.15</b> &nbsp; Handle EOF in '', "", and &lt;&gt;
+				as an error, rather than looping forever.
+			</p><p class="copy">
+			<b>0.14</b> &nbsp; Inside [..] or 0*N(..), abnfgen
+				didn't always check resolvability prior to
+				expansion.
+			</p><p class="copy">
+			<b>0.13</b> &nbsp; Randomly expand <tt>[foo]</tt> as
+				either <tt>foo</tt> or nothing.  Up to version
+				0.12, abnfgen always picked <tt>foo</tt> if
+				there was room for it.
+			</p><p class="copy">
+			<b>0.12</b> &nbsp; Don't let "%d12-%d14" through -
+				the correct syntax is "%d12-14".
+			</p><p class="copy">
+			<b>0.11</b> &nbsp; Don't allow "_" in identifier names
+				unless the new "-_" option is specified.
+			</p><p class="copy">
+			<b>0.10</b> &nbsp; Don't treat any single count
+				in front of a rule as if it were 1.
+				<br>
+				Document -u ("don't understand prose") option.
+			</p><p class="copy">
+			<b>0.9</b> &nbsp; <span size="-1">ABNF</span> doesn't allow spaces in
+			<tt>N*Mexpr</tt>; I did.  Tighten the restrictions
+			to make it easier for <span size="-1">ABNF</span> authors that want to
+			check compliance.<br>
+			Pre-load the core syntax for 
+			<span size=-1>ALPHA BIT CHAR CR CRLF CTL DIGIT
+			DQUOTE HEXDIG HTAB LF LWSP OCTET SP VCHAR WSP</span>
+			</p><p class="copy">
+			<b>0.8</b> &nbsp;Don't go into infinite loops when
+			expanding grammars with recursive rules.
+				</p>
+		
+			<h3><a name="Other%20ABNF%20Software">Other ABNF Software</a></h3>
+			<p class="copyfirst"><dl><dt><i>Test case generators</i>
+		<br>
+		St&eacute;phane Bortzmeyer's 
+		<a href="http://www.bortzmeyer.org/eusthatius-test-grammars.html">Eusthatius</a>
+		is written in Haskell.
+		<br>
+		<br>
+		<i>Parser generators</i>
+		<br>
+		Lowell D. Thomas of Coast to Coast Research wrote 
+		<a href="http://www.coasttocoastresearch.com/">APG,
+		the <span size="-1">ABNF</span> parser generator</a>.  It produces a C++ class,
+		given a grammar.
+		<br>
+		Tanaka Akira has a
+		<a href="http://www.a-k-r.org/abnf/">converter for <span size="-1">ABNF</span>
+		to regexp</a> in Ruby - for those instances where that's
+		possible.
+		<br>
+		<br>
+		<i>Verifiers</i>
+		<br>
+		There's Bill Fenner's
+		<a href="http://www.fenron.net/~fenner/abnf.cgi">ABNF checker</a>
+		(for cut-and-pasted grammar) and<br>
+			Chris Newman's 
+		<a href="https://github.com/squid-lang/abnf-validator/blob/master/abnf.c">abnf.c</a>, a widely used validator (here's
+			a fork on <a href="https://github.com/bash/abnf-validator">github</a>).
+		<br>
+		<br>
+
+		<i>Extractors</i>
+		<br>
+		Bill Fenner's
+		<a href="https://github.com/fenner/bap/blob/master/aex">ABNF
+			extractor</a>, a small perl script that
+			tries to guess which part of an Internet Draft
+			or RFC is the <span size="-1">ABNF</span>.
+				</p>
+		</p>
+
+
+<table border=0><tr><td valign=bottom align=center width=100><table width=100><tr><td align=center><img src="abnfgen-case1.gif"></td></tr><tr><td align=center><font size=2>Test case #1.</font></td></tr></table></td>
+
+	<td valign=bottom align=center width=100><table width=100><tr><td align=center><img src="abnfgen-case2.gif"></td></tr><tr><td align=center><font size=2>Test case #2.</font></td></tr></table></td>
+
+	<td valign=bottom align=center width=100><table width=100><tr><td align=center><img src="abnfgen-case3.gif"></td></tr><tr><td align=center><font size=2>Test case #3.</font></td></tr></table></td>
+
+	<td valign=bottom align=center width=100><table width=100><tr><td align=center><img src="abnfgen-case4.gif"></td></tr><tr><td align=center><font size=2>Test case #4.</font></td></tr></table></td>
+
+	<td valign=bottom align=center width=100><table width=100><tr><td align=center><img src="abnfgen-case6.gif"></td></tr><tr><td align=center><font size=2>Reality.</font></td></tr></table></td>
+
+	</tr></table>
+	<h2><a name="Demo%3a%20applying%20abnfgen%20to%20itself%2e">Demo: applying abnfgen to itself.</a></h2>
+	
+
+		<p class="copyfirst"><h3><a name="1%2e%20Download%20abnfgen%2e">1. Download abnfgen.</a></h3>
+			<p class="copyfirst">That should leave you with a file
+						<tt><a href=/abnfgen/abnfgen-0.21.tar.gz>abnfgen-0.21.tar.gz</a></tt> in a directory
+						you control, for example <tt>/tmp</tt>.
+				</p>
+		
+			<h3><a name="2%2e%20Compile%20a%20local%20copy%2e">2. Compile a local copy.</a></h3>
+			<p class="copyfirst">Decompress, untar, configure, and make:<br>
+				<tt>$ <b>gunzip &lt; <a href=/abnfgen/abnfgen-0.21.tar.gz>abnfgen-0.21.tar.gz</a> | tar xf -</b></tt><br>
+				<tt>$ <b>cd abnfgen-0.21</b></tt><br>
+				<tt>$ <b>./configure</b></tt><br>
+	<tt>creating cache ./config.cache</tt><br>
+	<tt>checking for a BSD compatible install... /usr/bin/install -c</tt><br>
+	<tt>checking whether build environment is sane... yes</tt><br>
+	<tt>checking whether make sets ${MAKE}... yes</tt><br>
+	<tt>checking for working aclocal... found</tt><br>
+	<tt>checking for working autoconf... found</tt><br>
+	<tt>checking for working automake... found</tt><br>
+	<tt>checking for working autoheader... found</tt><br>
+	<tt>checking for working makeinfo... missing</tt><br>
+	<tt>checking for gcc... gcc</tt><br>
+	<tt>checking whether the C compiler (gcc  ) works... yes</tt><br>
+	<tt>checking whether the C compiler (gcc  ) is a cross-compiler... no</tt><br>
+	<tt>checking whether we are using GNU C... yes</tt><br>
+	<tt>checking whether gcc accepts -g... yes</tt><br>
+	<tt>checking for a BSD compatible install... /usr/bin/install -c</tt><br>
+	<tt>updating cache ./config.cache</tt><br>
+	<tt>creating ./config.status</tt><br>
+	<tt>creating Makefile</tt><br>
+				<tt>$ <b>make</b></tt><br>
+	<tt>gcc -DPACKAGE=\"abnfgen\" -DVERSION=\"0.21\"  -I. -I.      -g -O2 -c abnfgen.c</tt><br>
+	<tt>gcc -DPACKAGE=\"abnfgen\" -DVERSION=\"0.21\"  -I. -I.      -g -O2 -c argv.c</tt><br>
+	<tt>gcc -DPACKAGE=\"abnfgen\" -DVERSION=\"0.21\"  -I. -I.      -g -O2 -c check.c</tt><br>
+	<tt>gcc -DPACKAGE=\"abnfgen\" -DVERSION=\"0.21\"  -I. -I.      -g -O2 -c coverage.c</tt><br>
+	<tt>gcc -DPACKAGE=\"abnfgen\" -DVERSION=\"0.21\"  -I. -I.      -g -O2 -c expression.c</tt><br>
+	<tt>gcc -DPACKAGE=\"abnfgen\" -DVERSION=\"0.21\"  -I. -I.      -g -O2 -c hash.c</tt><br>
+	<tt>gcc -DPACKAGE=\"abnfgen\" -DVERSION=\"0.21\"  -I. -I.      -g -O2 -c input.c</tt><br>
+	<tt>gcc -DPACKAGE=\"abnfgen\" -DVERSION=\"0.21\"  -I. -I.      -g -O2 -c mem.c</tt><br>
+	<tt>gcc -DPACKAGE=\"abnfgen\" -DVERSION=\"0.21\"  -I. -I.      -g -O2 -c nonterminal.c</tt><br>
+	<tt>gcc -DPACKAGE=\"abnfgen\" -DVERSION=\"0.21\"  -I. -I.      -g -O2 -c output.c</tt><br>
+	<tt>gcc -DPACKAGE=\"abnfgen\" -DVERSION=\"0.21\"  -I. -I.      -g -O2 -c renderchar.c</tt><br>
+	<tt>gcc -DPACKAGE=\"abnfgen\" -DVERSION=\"0.21\"  -I. -I.      -g -O2 -c scan.c</tt><br>
+	<tt>gcc -DPACKAGE=\"abnfgen\" -DVERSION=\"0.21\"  -I. -I.      -g -O2 -c symbol.c</tt><br>
+	<tt>gcc -DPACKAGE=\"abnfgen\" -DVERSION=\"0.21\"  -I. -I.      -g -O2 -c toutf8.c</tt><br>
+	<tt>gcc  -g -O2  -o abnfgen  abnfgen.o argv.o check.o coverage.o expression.o hash.o input.o mem.o nonterminal.o output.o renderchar.o scan.o symbol.o toutf8.o  </tt><br>
+				</p>
+		
+			<h3><a name="3%2e%20Find%20the%20document%20that%20defines%20your%20grammar%2e">3. Find the document that defines your grammar.</a></h3>
+			<p class="copyfirst">The grammar of <span size="-1">ABNF</span> itself is defined
+					in RFC 4234.  (That used to be 2234, but
+					the authors published a new version in October
+					2005.)  The text of that RFC is available
+					from many servers, among them  <a href="http://www.ietf.org/rfc/rfc4234.txt">http://www.ietf.org/rfc/rfc4234.txt</a>
+					at the IETF.
+				</p>
+		
+			<h3><a name="4%2e%20Extract%20an%20%3cspan%20size%3d%22-1%22%3eABNF%3c%2fspan%3e%20grammar%20from%20%0a%09%09%09%09%09the%20document%2e">4. Extract an <span size="-1">ABNF</span> grammar from 
+					the document.</a></h3>
+			<p class="copyfirst">In RFC 4234, the <span size="-1">ABNF</span> grammar
+						is in section 4,
+						"ABNF DEFINITION
+						OF ABNF".  Save that section in 
+						a file (let's call it "section-4.txt")
+						and remove the page headers
+						from the text (the three lines
+						starting with "Crocker &amp; Overell").
+						<br>
+						That'll get you something that looks
+						like this: <a href="/abnfgen/section-4.txt">section-4.txt</a>
+				</p>
+		
+			<h3><a name="5%2e%20Run%20abnfgen%20on%20the%20grammar%2e">5. Run abnfgen on the grammar.</a></h3>
+			<p class="copyfirst"></p>
+					<table class=box width="70%" cellpadding=10><tr><td><tt>$ <b>./abnfgen section-4.txt</b></tt><br>
+	<tt>;</tt><br>
+	<tt>;</tt><br>
+	<tt></tt><br>
+	<tt>&nbsp;&nbsp;&nbsp;&nbsp;;  </tt><br>
+	<tt>&nbsp;&nbsp;k =/ &lt;&gt;/ &lt;&gt;</tt>
+					</td></tr></table>
+					<p class="copy">
+				
+					<p>
+					So, as I'm writing this tutorial,
+					abnfgen generated some empty comments and
+					a rule adding two prose alternatives to a
+					symbol named "k".
+					If you're following
+					along in real life, your case may vary.
+					It's fairly common for the documents generated
+					by abnfgen to be small - the alternatives
+					that do nothing and the alternatives that
+					do something in a grammar usually start
+					out with about even weight.
+					<p>
+					It's also common for documents generated
+					by abnfgen to be unfit for display on 
+					a terminal - many grammars allow control
+					characters that one doesn't see much
+					in practice.
+				</p>
+		
+			<h3><a name="5b%20%2e%2e%2e%20lots%20of%20times%2e">5b ... lots of times.</a></h3>
+			<p class="copyfirst">Now that the basic grammar is working,
+					let's generate 100 test documents.
+
+					</p>
+					<table class=box width="70%" cellpadding=10><tr><td><tt>$ <b>./abnfgen -d demo -n 100 section-4.txt</b></tt><br>
+					</td></tr></table>
+					<p class="copy">
+				
+					<p>
+					The -d option specifies the name of a directory.
+					Abnfgen creates it if it doesn't exist yet.
+					In the directory, there should now exist
+					files demo/0001.tst, demo/0002.tst, and so on
+					up to demo/0100.tst, each with a random
+					<span size="-1">ABNF</span> grammar.  Deciphering the meaning of 
+					these test files is an exercise in itself;
+					it takes a while to recognize 
+
+					</p>
+					<table class=box cellpadding=10><tr><td><tt>			=/8*" ";</tt><br>
+	<tt>	604%D29-09</tt><br>
+	<tt>;f</tt><br>
+					</td></tr></table>
+					<p class="copy">
+				
+					<p>
+					as an <span size="-1">ABNF</span> grammar rather than line noise.
+				</p>
+		
+			<h3><a name="6%2e%20The%20test%3a%20run%20abnfgen%20on%20the%0a%09%09%09%09%09grammars%20it%20generated%2e">6. The test: run abnfgen on the
+					grammars it generated.</a></h3>
+			<p class="copyfirst">The grammars are syntactically
+					correct, but will have lots of semantic
+					errors - missing definitions, definitions
+					for nonterminals that aren't used, and so on.
+					Abnfgen will rarely create output
+					for them. So, for a simple test,
+					all we need to do is run abnfgen with these
+					grammars as input and see
+					whether it crashes.
+
+					</p>
+					<table class=box cellpadding=10><tr><td><tt>$ <b>for i in demo/*</b></tt><br>
+		<tt>&gt; <b>do</b></tt><br>
+		<tt>&gt; <b>./abnfgen $i &gt; /dev/null 2&gt;&amp;1</b></tt><br>
+		<tt>&gt; <b>done</b></tt><br>
+				<tt>Segmentation fault</tt><br>
+				<tt>Segmentation fault</tt>
+					</td></tr></table>
+					<p class="copy">
+				
+				<p>
+				Well, that's what version 0.1 looked like -
+				since version 0.2, abnfgen no longer crashes very much
+				on its own input - most of the time.
+				<p>
+				(Two of the randomly generated grammars happened
+				to have an infinite recursion in them; and abnfgen
+				overflowed its stack following them.)
+				</p>
+		
+			<h3><a name="7%2e%20How%20to%20use%20this">7. How to use this</a></h3>
+			<p class="copyfirst">This is a context-free grammar based general-purpose generator.
+				It can do all kinds of generative things that you'd
+				nowadays probably use AI for.  You can make it
+				generate HTML pages that suggest random startup ideas,
+				write themed emoji landscapes, or send people
+				spam or malware that looks just a little different
+				each time.
+				<p>
+				I tend to use it to stress-test parsers I've written,
+				and they ususally produce about a week's worth of painful
+				crashes and bugs to find for about a day of work getting
+				the grammar just right.
+				<p>
+				The first set of bugs are found even without running
+				abnfgen at all, just by trying to write a formal
+				grammar for a piece of software.
+				That forces me to think through corner cases 
+				I've never bothered with before, and I'll
+				invariably find that both my documentation 
+				and my understanding are incomplete.
+				<p>
+				One difference between what people usually think of
+				as a grammar and abnfgen's input is the absence of
+				white space in the grammar -- the teaching grammars
+				usually take a tokenization process for granted that
+				abnfgen doesn't know about. So you'll probably define 
+				an optional and non-optional white space nonterminal
+				and sprinkle those wherever they need to go.
+				If your language has comments, don't forget to include
+				those in the white space.
+				<p>
+				Once you have a grammar, you'll try to produce
+				a large set of files very quickly. If that doesn't
+				go quickly, your rules probably tend towards
+				producing bigger and bigger output. It's easy to
+				write rules like that -- if you have a couple of
+				expansions like
+
+					</p>
+					<table class=box cellpadding=10><tr><td><tt>atom = 'x' / '(' expression ')'</tt><br>
+				<tt>expression = atom / expression '::' expression </tt><br>
+					</td></tr></table>
+					<p class="copy">
+				
+				you're going to on average get more expressions out
+				than you put in, and that means the grammar expansion
+				never terminates.
+				<p>
+				The way to fix this is to bias your rules
+				towards shorter output:
+
+					</p>
+					<table class=box cellpadding=10><tr><td><tt>atom = {10}'x' / '(' expression ')'</tt><br>
+				<tt>expression = {10}atom / expression '::' expression </tt><br>
+					</td></tr></table>
+					<p class="copy">
+				
+				The second set of bugs are found by running the
+				parser over a large number of inputs very
+				quickly. Those are not going to be valid inputs;
+				any parse that produces a normal error message
+				is fine.
+				I usually redirect the parser output or log stream
+				en masse and then quickly filter for runs that crash
+				or produce some sort of stacktrace markedly
+				different from the normal error messages.
+				<p>
+				To find the third set of bugs, start biasing the 
+				parser towards reusing the names of symbols.
+				If you have a rule for producing an identfier name, say:
+
+					</p>
+					<table class=box cellpadding=10><tr><td><tt>ident = ALPHA *(ALPHA / DIGIT / '_')</tt>
+					</td></tr></table>
+					<p class="copy">
+				
+				go ahead, throw a couple of familiar names in there
+				and have them pop up repeatedly
+
+					</p>
+					<table class=box cellpadding=10><tr><td><tt>ident = 'foo' / 'bar' / ALPHA *(ALPHA / DIGIT / '_')</tt>
+					</td></tr></table>
+					<p class="copy">
+				
+				This can catch a lot of very intricate cases where things
+				need to line up just so.
+				<p>
+				The final set of bugs are found by occasionally adding
+				complete noise in place of the syntactically correct grammar.
+				Take most of your major nonterminals and add a low chance of
+				noise:
+
+					</p>
+					<table class=box cellpadding=10><tr><td><tt>ident = {10}(ALPHA *(ALPHA / DIGIT / '_')) / noise</tt>
+					</td></tr></table>
+					<p class="copy">
+				
+				and then write a rule for noise that just emits whatever you
+				can stomach -- any byte, or any printable character, or a 
+				symbol-and-punctuation soup particularly geared towards
+				interfering with what the system normally interprets as signal.
+				(The white space rules are also great places to add a low
+				chance of noise.)
+
+					</p>
+					<table class=box cellpadding=10><tr><td><tt>noise = 1*10%x00-7f</tt>
+					</td></tr></table>
+					<p class="copy">
+				
+				It doesn't have to make sense, all you want it for the
+				parser to survive. Or to resoundingly crash, leaving you happy
+				to know that you found another bug through better test tools.
+				</p>
+		
+			<h3><a name="8%2e%20Areas%20for%20improvement">8. Areas for improvement</a></h3>
+			<p class="copyfirst">The handling of recursion depth is still broken.
+			The system knows how to stop going deeper, but once it's shallow enough,
+			it doesn't know to stay out of trouble -- so in a grammar that
+			is biased towards going deeper, the system expansion hovers
+			around exactly the allowed recursion depth and just keeps going
+			forward if the grammar allows it.
+		<p>
+			The "full coverage" option is too easily satisfied when each
+			production branch has been visited once. It might be helpful
+			to strive for balance in context; basically, remember not just
+			whether this branch has been visited, but what context it was
+			visited in.
+		<p>
+			It would be useful to limit the size of the output rather than
+			just the recursion depth. (Both are needed -- you could recurse
+			indefinitely and never print anything, and that would be bad,
+			too.)
+		<p>
+			The chance annotations probably don't quite work everywhere.
+			Part of the problem is that in 
+
+					</p>
+					<table class=box cellpadding=10><tr><td><tt>foo = x / {12}*y</tt>
+					</td></tr></table>
+					<p class="copy">
+				
+			it's ambiguous whether the choice implied by * or by / is being
+			annotated.  I should probably make the space significant, so
+			that <tt>{12} *</tt> annotates the / and <tt>{12}*</tt> annotates 
+			the *, but that hasn't happened yet.
+				</p>
+		</p></td><td width=150 valign=top>&nbsp;<br></td></tr><tr><td valign=bottom align=right></td></tr></table>
+     </center>
+  </body>
+</html>

@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <title>ivarch.com: Pipe Viewer</title>
+ <meta charset="UTF-8">
+ <meta name="keywords" content="PV, pipe viewer, pipeline data transfer meter, progress bar">
+ <meta name="description" content="Pipe Viewer is a free software tool to monitor and manage the progress of data through a pipeline between any two processes, giving a progress bar, ETA, etc.">
+ <link rel="stylesheet" href="../style.css" type="text/css">
+ <link href="/social.rss" rel="alternate" type="application/rss+xml" title="Andrew Wood - social media posts">
+ <link rel="icon" href="../images/icon.png" type="image/png">
+ <meta name="robots" content="noarchive">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<header>
+<h1>Pipe Viewer</h1>
+<nav class="nav">
+<span class="skipnav"><a href="#main">Skip navigation</a></span>
+<menu>
+<li><a accesskey="h" href="../">Home</a></li>
+<li><a href="../services/">Services</a></li>
+<li><a href="../programs/" class="current">Software</a>
+ <menu class="sub">
+ <li><a href="../programs/">Index</a></li>
+ <li><a href="../programs/continual-sync.shtml">Continual Sync</a></li>
+ <li><a href="../programs/jmba.shtml">JMBA</a></li>
+ <li><a href="../programs/parmo.shtml">Parmo</a></li>
+ <li><a href="../programs/postprox.shtml">Postprox</a></li>
+ <li><a href="../programs/pv.shtml" class="current">PV</a></li>
+ <li><a href="../programs/qsf/">QSF</a> </li>
+ <li><a href="../programs/RT-Extension-EmailReplyDelimiter.shtml">RT EmailReplyDelimiter</a></li>
+ <li><a href="../programs/RT-Extension-FilterRules.shtml">RT FilterRules</a></li>
+ <li><a href="../programs/RT-Extension-NewTicketFromCorrespondence.shtml">RT NewTicketFromCorrespondence</a></li>
+ <li><a href="../programs/RT-Extension-PinComment.shtml">RT PinComment</a></li>
+ <li><a href="../programs/RT-Extension-ShareSearchLink.shtml">RT ShareSearchLink</a></li>
+ <li><a href="../programs/RT-Extension-TemplateTickets.shtml">RT TemplateTickets</a></li>
+ <li><a href="../programs/RT-Extension-TOTPMFA.shtml">RT TOTP MFA</a></li>
+ <li><a href="../programs/scw.shtml">SCW</a></li>
+ <li><a href="../programs/termvt102.shtml">Term::VT102</a></li>
+ <li><a href="../programs/uact.shtml">UACT</a></li>
+ <li><a href="../programs/xyz.shtml">XYZ</a></li>
+ </menu>
+</li>
+<li><a href="../personal/">Personal</a></li></menu>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+
+
+<h2>Current version: 1.12.7 (1 November 2026)
+<small class="noprint" style="font-weight: normal;">
+[<a href="/s/pv-1.12.7.tar.gz">src</a>]
+</small></h2>
+
+<aside class="noprint downloadlinks"><table>
+<tr><th abbr="" colspan="2">Downloads</th></tr>
+<tr><td>
+<ul class="plain">
+<li><a href="/s/pv-1.12.7.tar.gz">pv-1.12.7.tar.gz</a> [<a href="/s/pv-1.12.7.tar.gz.txt">sig</a>]</li>
+</ul>
+<ul class="plain">
+<li><a href="binaries/pv_1.12.7-1_amd64_debian13.deb">pv_1.12.7-1.amd64_debian13.deb</a></li>
+<li><a href="binaries/pv_1.12.7-1_amd64_debian12.deb">pv_1.12.7-1.amd64_debian12.deb</a></li>
+<li><a href="binaries/pv_1.12.7-1_amd64_debian11.deb">pv_1.12.7-1.amd64_debian11.deb</a></li>
+</ul>
+<ul class="plain">
+<li><a href="binaries/pv-1.12.7-1.el10.x86_64.rpm">pv-1.12.7-1.el10.x86_64.rpm</a></li>
+<li><a href="binaries/pv-1.12.7-1.el9.x86_64.rpm">pv-1.12.7-1.el9.x86_64.rpm</a></li>
+<li><a href="binaries/pv-1.12.7-1.el8.x86_64.rpm">pv-1.12.7-1.el8.x86_64.rpm</a></li>
+<li><a href="binaries/pv-1.12.7-1.el7.x86_64.rpm">pv-1.12.7-1.el7.x86_64.rpm</a></li>
+</ul>
+<ul class="plain">
+<li><a href="binaries/pv-1.6.0-1.aix6.1.ppc.rpm">pv-1.6.0-1.aix6.1.ppc.rpm</a></li>
+</ul>
+</td><td>
+<ul class="plain">
+<li>482K</li>
+</ul>
+<ul class="plain">
+<li>130K</li>
+<li>129K</li>
+<li>129K</li>
+</ul>
+<ul class="plain">
+<li>142K</li>
+<li>140K</li>
+<li>141K</li>
+<li>133K</li>
+</ul>
+<ul class="plain">
+<li>(AIX)</li>
+</ul>
+</td></tr>
+<tr><th abbr="" colspan="2">Information &amp; Links</th></tr>
+<tr><td colspan="2">
+<ul class="plain">
+<li><a href="quickref/pv.shtml">Manual for pv</a></li>
+<li><a href="https://codeberg.org/ivarch/pv">Git repository</a> <cite>(at Codeberg)</cite></li>
+<li><a href="https://codeberg.org/ivarch/pv/issues">Issue tracker</a> <cite>(at Codeberg)</cite></li>
+<li><a href="../personal/public-key.txt">Signing key</a></li>
+</ul></td></tr>
+</table></aside>
+
+<p>
+<code>pv</code> - Pipe Viewer - is a terminal-based
+tool for monitoring the progress of data through a pipeline and modifying
+its flow.
+</p>
+<p>
+When used just like "<b>cat</b>", <code>pv</code> displays how quickly data is being transferred, how long it has taken, how near to
+completion it is, and an estimate of how long it will be until completion.
+Data flow rate, error handling strategy, buffer size, and cache interaction can all be adjusted.
+</p>
+<p>
+With the "<b>--cursor</b>" option, several <code>pv</code> instances can work together, showing transfer progress at
+different points in the same pipeline.
+</p>
+<p>
+In "<b>--watchfd</b>" mode, <code>pv</code> will inspect another process and show its progress through the files it has open.
+</p>
+In "<b>--monitor</b>" mode, <code>pv</code> will run a command and display the progress of data through both its standard input
+and its standard output.
+</p>
+<figure class="centre">
+<a href="images/pv-2002.png" title="3 PVs in a pipeline, showing progress reading a file, the rate of its decompression with bzcat, and the rate of its recompression with gzip."><img src="images/pv-2002.png" alt="3 PVs in a pipeline, showing progress reading a file, the rate of its decompression with bzcat, and the rate of its recompression with gzip." /></a>
+<figcaption>Recompressing an archive in 2002</figcaption>
+</figure>
+<figure class="centre">
+<a href="images/pv-2024.png" title="3 PVs in a pipeline using Unicode drawing characters, showing granular progress reading a file, a shaded gauge showing the current vs maximum rate of its decompression with xzcat, and the rate of its recompression with gzip."><img src="images/pv-2024.png" alt="3 PVs in a pipeline using Unicode drawing characters, showing granular progress reading a file, a shaded gauge showing the current vs maximum rate of its decompression with xzcat, and the rate of its recompression with gzip." /></a>
+<figcaption>Recompressing an archive in 2024</figcaption>
+</figure>
+<p>
+This software is distributed under the terms of the
+<a href="https://gnu.org/licenses/gpl.html" target="gpl">GNU General Public License version 3 or later</a>.
+</p>
+
+<ul>
+<li>Source code: <a href="/s/pv-1.12.7.tar.gz">pv-1.12.7.tar.gz</a> [<a href="/s/pv-1.12.7.tar.gz.txt">signature</a>]</li>
+<li><a href="quickref/pv.shtml">Manual for pv</a></li>
+<li><a href="https://codeberg.org/ivarch/pv">Git repository</a> <cite>(at Codeberg)</cite></li>
+<li><a href="https://codeberg.org/ivarch/pv/issues">Issue tracker</a> <cite>(at Codeberg)</cite></li>
+</ul>
+<p>
+Releases are signed with the <a href="../personal/public-key.txt">signing key</a>.
+</p>
+<details>
+<summary>How to verify the signature of a download</summary>
+<p>
+Each release has an associated signature file.
+This is generated from the source archive using the private counterpart of
+the public <a href="../personal/public-key.txt">signing key</a>.
+Checking the signature using the public key allows you to confirm that the
+archive was signed by the author.
+</p>
+<pre class="example">
+# Download the release's source archive
+curl -O https://ivarch.com/s/<wbr>pv-1.12.7.tar.gz
+# Download the release's signature file
+curl -O https://ivarch.com/s/<wbr>pv-1.12.7.tar.gz.txt
+# Use GnuPG to verify the signature
+gpg --verify pv-1.12.7.tar.gz.txt pv-1.12.7.tar.gz
+</pre>
+<p>
+If you have installed the public signing key in your keyring, you will see
+confirmation like this:
+</p>
+<pre class="example">
+gpg: Signature made Sun 01 Nov 2026 22:34:09 GMT
+gpg:                using RSA key D8FF44A79CC8A61EF694FA7EB883E01314DA8E84
+gpg:                issuer "andrew.wood<wbr>&#x40;<wbr>ivarch.com"
+gpg: Good signature from "Andrew Wood &lt;andrew.wood<wbr>&#x40;<wbr>ivarch.com&gt;" [unknown]
+gpg: WARNING: This key is not certified with a trusted signature!
+gpg:          There is no indication that the signature belongs to the owner.
+Primary key fingerprint: D8FF 44A7 9CC8 A61E F694  FA7E B883 E013 14DA 8E84
+</pre>
+</details>
+<p>
+To install <code>pv</code>, follow these steps:
+</p>
+<pre class="example">
+curl -O https://ivarch.com/s/<wbr>pv-1.12.7.tar.gz
+tar xzf pv-1.12.7.tar.gz
+cd pv-1.12.7
+sh ./configure
+make
+sudo make install
+</pre>
+<p>
+If you do not want to build it from source yourself, several operating
+systems and Linux distributions carry <code>pv</code>.  See the
+"<a href="#packages">Packages and ports</a>" section below.
+</p>
+<p>
+Comments, bug reports, and patches can be sent using the
+<a href="https://codeberg.org/ivarch/pv/issues">Issue tracker</a>,
+or through the <a href="../personal/contact.shtml">Contact Form</a>.
+</p>
+
+<aside class="donate">
+
+<a href="https://liberapay.com/ivarch/donate"><img alt="Donate using Liberapay" src="https://liberapay.com/assets/widgets/donate.svg"></a>
+<br />
+<a href="https://ko-fi.com/O5O8X8MLM" target="_blank"><img height="36" style="border:0px;height:36px;" src="https://storage.ko-fi.com/cdn/kofi2.png?v=3" border="0" alt="Buy Me a Coffee at ko-fi.com" /></a>
+
+</aside>
+
+
+<h2 id="packages">Packages and ports</h2>
+<table border="0" cellspacing="0" cellpadding="2" class="sidehead">
+<tr><th class="nowrap"><a href="https://www.debian.org/">Debian</a> and Ubuntu:</th><td>Run "<code class="nowrap">sudo apt-get install pv</code>" to install the latest packaged version (also see the <a href="https://tracker.debian.org/pkg/pv">Debian package tracker page</a>).</td></tr>
+<tr><th class="nowrap"><a href="https://archlinux.org/">Arch Linux</a>:</th><td>Run "<code class="nowrap">sudo pacman -S pv</code>" to install the latest packaged version (also see the <a href="https://archlinux.org/packages/extra/x86_64/pv/">Arch Linux package information page</a>).</td></tr>
+<tr><th><a href="https://cygwin.com/">Cygwin</a>:</th><td>Available <a href="https://cygwin.com/packages/summary/pv.html">as a package</a>. <i>(Christian Franke)</i></td></tr>
+<tr><th><a href="https://www.gentoo.org/">Gentoo</a>:</th><td>Run "<code>emerge sys-apps/pv</code>" to get the latest version (also see the <a href="https://packages.gentoo.org/packages/sys-apps/pv">Gentoo package information page</a>). <i>(S. Lockwood-Childs; update from Peter Broadwell)</i></td></tr>
+<tr><th><a href="http://www.slackware.com/">Slackware</a>:</th><td>Use <a href="https://slackbuilds.org/repository/15.0/system/pv/">this SlackBuild script</a>.</td></tr>
+<tr><th class="nowrap"><a href="https://get.opensuse.org/leap/15.3">openSUSE Leap 15.3</a>:</th><td>Run "<code class="nowrap">sudo zypper install pv</code>". <i>(Keith Guitar)</i></td></tr>
+<tr><th>FreeBSD:</th><td><a href="https://www.freshports.org/sysutils/pv">Listed on FreshPorts</a>.</td></tr>
+<tr><th>OpenBSD:</th><td><a href="https://cvsweb.openbsd.org/ports/sysutils/pv/">Listed under ports</a>.</td></tr>
+<tr><th>NetBSD:</th><td><a href="https://cdn.netbsd.org/pub/pkgsrc/current/pkgsrc/sysutils/pv/index.html">Listed under pkgsrc</a>.</td></tr>
+<tr><th><a href="https://fedoraproject.org/">Fedora</a>:</th><td>Run "<code class="nowrap">yum install pv</code>"; the EPEL repository may be required (also see the <a href="https://packages.fedoraproject.org/pkgs/pv/pv/">Fedora package information page</a>).</td></tr>
+<tr><th>Solaris:</th><td>Download binary packages from <a href="https://www.opencsw.org/packages/pv">OpenCSW</a>.</td></tr>
+<tr><th>OpenSolaris:</th><td>Includes <code>pv</code> version 1.1.4 in the "<code>/dev</code>" repository (as of build 119). Install with "<code>pkg install SUNWpipe-viewer</code>". <i>(Menno Lageman)</i></td></tr>
+<tr><th>AIX:</th><td>An RPM from Pawel Piatek is in the downloads section.</td></tr>
+<tr><th><a href="https://serenityos.org">SerenityOS</a>:</th><td><a href="https://github.com/SerenityOS/serenity/pull/10916">Ported to SerenityOS</a>. (Brian Gianforcaro)</td></tr>
+<tr><th><a href="http://www.macports.org/">MacPorts</a>:</th><td>Run "<code>port install pv</code>" to get the latest version. <i>(Brandon Crawford)</i></td></tr>
+<tr><th class="nowrap"><a href="https://brew.sh/">Mac Homebrew</a>:</th><td>Run "<code>brew install pv</code>" to get the latest version. <i>(Justin Campbell)</i></td></tr>
+<tr><th><a href="http://www.exherbo.org">Exherbo</a>:</th><td>Run "<code>cave resolve -x app-misc/pv</code>" to get the latest version. <i>(Wulf C. Krueger)</i></td></tr>
+<tr><th class="nowrap">IRIX <a href="https://nekoware.me">Nekoware</a>:</th><td>Available in the Nekoware "beta" repository: <a href="https://ftp.irixnet.org/nekoware/beta/neko_pv-1.2.0.tardist">https://ftp.irixnet.org/nekoware/beta/neko_pv-1.2.0.tardist</a>. <i>(<a href="http://www.markround.com/">Mark Round</a>, and <a href="https://codeberg.org/SolusRaion">SolusRaion</a>)</i></td></tr>
+<tr><th class="nowrap">Syabas PopcornHour:</th><td>Someone posted <a href="http://www.networkedmediatank.com/showthread.php?tid=7192&amp;page=5">this port in a forum</a>.</td></tr>
+<tr><th><a href="https://nixos.org/nix/">Nix</a>:</th><td>Run "<code>nix-env -i pv</code>". <i>(Erick Ochoa)</i></td></tr>
+<tr><th><a href="https://spack.io/">Spack</a>:</th><td>Run "<code>spack install pv</code>" to get the latest version. <i>(Christoph Junghans)</i></td></tr>
+</table>
+
+<h2 id="notes">Notes</h2>
+<ul>
+<li><p><i>(7 Feb 2022) - Jacek Wielemborek writes:</i></p>
+<pre>
+pgrep -x gzip <wbr>| xargs -n1 -I{} <wbr>bash -c <wbr>'tmux split-window -l 1 <wbr>pv -ptebar -d {}:3; tmux last-pane'
+</pre>
+<p>
+You can run this in a tmux session and it's going to display a
+progress bar for each currently running gzip decompression process.
+Quite often I run a massively parallel job and it's difficult to
+estimate ETA when the process is not uniform. This way I'm getting a
+lot of progress bars and I can get a better feel of the system's
+performance.
+</p>
+</li>
+
+</ul>
+
+<h2 id="news">News</h2>
+<h3 id="november-2026"><a href="https://fedi.ivarch.com/@ivarch/117543710526449727">1.12.7 - 1 November 2026</a></h3>
+<ul>
+<li><em>fix:</em> support <strong>–pidfile</strong> with
+<strong>–monitor</strong> (<a
+href="https://codeberg.org/ivarch/pv/issues/205">#205</a>)</li>
+<li><em>fix:</em> don’t run forever if <strong>–stop-at-size</strong> is
+active but the size is zero or unknown (<a
+href="https://codeberg.org/ivarch/pv/issues/203">#203</a>)</li>
+<li><em>cleanup:</em> support <strong>–discard</strong> with
+<strong>–store-and-forward</strong> (<a
+href="https://codeberg.org/ivarch/pv/issues/207">#207</a>)</li>
+<li><em>cleanup:</em> fix a one-off file descriptor leak in
+<strong>–store-and-forward</strong></li>
+<li><em>cleanup:</em> improve word wrapping of help text on small
+displays</li>
+<li><em>cleanup:</em> address cppcheck warnings</li>
+<li><em>docs:</em> improve instructions for first-time readers, add
+<i>CONTRIBUTING.md</i>, and document “make check”, the LLM policy, and
+coding conventions</li>
+</ul>
+<h3 id="september-2026"><a href="https://fedi.ivarch.com/@ivarch/117288163972971756">1.12.0 - 17 September 2026</a></h3>
+<ul>
+<li><em>feature:</em> new <strong>–format</strong> string
+<strong>%{progress-conemu}</strong>, and option
+<strong>–conemu</strong>, to show progress in the terminal title tab on
+terminals with ConEmu OSC 9;4 support (<a
+href="https://codeberg.org/ivarch/pv/issues/202">#202</a>)</li>
+<li><em>cleanup:</em> eliminate potential for closure of standard output
+under a combination of error conditions when using
+<strong>–monitor</strong> mode (<a
+href="https://codeberg.org/ivarch/pv/pulls/201">#201</a>)</li>
+<li><em>i18n:</em> Italian translations added</li>
+<li><em>i18n:</em> Romanian translations added</li>
+<li><em>i18n:</em> Russian translations updated</li>
+<li><em>i18n:</em> empty Ukrainian message catalogue added, awaiting
+translations</li>
+</ul>
+<h3 id="june-2026"><a href="https://fedi.ivarch.com/@ivarch/116733842730276241">1.11.0 - 11 June 2026</a></h3>
+<ul>
+<li><em>feature:</em> new <strong>--monitor</strong> option to run a
+command and watch its input, output, or both (<a
+href="https://codeberg.org/ivarch/pv/issues/67">#67</a>)</li>
+<li><em>feature:</em> allow decimal values for
+<strong>--rate-limit</strong> (<a
+href="https://codeberg.org/ivarch/pv/issues/193">#193</a>)</li>
+<li><em>feature:</em> extend the <strong>--format</strong> string
+<strong>%T</strong>/<strong>%{buffer-percent}</strong> to indicate the
+transfer method when the buffer isn’t being used</li>
+<li><em>performance:</em> insert an intermediate input pipe where it
+would allow <code>splice()</code> to be used in more circumstances (<a
+href="https://codeberg.org/ivarch/pv/issues/188">#188</a>)</li>
+<li><em>performance:</em> use <code>copy_file_range</code>(2) when the
+input and output are both regular files (<a
+href="https://codeberg.org/ivarch/pv/issues/196">#196</a>)</li>
+<li><em>performance:</em> improve <strong>--discard</strong> performance
+by splicing to /dev/null internally (<a
+href="https://codeberg.org/ivarch/pv/issues/191">#191</a>)</li>
+<li><em>fix:</em> report signal interrupts on a new line, so that
+control-C doesn’t write “^C” over the progress (<a
+href="https://codeberg.org/ivarch/pv/issues/187">#187</a>)</li>
+<li><em>fix:</em> prevent an endless wait if there is unread data in the
+output pipe when its reader terminates (<a
+href="https://codeberg.org/ivarch/pv/issues/189">#189</a>)</li>
+<li><em>fix:</em> prevent <code>splice()</code> from falling back to
+<code>read()</code> when using <strong>--rate-limit</strong></li>
+<li><em>fix:</em> stop spliced transfers requiring two EOFs when the
+input is a terminal</li>
+<li><em>fix:</em> add timer interrupt to spliced transfers to avoid
+progress display lockup when the receiver stalls</li>
+<li><em>fix:</em> exit with an error if the PID file given to
+<strong>--pidfile</strong> cannot be replaced</li>
+<li><em>fix:</em> correct the <strong>--help</strong> word wrapping on
+very small terminals</li>
+<li><em>i18n:</em> Polish translations updated</li>
+<li><em>i18n:</em> Finnish translations updated</li>
+<li><em>i18n:</em> German translations updated</li>
+<li><em>i18n:</em> French translations updated</li>
+<li><em>i18n:</em> partial draft of Georgian translations added</li>
+<li><em>i18n:</em> removed empty unmaintained translation catalogue for
+Spanish</li>
+<li><em>cleanup:</em> fix GCC warning when using glibc 2.43 (<a
+href="https://codeberg.org/ivarch/pv/pulls/180">#180</a>)</li>
+<li><em>cleanup:</em> fix warning in pv_remote_check() stub on
+OpenBSD</li>
+<li><em>cleanup:</em> use dynamic line buffers for
+<strong>--watchfd</strong> process lookups</li>
+<li><em>cleanup:</em> replace the blanket 100,000-hour clamp on
+displayed times with a million days for timer and ETA, and 7,000 years
+for estimated finish time, on 64-bit systems</li>
+<li><em>cleanup:</em> use rounding when calculating ETA, and avoid
+integer overflows, particularly on 32-bit systems</li>
+<li><em>cleanup:</em> standardise the error reporting mechanism</li>
+<li><em>cleanup:</em> improve code comments</li>
+</ul>
+<h3 id="march-2026"><a href="https://fedi.ivarch.com/@ivarch/116273691345226105">1.10.5 - 22 March 2026</a></h3>
+<ul>
+<li><em>fix:</em> when using <strong>--bits</strong> with
+<strong>--gauge</strong>, don’t incorrectly multiply the rate twice (<a
+href="https://codeberg.org/ivarch/pv/issues/182">#182</a>)</li>
+</ul>
+<h3 id="march-2026-1"><a href="https://fedi.ivarch.com/@ivarch/116193490530958348">1.10.4 - 8 March 2026</a></h3>
+<ul>
+<li><em>fix:</em> when using <strong>--size <span class="citation"
+data-cites="PATH">@PATH</span></strong>, <em>PATH</em> can be a
+directory, and the total size of all files within it will be used (<a
+href="https://codeberg.org/ivarch/pv/issues/179">#179</a>)</li>
+</ul>
+<h3 id="december-2025"><a href="https://fedi.ivarch.com/@ivarch/115725644912591921">1.10.3 - 15 December 2025</a></h3>
+<ul>
+<li><em>fix:</em> stop truncating the process title set by
+<strong>--extra-display</strong></li>
+</ul>
+<h3 id="november-2025">1.10.2 - 22 November 2025</h3>
+<ul>
+<li><em>i18n:</em> Finnish translations updated</li>
+<li><em>cleanup:</em> adjust valgrind suppressions so memory safety
+tests work on LTO builds (<a
+href="https://codeberg.org/ivarch/pv/issues/174">#174</a>/<a
+href="https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1121157">Debian
+bug 1121157</a>)</li>
+</ul>
+<h3 id="november-2025-1">1.10.1 - 12 November 2025</h3>
+<ul>
+<li><em>fix:</em> correct <strong>--watchfd</strong> memory allocation
+error when given multiple arguments (<a
+href="https://codeberg.org/ivarch/pv/issues/170">#170</a>)</li>
+</ul>
+<h3 id="november-2025-2">1.10.0 - 7 November 2025</h3>
+<ul>
+<li><em>feature:</em> new <strong>--query</strong> option to show the
+transfer status of another running <strong>pv</strong> (<a
+href="https://codeberg.org/ivarch/pv/issues/101">#101</a>)</li>
+<li><em>fix:</em> make the timers work consistently in
+<strong>--watchfd</strong> if paused and resumed (<a
+href="https://codeberg.org/ivarch/pv/issues/169">#169</a>)</li>
+</ul>
+<h3 id="october-2025">1.9.44 - 18 October 2025</h3>
+<ul>
+<li><em>feature:</em> new <strong>--sparse</strong> option to write
+sparse output (<a
+href="https://codeberg.org/ivarch/pv/issues/45">#45</a>)</li>
+<li><em>fix:</em> don’t clear the <strong>--watchfd</strong> display when
+the watched process ends (<a
+href="https://codeberg.org/ivarch/pv/issues/81">#81</a>)</li>
+</ul>
+<h3 id="october-2025-1">1.9.42 - 11 October 2025</h3>
+<ul>
+<li><em>feature:</em> permit multiple arguments to
+<strong>--watchfd</strong> (<a
+href="https://codeberg.org/ivarch/pv/issues/12">#12</a>)</li>
+<li><em>feature:</em> new “<strong>=NAME</strong>” syntax for
+<strong>--watchfd</strong> to watch processes by name using
+<strong>pgrep</strong>(1) (<a
+href="https://codeberg.org/ivarch/pv/issues/95">#95</a>)</li>
+<li><em>feature:</em> new “<strong><span class="citation"
+data-cites="LISTFILE">@LISTFILE</span></strong>” syntax for
+<strong>--watchfd</strong> to watch processes listed in a file</li>
+<li><em>fix:</em> improve support for changing the format of a
+<strong>--watchfd</strong> process with <strong>--remote</strong></li>
+<li><em>fix:</em> don’t read more than <strong>--size</strong> bytes when
+using <strong>--stop-at-size</strong> (<a
+href="https://codeberg.org/ivarch/pv/issues/166">#166</a>)</li>
+<li><em>fix:</em> transfer nothing if <strong>--stop-at-size</strong> is
+given a <strong>--size</strong> of 0 (<a
+href="https://codeberg.org/ivarch/pv/issues/166">#166</a>)</li>
+<li><em>i18n:</em> Finnish translation stub added</li>
+<li><em>i18n:</em> Turkish translations updated</li>
+</ul>
+<h3 id="july-2025">1.9.34 - 26 July 2025</h3>
+<ul>
+<li><em>fix:</em> prevent tight loop consuming CPU when waiting for a
+partially filled output pipe to be drained (<a
+href="https://codeberg.org/ivarch/pv/issues/164">#164</a>)</li>
+<li><em>fix:</em> correct a memory handling fault when using
+<strong>--bar-style</strong> with <strong>--watchfd</strong> (<a
+href="https://codeberg.org/ivarch/pv/issues/163">#163</a>)</li>
+<li><em>i18n:</em> French translations updated</li>
+</ul>
+<h3 id="january-2025">1.9.31 - 28 January 2025</h3>
+<ul>
+<li><em>feature:</em> the <strong>--format</strong> option can now be
+used with <strong>--numeric</strong> for customised numeric output, such
+as JSON (<a
+href="https://codeberg.org/ivarch/pv/issues/127">#127</a>)</li>
+<li><em>i18n:</em> German translations updated</li>
+<li><em>i18n:</em> Polish translations updated</li>
+<li><em>i18n:</em> Russian translations updated</li>
+</ul>
+<h3 id="january-2025-1">1.9.27 - 12 January 2025</h3>
+<ul>
+<li><em>fix:</em> turn off IPC support if <em>sys/shm.h</em> is not
+available, for compilation on Termux</li>
+<li><em>fix:</em> bypass valgrind checks on ARM by default due to false
+positives</li>
+</ul>
+<h3 id="december-2024">1.9.25 - 22 December 2024</h3>
+<ul>
+<li><em>fix:</em> test failure of <strong>--watchfd</strong> on macOS
+corrected (<a
+href="https://codeberg.org/ivarch/pv/issues/124">#124</a>)</li>
+</ul>
+<h3 id="december-2024-1">1.9.24 - 19 December 2024</h3>
+<ul>
+<li><em>feature:</em> new <strong>--format</strong> sequences for
+graphical progress bars - “<strong>%{bar-block}</strong>”,
+“<strong>%{bar-granular}</strong>”, and “<strong>%{bar-shaded}</strong>”
+(<a href="https://codeberg.org/ivarch/pv/issues/15">#15</a>)</li>
+<li><em>feature:</em> new <strong>--format</strong> sequence
+“<strong>%{sgr:colour,…}</strong>” to use ECMA-48 Select Graphic
+Rendition codes to add colours</li>
+<li><em>feature:</em> new <strong>--bar-style</strong> option to change
+the default bar style (<a
+href="https://codeberg.org/ivarch/pv/issues/15">#15</a>)</li>
+<li><em>feature:</em> allow decimal values such as “1.5G” with
+“<strong>--size</strong>”, “<strong>--rate-limit</strong>”,
+“<strong>--buffer-size</strong>”, and “<strong>error-skip-block</strong>”
+(<a href="https://codeberg.org/ivarch/pv/issues/35">#35</a>)</li>
+<li><em>cleanup:</em> improve progress bar granularity on wide displays
+by internally tracking the transfer percentage as a decimal number</li>
+<li><em>cleanup:</em> correct detection of <strong>--remote</strong>
+usability on GNU Hurd</li>
+<li><em>cleanup:</em> reduce likelihood of race conditions in tests when
+running on slow systems</li>
+<li><em>cleanup:</em> reduce memory footprint</li>
+<li><em>docs:</em> simplified the synopsis section of the manual</li>
+</ul>
+<h3 id="december-2024-2">1.9.15 - 8 December 2024</h3>
+<ul>
+<li><em>feature:</em> new <strong>--format</strong> sequence
+“<strong>%nL</strong>”, showing the most recent line written (<a
+href="https://codeberg.org/ivarch/pv/issues/121">#121</a>)</li>
+<li><em>feature:</em> each <strong>--format</strong> sequence now has a
+more readable equivalent name, for example “<strong>%r</strong>” can be
+written as “<strong>%{rate}</strong>”</li>
+<li><em>feature:</em> new <strong>--format</strong> sequences
+“<strong>%{progress-bar-only}</strong>” and
+“<strong>%{progress-amount-only}</strong>”</li>
+<li><em>fix:</em> allow <strong>--format</strong> to include “%nA” more
+than once, with different “n” values (<a
+href="https://codeberg.org/ivarch/pv/issues/122">#122</a>)</li>
+<li><em>fix:</em> allow <strong>--format</strong> to include “%p” more
+than once, with optional width prefix</li>
+<li><em>fix:</em> calculate width correctly when wide characters are in
+<strong>--format</strong> strings</li>
+<li><em>fix:</em> add <em>configure</em> script fallback for
+<strong>--remote</strong> check when cross-compiling (<a
+href="https://codeberg.org/ivarch/pv/issues/120">#120</a>)</li>
+<li><em>fix:</em> allow <strong>extra-display</strong> to be changed by
+<strong>--remote</strong> (<a
+href="https://codeberg.org/ivarch/pv/issues/123">#123</a>)</li>
+<li><em>cleanup:</em> refactored display formatters into separate
+functions</li>
+<li><em>cleanup:</em> improve format parser handling of dangling or
+invalid “%” sequences</li>
+</ul>
+<h3 id="december-2024-3">1.9.7 - 2 December 2024</h3>
+<ul>
+<li><em>feature:</em> new <strong>--extra-display</strong> option to
+update window and process titles (<a
+href="https://codeberg.org/ivarch/pv/issues/3">#3</a>, <a
+href="https://codeberg.org/ivarch/pv/issues/4">#4</a>)</li>
+<li><em>fix:</em> correct failure to report file positions in
+<strong>--watchfd</strong> (<a
+href="https://codeberg.org/ivarch/pv/issues/118">#118</a>)</li>
+<li><em>i18n:</em> Russian translations added</li>
+<li><em>cleanup:</em> tests added for <strong>--watchfd</strong> (<a
+href="https://codeberg.org/ivarch/pv/issues/10">#10</a>)</li>
+<li><em>cleanup:</em> worked around file descriptor leak false positives
+in valgrind 3.23 (<a
+href="https://codeberg.org/ivarch/pv/issues/97">#97</a>)</li>
+<li><em>cleanup:</em> cleared all <em>shellcheck</em> warnings in the
+test scripts</li>
+<li><em>cleanup:</em> check at compile-time whether
+<strong>--remote</strong> is going to be usable (<a
+href="https://codeberg.org/ivarch/pv/issues/119">#119</a>)</li>
+</ul>
+<h3 id="october-2024">1.9.0 - 15 October 2024</h3>
+<ul>
+<li><em>feature:</em> new <strong>--store-and-forward</strong> option to
+read input to a file first, then write it to the output (<a
+href="https://codeberg.org/ivarch/pv/issues/100">#100</a>)</li>
+<li><em>feature:</em> new <strong>--stats</strong> option to show
+transfer stats at the end, like “<code>ping</code>” (<a
+href="https://codeberg.org/ivarch/pv/issues/49">#49</a>)</li>
+<li><em>feature:</em> <strong>--rate</strong> can now be used with
+<strong>--numeric</strong> (<a
+href="https://codeberg.org/ivarch/pv/issues/17">#17</a>)</li>
+<li><em>feature:</em> <strong>--gauge</strong> with
+<strong>--progress</strong> to show rate gauge when size is unknown (<a
+href="https://codeberg.org/ivarch/pv/issues/46">#46</a>)</li>
+<li><em>i18n:</em> comprehensive German translations update</li>
+<li><em>i18n:</em> comprehensive Polish translations update</li>
+<li><em>i18n:</em> complete Turkish translations added</li>
+<li><em>i18n:</em> complete Czech translations added</li>
+<li><em>i18n:</em> updates to French translations</li>
+<li><em>fix:</em> resume stopped pipelines when running in the
+background (part of <a
+href="https://codeberg.org/ivarch/pv/issues/56">#56</a>)</li>
+<li><em>fix</em>: inspect the output pipe buffer to give a more accurate
+progress indicator of how much the next command has consumed</li>
+<li><em>fix:</em> prefix completion time (<strong>--fineta</strong>) with
+<em>FIN</em> rather than <em>ETA</em> (<a
+href="https://codeberg.org/ivarch/pv/issues/43">#43</a>)</li>
+<li><em>fix:</em> surround average rate (<strong>--average-rate</strong>)
+with brackets rather than square brackets</li>
+<li><em>fix:</em> correct a memory leak in <strong>--watchfd
+PID</strong></li>
+<li><em>fix:</em> make <strong>--direct-io</strong> work correctly with
+<strong>--output</strong> instead of assuming stdout</li>
+<li><em>fix:</em> call <code>posix_fadvise()</code> on every input, not
+just the first one</li>
+<li><em>fix:</em> write UTC timestamps in debugging mode to avoid
+lockups in signal handlers</li>
+<li><em>security:</em> added a signed <em>MANIFEST</em> file to
+releases</li>
+<li><em>cleanup:</em> removed TODO.md, since it’s just an outdated copy
+of the issue tracker</li>
+<li><em>cleanup:</em> re-ordered structure members to reduce
+padding</li>
+<li><em>cleanup:</em> improved readability of <em>SIGTTOU</em> handling
+code</li>
+<li><em>cleanup:</em> refactored to separate display, transfer, and
+calculation more cleanly</li>
+<li><em>cleanup:</em> instead of moving stderr when backgrounded, set a
+suspend-output flag</li>
+</ul>
+
+<h3 id="september-2024">1.8.14 - 7 September 2024</h3>
+<ul>
+<li>fix: correct double-free on exit when using “<code>--watchfd</code>”
+(<a href="https://codeberg.org/ivarch/pv/issues/96">#96</a>) reported
+by <a href="https://codeberg.org/jettero">jettero</a></li>
+</ul>
+
+<h3 id="august-2024">1.8.13 - 18 August 2024</h3>
+<ul>
+<li>feature: when using “<code>--size @FILE</code>”, <em>FILE</em> can
+be a block device, and its size will be used (pull request <a
+href="https://codeberg.org/ivarch/pv/pulls/94">#94</a>) supplied by <a
+href="https://codeberg.org/alexanderperlis">alexanderperlis</a></li>
+</ul>
+
+<h3 id="july-2024">1.8.12 - 18 July 2024</h3>
+<ul>
+<li>fix: correct the detection of output block device size that was
+broken in 1.8.10 (<a
+href="https://codeberg.org/ivarch/pv/issues/91">#91</a>)</li>
+<li>fix: do not treat a zero/interrupted write as an end of file (pull
+requests <a href="https://codeberg.org/ivarch/pv/pulls/92">#92</a> and
+<a href="https://codeberg.org/ivarch/pv/pulls/93">#93</a>)</li>
+</ul>
+
+<h3 id="june-2024">1.8.10 - 15 June 2024</h3>
+<ul>
+<li>feature: new “<code>--output</code>” option to write to a file
+instead of standard output (pull request <a
+href="https://codeberg.org/ivarch/pv/pulls/90">#90</a>) supplied by <a
+href="https://codeberg.org/xmort">xmort</a></li>
+</ul>
+
+<h3 id="april-2024">1.8.9 - 21 April 2024</h3>
+<ul>
+<li>feature: new “<code>--si</code>” option to display and interpret
+size suffixes in multiples of 1000 rather than 1024 (pull request <a
+href="https://codeberg.org/ivarch/pv/pulls/85">#85</a>) supplied by <a
+href="https://codeberg.org/kevinruddy">kevinruddy</a></li>
+<li>fix: continue producing progress output when the output is blocking
+writes (<a href="https://codeberg.org/ivarch/pv/issues/34">#34</a>, <a
+href="https://codeberg.org/ivarch/pv/issues/86">#86</a>, <a
+href="https://codeberg.org/ivarch/pv/issues/87">#87</a>)</li>
+<li>fix: honour the <em>TMPDIR</em> / <em>TMP</em> environment variables
+again, rather than hard-coding “<code>/tmp</code>”, when using a
+terminal lock file (originally removed in 1.8.0) (<a
+href="https://codeberg.org/ivarch/pv/issues/88">#88</a>)</li>
+<li>i18n: corrections and missing strings added to French translations
+(pull request <a
+href="https://codeberg.org/ivarch/pv/pulls/83">#83</a>) supplied by <a
+href="https://codeberg.org/tbertels">Thomas Bertels</a></li>
+</ul>
+
+<h3 id="november-2023">1.8.5 - 19 November 2023</h3>
+<ul>
+<li>fix: corrected percentage formatting so it doesn’t jump from 2 to 3
+characters wide at 100% (<a
+href="https://codeberg.org/ivarch/pv/issues/80">#80</a>)</li>
+<li>fix: replaced “<code>--remote</code>” mechanism, using a temporary
+file instead of SysV IPC, so it can work reliably even when there are
+multiple PV instances</li>
+<li>fix: corrected compilation failure when without IPC support</li>
+<li>security: addressed all issues highlighted by the software auditing
+tools “<code>splint</code>” and “<code>flawfinder</code>” (see
+“<code>make analyse</code>”) (<a
+href="https://codeberg.org/ivarch/pv/issues/77">#77</a>)</li>
+<li>cleanup: compilation warnings fixed on non-IPC and MacOS
+systems</li>
+</ul>
+
+<h3 id="september-2023">1.8.0 - 24 September 2023</h3>
+<h4 id="features">Features</h4>
+<ul>
+<li>feature: new “<code>--discard</code>” option to discard input as if
+writing to <em>/dev/null</em> (<a
+href="https://codeberg.org/ivarch/pv/issues/42">#42</a>)</li>
+<li>feature: new “<code>--error-skip-block</code>” option to make
+“<code>--skip-errors</code>” skip whole blocks (<a
+href="https://codeberg.org/ivarch/pv/issues/37">#37</a>)</li>
+<li>feature: use <code>posix_fadvise()</code> like <code>cat</code>(1)
+does, to improve efficiency (<a
+href="https://codeberg.org/ivarch/pv/issues/39">#39</a>)</li>
+<li>feature: new “<code>--enable-static</code>” option to
+“<code>configure</code>” for static builds (<a
+href="https://codeberg.org/ivarch/pv/pull/75">#75</a>)</li>
+</ul>
+<h4 id="security">Security</h4>
+<ul>
+<li>security: with “<code>--pidfile</code>”, write to a temporary file
+and rename it into place, to improve security</li>
+<li>security: keep self-contained copies of name and format string in PV
+internal state for memory safety</li>
+<li>security: ignore <em>TMP</em> / <em>TMPDIR</em> environment
+variables when using a terminal lock file</li>
+</ul>
+<h4 id="fixes">Fixes</h4>
+<ul>
+<li>fix: only report errors about missing files when starting to
+transfer from them, not while calculating size, and behave more like
+<code>cat</code>(1) by skipping them and moving on</li>
+<li>fix: auto-calculate total line count with “<code>--line-mode</code>”
+when all inputs are regular files</li>
+<li>fix: use <code>clock_gettime()</code> in ETA calculation to cope
+with machine suspend/resume (<a
+href="https://codeberg.org/ivarch/pv/issues/13">#13</a>)</li>
+<li>fix: if “<code>--width</code>” or “<code>--height</code>” were
+provided, do not change them when the window size changes (<a
+href="https://codeberg.org/ivarch/pv/issues/36">#36</a>)</li>
+<li>fix: when a file descriptor position in “<code>--watchfd</code>”
+moves backwards, show the rate using the correct prefix (<a
+href="https://codeberg.org/ivarch/pv/issues/41">#41</a>)</li>
+<li>fix: rewrite terminal state save/restore so state is not
+intermittently garbled on exit when using “<code>--cursor</code>” (<a
+href="https://codeberg.org/ivarch/pv/issues/20">#20</a>), (<a
+href="https://codeberg.org/ivarch/pv/issues/24">#24</a>)</li>
+</ul>
+<h4 id="cleanups">Cleanups</h4>
+<ul>
+<li>cleanup: addressed many potential issues highlighted by the software
+auditing tools “<code>splint</code>” and “<code>flawfinder</code>” (see
+new target “<code>make analyse</code>”)</li>
+<li>cleanup: switched the build system to GNU Automake</li>
+<li>cleanup: replaced the test harness with the one native to GNU
+Automake</li>
+<li>cleanup: added a test for terminal width detection to
+“<code>make check</code>”</li>
+<li>cleanup: added a test to “<code>make check</code>” to ensure that
+“<code>make install</code>” installs everything expected</li>
+<li>cleanup: replaced <em>AC_HEADER_TIOCGWINSZ</em> with
+<em>AC_CHECK_HEADERS(sys/ioctl.h)</em> for better MacOS compatibility
+(<a href="https://codeberg.org/ivarch/pv/issues/74">#74</a>)</li>
+<li>cleanup: with “<code>--sync</code>”, call <code>fsync()</code>
+instead of <code>fdatasync()</code> on incapable systems (<a
+href="https://codeberg.org/ivarch/pv/issues/73">#73</a>)</li>
+<li>cleanup: the manual is now a static file instead of needing to be
+built with “<code>configure</code>”</li>
+</ul>
+<h4 id="dropped-items">Dropped items</h4>
+<ul>
+<li>dropped: dropped support for “<code>--enable-static-nls</code>”</li>
+<li>dropped: removed the Linux Software Map file, as the LSM project
+appears to be long dead</li>
+<li>dropped: will no longer publish to SourceForge as it has a chequered
+history and is unnecessary</li>
+<li>dropped: removed project from GitHub and moved to Codeberg - see “<a
+href="https://giveupgithub.org/">Give Up GitHub</a>”</li>
+</ul>
+<h4 id="other-items">Other items</h4>
+<ul>
+<li>licensing change from Artistic 2.0 to GPLv3+</li>
+</ul>
+
+</dl>
+<p class="noprint">
+[<a href="/programs/pv.shtml?old#news">Show full history</a>]
+</p>
+
+
+<div class="fsflink">
+This project is Free Software.  Support the <a href="https://www.fsf.org/">Free Software Foundation</a>.
+</div>
+
+
+
+</main>
+<footer id="footer" tabindex="-1" >
+</footer>
+</body>
+</html>

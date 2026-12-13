@@ -1,0 +1,148 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+
+<head>
+<title></title>
+<style type="text/css">
+
+</style>
+<link rel="stylesheet" href="/position.css" type="text/css" />
+<link rel="stylesheet" href="/style.css" type="text/css" />
+</head>
+
+<body>
+
+<div id="logobar"><!-- <img src="/images/logobar.gif" alt="BEAUTYLABS" /> --></div>
+
+<div id="navigation">
+
+<div class="menu">
+<a class="menuitem" href="/index.html">Home</a><br />
+<a class="menuitem" href="/papers/index.html">Papers</a><br />
+<a class="menuitem" href="/slideshows/index.html">Slideshows (it)</a><br />
+
+<hr />
+
+<a class="menutitle">Software</a><br />
+<a class="menuitem" href="/software/dupseek.html">Dupseek</a><br />
+<a class="menuitem" href="/software/finitefields.html">BFFL</a><br />
+
+</div>
+
+<hr />
+
+<hr />
+
+<div id="contact">
+<a href="mailto:info@beautylabs.it">Contact us</a>
+</div>
+
+</div>
+
+<div id="main">
+<h1>Dupseek</h1>
+
+A command-line interactive perl program to find and remove duplicate files.
+
+<h2>Algorithm</h2>
+
+<p>A few strategies are possible for finding duplicate files in a big set, such as a heavily populated directory.</p>
+
+<p>One of the most widely used consists of grouping files by size (because files of different size can't be identical) and then computing a short digital fingerprint (such as a md5 checksum) for the files. Files with a different fingerprint are different, and files with the same digital fingerprint are very probably the same. Just to be sure, one can further check possible duplicates.</p>
+
+<p>Dupseek does something different:
+<ul>
+  <li>It starts by grouping files by size.</li>
+  <li>Then it starts reading small chunks of the files of the same size and comparing them. It creates smaller groups depending on these comparisons.</li>
+  <li>It goes on with bigger and bigger chunks (of size up to a hard-coded limit).</li>
+  <li>It stops reading from files as soon as they form a single-element group or they are read completely (which only happens when they have a very high probability of having duplicates).</li>
+</ul>
+
+This algorithm is much more efficient than competitors when dealing with large files of the same size.
+When files differ, reading usually stops after very few reads.
+
+<h2>Partial execution</h2>
+
+<p>Dupseek (and destroy) can be interrupted at any moment. The user is then presented with partial results and can either intervene manually or go on with the reading and computation, on a group-by-group basis. Since subsequent reads happen sparsely in the file, if some files are still in the same group after many iterations, they are most probably identical, unless the differences are very small.</p>
+
+
+<h2>Platforms</h2>
+<p>Dupseek was reported to run on the following platforms:
+<ul>
+  <li>Debian GNU/Linux "Woody" and "Sarge"</li>
+  <li>Mac OS X v10.2.6</li>
+  <li>Freebsd 4.7</li>
+</ul>
+
+
+<h2>Dependencies</h2>
+<p>Dupseek was developed with perl 5.6.1 and was also tested with perl 5.8.4. It relies on the following modules:</p>
+<ul>
+  <li>File::Find   directory recursion;</li>
+  <li>IO::File     object-oriented file handles;</li>
+  <li>Getopt::Std  option parsing</li>
+</ul>
+
+<h2>License</h2>
+<p>Dupseek (and destroy) is Copyright <a href="mailto:antonio@beautylabs.net">Antonio Bellezza 2003-2005</a>. It is released under the <a href="http://www.gnu.org/copyleft/gpl.html">GPL v2</a>. Here is the license notice:
+
+<div align="center" style="font: monospace; width: 80%">
+<hr>
+<pre>
+ This program is free software; you can redistribute it and/or modify
+ it under the terms of version 2 of the GNU General Public License
+ as published by the Free Software Foundation;
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+</pre>
+<hr>
+</div>
+
+<h2>Beware</h2>
+<p><strong>The program destroys files</strong>. Starting from version 1.1, it can also do it in an automatic way, and mistakes can happen, on the user's or programmer's part. So, be warned!!!</p>
+
+<h2>Usage</h2>
+<tt>dupseek -h</tt> outputs a help page.
+<p>Hit <tt>Ctrl-C</tt> to interrupt interactive execution and be presented with partial results.</p>
+
+<h2>Credits</h2>
+<p>I would like to thank <a href="http://www.maztravel.com">Henry Laxen</a> for sending me his patch implementing batch processing and option parsing (see credits.txt).</p>
+<p>My thanks also go to Glenn Powers for extensive testing on Mac OS X and pointing out the problem with changing files/directories.</p>
+
+<h2>Download</h2>
+<p>The latest version is 
+<div align="center"><a href="dupseek-1.3.tgz">Dupseek version 1.3</a> (September 24, 2005)</div>
+The file is a tgz archive, containing development files and the stand-alone program dupseek (which is the only file you need as a user).
+</p>
+<p>You can also download the older releases
+<div align="center"><a href="dupseek-1.2.tgz">Dupseek version 1.2</a> (March 7, 2005)</div>
+<div align="center"><a href="dupseek-1.1.tgz">Dupseek version 1.1</a> (June 27, 2003)</div>
+<div align="center"><a href="dupseek-1.0.gz">Dupseek version 1.0</a> (June 6, 2003)</div>
+</p>
+
+<h2>Bugs</h2>
+<ul>
+  <li>(Corrected in 1.3) <strike>If a directory is entered twice, or is contained in another one, then all
+  its files are found twice and identified as duplicates. This can be a
+  <strong>VERY DANGEROUS SITUATION</strong></strike></li>
+  <li>Dupseek gets confused if files are modified/moved while it's working. Starting from version 1.1, you should avoid making any changes to the folders you are checking while dupseek is running.</li>
+  <li>Testing under other platforms was not carried out. Please, send me some
+  feedback if you are brave enough to use dupseek on a different OS.</li>
+</ul>
+
+<h2>Further work</h2>
+If I had more spare time, I would like to add a graphical user interface, possibly managed by a different process or thread, allowing interaction while the program is running without the need to interrupt the main loop.
+Since the program works well enough for my needs now, I will probably leave it as-is, but any contribution is welcome.
+</p>
+
+</div>
+
+<div id="footer">
+</div>
+
+</body>
+</html>

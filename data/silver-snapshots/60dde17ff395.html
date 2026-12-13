@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Freelens - A Graphical IDE for Kubernetes</title>
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="style.css?rev=8" />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bulma@0/css/bulma.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@5/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bulma-social@2/css/all.min.css"
+    />
+    <!-- Website verification abe7a4da-07a6-4a85-ad59-0c135521ee62 -->
+  </head>
+
+  <body>
+    <header>
+      <img src="images/freelens-logo.png" alt="Freelens Logo" class="logo" />
+      <h1>Freelens</h1>
+      <h2>Free IDE for Kubernetes</h2>
+    </header>
+    <div class="github-container">
+      <a href="https://github.com/freelensapp/freelens/releases">
+        <img
+          alt="GitHub Release"
+          src="https://img.shields.io/github/v/release/freelensapp/freelens?sort=semver&display_name=tag&style=for-the-badge&label=github&logo=github"
+        />
+      </a>
+      <a href="https://formulae.brew.sh/cask/freelens#default">
+        <img
+          alt="Homebrew Cask Version"
+          src="https://img.shields.io/homebrew/cask/v/freelens?style=for-the-badge&label=homebrew&logo=homebrew"
+        />
+      </a>
+      <a href="https://winstall.app/apps/Freelensapp.Freelens">
+        <img
+          alt="WinGet Package Version"
+          src="https://img.shields.io/winget/v/Freelensapp.Freelens?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGlkPSJFYmVuZV8yIiBkYXRhLW5hbWU9IkViZW5lIDIiIHZpZXdCb3g9IjAgMTIuNSAxODAgMTUwIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9IlVuYmVuYW5udGVyX1ZlcmxhdWZfMjQiIHgxPSI1OC40OTYiIHgyPSIxMjEuMTM5IiB5MT0iMTUuMTQ0IiB5Mj0iMTIzLjY0NCIgZGF0YS1uYW1lPSJVbmJlbmFubnRlciBWZXJsYXVmIDI0IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI%2BPHN0b3Agb2Zmc2V0PSIuMDc5IiBzdG9wLWNvbG9yPSIjOWM2NDBhIi8%2BPHN0b3Agb2Zmc2V0PSIuMzE1IiBzdG9wLWNvbG9yPSIjOWY2ODBmIi8%2BPHN0b3Agb2Zmc2V0PSIuNjA0IiBzdG9wLWNvbG9yPSIjYTk3MzFlIi8%2BPHN0b3Agb2Zmc2V0PSIuOTA4IiBzdG9wLWNvbG9yPSIjYmE4NjM2Ii8%2BPC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9IlVuYmVuYW5udGVyX1ZlcmxhdWZfMTciIHgxPSI1Ni40OTYiIHgyPSIxMjMuMTM5IiB5MT0iMjcuNzg2IiB5Mj0iMTQzLjIxNCIgZGF0YS1uYW1lPSJVbmJlbmFubnRlciBWZXJsYXVmIDE3IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI%2BPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYmM4MjJhIi8%2BPHN0b3Agb2Zmc2V0PSIuOTA4IiBzdG9wLWNvbG9yPSIjYmE4NjM2Ii8%2BPC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9IlVuYmVuYW5udGVyX1ZlcmxhdWZfMTQiIHgxPSI1NC40OTYiIHgyPSIxMjUuMTM5IiB5MT0iNDAuMjQiIHkyPSIxNjIuNTk3IiBkYXRhLW5hbWU9IlVuYmVuYW5udGVyIFZlcmxhdWYgMTQiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNkY2IzNzQiLz48c3RvcCBvZmZzZXQ9Ii45MDgiIHN0b3AtY29sb3I9IiNiYTg2MzYiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0iVW5iZW5hbm50ZXJfVmVybGF1Zl80MSIgeDE9IjkwIiB4Mj0iOTAiIHkxPSI2OS4wNjciIHkyPSIxMzMuNTY3IiBkYXRhLW5hbWU9IlVuYmVuYW5udGVyIFZlcmxhdWYgNDEiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZWZlZmUiLz48c3RvcCBvZmZzZXQ9Ii41NTkiIHN0b3AtY29sb3I9IiNmOGY4ZjgiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmMGYwZjAiLz48L2xpbmVhckdyYWRpZW50PjxmaWx0ZXIgaWQ9ImRyb3Atc2hhZG93LTEiIHdpZHRoPSI3NCIgaGVpZ2h0PSI4NCIgeD0iNTMiIHk9IjYzLjUiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSI%2BPGZlT2Zmc2V0IGR5PSI0Ii8%2BPGZlR2F1c3NpYW5CbHVyIHJlc3VsdD0iYmx1ciIgc3RkRGV2aWF0aW9uPSIzIi8%2BPGZlRmxvb2QgZmxvb2QtY29sb3I9IiMwMDAiIGZsb29kLW9wYWNpdHk9Ii4yNSIvPjxmZUNvbXBvc2l0ZSBpbjI9ImJsdXIiIG9wZXJhdG9yPSJpbiIvPjxmZUNvbXBvc2l0ZSBpbj0iU291cmNlR3JhcGhpYyIvPjwvZmlsdGVyPjwvZGVmcz48ZyBpZD0iRWJlbmVfMS0yIiBkYXRhLW5hbWU9IkViZW5lIDEiPjxyZWN0IHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgeD0iNDEuODE3IiB5PSIyMS4zOTQiIHJ4PSI4IiByeT0iOCIgc3R5bGU9ImZpbGw6dXJsKCNVbmJlbmFubnRlcl9WZXJsYXVmXzI0KSIvPjxyZWN0IHdpZHRoPSIxMTIiIGhlaWdodD0iOTYiIHg9IjMzLjgxNyIgeT0iMzcuNSIgcng9IjgiIHJ5PSI4IiBzdHlsZT0iZmlsbDp1cmwoI1VuYmVuYW5udGVyX1ZlcmxhdWZfMTcpIi8%2BPHJlY3Qgd2lkdGg9IjEyOCIgaGVpZ2h0PSI5NiIgeD0iMjUuODE3IiB5PSI1My40MTkiIHJ4PSI4IiByeT0iOCIgc3R5bGU9ImZpbGw6dXJsKCNVbmJlbmFubnRlcl9WZXJsYXVmXzE0KSIvPjxwYXRoIGQ9Im0xMTAgMTA1LjU0NC0yMCAyMG0tMjAtMjAgMjAgMjBtMC00OC40Nzd2NDguNSIgc3R5bGU9ImZpbGw6bm9uZTtmaWx0ZXI6dXJsKCNkcm9wLXNoYWRvdy0xKTtzdHJva2U6dXJsKCNVbmJlbmFubnRlcl9WZXJsYXVmXzQxKTtzdHJva2UtbGluZWNhcDpyb3VuZDtzdHJva2UtbWl0ZXJsaW1pdDoxMDtzdHJva2Utd2lkdGg6MTZweCIvPjwvZz48L3N2Zz4%3D"
+        />
+      </a>
+      <a href="https://flathub.org/apps/app.freelens.Freelens">
+        <img
+          alt="Flathub Version"
+          src="https://img.shields.io/flathub/v/app.freelens.Freelens?style=for-the-badge&logo=flathub"
+        />
+      </a>
+      <a href="https://snapcraft.io/freelens">
+        <img
+          alt="Snap Store Version"
+          src="https://img.shields.io/snapcraft/v/freelens/latest/stable?style=for-the-badge&logo=snapcraft"
+        />
+      </a>
+    </div>
+    <main>
+      <section class="description">
+        <p>
+          Freelens is a Kubernetes IDE that provides a graphical interface for
+          managing and monitoring Kubernetes clusters. Freelens is maintained by
+          the community.
+        </p>
+      </section>
+      <section class="screenshot">
+        <picture>
+          <source
+            srcset="images/macos-pods-dark.jpg"
+            media="(prefers-color-scheme: dark)"
+            id="screenshot-dark"
+          />
+          <img
+            src="images/macos-pods-light.jpg"
+            alt="Freelens Application Screenshot"
+            id="screenshot"
+          />
+        </picture>
+      </section>
+      <section class="download-section">
+        <table>
+          <tr>
+            <td>
+              <button id="macos-download-button" class="download-button">
+                <ion-icon name="logo-apple"></ion-icon> Download for Mac<span
+                  class="arrow down"
+                ></span>
+              </button>
+            </td>
+            <td>
+              <button id="windows-download-button" class="download-button">
+                <ion-icon name="logo-windows"></ion-icon> Download for
+                Windows<span class="arrow down"></span>
+              </button>
+            </td>
+            <td>
+              <button id="linux-download-button" class="download-button">
+                <ion-icon name="logo-tux"></ion-icon> Download for Linux<span
+                  class="arrow down"
+                ></span>
+              </button>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="download-container">
+                <div id="macos-download-links" class="download-links">
+                  <a
+                    href="https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-macos-arm64.pkg"
+                    >PKG installer for M1 or newer</a
+                  >
+                  <a
+                    href="https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-macos-arm64.dmg"
+                    >DMG image for M1 or newer</a
+                  >
+                  <a
+                    href="https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-macos-amd64.pkg"
+                    >PKG installer for Intel-based</a
+                  >
+                  <a
+                    href="https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-macos-amd64.dmg"
+                    >DMG image for Intel-based</a
+                  >
+                  <a href="https://formulae.brew.sh/cask/freelens#default"
+                    >Homebrew formula</a
+                  >
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="download-container">
+                <div id="windows-download-links" class="download-links">
+                  <a
+                    href="https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-windows-amd64.exe"
+                    >EXE installer for x64</a
+                  >
+                  <a
+                    href="https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-windows-amd64.msi"
+                    >MSI installer for x64</a
+                  >
+                  <a
+                    href="https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-windows-portable-amd64.exe"
+                    >Portable Application for x64</a
+                  >
+                  <a
+                    href="https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-windows-arm64.exe"
+                    >EXE installer for arm64</a
+                  >
+                  <a
+                    href="https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-windows-arm64.msi"
+                    >MSI installer for arm64</a
+                  >
+                  <a
+                    href="https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-windows-portable-arm64.exe"
+                    >Portable Application for arm64</a
+                  >
+                  <a href="https://winstall.app/apps/Freelensapp.Freelens"
+                    >WinGet package</a
+                  >
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="download-container">
+                <div id="linux-download-links" class="download-links">
+                  <a
+                    href="https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-linux-amd64.AppImage"
+                    >AppImage for amd64 (x86_64)</a
+                  >
+                  <a
+                    href="https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-linux-amd64.deb"
+                    >DEB package for amd64 (x86_64)</a
+                  >
+                  <a
+                    href="https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-linux-amd64.rpm"
+                    >RPM package for amd64 (x86_64)</a
+                  >
+                  <a
+                    href="https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-linux-arm64.AppImage"
+                    >AppImage for arm64 (aarch64)</a
+                  >
+                  <a
+                    href="https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-linux-arm64.deb"
+                    >DEB package for arm64 (aarch64)</a
+                  >
+                  <a
+                    href="https://github.com/freelensapp/freelens/releases/download/v2.1.0/Freelens-2.1.0-linux-arm64.rpm"
+                    >RPM package for arm64 (aarch64)</a
+                  >
+                  <a href="https://flathub.org/apps/app.freelens.Freelens"
+                    >Flatpak package
+                  </a>
+                  <a href="https://snapcraft.io/freelens"
+                    >Snap Store package
+                  </a>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </table>
+      </section>
+    </main>
+    <div class="social-container">
+      <a
+        class="button is-medium is-github"
+        href="https://github.com/freelensapp/freelens"
+      >
+        <span class="icon">
+          <i class="fab fa-github fa-lg"></i>
+        </span>
+      </a>
+      <a
+        class="button is-medium is-discord"
+        href="https://discord.gg/NjKZERK95Y"
+      >
+        <span class="icon">
+          <i class="fab fa-discord fa-lg"></i>
+        </span>
+      </a>
+      <a
+        class="button is-medium is-linkedin"
+        href="https://www.linkedin.com/company/freelensapp/posts/"
+      >
+        <span class="icon">
+          <i class="fab fa-linkedin fa-lg"></i>
+        </span>
+      </a>
+      <a
+        class="button is-medium is-reddit"
+        href="https://www.reddit.com/r/freelens/"
+      >
+        <span class="icon">
+          <i class="fab fa-reddit fa-lg"></i>
+        </span>
+      </a>
+      <a
+        class="button is-medium is-youtube"
+        href="https://www.youtube.com/channel/UCXcP1o60vbH3P-RLyAEVDtw"
+      >
+        <span class="icon">
+          <i class="fab fa-youtube fa-lg"></i>
+        </span>
+      </a>
+      <a
+        class="button is-medium is-link"
+        href="https://bsky.app/profile/freelensapp.bsky.social"
+      >
+        <span class="icon">
+          <svg
+            aria-label="Bluesky"
+            role="img"
+            viewBox="0 0 24 24"
+            width="1.33333333em"
+            height="1.33333333em"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              fill="currentColor"
+              d="M5.202 2.857C7.954 4.922 10.913 9.11 12 11.358c1.087-2.247 4.046-6.436 6.798-8.501C20.783 1.366 24 .213 24 3.883c0 .732-.42 6.156-.667 7.037-.856 3.061-3.978 3.842-6.755 3.37 4.854.826 6.089 3.562 3.422 6.299-5.065 5.196-7.28-1.304-7.847-2.97-.104-.305-.152-.448-.153-.327 0-.121-.05.022-.153.327-.568 1.666-2.782 8.166-7.847 2.97-2.667-2.737-1.432-5.473 3.422-6.3-2.777.473-5.899-.308-6.755-3.369C.42 10.04 0 4.615 0 3.883c0-3.67 3.217-2.517 5.202-1.026"
+            />
+          </svg>
+        </span>
+      </a>
+      <a class="button is-medium is-black" href="https://x.com/freelensapp">
+        <span class="icon">
+          <svg
+            aria-label="X"
+            role="img"
+            viewBox="0 0 24 24"
+            width="1.33333333em"
+            height="1.33333333em"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              fill="currentColor"
+              d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"
+            />
+          </svg>
+        </span>
+      </a>
+    </div>
+    <footer>
+      <p>&copy; 2024-2026 Freelens Authors</p>
+    </footer>
+    <script>
+      function showScreenshot(os) {
+        document.getElementById("screenshot").src =
+          "images/" + os + "-pods-light.jpg";
+        document.getElementById("screenshot-dark").srcset =
+          "images/" + os + "-pods-dark.jpg";
+      }
+
+      document
+        .getElementById("screenshot")
+        .addEventListener("click", function () {
+          if (this.src.includes("macos")) {
+            showScreenshot("windows");
+          } else if (this.src.includes("windows")) {
+            showScreenshot("linux");
+          } else if (this.src.includes("linux")) {
+            showScreenshot("macos");
+          }
+        });
+
+      document
+        .getElementById("macos-download-button")
+        .addEventListener("mouseover", function () {
+          showScreenshot("macos");
+        });
+      document
+        .getElementById("macos-download-button")
+        .addEventListener("click", function () {
+          var links = document.getElementById("macos-download-links");
+          if (links.style.display === "none" || links.style.display === "") {
+            links.style.display = "block";
+            this.querySelector(".arrow").classList.add("up");
+            scrollToSection("macos-download-links");
+          } else {
+            links.style.display = "none";
+            this.querySelector(".arrow").classList.remove("up");
+          }
+          document.getElementById("windows-download-links").style.display =
+            "none";
+          document
+            .getElementById("windows-download-button")
+            .querySelector(".arrow")
+            .classList.remove("up");
+          document.getElementById("linux-download-links").style.display =
+            "none";
+          document
+            .getElementById("linux-download-button")
+            .querySelector(".arrow")
+            .classList.remove("up");
+        });
+
+      document
+        .getElementById("windows-download-button")
+        .addEventListener("mouseover", function () {
+          showScreenshot("windows");
+        });
+      document
+        .getElementById("windows-download-button")
+        .addEventListener("click", function () {
+          var links = document.getElementById("windows-download-links");
+          if (links.style.display === "none" || links.style.display === "") {
+            links.style.display = "block";
+            this.querySelector(".arrow").classList.add("up");
+            scrollToSection("windows-download-links");
+          } else {
+            links.style.display = "none";
+            this.querySelector(".arrow").classList.remove("up");
+          }
+          document.getElementById("macos-download-links").style.display =
+            "none";
+          document
+            .getElementById("macos-download-button")
+            .querySelector(".arrow")
+            .classList.remove("up");
+          document.getElementById("linux-download-links").style.display =
+            "none";
+          document
+            .getElementById("linux-download-button")
+            .querySelector(".arrow")
+            .classList.remove("up");
+        });
+
+      document
+        .getElementById("linux-download-button")
+        .addEventListener("mouseover", function () {
+          showScreenshot("linux");
+        });
+      document
+        .getElementById("linux-download-button")
+        .addEventListener("click", function () {
+          var links = document.getElementById("linux-download-links");
+          if (links.style.display === "none" || links.style.display === "") {
+            links.style.display = "block";
+            this.querySelector(".arrow").classList.add("up");
+            scrollToSection("linux-download-links");
+          } else {
+            links.style.display = "none";
+            this.querySelector(".arrow").classList.remove("up");
+          }
+          document.getElementById("macos-download-links").style.display =
+            "none";
+          document
+            .getElementById("macos-download-button")
+            .querySelector(".arrow")
+            .classList.remove("up");
+          document.getElementById("windows-download-links").style.display =
+            "none";
+          document
+            .getElementById("windows-download-button")
+            .querySelector(".arrow")
+            .classList.remove("up");
+        });
+
+      function scrollToSection(id) {
+        var element = document.getElementById(id);
+        window.scrollTo({
+          top: element.getBoundingClientRect().top + window.scrollY - 80,
+          behavior: "smooth",
+        });
+      }
+    </script>
+    <script
+      type="module"
+      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
+    ></script>
+    <script
+      nomodule
+      src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"
+    ></script>
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-KG6FTKMQ01"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-KG6FTKMQ01");
+    </script>
+  </body>
+</html>

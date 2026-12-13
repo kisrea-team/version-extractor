@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- metadata -->
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+<meta name="author" content="Bruno Dutertre"/>
+<meta name="description" content="Yices: SMT solver"/>
+<link rel="shortcut icon" href="images/yices-small.png" />
+<link rel="stylesheet" href="fm-style.css" type="text/css" />
+<!-- Site analytics -->
+<!-- Global site tag (gtag.js) - Google Analytics iam 12/19/2017 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-48772413-1"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());gtag('config', 'UA-48772413-1');
+</script>
+<script>
+function yices_load_report(){
+if (window.performance){
+var loadTime = Math.round(performance.now());
+gtag('event', 'timing_complete', { 'name': 'load', 'value': loadTime, 'event_category': 'load_complete' } );
+}}
+</script>
+<title>The Yices SMT Solver</title>
+</head>
+<body onload="yices_load_report()">
+
+<table class="relatives">
+<tr>
+<th><a href="index.html">Home</a></th>
+<th>&bull;</th>
+<th><a href="yices2-documentation.html">Docs</a></th>
+<th>&bull;</th>
+<th><a href="mailing_lists.html">Contacts</a></th>
+<th>&bull;</th>
+<th><a href="http://fm.csl.sri.com">FM&nbsp;Tools</a></th>
+</tr>
+</table>
+
+<div class="sidebar">
+<p class="logo"> <a href="#"><img width="175" height="49" src="images/logo10.png" alt="Logo"/></a></p>
+<div class="localtoc">
+<h3>Download</h3>
+<ul>
+<li><a href="https://github.com/SRI-CSL/yices2/releases/download/yices-2.8.0/yices-2.8.0-src.tar.gz" onclick="gtag('event', 'Download', { 'event_category' : 'Source', 'event_label' : '2.8.0'});">Release source</a></li>
+<li><a href="doc/source-install-errata.html">Installation erratum</a></li>
+<li><a href="https://github.com/SRI-CSL/yices2/releases/download/yices-2.8.0/yices-2.8.0-x86_64-pc-linux-gnu-static-gmp.tar.gz" onclick="gtag('event', 'Download', { 'event_category' : 'Linux 64 bit', 'event_label' : '2.8.0'});">Linux (64 bits)</a></li>
+<li><a href="https://github.com/SRI-CSL/yices2/releases/download/yices-2.8.0/yices-2.8.0-x86_64-apple-darwin25.6.0-static-gmp.tar.gz" onclick="gtag('event', 'Download', { 'event_category' : 'Darwin 64 bit Intel', 'event_label' : '2.8.0'});">macOS (64 bits Intel)</a> </li>
+<li><a href="https://github.com/SRI-CSL/yices2/releases/download/yices-2.8.0/yices-2.8.0-aarch64-apple-darwin25.6.0-static-gmp.tar.gz" onclick="gtag('event', 'Download', { 'event_category' : 'Darwin 64 bit Apple Silicon', 'event_label' : '2.8.0'});">macOS (64 bits Apple Silicon)</a> </li>
+<li><a href="https://github.com/SRI-CSL/yices2/releases/tag/yices-2.8.0">All release downloads on GitHub</a></li>
+</ul>
+<h3>Documentation</h3>
+<ul>
+<li><a href="papers/manual.pdf" onclick="gtag('event', 'Download', { 'event_category' : 'Manual', 'event_label' : '2.8.0'});">Manual</a></li>
+<li><a href="doc/index.html">API Reference</a></li>
+<li><a href="yices2-documentation.html#publis">Publications</a></li>
+</ul>
+<h3>Support</h3>
+<ul>
+<li><a href="faq.html">FAQ</a></li>
+<li><a href="help.html">Get Help</a></li>
+<li><a href="bugs.html">Report a Bug</a></li>
+</ul>
+</div>
+</div>
+
+<div class="bodywrapper">
+  <div class="body">
+    <h1>The Yices SMT Solver</h1>
+
+    <p>Yices&nbsp;2 is
+      an <a href="http://en.wikipedia.org/wiki/Satisfiability_Modulo_Theories">SMT</a>
+      solver that decides the satisfiability of formulas containing
+      uninterpreted function symbols with equality, real and
+      integer arithmetic, bitvectors, scalar types, and tuples.
+      Yices&nbsp;2 supports both linear and nonlinear arithmetic.</p>
+
+    <p>Yices&nbsp;2 can process input written in the
+      <a href="http://www.smtlib.org/">SMT-LIB notation</a> (both
+      versions 2.0 and 1.2 are supported). Alternatively, you can
+      write specifications using Yices&nbsp;2's own specification
+      language, which includes tuples and scalar types. You can
+      also use Yices&nbsp;2 as a library in your software.</p>
+
+    <p>Starting with version 2.8.0, Yices is open source software distributed
+      under the <a href="https://opensource.org/license/bsd-3-clause">BSD
+      3-Clause License</a>. Earlier releases remain under the license that
+      accompanied them. The Yices source is available
+      on <a href="https://github.com/SRI-CSL/yices2">GitHub</a>.
+
+      To discuss alternative license terms, please
+      contact <a href="mailto:fm-licensing@csl.sri.com">fm-licensing@csl.sri.com</a>.
+    </p>
+
+    <h2>Downloads</h2>
+
+    <p>
+      You can install Yices with Homebrew on macOS or from our Launchpad PPA
+      on Ubuntu.  We also kindly provide precompiled binaries of the latest
+      stable release below.
+    </p>
+
+    <p>We provide APT packages for Ubuntu through a Launchpad PPA:</p>
+<pre>
+sudo add-apt-repository ppa:sri-csl/formal-methods
+sudo apt-get update
+sudo apt-get install yices2
+</pre>
+
+    <p>
+      The PPA provides packages for Ubuntu&nbsp;22.04 (Jammy) on amd64. It may
+      lag the current release. Check with <code>apt-cache policy yices2</code>.
+      For the current release, use the binary distributions below or build
+      from source.
+    </p>
+
+    <p>On macOS:</p>
+<pre>
+brew install SRI-CSL/sri-csl/yices2
+</pre>
+
+    <p>The formula is named <code>yices2</code>; on November 6, 2026 it
+      selected 2.7.0. Check <code>brew info SRI-CSL/sri-csl/yices2</code>.
+      Neither this formula nor the PPA is a promise of a 2.8.0 package;
+      use the matching official archives for this release.</p>
+
+    <h3>Latest Release</h3>
+
+    <p>The current version is Yices&nbsp;2.8.0. It was released on 2026-11-17.
+      This release changes the Yices license to the BSD 3-Clause License.</p>
+
+    <p>Current release files are hosted on the
+      <a href="https://github.com/SRI-CSL/yices2/releases/tag/yices-2.8.0">official GitHub release page</a>.</p>
+
+    <ul>
+      <li><a href="yices2-documentation.html">Documentation</a></li>
+      <li><a href="release-notes.html">Release notes</a></li>
+      <li><a href="https://github.com/SRI-CSL/yices2/releases/download/yices-2.8.0/yices-2.8.0-src.tar.gz"
+	     onclick="gtag('event', 'Download', { 'event_category' : 'Source', 'event_label' : '2.8.0'});"
+	     >Source distribution: <code>yices-2.8.0-src.tar.gz</code></a>
+        &mdash; select this generated asset, not GitHub's automatic tag archive.
+        SHA-256: <code style="overflow-wrap: anywhere">6cd12c21e684744c890ea071b070ad40f4ae9286621cbffc9633b6c75281033e</code>.
+        Read and retain the
+        <a href="doc/source-install-errata.html">installation erratum</a>
+        (<a href="doc/_static/YICES-2.8.0-INSTALLATION-ERRATA.txt">download text</a>)
+        with this unchanged archive. Before direct asset URLs are finalized,
+        the source link points to the release page; this preview does not
+        establish live availability.</li>
+      <li>Binaries
+	<ul>
+	  <li>Linux (64 bits) <a href="https://github.com/SRI-CSL/yices2/releases/download/yices-2.8.0/yices-2.8.0-x86_64-pc-linux-gnu-static-gmp.tar.gz"
+		 onclick="gtag('event', 'Download', { 'event_category' : 'Linux 64 bit', 'event_label' : '2.8.0'});"
+		 >
+          AMD/Intel</a></li>
+	  <li>macOS (64 bits) <a href="https://github.com/SRI-CSL/yices2/releases/download/yices-2.8.0/yices-2.8.0-x86_64-apple-darwin25.6.0-static-gmp.tar.gz"
+		 onclick="gtag('event', 'Download', { 'event_category' : 'Darwin 64 bit', 'event_label' : '2.8.0'});"
+		 >
+         Intel</a>
+	  <a href="https://github.com/SRI-CSL/yices2/releases/download/yices-2.8.0/yices-2.8.0-aarch64-apple-darwin25.6.0-static-gmp.tar.gz"
+		 onclick="gtag('event', 'Download', { 'event_category' : 'Darwin 64 bit', 'event_label' : '2.8.0'});"
+		 >
+	     Apple Silicon</a> </li>
+	</ul>
+      </li>
+      <li><a href="https://github.com/SRI-CSL/yices2/releases/tag/yices-2.8.0">All release downloads on GitHub</a></li>
+    </ul>
+
+    <h4>About the 2.8.0 archives</h4>
+
+    <p>
+      The macOS archives run on macOS 11.0 and later. Their names use the
+      build host&apos;s <code>config.guess</code> triple. The Darwin number
+      identifies the builder, not a requirement on your Mac.
+    </p>
+
+    <p>
+      The macOS shared library uses <code>@rpath/libyices.2.dylib</code>.
+      Programs that link it must supply a run-path, for example
+      <code>-Wl,-rpath,/path/to/yices/lib</code>, or set
+      <code>DYLD_LIBRARY_PATH</code> at run time. The library no longer needs
+      CUDD at run time.
+    </p>
+
+    <p>
+      The archives include <code>lib/pkgconfig/yices.pc</code> for the include
+      path and shared-library link. Static consumers should use the exact link
+      line in <code>BUILDINFO</code> from the matching relink kit. Those kits
+      contain the inputs and scripts needed to relink Yices with modified LGPL
+      libraries. The four command-line programs also show a bundled-library
+      licence reference after their existing first <code>--version</code>
+      line. See the <a href="release-notes.html">release notes</a> for details.
+    </p>
+
+    <h3>Previous Releases</h3>
+
+    <p>Older versions of Yices can be
+       downloaded <a href="download-old.html">here</a>.</p>
+    <p> We no longer maintain Yices&nbsp;1 but you can still download
+       it <a href="old/download-yices1.html">here</a> and the old
+      documentation is <a href="old/yices1-documentation.html">here</a>.</p>
+
+   <h2>Contact Us</h2>
+    <ul>
+      <li><a href="help.html">Get Help</a></li>
+      <li><a href="bugs.html">Report a Bug</a></li>
+      <li><a href="mailing_lists.html">Subscribe or Post to the Yices mailing lists</a></li>
+    </ul>
+
+   <h2>Acknowledgements</h2>
+    <p>Yices&nbsp;2 is developed by <a href="http://www.sri.com/">SRI International</a>'s
+    <a href="http://www.sri.com/about/organization/information-computing-sciences/computer-science-laboratory">Computer
+     Science Laboratory</a>.  The development of Yices has been funded by
+     SRI International, the National Science Foundation, the National
+     Aeronautics and Space Administration, and the Defense Advanced
+     Research Projects Agency.</p>
+    <p>SRI International distributes other <a href="http://fm.csl.sri.com/">formal method tools</a> that you may find useful.</p>
+  </div>
+</div>
+
+<table class="relatives">
+<tr>
+<th><a href="index.html">Home</a></th>
+<th>&bull;</th>
+<th><a href="yices2-documentation.html">Docs</a></th>
+<th>&bull;</th>
+<th><a href="mailing_lists.html">Contacts</a></th>
+<th>&bull;</th>
+<th><a href="http://fm.csl.sri.com">FM&nbsp;Tools</a></th>
+</tr>
+</table>
+
+<div class="footer">
+<script>document.write('Copyright &copy; 2026 SRI International<br>Last modified on '+document.lastModified);</script>
+</div>
+
+</body>
+</html>

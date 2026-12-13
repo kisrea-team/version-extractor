@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- AB:START (written by Scripts/ab_site.py from Scripts/ab/ab-head.js; edit it there) --><script data-ab="">(function (w, d) { var LIVE = { E64: { on: false, split: 0.5 } }; var KEY = 'crestArm', ARM = /^[ab]$/; var h = d.documentElement, me = d.currentScript; var surface = String((me && me.getAttribute('data-ab')) || '').split(/\s+/); var arms = {}, preview = false; function log(m) { try { w.console.warn('[crest-ab] ' + m); } catch (e) { } } function ls() { return w.localStorage; } function load() { var raw = ls().getItem(KEY), s = null; try { s = JSON.parse(raw || '{}'); } catch (e) { s = null; } return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; } function save(s) { ls().setItem(KEY, JSON.stringify(s)); return ls().getItem(KEY) === JSON.stringify(s); } function rand() { try { var b = new Uint32Array(1); w.crypto.getRandomValues(b); return b[0] / 4294967296; } catch (e) { return Math.random(); } } function notEligible() { var n = w.navigator || {}, ua = String(n.userAgent || ''), q = ''; if (n.webdriver) return 'an automated browser'; if (/bot\/|crawler|spider|slurp|HeadlessChrome|Lighthouse|\+https?:\/\//i.test(ua)) return 'a crawler'; if (!/Macintosh|Mac OS X/.test(ua) || /iPhone|iPad|iPod|Android|Windows/.test(ua)) return 'not a Mac'; if (Number(n.maxTouchPoints) > 1) return 'an iPad asking for the desktop site'; try { q = String(new URLSearchParams(w.location.search).get('ref') || '').toLowerCase(); } catch (e) { } if (q === 'probe-test') return 'a deploy probe (ref=probe-test)'; try { if (ls().getItem('crest_qa') === '1') return 'a QA browser (crest_qa)'; var a = JSON.parse(ls().getItem('crestAttr') || 'null'); if (a && a.ref === 'probe-test') return 'a deploy probe (first touch ref=probe-test)'; } catch (e) { } return ''; } try { var pv = String(new URLSearchParams(w.location.search).get('ab') || ''); var m = /^(E[1-9]\d{0,4}):([ab])$/.exec(pv); if (m && LIVE[m[1]] && LIVE[m[1]].on) { preview = true; h.setAttribute('data-arm-' + m[1].toLowerCase(), m[2]); } } catch (e) { } var why = notEligible(); if (!preview && !why) { var store = null; try { store = load(); } catch (e) { log('browser storage cannot be read (' + (e && e.name || e) + '): this visitor sees A in every test and is not counted.'); } if (store) { var dirty = false, id; for (id in store) if (!LIVE[id] || !LIVE[id].on) { delete store[id]; dirty = true; } for (id in LIVE) { if (!LIVE[id].on) continue; var rec = store[id], arm = rec && ARM.test(rec.arm) ? rec.arm : ''; if (!arm && surface.indexOf(id) > -1) { arm = rand() < LIVE[id].split ? 'b' : 'a'; store[id] = { arm: arm }; dirty = true; } if (arm) arms[id] = arm; } if (dirty) { var ok = false, err = ''; try { ok = save(store); } catch (e) { err = (e && e.name) || String(e); } if (!ok) { log('browser storage refused the arm (' + (err || 'it did not read back') + '): this visitor sees A in every test and is not counted.'); arms = {}; } } for (id in arms) h.setAttribute('data-arm-' + id.toLowerCase(), arms[id]); } } w.CrestAB = { preview: preview, tag: function () { var out = []; for (var id in arms) out.push(id + ':' + arms[id]); return out.sort().join(','); }, arm: function (id) { return arms[id] || ''; }, first: function (flag, onSurface) { if (flag !== 'seen' && flag !== 'opened') return ''; var out = [], any = false; for (var k in arms) any = true; if (!any) return ''; try { var s = load(), id; for (id in arms) { if (onSurface && surface.indexOf(id) < 0) continue; var r = s[id]; if (!r || r.arm !== arms[id] || r[flag]) continue; if (flag === 'opened' && !r.seen) continue; r[flag] = 1; out.push(id + ':' + arms[id]); } if (out.length && !save(s)) { log('browser storage would not keep the ' + flag + ' flag: not sending it, so this browser is never counted twice.'); return ''; } } catch (e) { log('browser storage failed while recording ' + flag + ' (' + (e && e.name || e) + '): not sending it.'); return ''; } return out.sort().join(','); }, }; })(window, document);</script><!-- AB:END -->
+<title>Crest: the Mac notch app for Claude Code, Codex and passwords</title>
+<meta name="description" content="Crest puts your files, passwords and coding agents in the notch: send files, keep them in Crest Cloud, fill 2FA from the authenticator, answer Claude Code." />
+<link rel="canonical" href="https://crestnotch.app/" />
+<meta property="og:title" content="Crest: the Mac notch app for Claude Code, Codex and passwords" />
+<meta property="og:description" content="Crest puts your files, passwords and coding agents in the notch: send files, keep them in Crest Cloud, fill 2FA from the authenticator, answer Claude Code." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://crestnotch.app/" />
+<meta property="og:site_name" content="Crest" />
+<meta property="og:image" content="https://crestnotch.app/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Crest's Home page of widgets in the MacBook notch" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Crest: the Mac notch app for Claude Code, Codex and passwords" />
+<meta name="twitter:description" content="Crest puts your files, passwords and coding agents in the notch: send files, keep them in Crest Cloud, fill 2FA from the authenticator, answer Claude Code." />
+<meta name="twitter:image" content="https://crestnotch.app/og-image.png" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Crest","disambiguatingDescription":"Crest by crestnotch.app is a Mac notch app. It is not the Crest web browser or any other product named Crest.","applicationCategory":"UtilitiesApplication","operatingSystem":"macOS 14.0 or later","description":"A notch app for the MacBook: passwords with Touch ID, two-factor codes typed in for you, Claude Code, Codex and Copilot CLI approvals in the notch, Drop for encrypted files and 23 widgets. Free to download with a 7-day trial, no card; buy it once for $14.99 to keep it.","url":"https://crestnotch.app/","downloadUrl":"https://crestnotch.app/download","installUrl":"https://formulae.brew.sh/cask/crest","softwareVersion":"7.0.4","image":"https://crestnotch.app/og-image.png","screenshot":"https://crestnotch.app/og-image.png","featureList":["Plain files you own: .mov recordings and Markdown notes in open folders","Answer Claude Code, Codex and GitHub Copilot CLI from the notch with Allow or Deny","Answer Claude Code's questions from the notch with a tap, or type your own answer","The Authenticator in Crest: two-factor codes in the notch, typed in for you","Installs with Homebrew from the official cask: brew install --cask crest","Buy once: a one-time licence never expires and works offline after activation"],"offers":[{"@type":"Offer","price":"14.99","priceCurrency":"USD","name":"Crest","availability":"https://schema.org/InStock","url":"https://crestnotch.app/pricing"}],"publisher":{"@type":"Organization","name":"Crest","url":"https://crestnotch.app/","sameAs":["https://x.com/zakaria_swaidan","https://www.reddit.com/r/CrestNotch/","https://macnative.io/apps/crest","https://alternativeto.net/software/crest/about/"],"disambiguatingDescription":"Crest (crestnotch.app) makes the Crest notch app, Take and Minutes for Mac. It is not the Crest web browser or any other company or product named Crest."},"review":[{"@type":"Review","author":{"@type":"Person","name":"Drew"},"reviewBody":"Its funny with the macbook pro I found it a pain that the notch took out my list of apps at the top.  Crest was able not only fill in this needed space but also give me all the apps and widgets of what is currently going on that Apple should have put in play at the begining.  Now I find it a needed app on all my monitors even if the notch isnt there!  If you even thinking about it just get it!! Its well worth the cost.","reviewRating":{"@type":"Rating","ratingValue":5,"bestRating":5,"worstRating":1},"datePublished":"2026-11-02"},{"@type":"Review","author":{"@type":"Person","name":"Trevor D. Brown"},"reviewBody":"Loving everything Crest Notch has to offer! Just wish for keyboard shortcuts to manage window tiling.","reviewRating":{"@type":"Rating","ratingValue":5,"bestRating":5,"worstRating":1},"datePublished":"2026-10-22"},{"@type":"Review","author":{"@type":"Person","name":"Florian"},"reviewBody":"cant speak in french to claude.......","reviewRating":{"@type":"Rating","ratingValue":3,"bestRating":5,"worstRating":1},"datePublished":"2026-10-03"},{"@type":"Review","author":{"@type":"Person","name":"Don"},"reviewBody":"Best MacBook notch application I've found.","reviewRating":{"@type":"Rating","ratingValue":5,"bestRating":5,"worstRating":1},"datePublished":"2026-09-29"},{"@type":"Review","author":{"@type":"Person","name":"SteveB"},"reviewBody":"Was first drawn to Crest.  I have tried 426 different \"notch apps\" and Crest is the one I have enjoyed using the best.  With the integration into Crest that Minutes and Take has,  I have one pane of glass into 3 productivity apps that I use all the time.  Zack is responsive and gracious when I bombard him with questions.","reviewRating":{"@type":"Rating","ratingValue":5,"bestRating":5,"worstRating":1},"datePublished":"2026-09-28"},{"@type":"Review","author":{"@type":"Person","name":"Stan"},"reviewBody":"It is great and easy to use!","reviewRating":{"@type":"Rating","ratingValue":5,"bestRating":5,"worstRating":1},"datePublished":"2026-12-02"},{"@type":"Review","author":{"@type":"Person","name":"Pracheth"},"reviewBody":"On the free trial, hoping it doesnt lock 90% of features once it runs out.","reviewRating":{"@type":"Rating","ratingValue":4,"bestRating":5,"worstRating":1},"datePublished":"2026-11-02"},{"@type":"Review","author":{"@type":"Person","name":"Uvi"},"reviewBody":"its great and makes it easier to swithc songs and more","reviewRating":{"@type":"Rating","ratingValue":5,"bestRating":5,"worstRating":1},"datePublished":"2026-11-02"},{"@type":"Review","author":{"@type":"Person","name":"Bhatia"},"reviewBody":"limits me for some of the stuff I can do you should make it free if you want more poeple on it peope shouldnt have to pay for dynamic nothces unlesss it gives you really really good stuff where this one kinda dosent","reviewRating":{"@type":"Rating","ratingValue":3,"bestRating":5,"worstRating":1},"datePublished":"2026-10-23"},{"@type":"Review","author":{"@type":"Person","name":"Derick"},"reviewBody":"Literally no complaints, great addition to the OS, love how informative and responsive it is. It's great being able to quickly access things, change the current song playing, set productivity timers etc. Great app!","reviewRating":{"@type":"Rating","ratingValue":5,"bestRating":5,"worstRating":1},"datePublished":"2026-10-18"}],"aggregateRating":{"@type":"AggregateRating","ratingValue":4.7,"ratingCount":18,"reviewCount":21,"bestRating":5,"worstRating":1}}</script>
+<!-- S26:FAQLD -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is there a free version?","acceptedAnswer":{"@type":"Answer","text":"You get 7 days of everything, counted from your first trial, with no card. It starts the first time you open Crest, with no account. After that, Crest pauses until you buy it. Receiving files with Drop keeps working, and your saved passwords, two-factor codes and notes stay readable, so you can always copy or export them."}},{"@type":"Question","name":"What do I get if I buy Crest once?","acceptedAnswer":{"@type":"Answer","text":"Crest Pro is $14.99 once and includes Passwords and 2FA on your Mac for good. Syncing them to your iPhone and other Macs is free: turn it on once, and it runs by itself, end-to-end encrypted. The one payment covers the rest of Crest on 2 Macs, yours to keep, with updates through Crest 7. Crest Cloud is a separate plan for storage and bigger Drops, because storage costs us every month. Your saved passwords and codes always stay readable."}},{"@type":"Question","name":"Crest Pro or Crest Cloud?","acceptedAnswer":{"@type":"Answer","text":"Crest Pro is Crest, bought once. Syncing your passwords and 2FA codes to your iPhone and other Macs is free. Crest Cloud is the plan for storage, bigger Drops and longer links, and it adds on to Crest Pro on the Mac."}},{"@type":"Question","name":"How big a file can I send?","acceptedAnswer":{"@type":"Answer","text":"During the 7-day trial, Drop sends files up to 100 MB each, 500 MB in all. Crest Pro sends files up to 2 GB each, 20 GB a month, and a file waits 7 days for your friend. Receiving is always free. Drop + Cloud sends files up to 20 GB on 50 GB, or 30 GB on 200 GB, with links that last 30 or 60 days."}},{"@type":"Question","name":"Can I send to friends who don’t have Crest?","acceptedAnswer":{"@type":"Answer","text":"Yes. Drag the file to the notch and drop it on Copy link, then send the link any way you like: their browser downloads the file and decrypts it. Receiving in the notch needs Crest, and it’s free."}},{"@type":"Question","name":"Is my stuff private?","acceptedAnswer":{"@type":"Answer","text":"Files you send with Drop or keep in Cloud are encrypted on your Mac before they leave it. In Cloud, names are encrypted too: our server sees sizes and dates, never names. Passwords and codes are encrypted on your Mac."}},{"@type":"Question","name":"Which Macs does Crest run on?","acceptedAnswer":{"@type":"Answer","text":"macOS 14 or later, on Apple silicon and Intel. Macs without a notch get a small pill at the top of the screen. Minutes needs macOS 26 or later on Apple silicon."}},{"@type":"Question","name":"Can I get my money back?","acceptedAnswer":{"@type":"Answer","text":"If something is wrong, yes: write to us within 7 days and we refund under our refund policy, and your country’s consumer rights always apply. Subscriptions cancel with one button on your account page, and yearly plans are emailed 30 days before they renew."}},{"@type":"Question","name":"I had Crest before 6.6. What changes for me?","acceptedAnswer":{"@type":"Answer","text":"If you bought Crest, nothing changes. If you used it free, you get one fresh 7-day trial of everything, with no account and no card, and after that Crest pauses until you buy it."}},{"@type":"Question","name":"Is Crest a password manager for the Mac notch?","acceptedAnswer":{"@type":"Answer","text":"Yes. Crest fills your username and password in Safari with one click, or one touch of Touch ID if you turn it on, and it works as a two-factor authenticator too, offering your 6-digit code in the notch so you never reach for your phone. You can import your vault from Apple Passwords, 1Password or Bitwarden, and the import happens on your Mac, never over the network."}},{"@type":"Question","name":"Can I answer Claude Code from the notch?","acceptedAnswer":{"@type":"Answer","text":"Yes. When Claude Code asks a question or wants permission, the prompt opens under the notch with the whole command on it, and the agent carries on as soon as you answer. Codex and Copilot CLI ask for permission there too."}},{"@type":"Question","name":"Is Crest an AirDrop alternative for sending big files?","acceptedAnswer":{"@type":"Answer","text":"Yes. Drag a file to the notch from anywhere and it lands in your friend’s notch, encrypted on your Mac first, and it waits there for up to 7 days. Without Cloud, Crest Pro sends files up to 2 GB each. AirDrop needs the other device close by to start, and it can’t reach a Windows PC. With Crest Pro, a friend without Crest gets a link that opens in any browser. Drop + Cloud sends files up to 30 GB."}},{"@type":"Question","name":"Does Crest work like Dynamic Island on a Mac?","acceptedAnswer":{"@type":"Answer","text":"That is the idea. Your music, calendar, weather and timers live in the notch on pages you swipe through, and your coding agents’ questions show up there when they need you. Macs without a notch get a small pill at the top of the screen instead."}},{"@type":"Question","name":"What else does Crest do?","acceptedAnswer":{"@type":"Answer","text":"Music, your calendar, weather, timers and the rest of Crest’s widgets are still there, on pages you swipe through. A review, word for word: “…I have one pane of glass into 3 productivity apps that I use all the time.” (SteveB, verified buyer)"}}]}
+</script>
+<!-- /S26:FAQLD -->
+<meta name="theme-color" content="#070b1a" />
+<link rel="icon" href="/favicon.d08b64fa.svg" type="image/svg+xml" />
+<link rel="icon" href="/favicon.80254961.ico" sizes="48x48" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.244284f2.png" />
+<link rel="preload" href="/fonts/ysabeau-office-latin.1b86e7bf.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/home.2e8fe87a.css" />
+
+<noscript><style>.hang { opacity: 1; }</style></noscript>
+
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js" async></script>
+<script src="/home.2ee4780f.js" defer></script>
+<script src="/suite.5722dfde.js" defer></script>
+<script src="/dl.7e6a4436.js" defer></script>
+<script src="/c26.560fadd4.js" defer></script>
+<script>
+/* Buttons on this page call crestDownload() and crestBuy(), which are defined by
+   /dl.7e6a4436.js and /suite.5722dfde.js. Those are deferred, so on a slow connection there is a
+   window where somebody can click a button that does nothing. These stubs
+   remember what was asked for; the real implementations replay it the moment
+   they load. A dead Download button is the most expensive bug this site can have. */
+/* ANSWERING THE CLICK (2026-08-01). Clarity measured a 23.5% dead-click rate on
+   /take against 1.5s of average active time: queueing a click in silence is
+   indistinguishable from a broken button, and the visitor is gone long before
+   the deferred scripts land. crestBusy() dims the button that was pressed, says
+   what is happening, and after eight seconds admits the scripts never arrived
+   and hands over a way through. No stylesheet is involved, deliberately: the
+   content pages do not load suite.css and this has to work on every one. The
+   chip is notch-black on every ground, which is the redesign's toast material. */
+window.crestBusy=function(msg,what){
+  var d=document,e=window.__crestBusyEl,ev=window.event,b=ev&&(ev.currentTarget||ev.target),prev=window.__crestBtn;
+  try{if(prev&&prev.style){prev.style.opacity='';prev.style.cursor='';}}catch(x){}
+  try{if(b&&b.style){b.style.opacity='.5';b.style.cursor='progress';window.__crestBtn=b;}}catch(x){}
+  if(!e){e=window.__crestBusyEl=d.createElement('div');e.id='crestBusy';e.setAttribute('role','status');e.setAttribute('aria-live','polite');
+    e.style.cssText='position:fixed;z-index:2147483000;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(92vw,400px);padding:11px 16px;border-radius:11px;background:#0B0908;color:#F0EDE6;border:1px solid rgba(243,241,236,.18);box-shadow:0 16px 40px rgba(11,9,8,.45);font:500 13.5px/1.5 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;text-align:center';
+    (d.body||d.documentElement).appendChild(e);}
+  e.textContent=msg;e.hidden=false;
+  clearTimeout(window.__crestBusyT);
+  window.__crestBusyT=setTimeout(function(){
+    e.innerHTML='The page scripts have not loaded, so this button cannot finish. <a href="#" onclick="location.reload();return false" style="color:#FFB000">Reload the page</a>, or <a href="mailto:contact@crestnotch.app?subject=The%20site%20buttons%20are%20not%20responding&body='+encodeURIComponent('I was trying to '+what+' on '+location.pathname)+'" style="color:#FFB000">email us</a> and we will sort it by hand.';
+  },8000);
+};
+window.crestBusyDone=function(){
+  var e=window.__crestBusyEl,b=window.__crestBtn;
+  clearTimeout(window.__crestBusyT);
+  if(e){e.hidden=true;e.textContent='';}
+  try{if(b&&b.style){b.style.opacity='';b.style.cursor='';}}catch(x){}
+  window.__crestBtn=null;
+};
+window.crestDownload=function(p){p=p||'crest.pro';window.crestBusy('Opening the download','download '+p);window.__crestPending={kind:'download',product:p};};
+window.crestBuy=function(p){p=p||'crest.pro';window.crestBusy('Opening the checkout','buy '+p);window.__crestPending={kind:'buy',product:p};};
+window.crestSubscribe=function(p){window.crestBusy('Opening the subscription','subscribe '+p);window.__crestPending={kind:'sub',plan:p};};
+/* Reviews and the contact form used to be sections on THIS page. They live on
+   /support now. Emails, posts and directory listings still carry the old
+   fragments, so forward them instead of dropping somebody at the top of a page
+   that no longer holds what they clicked for. Runs before paint, so there is no
+   flash of the wrong page. */
+(function(){var to={'#contact':'/support#contact'}[location.hash];
+  if(to)location.replace(to);})();
+</script>
+<!-- VIDEOLD:START (Scripts/video_ld.py) -->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoObject", "name": "Crest, the notch app for your Mac, in 1 minute 11", "description": "The Crest demo. Claude Code asks two questions and they are answered in the notch, a password and a 2FA code fill in, a photo is dropped to a friend, files are kept in Cloud and one is shared with a link, then music, widgets, notes, and the iPhone app on iPhone and iPhone Duo.", "thumbnailUrl": "https://crestnotch.app/clips/film.afbcf557.webp", "contentUrl": "https://crestnotch.app/clips/film.ada68a30.mp4", "uploadDate": "2026-10-30", "duration": "PT1M11S", "width": 1920, "height": 1080, "embedUrl": "https://crestnotch.app/#film"}</script>
+<!-- VIDEOLD:END -->
+</head>
+<body class="s26 is-night" data-page="home" data-surface="home">
+
+<script>(function(){var d=document.documentElement,w=-1;function set(){if(innerWidth===w)return;w=innerWidth;d.style.setProperty("--vh",(innerHeight/100).toFixed(3)+"px")}set();addEventListener("resize",set)})()</script>
+
+<svg class="sprite" aria-hidden="true" width="0" height="0">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M6.5 11l5.5 5.5L17.5 11M5 20h14" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="currentColor"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6.5a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></g></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+
+<a class="skip" href="#main">Skip to the page</a>
+<header class="mb" id="bar" data-menubar data-nosnippet><div class="mb-w"><a class="mb-brand" href="/" aria-label="Crest home"><img src="/crest-icon-64.png" width="26" height="26" alt=""><b>Crest</b></a><nav class="mb-l" aria-label="Crest"><a class="mb-i" href="/crest">Features</a><a class="mb-i" href="/iphone">iPhone</a><a class="mb-i" href="/cloud">Cloud</a><a class="mb-i" href="#pricing">Pricing</a><a class="mb-i" href="/changelog">What’s new</a></nav><div class="mb-r"><a class="mb-buy" href="#pricing">Buy</a><a class="mb-dl" href="/download" data-dl="home-bar" onclick="if(window.CrestDL&amp;&amp;CrestDL.open){CrestDL.open('crest.pro',undefined,{surface:'home-bar'})}else{crestDownload('crest.pro')};return false;">Download</a><a class="mb-dl mb-get" href="/download" data-dl="home-get" onclick="if(window.CrestDL&amp;&amp;CrestDL.open){CrestDL.open('crest.pro',undefined,{surface:'home-get'})}else{crestDownload('crest.pro')};return false;">Get the link</a><button class="mb-burger" id="menuBtn" type="button" aria-expanded="false" aria-controls="m-sheet" aria-label="Menu"><i></i><i></i></button></div></div><div class="mb-sheet" id="m-sheet" hidden><nav class="ms-big" aria-label="Menu"><a class="ms-i" href="/crest">Features</a><a class="ms-i" href="/iphone">iPhone</a><a class="ms-i" href="/cloud">Cloud</a><a class="ms-i" href="#pricing">Pricing</a><a class="ms-i" href="/changelog">What’s new</a></nav><div class="ms-acts"><a class="btn btn-pri" href="/download" data-dl="home-sheet" onclick="if(window.CrestDL&amp;&amp;CrestDL.open){CrestDL.open('crest.pro',undefined,{surface:'home-sheet'})}else{crestDownload('crest.pro')};return false;">Download Crest</a><a class="btn btn-sec" href="#pricing">Buy</a></div><div class="ms-more"><a href="/take">Take</a><a href="/minutes">Minutes</a><a href="/help">Help</a><a href="#reviews">Reviews</a><a href="/account" data-signin>Sign in</a></div></div></header>
+
+<div class="scrim" id="scrim" hidden></div>
+<div class="filmbox" id="filmbox" hidden role="dialog" aria-label="The Crest film, 1 minute 11 seconds">
+  <video class="fd-v" id="film" controls playsinline preload="none" data-poster="/clips/film.afbcf557.webp" width="1920" height="1080" data-duration="71" aria-label="The Crest demo. Claude Code asks two questions and they are answered in the notch, a password and a 2FA code fill in, a photo is dropped to a friend, files are kept in Cloud and one is shared with a link, then music, widgets, notes, and the iPhone app on iPhone and iPhone Duo."><source data-src="/clips/film-hevc.57a98f46.mp4" type='video/mp4; codecs="hvc1"'><source data-src="/clips/film.ada68a30.mp4" type="video/mp4"></video>
+  
+  <div class="fd-end" id="filmEnd" hidden><p class="fd-end-t">That is Crest.</p><p class="fd-end-s">Every feature free for 7 days, no card. Then Crest Pro is <span data-price="crest.pro">$14.99</span>, paid once.</p>
+    <div class="fd-end-b"><a class="fd-cta fd-try" href="/download" data-fd-cta="try" data-fd-at="film-end">Try Crest free</a><a class="fd-cta fd-buy" href="/pricing" data-fd-cta="buy" data-fd-at="film-end">Buy Crest, <span data-price="crest.pro">$14.99</span></a><button class="fd-cta fd-again" type="button" id="filmAgain">Watch again</button></div></div>
+  <div class="fd-bar"><a class="fd-cta fd-try" href="/download" data-fd-cta="try" data-fd-at="film-bar">Try free</a><a class="fd-cta fd-buy" href="/pricing" data-fd-cta="buy" data-fd-at="film-bar">Buy <span data-price="crest.pro">$14.99</span></a>
+    <button class="film-x" id="filmX" type="button" aria-label="Close the film">Close <kbd>esc</kbd></button></div>
+</div>
+<div class="fd-after" id="filmAfter" hidden role="region" aria-label="Get Crest"><p>Liked the demo?</p><a class="fd-cta fd-try" href="/download" data-fd-cta="try" data-fd-at="film-after">Try free</a><a class="fd-cta fd-buy" href="/pricing" data-fd-cta="buy" data-fd-at="film-after">Buy <span data-price="crest.pro">$14.99</span></a><button class="fd-after-x" type="button" id="filmAfterX" aria-label="Close">×</button></div>
+
+<main id="main">
+
+<section class="hero" id="top">
+  <div class="hero-copy">
+    <h1 class="h1" id="h1">Answer Claude Code and Codex from the notch on your Mac.</h1>
+    
+    <p class="c7-lead"><a href="/crest-7"><em>New</em><b>Crest 7</b><span>The notch, redesigned from the ground up.</span><svg width="18" height="18" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+    <p class="kick"><a href="/changelog">Crest 7.0.4</a><i></i>shipped Dec 9, 2026<i></i><a href="#iphone">iPhone app in public beta</a></p>
+    <div class="cta">
+      <a class="btn btn-pri" href="/download" data-dl="home-hero" onclick="if(window.CrestDL&amp;&amp;CrestDL.open){CrestDL.open('crest.pro',undefined,{surface:'home-hero'})}else{crestDownload('crest.pro')};return false;"><svg width="18" height="18"><use href="#i-down"/></svg><span class="on-mac">Download for Mac</span><span class="on-phone">Get Crest on your Mac</span></a>
+      
+      <form class="mailme" data-mailme="crest.pro" data-surface="home-phone" novalidate></form>
+      
+      <a class="btn btn-line btn-buy" href="/pricing" data-buy="home-top" onclick="crestBuy('crest.pro',{surface:'home-top'});return false;"><span>Buy Crest, <span data-price="crest.pro">$14.99</span> once</span></a>
+      <p class="cta-note"><b>Free for 7 days.</b> No card, no account.</p>
+    </div>
+    <p class="phone-note">Crest is a Mac app. We send the link to your Mac, or try <a href="https://testflight.apple.com/join/2FhykSj5">Crest for iPhone</a>, a free public beta.</p>
+    <ul class="proof">
+      <li><a href="#reviews"><span class="stars" aria-label="4.6 out of 5"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg class="part"><use href="#i-star"/></svg></span><b><span data-rev-avg>4.7</span> / 5</b><span>from <span data-rev-count>21</span> reviews</span></a></li>
+      <li>Signed and notarized by Apple</li>
+      <li><button class="tbtn" type="button" data-film="0"><svg width="13" height="13"><use href="#i-play"/></svg>Watch it work <span>1:11</span></button></li>
+    </ul>
+    
+    <p class="hero-x"><a class="x-btn" href="https://x.com/zakaria_swaidan" target="_blank" rel="me noopener" aria-label="Crest on X" title="Follow along on X"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a class="rd-btn" href="https://www.reddit.com/r/CrestNotch/" target="_blank" rel="noopener" aria-label="Crest on Reddit" title="Updates, bugs and ideas on Reddit"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><use href="#rd-g"/></svg></a></p>
+  </div>
+  
+  <div class="hero-device" aria-hidden="true" data-nosnippet>
+
+<figure class="clip c7-heroclip k-mac" data-c7-hero data-nosnippet><div class="k-mac-body"><div class="k-mac-screen" style="background-image:url(/clips/c7HeroUi.41b2c75e.webp)"><video muted playsinline loop preload="none" poster="/clips/c7HeroUi.41b2c75e.webp" width="1376" height="976" aria-label="Screen recording of Crest 7: the notch opens, its cards are dealt in and lean toward the pointer, and a swipe moves to the next space."><source data-src="/clips/c7HeroUi-hevc.d1959ac1.mp4" type='video/mp4; codecs="hvc1"'><source data-src="/clips/c7HeroUi.2c583413.mp4" type="video/mp4"></video></div></div><figcaption class="k-mac-note"><b>Crest 7</b> Screen recording</figcaption></figure>
+  </div>
+</section>
+
+<section class="cs-story" id="story" data-crest-story data-nosnippet data-state="static" data-stills="host" data-draco="/story/a9904205/three-0.169.0/addons/libs/draco/gltf/" data-src="/story/a9904205/crest-scroll.js" style="--cs-screens:29.33" aria-label="Crest in one day, as a picture that moves as you scroll">
+<script type="importmap">{"imports":{"three":"/story/a9904205/three-0.169.0/three.module.min.js","three/addons/":"/story/a9904205/three-0.169.0/addons/"}}</script>
+<script type="application/json" id="story-data">{"frames":1000,"pace":[[1,160,3.024],[160,170,1.68],[170,180,0.1902],[180,204,2.9932],[204,214,0.1902],[214,228,1.88],[228,244,0.3043],[244,320,2.8732],[320,330,0.1902],[330,384,2.88],[384,418,0.6466],[418,474,1.92],[474,512,0.7227],[512,640,2.9932],[640,1000,6.8468]],"base":"/story/a9904205/","stills":[1,2,3,4,5,6,7,8,9,10,11,12,13],"total":3455828,"chapters":[{"id":"notch","n":1,"start":1,"end":84,"key":56,"scroll":[0.0,0.05381]},{"id":"lives","n":2,"start":84,"end":150,"key":124,"scroll":[0.05381,0.0966]},{"id":"claude","n":3,"start":150,"end":232,"key":190,"scroll":[0.0966,0.34204],"b":1},{"id":"codes","n":4,"start":232,"end":318,"key":280,"scroll":[0.34204,0.44519]},{"id":"music","n":5,"start":318,"end":392,"key":366,"scroll":[0.44519,0.55762]},{"id":"shelf","n":6,"start":392,"end":470,"key":430,"scroll":[0.55762,0.63525]},{"id":"drop","n":7,"start":470,"end":626,"key":614,"scroll":[0.63525,0.75544],"b":1},{"id":"tophone","n":8,"start":626,"end":686,"key":678,"scroll":[0.75544,0.79642]},{"id":"fromphone","n":9,"start":686,"end":760,"key":750,"scroll":[0.79642,0.8444]},{"id":"cloud","n":10,"start":760,"end":830,"key":800,"scroll":[0.8444,0.88978]},{"id":"iphone","n":11,"start":830,"end":900,"key":868,"scroll":[0.88978,0.93517]},{"id":"cozy","n":12,"start":900,"end":960,"key":940,"scroll":[0.93517,0.97407]},{"id":"end","n":13,"start":960,"end":1000,"key":1000,"scroll":[0.97407,1.0]}],"files":[{"u":"/story/a9904205/bar-left.webp","n":"bar-left.webp","b":30908},{"u":"/story/a9904205/bar-right.webp","n":"bar-right.webp","b":20204},{"u":"/story/a9904205/cozy-0.webp","n":"cozy-0.webp","b":38106},{"u":"/story/a9904205/cozy-1.webp","n":"cozy-1.webp","b":49198},{"u":"/story/a9904205/cozy-2.webp","n":"cozy-2.webp","b":218472},{"u":"/story/a9904205/cozy-3.webp","n":"cozy-3.webp","b":27478},{"u":"/story/a9904205/cozy-4.webp","n":"cozy-4.webp","b":68240},{"u":"/story/a9904205/crest-pace.js","n":"crest-pace.js","b":1506},{"u":"/story/a9904205/crest-scroll.glb","n":"crest-scroll.glb","b":1205144,"k":"glb"},{"u":"/story/a9904205/crest-scroll.js","n":"crest-scroll.js","b":73440},{"u":"/story/a9904205/deck-ao.webp","n":"deck-ao.webp","b":30290},{"u":"/story/a9904205/phone-cloud.webp","n":"phone-cloud.webp","b":90230},{"u":"/story/a9904205/phone-codes.webp","n":"phone-codes.webp","b":91754},{"u":"/story/a9904205/phone-drop.webp","n":"phone-drop.webp","b":71688},{"u":"/story/a9904205/phone-passwords.webp","n":"phone-passwords.webp","b":94672},{"u":"/story/a9904205/phone-sending.webp","n":"phone-sending.webp","b":54968},{"u":"/story/a9904205/phone-sendsheet.webp","n":"phone-sendsheet.webp","b":66074},{"u":"/story/a9904205/sprite-pic.webp","n":"sprite-pic.webp","b":74484},{"u":"/story/a9904205/sprite-ptr.webp","n":"sprite-ptr.webp","b":3830},{"u":"/story/a9904205/three-0.169.0/addons/libs/draco/gltf/draco_decoder.wasm","n":"draco_decoder.wasm","b":192420},{"u":"/story/a9904205/three-0.169.0/addons/libs/draco/gltf/draco_wasm_wrapper.js","n":"draco_wasm_wrapper.js","b":58456},{"u":"/story/a9904205/three-0.169.0/addons/loaders/DRACOLoader.js","n":"DRACOLoader.js","b":13699},{"u":"/story/a9904205/three-0.169.0/addons/loaders/GLTFLoader.js","n":"GLTFLoader.js","b":110029},{"u":"/story/a9904205/three-0.169.0/addons/postprocessing/Pass.js","n":"Pass.js","b":1706},{"u":"/story/a9904205/three-0.169.0/addons/postprocessing/UnrealBloomPass.js","n":"UnrealBloomPass.js","b":12410},{"u":"/story/a9904205/three-0.169.0/addons/shaders/CopyShader.js","n":"CopyShader.js","b":571},{"u":"/story/a9904205/three-0.169.0/addons/shaders/LuminosityHighPassShader.js","n":"LuminosityHighPassShader.js","b":1147},{"u":"/story/a9904205/three-0.169.0/addons/utils/BufferGeometryUtils.js","n":"BufferGeometryUtils.js","b":31768},{"u":"/story/a9904205/three-0.169.0/three.module.min.js","n":"three.module.min.js","b":687458},{"u":"/story/a9904205/wall-base.webp","n":"wall-base.webp","b":7738},{"u":"/story/a9904205/wall-mask.webp","n":"wall-mask.webp","b":27740}]}</script>
+<script>(function(){var s=document.getElementById('story');if(!/[?&]story=list(&|$)/.test(location.search)){s.removeAttribute('data-state');s.dataset.layout=innerWidth/innerHeight<0.85?'tall':'wide'}})()</script>
+<a class="btn btn-line story-skip" href="#crest7" aria-label="Skip the 3D story"></a>
+<div class="cs-stage">
+<canvas class="cs-canvas" aria-hidden="true"></canvas>
+<div class="cs-caps" aria-hidden="true"><div class="cs-cap on" data-chapter="notch"><p class="cs-eyebrow">New in Crest 7</p><p class="cs-h">The notch, redesigned from the ground up.</p><p>Crest 7 moves with your hand.</p></div><div class="cs-cap" data-chapter="lives"><p class="cs-eyebrow">One ordinary day</p><p class="cs-h">Your notch did nothing all day.</p><p>Here is the same day with Crest in it.</p></div><div class="cs-cap" data-chapter="claude"><p class="cs-eyebrow">09:12 Claude Code and Codex</p><p class="cs-h">Claude asks. You answer.</p><p>Approvals and questions open in your notch.</p></div><div class="cs-cap" data-chapter="codes"><p class="cs-eyebrow">10:47 The Authenticator · 2FA codes</p><p class="cs-h">The code types itself.</p><p>Crest types your 2FA codes in for you.</p></div><div class="cs-cap" data-chapter="music"><p class="cs-eyebrow">19:20 Music and widgets</p><p class="cs-h">It keeps being useful after lunch.</p><p>Your music, calendar and weather live in the notch too.</p></div><div class="cs-cap" data-chapter="shelf"><p class="cs-eyebrow">14:05 Drop</p><p class="cs-h">Drag a file to the notch.</p><p>Hold it on Send, then let go on maya.</p></div><div class="cs-cap" data-chapter="drop"><p class="cs-eyebrow">14:05 Drop</p><p class="cs-h">Drop it. It lands in their notch.</p><p>Drag a file to your notch and it lands in a friend’s.</p></div><div class="cs-cap" data-chapter="tophone"><p class="cs-eyebrow">14:06 Crest Cloud</p><p class="cs-h">Or keep it.</p><p>It is on your iPhone and your other Macs.</p></div><div class="cs-cap" data-chapter="fromphone"><p class="cs-eyebrow">23:05 Crest for iPhone · public beta</p><p class="cs-h">Photos go from your iPhone to a friend’s Mac, into the notch.</p><p>A code you add on your Mac is on your iPhone.</p></div><div class="cs-cap" data-chapter="cloud"><p class="cs-eyebrow">14:06 Crest Cloud</p><p class="cs-h">Encrypted before it leaves.</p><p>Keep files in Cloud, straight from the notch.</p></div><div class="cs-cap" data-chapter="iphone"><p class="cs-eyebrow">23:05 Crest for iPhone · public beta</p><p class="cs-h">Leave the desk. Crest comes too.</p><p>Your passwords, codes and Drop, on your iPhone.</p></div><div class="cs-cap" data-chapter="cozy"><p class="cs-eyebrow">New in Crest 7</p><p class="cs-h">Cozy wallpapers</p><p>Your desktop becomes a living scene behind your icons: a cabin in the snow, a roof at midnight, a coffee shop in the rain.</p></div><div class="cs-cap" data-chapter="end"><p class="cs-eyebrow">Signed and notarized by Apple</p><p class="cs-h">Your notch has been idle long enough.</p><p>Free for 7 days. No card, no account.</p></div></div>
+<div class="cs-status" role="status" aria-live="polite"></div>
+<div class="story-play" hidden><p class="story-play-ask" aria-hidden="true">Don’t feel like scrolling?</p>
+<button type="button" class="story-play-btn"><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg><span class="story-play-label"></span><span class="story-play-count" role="status" hidden></span></button>
+<div class="story-play-bar" aria-hidden="true"><i></i></div></div>
+<div class="story-load" hidden><p class="story-load-line" aria-hidden="true"></p><div class="story-load-bar" aria-hidden="true"><i></i></div><p class="story-load-note" role="status"></p></div>
+</div></section>
+
+<section class="k-section c7" id="crest7" aria-labelledby="c7T"><div class="k-wrap">
+  <header class="k-head k-center">
+    <p class="k-eyebrow"><i></i>New in Crest 7</p>
+    <h2 class="ttl t-h2" id="c7T"><span class="ln">The notch, redesigned</span> <span class="ln">from the ground up.</span></h2>
+    <p class="hung-s t-lead">Crest 7 moves with your hand. Cards lean toward your pointer, pages follow your swipe, and a big send finishes on the closed notch while you get on with your day.</p>
+  </header>
+  <div class="c7-reel k-pro" id="c7Reel">
+    <figure class="clip c7-stage k-mac" data-nosnippet><div class="k-mac-body"><div class="k-mac-screen">
+      <video class="on" data-c7="magnet" muted playsinline preload="none" data-poster="/clips/c7MagnetUi.12ce2a85.webp" width="1376" height="976" aria-label="Screen recording: the pointer moves across the open notch and the cards lean toward it and are pulled in close."><source data-src="/clips/c7MagnetUi-hevc.c423dc18.mp4" type='video/mp4; codecs="hvc1"'><source data-src="/clips/c7MagnetUi.83e0c801.mp4" type="video/mp4"></video>
+      <video data-c7="deal" muted playsinline preload="none" data-poster="/clips/c7DealUi.2fc2f5fa.webp" width="1376" height="976" aria-label="Screen recording: the notch opens and its cards are dealt onto the desk from the middle."><source data-src="/clips/c7DealUi-hevc.946d83b3.mp4" type='video/mp4; codecs="hvc1"'><source data-src="/clips/c7DealUi.b898aa54.mp4" type="video/mp4"></video>
+      <video data-c7="swipe" muted playsinline preload="none" data-poster="/clips/c7SwipeUi.0de06242.webp" width="1376" height="976" aria-label="Screen recording: a swipe moves between spaces in the notch, a card opens into its full page and goes back."><source data-src="/clips/c7SwipeUi-hevc.a9d9eeff.mp4" type='video/mp4; codecs="hvc1"'><source data-src="/clips/c7SwipeUi.2e7420fe.mp4" type="video/mp4"></video>
+      <video data-c7="ring" muted playsinline preload="none" data-poster="/clips/c7RingUi.998cd69d.webp" width="1376" height="976" aria-label="Screen recording: the closed notch on a Mac at night: a file goes to maya over Drop, the lip light fills along the notch's edge as it sends, then flashes green for Delivered and Saved."><source data-src="/clips/c7RingUi-hevc.89a7dec5.mp4" type='video/mp4; codecs="hvc1"'><source data-src="/clips/c7RingUi.08cc954f.mp4" type="video/mp4"></video>
+      <video data-c7="edit" muted playsinline preload="none" data-poster="/clips/c7EditUi.7ca5335f.webp" width="1376" height="976" aria-label="Screen recording: in edit mode a card is moved and another is resized, and the space gets a name and an emoji."><source data-src="/clips/c7EditUi-hevc.34b494e0.mp4" type='video/mp4; codecs="hvc1"'><source data-src="/clips/c7EditUi.22d63710.mp4" type="video/mp4"></video>
+      <video data-c7="cozy" muted playsinline preload="none" data-poster="/clips/c7CozyUi.24d4173a.webp" width="1376" height="976" aria-label="Screen recording: in Crest's Settings, with Cozy wallpapers on, the desktop behind the window goes from a snowy cabin to a roof at midnight and a coffee shop in the rain, then the cabin comes back in three styles: painterly, paper cut, and ink and watercolour."><source data-src="/clips/c7CozyUi-hevc.364f4664.mp4" type='video/mp4; codecs="hvc1"'><source data-src="/clips/c7CozyUi.d22926f9.mp4" type="video/mp4"></video>
+      <button class="clip-btn" type="button" id="c7Btn" aria-label="Pause the Crest 7 clip"><svg><use href="#i-pause"/></svg></button>
+      </div></div><figcaption class="k-mac-note">Screen recording</figcaption>
+    </figure>
+    <ol class="c7-tabs" id="c7Tabs" aria-label="What moves in Crest 7">
+      <li class="on"><button type="button" data-c7-go="magnet" aria-pressed="true"><b>The magnet</b><span>Move your pointer across Home and the cards notice. They lean toward it and are pulled in close.</span><i class="c7-bar" aria-hidden="true"></i></button></li>
+      <li><button type="button" data-c7-go="deal" aria-pressed="false"><b>Cards, dealt in</b><span>Open the notch and your cards are dealt onto the desk, one after another, from the middle.</span><i class="c7-bar" aria-hidden="true"></i></button></li>
+      <li><button type="button" data-c7-go="swipe" aria-pressed="false"><b>Swipes that follow your hand</b><span>Swipe between your spaces and the page moves with your fingers. A card opens into a full page, with a smooth way back.</span><i class="c7-bar" aria-hidden="true"></i></button></li>
+      <li><button type="button" data-c7-go="ring" aria-pressed="false"><b>Drop, in the background</b><span>Start a big send and walk away. A ring fills on the closed notch, then a quick done moment tells you it arrived.</span><i class="c7-bar" aria-hidden="true"></i></button></li>
+      <li><button type="button" data-c7-go="edit" aria-pressed="false"><b>Edit mode</b><span>Resize and move your cards in place, name a space and give it an emoji.</span><i class="c7-bar" aria-hidden="true"></i></button></li>
+      <li><button type="button" data-c7-go="cozy" aria-pressed="false"><b>Cozy wallpapers</b><span>Your desktop becomes a living scene behind your icons: a cabin in the snow, a roof at midnight, a coffee shop in the rain.</span><i class="c7-bar" aria-hidden="true"></i></button></li>
+    </ol>
+  </div>
+  <p class="links c7-links k-row k-center"><a class="go k-link" href="/crest-7">Everything new in Crest 7<svg><use href="#i-arrow"/></svg></a><a class="go quiet" href="/changelog">Read the changelog</a></p>
+</div></section>
+
+<div class="day" id="features">
+<section class="k-section day-sec"><div class="k-wrap">
+
+  <header class="k-head k-center day-head">
+    <p class="k-eyebrow"><i></i>One ordinary day</p>
+    <h2 class="ttl t-h2"><span class="ln">Your notch did nothing all day.</span> <span class="ln">Here is the same day with Crest in it.</span></h2>
+  </header>
+
+  <div class="k-bento day-bento">
+  
+  <article class="k-tile k-lead ch-agents" id="agents">
+    <div class="k-tile-text ch-copy">
+      <header class="sub">
+        <p class="k-eyebrow hung-k"><b>09:12</b> Claude Code and Codex</p>
+        <h2 class="ttl t-h3">Claude asks. You answer.</h2>
+      </header>
+      <h3 class="lede t-small">Approvals and questions open in your notch.</h3>
+      <details class="more"><summary>How it works</summary><p class="body">Allow a command with one click, or answer several questions in a row, and your answers go straight to Claude, even with the terminal behind. Your 5-hour and weekly limits sit right there too.</p></details>
+      <p class="agents-row"><a href="/claude-code-notch"><i class="orb"><i class="spin"></i></i>Claude Code</a><a href="/codex-cli-approvals-mac"><i class="orb cdx"><i class="spin"></i></i>Codex</a><a href="/copilot-cli-approvals-mac"><i class="orb cop"><i class="spin"></i></i>Copilot CLI</a></p>
+      <p class="links k-row"><a class="go k-link" href="/claude-code-notch">Claude Code in the notch<svg><use href="#i-arrow"/></svg></a><button class="tbtn" type="button" data-film="0"><svg width="13" height="13"><use href="#i-play"/></svg>Watch the demo</button></p>
+    </div>
+    <div class="k-tile-media">
+    <figure class="clip clip-xl k-mac" data-clip="agents"><div class="k-mac-body"><div class="k-mac-screen">
+        <video muted playsinline loop preload="none" data-poster="/clips/agentsUi.3da5ce70.webp" width="1376" height="736" aria-label="Screen recording: Claude asks which data the first build should point at, an answer is typed in the notch, and Claude carries on."><source data-src="/clips/agentsUi-hevc.80a4410f.mp4" type='video/mp4; codecs="hvc1"'><source data-src="/clips/agentsUi.a48f50a0.mp4" type="video/mp4"></video>
+        <button class="clip-btn" type="button" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+      </div></div><figcaption class="k-mac-note">Screen recording</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="k-tile ch-sign" id="codes">
+    <div class="k-tile-text ch-copy">
+      <header class="sub">
+        <h3 class="k-eyebrow hung-k"><b>10:47</b> The Authenticator · 2FA codes</h3>
+        <h2 class="ttl t-h3">The code types itself.</h2>
+      </header>
+      <h3 class="lede t-small">Crest types your 2FA codes in for you.</h3>
+      <details class="more"><summary>How it works</summary><p class="body">When a site asks for a code, the notch offers it and Fill in types all six digits. Crest can also add a new code from a QR on your screen, and your iPhone gets it too.</p></details>
+      <p class="links k-row"><a class="go k-link" href="/authenticator-app-mac">The Authenticator<svg><use href="#i-arrow"/></svg></a><a class="go quiet" href="/iphone">Also on iPhone</a><button class="tbtn" type="button" data-film="0"><svg width="13" height="13"><use href="#i-play"/></svg>Watch the demo</button></p>
+    </div>
+    <div class="k-tile-media">
+      <figure class="clip k-mac" data-clip="codes"><div class="k-mac-body"><div class="k-mac-screen">
+        <video muted playsinline loop preload="none" data-poster="/clips/codesUi.60aee41a.webp" width="1376" height="976" aria-label="Screen recording: the codes unlock with Touch ID in the notch and a code is copied."><source data-src="/clips/codesUi-hevc.8a743941.mp4" type='video/mp4; codecs="hvc1"'><source data-src="/clips/codesUi.374c432d.mp4" type="video/mp4"></video>
+        <button class="clip-btn" type="button" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+      </div></div></figure>
+    </div>
+  </article>
+  <article class="k-tile ch-sign" id="passwords">
+    <div class="k-tile-text ch-copy">
+      <header class="sub">
+        <p class="k-eyebrow hung-k"><b>10:48</b> Passwords</p>
+        <h2 class="ttl t-h3">One touch. You’re in.</h2>
+      </header>
+      <h3 class="lede t-small">Fill your passwords with Touch ID.</h3>
+      <details class="more"><summary>How it works</summary><p class="body">Click into a sign-in form in Safari, touch the sensor, and Crest types your email and password for you. The logins you save here show up on your iPhone.</p></details>
+      <p class="links k-row"><a class="go k-link" href="/help/passwords">Set up Passwords<svg><use href="#i-arrow"/></svg></a><a class="go quiet" href="/password-manager-mac">A password manager in the notch</a><a class="go quiet" href="/iphone">Also on iPhone</a></p>
+    </div>
+    <div class="k-tile-media">
+      <figure class="clip k-mac" data-clip="passwords"><div class="k-mac-body"><div class="k-mac-screen">
+        <video muted playsinline loop preload="none" data-poster="/clips/passwordsUi.ad302195.webp" width="1376" height="976" aria-label="Screen recording: Passwords opens from the notch as a full list, two logins are picked and a password is copied."><source data-src="/clips/passwordsUi-hevc.3fc6a82d.mp4" type='video/mp4; codecs="hvc1"'><source data-src="/clips/passwordsUi.4d404c9a.mp4" type="video/mp4"></video>
+        <button class="clip-btn" type="button" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+      </div></div></figure>
+    </div>
+  </article>
+  
+  <article class="k-tile ch-files" id="drop">
+    <div class="k-tile-text ch-copy">
+      <header class="sub">
+        <p class="k-eyebrow hung-k"><b>14:05</b> Drop</p>
+        <h2 class="ttl t-h3">Drop it. It lands in their notch.</h2>
+      </header>
+      <ol class="beats col k-numbered">
+        <li><i>1</i>Drag a file to the notch.</li>
+        <li><i>2</i>Hold it on Send, then let go on maya.</li>
+        <li><i>3</i>It is encrypted, then sent.</li>
+        <li><i>4</i>It lands in maya’s notch. She accepts.</li>
+      </ol>
+      <h3 class="lede t-small">Drag a file to your notch and it lands in a friend’s.</h3>
+      <details class="more"><summary>How it works</summary><p class="body">Add friends by name, let go on their picture, and the file arrives in their notch, encrypted. Friends without Crest get a link instead. From your iPhone, you can share a photo or a file straight into a friend’s notch.</p></details>
+      <p class="links k-row"><a class="go k-link" href="/help/drop">Set up Drop<svg><use href="#i-arrow"/></svg></a><a class="go quiet" href="/iphone">Also on iPhone</a><button class="tbtn" type="button" data-film="0"><svg width="13" height="13"><use href="#i-play"/></svg>Watch the demo</button></p>
+    </div>
+    <div class="k-tile-media">
+      <figure class="clip files-clip k-mac" data-clip="drop"><div class="k-mac-body"><div class="k-mac-screen">
+        <video muted playsinline loop preload="none" data-poster="/clips/dropUi.2ede2121.webp" width="1376" height="976" aria-label="Screen recording: the Shelf opens from the notch with the files kept on it."><source data-src="/clips/dropUi-hevc.60ca4553.mp4" type='video/mp4; codecs="hvc1"'><source data-src="/clips/dropUi.bf0c3f4f.mp4" type="video/mp4"></video>
+        <button class="clip-btn" type="button" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+      </div></div><figcaption class="k-mac-note">The real thing, arriving</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="k-tile ch-files" id="cloud">
+    <div class="k-tile-text cloud-copy">
+      <header class="sub">
+        <p class="k-eyebrow hung-k"><b>14:06</b> Crest Cloud</p>
+        <h2 class="ttl t-h3"><span class="ln">Or keep it.</span> <span class="ln">Encrypted before it leaves.</span></h2>
+      </header>
+      <h3 class="lede t-small">Keep files in Cloud, straight from the notch.</h3>
+      <ol class="beats col k-numbered">
+        <li><i>1</i>Drag a folder to the notch.</li>
+        <li><i>2</i>Let go on Keep in Cloud.</li>
+        <li><i>3</i>It is encrypted on your Mac, then uploaded.</li>
+        <li><i>4</i>It is on your iPhone and your other Macs.</li>
+      </ol>
+      <details class="more"><summary>How it works</summary><p class="body">Drop a file or a folder on Keep in Cloud and it is encrypted on your Mac before it uploads. Get it back on any of your Macs or your iPhone, or share a link.</p></details>
+      <p class="planline">Crest Cloud is its own plan: <b>50 GB</b> for <span data-cloud-price="c100_m">$5.99</span> a month or <span data-cloud-price="c100_y">$49.99</span> a year, <b>200 GB</b> for <span data-cloud-price="c200_m">$8.99</span> a month or <span data-cloud-price="c200_y">$89.99</span> a year.</p>
+      <p class="links k-row"><a class="go k-link" href="/cloud">See Crest Cloud<svg><use href="#i-arrow"/></svg></a><a class="go quiet" href="/iphone">Also on iPhone</a><button class="tbtn" type="button" data-film="0"><svg width="13" height="13"><use href="#i-play"/></svg>Watch the demo</button></p>
+    </div>
+    <div class="k-tile-media">
+      <figure class="clip cloud-clip k-mac" data-clip="cloud"><div class="k-mac-body"><div class="k-mac-screen">
+        <video muted playsinline loop preload="none" data-poster="/clips/cloudUi.dff407a0.webp" width="1376" height="976" aria-label="Screen recording: Cloud opens from the notch with the space left and the latest files."><source data-src="/clips/cloudUi-hevc.0bdda4d9.mp4" type='video/mp4; codecs="hvc1"'><source data-src="/clips/cloudUi.8c85b0d1.mp4" type="video/mp4"></video>
+        <button class="clip-btn" type="button" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+      </div></div></figure>
+    </div>
+  </article>
+  </div>
+</div></section>
+  
+  <section class="k-section k-tight ch-rest"><div class="k-wrap">
+    <header class="k-head k-center">
+      <p class="k-eyebrow"><i></i>And the rest of the day</p>
+      <h2 class="ttl t-h2">It keeps being useful after lunch.</h2>
+    </header>
+    <div class="k-bento mosaic">
+      <article class="k-tile k-third mz mz-shot" id="screenshots">
+        <div class="k-tile-media"><figure class="clip k-mac" data-clip="screenshots"><div class="k-mac-body"><div class="k-mac-screen">
+        <video muted playsinline loop preload="none" data-poster="/clips/screenshots.4c76073e.webp" width="1440" height="900" aria-label="Screen recording: the screenshot editor blurs the private parts of a billing page."><source data-src="/clips/screenshots-hevc.2b8b4108.mp4" type='video/mp4; codecs="hvc1"'><source data-src="/clips/screenshots.9090eb55.mp4" type="video/mp4"></video>
+        <button class="clip-btn" type="button" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+      </div></div></figure></div>
+        <div class="k-tile-text mz-t">
+          <p class="k-eyebrow lab"><b class="tm">17:30</b><span>Screenshot editor · beta</span></p>
+          <h3 class="lede t-h3">Blur the private parts of a screenshot in one click.</h3>
+          <details class="more"><summary>How it works</summary><p class="body">Take a screenshot and it shows up in the notch. Crest spots the emails, card numbers, passwords and keys in it, right on your Mac, and one click blurs them all. Then you add arrows and text, and copy it or send it with Drop.</p></details>
+          <p class="links k-row"><a class="go k-link" href="/screenshot-editor-mac">See the screenshot editor<svg><use href="#i-arrow"/></svg></a></p>
+        </div>
+      </article>
+      <article class="k-tile k-third mz mz-music" id="widgets">
+        <div class="k-tile-text mz-t">
+          <p class="k-eyebrow lab"><b class="tm">19:20</b><span>Music and widgets</span></p>
+          <h3 class="lede t-h3">Your music, calendar and weather live in the notch too.</h3>
+          <details class="more"><summary>How it works</summary><p class="body">Now Playing has a heart for your Apple Music favorites, and <b class="n22">23</b> widgets sit on pages you swipe through.</p></details>
+          <p class="links k-row"><a class="go k-link" href="/dynamic-island-mac">Like Dynamic Island, on a Mac<svg><use href="#i-arrow"/></svg></a><button class="tbtn" type="button" data-film="0"><svg width="13" height="13"><use href="#i-play"/></svg>Watch the demo</button></p>
+        </div>
+        <div class="k-tile-media"><figure class="clip k-mac" data-clip="musicWidgets"><div class="k-mac-body"><div class="k-mac-screen">
+        <video muted playsinline loop preload="none" data-poster="/clips/musicWidgetsUi.35342314.webp" width="1376" height="976" aria-label="Screen recording: Now Playing opens in the notch, a song is skipped and the Home cards follow."><source data-src="/clips/musicWidgetsUi-hevc.48098012.mp4" type='video/mp4; codecs="hvc1"'><source data-src="/clips/musicWidgetsUi.91cc6045.mp4" type="video/mp4"></video>
+        <button class="clip-btn" type="button" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+      </div></div></figure></div>
+      </article>
+      <article class="k-tile k-third mz mz-notes" id="notes">
+        <div class="k-tile-media"><figure class="clip k-mac" data-clip="notes"><div class="k-mac-body"><div class="k-mac-screen">
+        <video muted playsinline loop preload="none" data-poster="/clips/notesUi.03293a0b.webp" width="1376" height="976" aria-label="Screen recording: Notes opens from the notch on a launch checklist."><source data-src="/clips/notesUi-hevc.f0c3cad0.mp4" type='video/mp4; codecs="hvc1"'><source data-src="/clips/notesUi.8329cd66.mp4" type="video/mp4"></video>
+        <button class="clip-btn" type="button" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+      </div></div></figure></div>
+        <div class="k-tile-text mz-t">
+          <p class="k-eyebrow lab"><b class="tm">22:40</b><span>Notes</span></p>
+          <h3 class="lede t-h3">Write it down without opening an app.</h3>
+          <details class="more"><summary>How it works</summary><p class="body">Notes and reminders live in the notch, sorted into categories.</p></details>
+          <p class="links k-row"><button class="tbtn" type="button" data-film="0"><svg width="13" height="13"><use href="#i-play"/></svg>Watch the demo</button></p>
+        </div>
+      </article>
+    </div>
+  </div></section>
+  
+  <section class="k-section ch-phone" id="iphone"><div class="k-wrap">
+    <header class="k-head k-center">
+      <p class="k-eyebrow hung-k"><b>23:05</b> Crest for iPhone · public beta</p>
+      <h2 class="ttl t-h2">Leave the desk. Crest comes too.</h2>
+    </header>
+    <div class="ph-grid">
+      
+      <div class="k-trio" data-scrub="through" data-nosnippet>
+        <div class="k-phone"><div class="k-phone-screen"><img src="/clips/phoneDropInbox.682e5c35.webp" width="1206" height="2622" alt="Crest for iPhone on the Drop tab: friends in a row, and two files waiting, Lease.pdf from Sam and Sunset.heic from Maya, each with Save." loading="lazy" decoding="async"></div><img class="k-bezel" src="/clips/bezel-iphone.58e2ab03.png" width="1350" height="2760" alt="" loading="lazy" decoding="async"></div>
+        <div class="k-phone"><div class="k-phone-screen"><img src="/clips/phonePassCodes.cba06782.webp" width="1206" height="2622" alt="Crest for iPhone on the Passwords tab, Codes: Atlas Mail 892 726, North Bank 825 537, Orbit 487 864, Lantern 039 601 and Quill 131 696, each with the next code under it." loading="lazy" decoding="async"></div><img class="k-bezel" src="/clips/bezel-iphone.58e2ab03.png" width="1350" height="2760" alt="" loading="lazy" decoding="async"></div>
+        <div class="k-phone"><div class="k-phone-screen"><img src="/clips/phoneCloudList.9d7499da.webp" width="1206" height="2622" alt="Crest Cloud in Crest for iPhone: 134.6 GB free, 65.4 GB of 200 GB, and under Kept the folder Client work 2025, 312 items, 4.2 GB, then Receipts and Batroun trip." loading="lazy" decoding="async"></div><img class="k-bezel" src="/clips/bezel-iphone.58e2ab03.png" width="1350" height="2760" alt="" loading="lazy" decoding="async"></div>
+      </div>
+      <div class="ph-duo" data-nosnippet>
+        
+        <button class="duo" type="button" data-screen="home" aria-label="iPhone Duo, folded, on Crest’s Home. Press for Passwords.">
+          <span class="tag"><b>iPhone Duo</b><em>press it</em></span>
+          <span class="duo-scr" aria-hidden="true">
+            <video muted playsinline preload="none" data-poster="/clips/phoneDuoTouchid.74dbb95b.webp" width="1398" height="2034"><source data-src="/clips/phoneDuoTouchid.7001bdad.mp4" type="video/mp4"></video>
+            <img class="cap" src="/clips/phoneDuoHome.34c476d8.webp" width="1398" height="2034" alt="Crest on iPhone Duo, folded: Home on the outer display, with Send a photo to your Macs or a friend, two files waiting for you, and the tabs in a strip down the right edge." loading="lazy" decoding="async">
+          </span>
+          <img class="duo-bezel" src="/clips/bezel-duo.11292430.png" width="1574" height="2194" alt="" loading="lazy" decoding="async">
+        </button>
+      </div>
+      <div class="ph-copy k-stack">
+        <h3 class="lede t-lead">Your passwords, codes and Drop, on your iPhone.</h3>
+        <details class="more"><summary>How it works</summary><p class="body">When Safari asks you to sign in, it offers your login from Crest, and Face ID fills it in. Your 2FA codes live in the same vault as Crest on your Mac, so a code you add on either one shows up on both. A photo or a file you share is encrypted on your iPhone before it leaves and lands in a notch on the Mac, and files friends send you land in Drop. Sync between your Mac and iPhone is free: turn it on once on your Mac, and it runs by itself, end-to-end encrypted.</p></details>
+        <p class="links k-row"><a class="btn btn-line k-btn k-two" href="https://testflight.apple.com/join/2FhykSj5">Join the beta on TestFlight</a><a class="go k-link" href="/iphone">See Crest for iPhone<svg><use href="#i-arrow"/></svg></a></p>
+        <p class="fine t-micro">Crest for iPhone is a real app, in free public beta on TestFlight. It needs iOS 26 or later and works on iPhone Duo too.</p>
+      </div>
+      <ol class="beats col ph-acts k-numbered">
+        <li><i>1</i>A code you add on your Mac is on your iPhone.</li>
+        <li><i>2</i>Face ID fills your login in Safari.</li>
+        <li><i>3</i>Photos go from your iPhone to a friend’s Mac, into the notch.</li>
+      </ol>
+    </div>
+  </div></section>
+  
+  <section class="k-section k-tight ch-relay" id="together"><div class="k-wrap">
+    <header class="k-head k-center">
+      <p class="k-eyebrow"><i></i>Any given minute</p>
+      <h2 class="ttl t-h2"><span class="ln">That was the day in order.</span> <span class="ln">Real minutes look more like this.</span></h2>
+    </header>
+    <div class="scene k-twoup">
+      <ol class="beats col four k-numbered k-card">
+        <li><i>1</i>Music is on.</li>
+        <li><i>2</i>Claude asks a question. You answer in the notch.</li>
+        <li><i>3</i>A code types itself.<span class="wide"> Your codes are on your iPhone too.</span></li>
+        <li><i>4</i>A friend without Crest still gets your photo.</li>
+      </ol>
+      <ol class="steps k-numbered k-card">
+        <li><i>a</i>Drop the photo on the notch.</li>
+        <li><i>b</i>Let go on Copy link. The notch says Link copied.</li>
+        <li><i>c</i>Paste the link in a message to alex.</li>
+        <li><i>d</i>alex has no Crest. He opens the link.</li>
+        <li><i>e</i>The page downloads the photo and it opens on his Mac.</li>
+      </ol>
+    </div>
+  </div></section>
+</div>
+
+<div class="morning">
+<section class="price" id="pricing">
+  <header class="hung">
+    <p class="k-eyebrow hung-k"><b>07:00</b> The next morning</p>
+    <p class="ttl t-h2" id="priceLine"><span class="ln">That was one day.</span> <span class="ln">The first seven are free.</span></p>
+  </header>
+  <div class="price-grid">
+    <div class="plan" id="plan" data-tab="0">
+      <div class="isl plan-isl">
+        <div class="plan-band"><img src="/crest-icon-64.png" width="24" height="24" alt=""><b>Crest</b>
+          <div class="seg" role="group" aria-label="What is on, and when"><button type="button" aria-pressed="true">Days 1 to 7</button><button type="button" aria-pressed="false">Day 8</button><button type="button" aria-pressed="false">After you buy</button></div></div>
+        <ul class="rows">
+          <li class="on0 on2" style="--n:0"><button class="tg" type="button" role="switch" aria-checked="true"><i></i><span>Claude Code and Codex in the notch</span></button></li>
+          <li class="on0 on2" style="--n:1"><button class="tg" type="button" role="switch" aria-checked="true"><i></i><span>2FA codes that type themselves</span></button></li>
+          <li class="on0 on2" style="--n:2"><button class="tg" type="button" role="switch" aria-checked="true"><i></i><span>Passwords with Touch ID</span></button></li>
+          <li class="on0 on2" style="--n:3"><button class="tg" type="button" role="switch" aria-checked="true"><i></i><span>Sending files with Drop</span></button></li>
+          <li class="on0 on2" style="--n:4"><button class="tg" type="button" role="switch" aria-checked="true"><i></i><span>Everything else in Crest</span></button></li>
+          <li class="on0 on1 on2" style="--n:5"><button class="tg" type="button" role="switch" aria-checked="true"><i></i><span>Receiving files with Drop</span></button></li>
+          <li class="on0 on1 on2" style="--n:6"><button class="tg" type="button" role="switch" aria-checked="true"><i></i><span>Reading your saved passwords, codes and notes</span></button></li>
+        </ul>
+        <p class="plan-say"><span data-t="0">Everything is on for 7 days, with no card and no account. The week starts when you first open Crest.</span>
+          <span data-t="1">Crest pauses until you buy it. Receiving files with Drop keeps working, and your saved passwords, codes and notes stay readable.</span>
+          <span data-t="2"><span data-price="crest.pro">$14.99</span> once, and it is yours for good on 2 Macs. Passwords and 2FA codes are included, and syncing them to your iPhone and other Macs is free.</span>
+          <span class="lockmsg">This one never pauses. It stays on after the free week, bought or not.</span></p>
+        <p class="plan-hint">The switches are real. Flip one.</p>
+      </div>
+    </div>
+    <div class="buy">
+      <h2 class="h-sm">Try everything in Crest free for 7 days.</h2>
+      <p class="tk-price"><b><span data-price="crest.pro">$14.99</span></b><span>once, <br>if you keep it</span></p>
+      
+      <p class="sale-line" data-sale-line="crest.pro" hidden></p>
+      <div class="tk-act">
+        <a class="btn btn-pri" href="/download" data-dl="home-price" onclick="if(window.CrestDL&amp;&amp;CrestDL.open){CrestDL.open('crest.pro',undefined,{surface:'home-price'})}else{crestDownload('crest.pro')};return false;"><svg width="18" height="18"><use href="#i-down"/></svg><span class="on-mac">Download for Mac</span><span class="on-phone">Get Crest on your Mac</span></a>
+        <a class="btn btn-line" href="/pricing" data-buy="home-end" onclick="crestBuy('crest.pro',{surface:'home-end'});return false;"><span>Buy Crest Pro, <span data-price="crest.pro">$14.99</span></span></a>
+      </div>
+      <ul class="tk-list">
+        <li>Yours for good on 2 Macs, with every Crest 6 and Crest 7 release.</li>
+        <li>A one-time licence works offline and is never switched off, unless the payment is refunded or charged back.</li>
+        <li>Passwords and 2FA codes are included, and syncing them to your iPhone and other Macs is free.</li>
+        <li>Refunds within 7 days if something is wrong, under our <a href="/legal#refunds">refund policy</a>.</li>
+      </ul>
+      <p class="note">Got a link from a friend? Open it in Crest to get 20% off Crest Pro.</p>
+      <p class="note">Crest Cloud is a separate plan for storage and bigger Drops, because storage costs us every month. <a href="/cloud#plans">See Cloud plans</a></p>
+    </div>
+  </div>
+</section>
+
+<figure class="featured" id="featured"><figcaption class="featured-k">Featured in Brett’s Favorites 2026</figcaption><blockquote cite="https://brettterpstra.com/2026/12/01/bretts-favorites-2026/"><p>There have been a few good notch apps this year, and Crest is the most ambitious one I’ve seen.</p></blockquote><p class="featured-by">Brett Terpstra, <cite><a href="https://brettterpstra.com/2026/12/01/bretts-favorites-2026/">Brett’s Favorites 2026</a></cite></p></figure>
+
+<section class="revs" id="reviews">
+  <header class="hung">
+    <p class="k-eyebrow hung-k"><i></i>Reviews</p>
+    <h2 class="ttl t-h2">What people say about Crest.</h2>
+  </header>
+  <div class="rev-score" data-rev-score style="--avg:4.7">
+    <p class="score"><b data-rev-avg>4.7</b><span>/ 5 from<br><span data-rev-count>21</span> reviews</span></p>
+    <p class="bigstars" aria-hidden="true"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><span class="fill"><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg><svg><use href="#i-star"/></svg></span></p>
+    <p class="body">Every review is on the reviews page, the three-star ones too.</p>
+    <p class="links"><a class="go k-link" href="/reviews">Read all reviews<svg><use href="#i-arrow"/></svg></a></p>
+  </div>
+  <figure class="quote q-big">
+    <blockquote>I have tried <span class="cnt" data-to="426">426</span> different “notch apps” and Crest is the one I have enjoyed using the best.</blockquote>
+    <figcaption><i class="face f-me">S</i><b>SteveB</b><span class="vb">Verified buyer</span></figcaption>
+  </figure>
+  <figure class="quote q-a">
+    <blockquote>Best MacBook notch application I’ve found.</blockquote>
+    <figcaption><i class="face f-alex">D</i><b>Don</b><span class="vb">Verified buyer</span></figcaption>
+  </figure>
+  <figure class="quote q-b">
+    <blockquote>Now I find it a needed app on all my monitors even if the notch isnt there! If you even thinking about it just get it!! Its well worth the cost.</blockquote>
+    <figcaption><i class="face f-jordan">D</i><b>Drew</b><span class="rev-from">· <span class="rev-flag" aria-hidden="true">🇺🇸</span> United States</span><span class="vb">Verified buyer</span></figcaption>
+  </figure>
+  <figure class="quote q-c">
+    <blockquote>I like the aesthetic, I mainly use for media control and AI development. Claude works great in it!</blockquote>
+    <figcaption><i class="face f-maya">J</i><b>Jorge A.</b><span class="vb">Verified buyer</span></figcaption>
+  </figure>
+  <figure class="quote q-d">
+    <blockquote>Loving everything Crest Notch has to offer! Just wish for keyboard shortcuts to manage window tiling.</blockquote>
+    <figcaption><i class="face f-priya">T</i><b>Trevor D. Brown</b><span class="rev-from">· <span class="rev-flag" aria-hidden="true">🇺🇸</span> United States</span><span class="vb">Verified buyer</span></figcaption>
+  </figure>
+  <figure class="quote q-e">
+    <blockquote>Zack is responsive and gracious when I bombard him with questions.</blockquote>
+    <figcaption><i class="face f-me">S</i><b>SteveB</b><span>again, same review</span></figcaption>
+  </figure>
+  
+  <details class="more rev-more"><summary>The five-star reviews, in full</summary><div class="rev-list" id="revGrid" data-reviews="" data-limit="20" data-min-stars="5" data-ssr="1"><div class="rev-card"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><p class="rev-body">Simple, straightforward, works well, and I don&#39;t have to send my conversations to someone else&#39;s servers.</p><div class="rev-meta"><span class="rev-av" aria-hidden="true">T</span><span class="rev-who"><b>TF</b><span class="rev-from">· <span class="rev-flag" aria-hidden="true">🇺🇸</span> United States</span><span class="rev-badge">Verified buyer</span></span><span class="rev-date">Minutes · Nov 2026</span></div></div><div class="rev-card"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><p class="rev-body">Its funny with the macbook pro I found it a pain that the notch took out my list of apps at the top.  Crest was able not only fill in this needed space but also give me all the apps and widgets of what is currently going on that Apple should have put in play at the begining.  Now I find it a needed app on all my monitors even if the notch isnt there!  If you even thinking about it just get it!! Its well worth the cost.</p><div class="rev-meta"><span class="rev-av" aria-hidden="true">D</span><span class="rev-who"><b>Drew</b><span class="rev-from">· <span class="rev-flag" aria-hidden="true">🇺🇸</span> United States</span><span class="rev-badge">Verified buyer</span></span><span class="rev-date">Crest Pro · Nov 2026</span></div><div class="rev-reply"><p class="rev-reply-by"><span class="rev-by-x">Reply from </span>Zack, founder<span class="rev-by-x"> of Crest</span> · Nov 2026</p><p class="rev-reply-body">Thanks, Drew. Running it on monitors without a notch is a good tip, and I&#39;m glad it earns its spot there too.</p></div></div><div class="rev-card"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><p class="rev-body">Loving everything Crest Notch has to offer! Just wish for keyboard shortcuts to manage window tiling.</p><div class="rev-meta"><span class="rev-av" aria-hidden="true">T</span><span class="rev-who"><b>Trevor D. Brown</b><span class="rev-from">· <span class="rev-flag" aria-hidden="true">🇺🇸</span> United States</span><span class="rev-badge">Verified buyer</span></span><span class="rev-date">Crest Pro · Oct 2026</span></div><div class="rev-reply"><p class="rev-reply-by"><span class="rev-by-x">Reply from </span>Zack, founder<span class="rev-by-x"> of Crest</span> · Nov 2026</p><p class="rev-reply-body">Thanks, Trevor! Keyboard shortcuts for window tiling are on my list. They aren&#39;t built yet, and I&#39;ll put them in the changelog when they land. The next update fixes snapped windows leaving gaps at the screen edges.</p></div></div><div class="rev-card"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><p class="rev-body">Best MacBook notch application I&#39;ve found.</p><div class="rev-meta"><span class="rev-av" aria-hidden="true">D</span><span class="rev-who"><b>Don</b><span class="rev-badge">Verified buyer</span></span><span class="rev-date">Crest Pro · Sept 2026</span></div></div><div class="rev-card"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><p class="rev-body">Was first drawn to Crest.  I have tried 426 different &quot;notch apps&quot; and Crest is the one I have enjoyed using the best.  With the integration into Crest that Minutes and Take has,  I have one pane of glass into 3 productivity apps that I use all the time.  Zack is responsive and gracious when I bombard him with questions.</p><div class="rev-meta"><span class="rev-av" aria-hidden="true">S</span><span class="rev-who"><b>SteveB</b><span class="rev-badge">Verified buyer</span></span><span class="rev-date">Crest Pro · Sept 2026</span></div><div class="rev-reply"><p class="rev-reply-by"><span class="rev-by-x">Reply from </span>Zack, founder<span class="rev-by-x"> of Crest</span> · Nov 2026</p><p class="rev-reply-body">426 is a lot of notch apps, Steve! Thank you. Keep the questions coming, they&#39;re how Crest gets better.</p></div></div><div class="rev-card"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><p class="rev-body">It is great and easy to use!</p><div class="rev-meta"><span class="rev-av" aria-hidden="true">S</span><span class="rev-who"><b>Stan</b><span class="rev-from">· <span class="rev-flag" aria-hidden="true">🇧🇪</span> Belgium</span></span><span class="rev-date">Crest Pro · Dec 2026</span></div></div><div class="rev-card"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><p class="rev-body">its great and makes it easier to swithc songs and more</p><div class="rev-meta"><span class="rev-av" aria-hidden="true">U</span><span class="rev-who"><b>Uvi</b></span><span class="rev-date">Crest Pro · Nov 2026</span></div></div><div class="rev-card"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><p class="rev-body">Literally no complaints, great addition to the OS, love how informative and responsive it is. It&#39;s great being able to quickly access things, change the current song playing, set productivity timers etc. Great app!</p><div class="rev-meta"><span class="rev-av" aria-hidden="true">D</span><span class="rev-who"><b>Derick</b><span class="rev-badge rev-free">Got a free licence</span></span><span class="rev-date">Crest Pro · Oct 2026</span></div></div><div class="rev-card"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><p class="rev-body">Esuna app super fluida y muy bonita!</p><div class="rev-meta"><span class="rev-av" aria-hidden="true">M</span><span class="rev-who"><b>Miguel</b><span class="rev-badge rev-free">Got a free licence</span></span><span class="rev-date">Crest Pro · Oct 2026</span></div></div><div class="rev-card"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><p class="rev-body">It&#39;s amazing, gives useful information on the notch and stays out of my way also.</p><div class="rev-meta"><span class="rev-av" aria-hidden="true">A</span><span class="rev-who"><b>Aditya</b></span><span class="rev-date">Crest Pro · Oct 2026</span></div></div><div class="rev-card"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><p class="rev-body">This is the most complete solution I&#39;ve ever seen for the Notch &quot;problem.&quot;</p><div class="rev-meta"><span class="rev-av" aria-hidden="true">B</span><span class="rev-who"><b>Brett</b><span class="rev-badge rev-free">Got a free licence</span></span><span class="rev-date">Crest Pro · Oct 2026</span></div></div><div class="rev-card"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><p class="rev-body">it has helped me a lot with keeping up with my calendar and keeping my screenshots for easy access</p><div class="rev-meta"><span class="rev-av" aria-hidden="true">M</span><span class="rev-who"><b>MJ</b><span class="rev-badge rev-free">Got a free licence</span></span><span class="rev-date">Crest Pro · Sept 2026</span></div></div><div class="rev-card"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><p class="rev-body">Very useful for Work and Studies.</p><div class="rev-meta"><span class="rev-av" aria-hidden="true">A</span><span class="rev-who"><b>Apple pie</b></span><span class="rev-date">Crest Pro · Sept 2026</span></div></div><div class="rev-card"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><p class="rev-body">intuitive and easy to use, great job</p><div class="rev-meta"><span class="rev-av" aria-hidden="true">S</span><span class="rev-who"><b>Seb</b></span><span class="rev-date">Take · Sept 2026</span></div></div><div class="rev-card"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><p class="rev-body">great app! worth every penny</p><div class="rev-meta"><span class="rev-av" aria-hidden="true">M</span><span class="rev-who"><b>mango1</b><span class="rev-from">· <span class="rev-flag" aria-hidden="true">🇱🇧</span> Lebanon</span><span class="rev-badge rev-free">Got a free licence</span></span><span class="rev-date">Crest Pro · Sept 2026</span></div></div><div class="rev-card"><div class="rev-stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><p class="rev-body">Simply, a productivity companion</p><div class="rev-meta"><span class="rev-av" aria-hidden="true">F</span><span class="rev-who"><b>Firas</b><span class="rev-badge rev-free">Got a free licence</span></span><span class="rev-date">Crest Pro · Sept 2026 · Bought Crest in June 2026; has since joined the team.</span></div></div></div></details>
+</section>
+
+<section class="trust" id="why">
+  <header class="hung">
+    <p class="k-eyebrow hung-k"><i></i>Before you install anything</p>
+    <h2 class="ttl t-h2">Who you are trusting.</h2>
+  </header>
+  <dl class="ledger">
+    <div><dt><svg class="ck" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" pathLength="1"/><path d="M8.5 14.5l3.8 3.8 7.4-8" pathLength="1"/></svg>Apple</dt><dd><b>Signed and notarized by Apple.</b> macOS checks Crest before it opens. Every update is checked against a key built into the app before it installs.</dd></div>
+    <div><dt><svg class="ck" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" pathLength="1"/><path d="M8.5 14.5l3.8 3.8 7.4-8" pathLength="1"/></svg>Homebrew</dt><dd><b>In the official Homebrew cask.</b> <button type="button" class="brew" data-copy="brew install --cask crest"><code>brew install --cask crest</code><svg><use href="#i-copy"/></svg><span class="brew-ok copy-label" aria-live="polite"></span></button></dd></div>
+    <div><dt><svg class="ck" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" pathLength="1"/><path d="M8.5 14.5l3.8 3.8 7.4-8" pathLength="1"/></svg>Your files</dt><dd><b>Encrypted on your Mac before they leave it.</b> In Cloud, names are encrypted too: our server sees sizes and dates, never names.</dd></div>
+    <div><dt><svg class="ck" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" pathLength="1"/><path d="M8.5 14.5l3.8 3.8 7.4-8" pathLength="1"/></svg>Your passwords</dt><dd><b>Passwords and codes are encrypted on your Mac.</b> Importing a vault happens on your Mac, never over the network.</dd></div>
+    <div><dt><svg class="ck" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" pathLength="1"/><path d="M8.5 14.5l3.8 3.8 7.4-8" pathLength="1"/></svg>Your money</dt><dd><b>Paid through Paddle.</b> Paddle.com is our reseller and the merchant of record for every purchase. If something is wrong, write within 7 days and we refund under our <a href="/legal#refunds">refund policy</a>.</dd></div>
+    <div><dt><svg class="ck" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" pathLength="1"/><path d="M8.5 14.5l3.8 3.8 7.4-8" pathLength="1"/></svg>A person</dt><dd><b>Made by one independent developer.</b> Write to <a href="mailto:contact@crestnotch.app">contact@crestnotch.app</a>. The person who reads it wrote the code.</dd></div>
+    <div><dt><svg class="ck" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12.5" pathLength="1"/><path d="M8.5 14.5l3.8 3.8 7.4-8" pathLength="1"/></svg>Still shipping</dt><dd><b>125 releases since June 2026.</b> <span class="ticks" id="ticks" data-n="125" aria-hidden="true"></span>The latest is 7.0.4, on Dec 9: sync is free, and adding passwords and codes is easier. <a href="/changelog">Read the changelog</a></dd></div>
+  </dl>
+</section>
+
+<section class="qs" id="questions">
+  <span id="faq"></span>
+  <header class="hung">
+    <p class="k-eyebrow hung-k"><i></i>Short answers</p>
+    <h2 class="ttl t-h2">Questions <span class="count">14</span></h2>
+    <p class="hung-s">The long ones are on <a href="/support">the support page</a>.</p>
+  </header>
+  <div class="faq qlist">
+    <details class="qa" name="qa"><summary><span>Is there a free version?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="qa-a"><p>You get 7 days of everything, counted from your first trial, with no card. It starts the first time you open Crest, with no account.</p><p id="day8">After that, Crest pauses until you buy it. Receiving files with Drop keeps working, and your saved passwords, two-factor codes and notes stay readable, so you can always copy or export them.</p></div></details>
+    <details class="qa" name="qa"><summary><span>What do I get if I buy Crest once?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="qa-a"><p>Crest Pro is <span data-price="crest.pro">$14.99</span> once and includes Passwords and 2FA on your Mac for good. Syncing them to your iPhone and other Macs is free: turn it on once, and it runs by itself, end-to-end encrypted. The one payment covers the rest of Crest on 2 Macs, yours to keep, with updates through Crest 7. Crest Cloud is a separate plan for storage and bigger Drops, because storage costs us every month.</p><p>Your saved passwords and codes always stay readable.</p></div></details>
+    <details class="qa" name="qa"><summary><span>Crest Pro or Crest Cloud?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="qa-a"><p>Crest Pro is Crest, bought once. Syncing your passwords and 2FA codes to your iPhone and other Macs is free. Crest Cloud is the plan for storage, bigger Drops and longer links, and it adds on to Crest Pro on the Mac.</p></div></details>
+    <details class="qa" name="qa"><summary><span>How big a file can I send?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="qa-a"><p>During the 7-day trial, Drop sends files up to 100 MB each, 500 MB in all. Crest Pro sends files up to 2 GB each, 20 GB a month, and a file waits 7 days for your friend. Receiving is always free. Drop + Cloud sends files up to 20 GB on 50 GB, or 30 GB on 200 GB, with links that last 30 or 60 days.</p></div></details>
+    <details class="qa" name="qa"><summary><span>Can I send to friends who don’t have Crest?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="qa-a"><p>Yes. Drag the file to the notch and drop it on Copy link, then send the link any way you like: their browser downloads the file and decrypts it. Receiving in the notch needs Crest, and it’s free.</p></div></details>
+    <details class="qa" name="qa"><summary><span>Is my stuff private?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="qa-a"><p>Files you send with Drop or keep in Cloud are encrypted on your Mac before they leave it. In Cloud, names are encrypted too: our server sees sizes and dates, never names. Passwords and codes are encrypted on your Mac.</p></div></details>
+    <details class="qa" name="qa"><summary><span>Which Macs does Crest run on?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="qa-a"><p>macOS 14 or later, on Apple silicon and Intel. Macs without a notch get a small pill at the top of the screen. Minutes needs macOS 26 or later on Apple silicon.</p></div></details>
+    <details class="qa" name="qa"><summary><span>Can I get my money back?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="qa-a"><p>If something is wrong, yes: write to us within 7 days and we refund under our refund policy, and your country’s consumer rights always apply. Subscriptions cancel with one button on your account page, and yearly plans are emailed 30 days before they renew.</p></div></details>
+    <details class="qa" name="qa"><summary><span>I had Crest before 6.6. What changes for me?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="qa-a"><p>If you bought Crest, nothing changes. If you used it free, you get one fresh 7-day trial of everything, with no account and no card, and after that Crest pauses until you buy it.</p></div></details>
+    <details class="qa" name="qa"><summary><span>Is Crest a password manager for the Mac notch?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="qa-a"><p>Yes. Crest fills your username and password in Safari with one click, or one touch of Touch ID if you turn it on, and it works as a two-factor authenticator too, offering your 6-digit code in the notch so you never reach for your phone. You can import your vault from Apple Passwords, 1Password or Bitwarden, and the import happens on your Mac, never over the network.</p></div></details>
+    <details class="qa" name="qa"><summary><span>Can I answer Claude Code from the notch?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="qa-a"><p>Yes. When Claude Code asks a question or wants permission, the prompt opens under the notch with the whole command on it, and the agent carries on as soon as you answer. Codex and Copilot CLI ask for permission there too.</p></div></details>
+    <details class="qa" name="qa"><summary><span>Is Crest an AirDrop alternative for sending big files?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="qa-a"><p>Yes. Drag a file to the notch from anywhere and it lands in your friend’s notch, encrypted on your Mac first, and it waits there for up to 7 days. Without Cloud, Crest Pro sends files up to 2 GB each. AirDrop needs the other device close by to start, and it can’t reach a Windows PC. With Crest Pro, a friend without Crest gets a link that opens in any browser. Drop + Cloud sends files up to 30 GB.</p></div></details>
+    <details class="qa" name="qa"><summary><span>Does Crest work like Dynamic Island on a Mac?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="qa-a"><p>That is the idea. Your music, calendar, weather and timers live in the notch on pages you swipe through, and your coding agents’ questions show up there when they need you. Macs without a notch get a small pill at the top of the screen instead.</p></div></details>
+    <details class="qa" name="qa"><summary><span>What else does Crest do?</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="qa-a"><p>Music, your calendar, weather, timers and the rest of Crest’s widgets are still there, on pages you swipe through. A review, word for word: “…I have one pane of glass into 3 productivity apps that I use all the time.” (SteveB, verified buyer)</p></div></details>
+  </div>
+</section>
+
+<section class="apps" id="apps">
+  <div class="apps-t sub">
+    <p class="k-eyebrow hung-k"><i></i>Also from Crest</p>
+    <h2 class="ttl t-h3">Take and Minutes, each once.</h2>
+    <p class="body">Take records your screen and edits as it records, and Minutes takes private notes of your calls. Each is <span data-price="take.pro">$9.99</span> once.</p>
+  </div>
+  <a class="app-row" href="/take"><img src="/take-icon-128.png" width="44" height="44" loading="lazy" alt=""><span><b>Take</b>Take records your screen and edits the video for you.</span><em><span data-price="take.pro">$9.99</span> once</em></a>
+  <a class="app-row" href="/minutes"><img src="/minutes-icon-128.png" width="44" height="44" loading="lazy" alt=""><span><b>Minutes</b>Minutes writes notes from your calls, on macOS 26 with Apple silicon.</span><em><span data-price="minutes.pro">$9.99</span> once</em></a>
+  <p class="apps-l"><a href="/take/download">Try Take</a><a href="/pricing" data-buy="home-apps" onclick="crestBuy('take.pro',{surface:'home-apps'});return false;">Buy Take</a><a href="/minutes/download">Try Minutes</a><a href="/pricing" data-buy="home-apps" onclick="crestBuy('minutes.pro',{surface:'home-apps'});return false;">Buy Minutes</a><a href="/products">All our apps</a></p>
+</section>
+
+<section class="last" id="download">
+  <div class="isl get" id="getIsl"><div class="get-in"><img src="/crest-icon-128.png" width="48" height="48" loading="lazy" alt=""><span><b>Crest 7.0.4</b>34.2 MB · macOS 14 or later, Apple silicon and Intel</span><a class="btn btn-pri" href="/download" data-dl="home-last" onclick="if(window.CrestDL&amp;&amp;CrestDL.open){CrestDL.open('crest.pro',undefined,{surface:'home-last'})}else{crestDownload('crest.pro')};return false;"><svg width="18" height="18"><use href="#i-down"/></svg><span class="on-mac">Download for Mac</span><span class="on-phone">Get Crest on your Mac</span></a></div></div>
+  <h2 class="display">Your notch has been idle long enough.</h2>
+  <p class="cta-note end"><b>Free for 7 days.</b> No card, no account. Then <span data-price="crest.pro">$14.99</span> once to keep it.</p>
+</section>
+
+<footer class="foot" id="foot">
+  <svg class="foot-dune" viewBox="0 0 1600 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 62C260 12 520 92 800 54S1320 6 1600 46V100H0z"/></svg>
+  <!-- NOJS:BUY -- the purchase path is all JavaScript (the Paddle overlay); without it, hand over an address that works. -->
+  <noscript><div class="nojs" data-nosnippet><b>Prefer to buy by email?</b><p>Write to us, say which app you want, and you get a payment link back, then the download once it clears.</p><p><a class="btn btn-line" href="mailto:contact@crestnotch.app?subject=Buying%20without%20JavaScript">Buy by email</a></p><p class="fine">The address is contact@crestnotch.app. Crest downloads from crestnotch.app/download.</p></div></noscript>
+  <div class="f-main"><div class="f-col"><p class="f-h">Crest</p><ul><li><a href="/crest">Everything Crest does</a></li><li><a href="/crest#drop">Drop</a></li><li><a href="/cloud">Crest Cloud + Drop</a></li><li><a href="/crest#passwords">Passwords</a></li><li><a href="/crest#codes">The Authenticator</a></li><li><a href="/crest#agents">Agents</a></li><li><a href="/crest#widgets">Widgets</a></li><li><a href="/iphone">Crest for iPhone</a></li></ul></div><div class="f-col"><p class="f-h">Buy</p><ul><li><a href="/pricing">Pricing</a></li><li><a href="/cloud#plans">Crest Cloud + Drop plans</a></li><li><a href="/teams">Teams</a></li><li><a href="/account">Your account</a></li><li><a href="/pricing#legal">Cancel a plan</a></li></ul></div><div class="f-col"><p class="f-h">Our products</p><ul><li><a href="/take">Take</a></li><li><a href="/minutes">Minutes</a></li><li><a href="/products">All our apps</a></li></ul></div><div class="f-col"><p class="f-h">Help</p><ul><li><a href="/help">All guides</a></li><li><a href="/support">Support</a></li><li><a href="/help/drop">Set up Drop</a></li><li><a href="/help/cloud">Set up Cloud</a></li><li><a href="/help/passwords">Set up Passwords</a></li><li><a href="/changelog">Changelog</a></li><li><a href="/get">Download</a></li><li><a href="/support#faq">FAQ</a></li><li><a href="/support#contact">Contact</a></li><li><a href="https://x.com/zakaria_swaidan" rel="me noopener"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" style="vertical-align:-1px"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg> Follow on X</a></li><li><a href="https://www.reddit.com/r/CrestNotch/"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false" style="vertical-align:-1px"><path id="rd-g" d="M12 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5 4.7c.7 0 1.2.6 1.2 1.2a1.2 1.2 0 0 1-2.5.1l-2.6-.6-.8 3.8c1.8.1 3.5.6 4.7 1.5.3-.3.7-.5 1.2-.5 1 0 1.8.8 1.8 1.8 0 .7-.4 1.3-1 1.6a3.1 3.1 0 0 1 0 .5c0 2.7-3.1 4.9-7 4.9-3.9 0-7-2.2-7-4.9 0-.2 0-.4 0-.5A1.8 1.8 0 0 1 4 12c0-1 .8-1.8 1.8-1.8.5 0 .9.2 1.2.5 1.2-.9 2.9-1.4 4.7-1.5l.9-4.2a.3.3 0 0 1 .1-.2.3.3 0 0 1 .2 0l2.9.6a1.2 1.2 0 0 1 1.1-.7zM9.2 12C8.6 12 8 12.6 8 13.2c0 .7.6 1.2 1.2 1.2.7 0 1.2-.6 1.2-1.2 0-.7-.6-1.2-1.2-1.2zm5.5 0c-.7 0-1.2.6-1.2 1.2 0 .7.6 1.2 1.2 1.2.7 0 1.2-.6 1.2-1.2 0-.7-.6-1.2-1.2-1.2zm-5.5 4a.3.3 0 0 0-.2.1.3.3 0 0 0 0 .5c.8.8 2.5.9 3 .9.5 0 2.1-.1 3-.9a.4.4 0 0 0 0-.5.3.3 0 0 0-.5 0c-.6.5-1.7.7-2.5.7-.8 0-2-.2-2.5-.7a.3.3 0 0 0-.2-.1z"/></svg> Follow on Reddit</a></li><li><a href="/reviews">Reviews</a></li><li><a href="/facts">Facts</a></li><li><a href="/legal">Privacy, terms and refunds</a></li></ul></div></div>
+  <details class="f-dir"><summary>Guides and comparisons <span>51</span><svg aria-hidden="true"><use href="#i-plus"/></svg></summary><div class="f-dirs"><div class="f-col"><p class="f-h">The notch</p><ul><li><a href="/dynamic-island-mac">Dynamic Island for Mac</a></li><li><a href="/macbook-notch-dimensions">Notch dimensions by model</a></li><li><a href="/menu-bar-icons-hidden-behind-notch">Menu bar icons behind the notch</a></li><li><a href="/how-to-hide-the-notch-on-mac">Hide the notch</a></li><li><a href="/macbook-neo-notch">MacBook Neo and the notch</a></li><li><a href="/best-mac-notch-apps">Best notch apps in 2026</a></li><li><a href="/notchnook-alternatives">NotchNook alternatives</a></li></ul></div><div class="f-col"><p class="f-h">Crest compared</p><ul><li><a href="/crest-vs-notchnook">Crest vs NotchNook</a></li><li><a href="/crest-vs-boring-notch">Crest vs The Boring Notch</a></li><li><a href="/crest-vs-droppy">Crest vs Droppy</a></li><li><a href="/crest-vs-alcove">Crest vs Alcove</a></li><li><a href="/crest-vs-mediamate">Crest vs MediaMate</a></li><li><a href="/crest-vs-notchmeister">Crest vs Notchmeister</a></li><li><a href="/crest-vs-perch">Crest vs Perch</a></li><li><a href="/crest-vs-topnotch">Crest vs TopNotch</a></li></ul></div><div class="f-col"><p class="f-h">Coding agents</p><ul><li><a href="/claude-code-notch">Claude Code in the notch</a></li><li><a href="/claude-code-notifications-mac">Claude Code notifications</a></li><li><a href="/stop-claude-code-asking-permission">Make agents ask less</a></li><li><a href="/codex-cli-approvals-mac">Codex approvals in the notch</a></li><li><a href="/codex-notifications-mac">Codex notifications</a></li><li><a href="/copilot-cli-approvals-mac">Copilot CLI approvals in the notch</a></li></ul></div><div class="f-col"><p class="f-h">Screen recording</p><ul><li><a href="/best-screen-recorder-mac">Best Mac screen recorders</a></li><li><a href="/screen-studio-alternatives">Screen Studio alternatives</a></li><li><a href="/screen-record-mac-internal-audio">Screen record with internal audio</a></li><li><a href="/screen-record-mac-with-camera">Record your screen and face</a></li><li><a href="/how-to-record-a-webinar-on-mac">Record a webinar</a></li><li><a href="/notch-teleprompter-mac">Notch teleprompters</a></li></ul></div><div class="f-col"><p class="f-h">Recording help</p><ul><li><a href="/screen-recording-not-working-mac">Screen recording not working</a></li><li><a href="/how-to-stop-screen-recording-mac">Stop a screen recording</a></li><li><a href="/where-do-screen-recordings-go-mac">Where recordings go</a></li><li><a href="/screen-recording-file-size-mac">Shrink a screen recording</a></li><li><a href="/edit-screen-recording-mac">Trim or cut a recording</a></li><li><a href="/add-zoom-to-screen-recording-mac">Zoom in on a recording</a></li></ul></div><div class="f-col"><p class="f-h">Meeting notes</p><ul><li><a href="/best-meeting-notes-app-mac">Best meeting notes apps</a></li><li><a href="/local-ai-note-taker-mac">Local AI note takers</a></li><li><a href="/private-meeting-notes-mac">Private meeting notes</a></li><li><a href="/how-to-record-a-meeting-on-mac">Record a call on a Mac</a></li><li><a href="/minutes-vs-otter">Minutes vs Otter</a></li></ul></div><div class="f-col"><p class="f-h">Passwords and codes</p><ul><li><a href="/password-manager-mac">Password manager for Mac</a></li><li><a href="/authenticator-app-mac">Authenticator app for Mac</a></li><li><a href="/best-authenticator-app-mac">Best authenticator apps for Mac</a></li><li><a href="/google-authenticator-mac">Google Authenticator on a Mac</a></li><li><a href="/authy-desktop-alternative-mac">Authy desktop alternatives</a></li></ul></div><div class="f-col"><p class="f-h">Sending files</p><ul><li><a href="/send-large-files-mac">Send large files from a Mac</a></li><li><a href="/wetransfer-alternative-mac">WeTransfer alternative for Mac</a></li><li><a href="/airdrop-alternative-mac">Mac to Windows or Android</a></li><li><a href="/dropbox-alternative-mac">Dropbox alternative for Mac</a></li><li><a href="/encrypted-cloud-storage-mac">Encrypted cloud storage for Mac</a></li></ul></div><div class="f-col"><p class="f-h">Changelogs</p><ul><li><a href="/take/changelog">Take changelog</a></li><li><a href="/minutes/changelog">Minutes changelog</a></li><li><a href="/crest-7">Crest 7</a></li></ul></div></div></details>
+  <div class="f-legal">
+    <p class="f-brew">In the official Homebrew cask <button type="button" class="brew sm" data-copy="brew install --cask crest"><code>brew install --cask crest</code><svg aria-hidden="true"><use href="#i-copy"/></svg><span class="brew-ok copy-label" aria-live="polite"></span></button></p>
+    <p class="f-links"><a class="cancel" href="/pricing#legal"><span data-c-only="us uk">Cancel a plan here</span><span data-c-only="de" hidden>Verträge hier kündigen</span></a><a href="/legal#privacy">Privacy</a><a href="/legal#terms">Terms</a><a href="/legal#refunds">Refunds</a><a href="/dmca">Copyright</a></p>
+    <p class="f-listed"><a class="mn-badge" href="https://macnative.io/apps/crest" title="Crest on MacNative"><img src="https://macnative.io/badge?kind=listed&theme=default&slug=crest" width="146" height="40" alt="Listed on MacNative" decoding="async"></a><a class="mn-badge bbi-badge" href="https://builtbyindies.com/products/crest?utm_source=badge&utm_medium=embed&utm_campaign=live" target="_blank" rel="noopener" title="Crest on BuiltByIndies"><img src="https://builtbyindies.com/badge/74d597d7-3932-4be4-ae16-7ec4069a2862.svg" width="167" height="40" alt="BuiltByIndies" loading="lazy" decoding="async"></a><a class="mn-badge ph-badge" href="https://www.producthunt.com/products/crest-3?utm_source=badge-featured&utm_medium=badge" target="_blank" rel="noopener" title="Crest on Product Hunt"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1183216&theme=dark" width="185" height="40" alt="Crest on Product Hunt" loading="lazy" decoding="async"></a><a class="mn-badge at-badge" href="https://alternativeto.net/software/crest/about/?utm_source=badge&utm_medium=referral" target="_blank" rel="noopener" title="Crest on AlternativeTo"><img src="https://alternativeto.net/static/badges/badge-compact-dark.svg" width="117" height="40" alt="Crest | AlternativeTo" loading="lazy" decoding="async"></a><a class="mn-badge mad-badge" href="https://macapp.directory/apps/crest?ref=badge" target="_blank" rel="noopener" title="Crest on macapp.directory"><img src="https://macapp.directory/badge/listed-dark.svg" width="154" height="40" alt="Listed on macapp.directory" loading="lazy" decoding="async"></a></p>
+  </div>
+</footer>
+<div class="chin" aria-hidden="true"><i class="chin-bezel"></i><i class="chin-deck"></i></div>
+<div class="room">
+  <p>© <span id="yr">2026</span> Crest. Made by one independent developer. Paddle.com is our reseller and the merchant of record for every purchase.</p>
+  <p>Apple, Apple Music, Dynamic Island, Face ID, FaceTime, iPhone, iPhone Duo, Mac, MacBook, MacBook Pro, macOS, Safari, TestFlight and Touch ID are trademarks of Apple Inc. Crest is made by an independent developer and is not affiliated with Apple.</p>
+</div>
+</div>
+</main>
+
+<div class="dock" id="dock"><a class="btn btn-pri" href="/download" data-dl="home-dock" onclick="if(window.CrestDL&amp;&amp;CrestDL.open){CrestDL.open('crest.pro',undefined,{surface:'home-dock'})}else{crestDownload('crest.pro')};return false;"><svg width="18" height="18"><use href="#i-down"/></svg>Get Crest on your Mac</a><span>Free for 7 days. No card. <a href="/pricing" data-buy="home-dock-buy" onclick="crestBuy('crest.pro',{surface:'home-dock-buy'});return false;">Or buy Crest, <span data-price="crest.pro">$14.99</span></a></span></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+</body>
+</html>

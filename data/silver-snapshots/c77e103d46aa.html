@@ -1,0 +1,226 @@
+<html>
+<head><title>TinyCDB - a Constant DataBase</title></head>
+<body>
+
+<h2>TinyCDB - a Constant DataBase</h2>
+by Michael Tokarev, mjt+cdb {at} tls {dot} msk {dot} ru.
+
+<h3>Quick links</h3>
+<ul>
+ <li><a href=#intro>Introduction</a>
+ <li><a href=#api>Programming interface</a>
+  <ul>
+   <li><a href=#create>Creating CDB file</a>
+   <li><a href=#query>Querying CDB file</a>
+  </ul>
+ <li><a href=#format>Format of CDB file</a>
+ <li><a href=#license>Terms of usage</a>
+ <li><a href=#download>Download</a>
+</ul>
+
+<hr>
+<h3><a name=intro></a>Introduction</h3>
+<p>
+<tt>TinyCDB</tt> is a very fast and simple package for
+creating and reading constant data bases, a data structure
+introduced by <a href=http://cr.yp.to/djb.html>Dan J. Bernstein</a>
+in his <a href=http://cr.yp.to/cdb.html>cdb</a> package.  It
+may be used to speed up searches in a sequence of (key,value)
+pairs with very big number of records.  Example usage is
+indexing a big list of users - where a search will require
+linear reading of a large /etc/passwd file, and for many other
+tasks.  It's usage/API is similar to ones found in
+<a href=http://www.sleepycat.com/>BerkeleyDB</a>,
+<a href=http://www.gnu.org/software/gdbm/gdbm.html>gdbm</a>
+and traditional *nix dbm/ndbm libraries, and is compatible
+in great extent to <tt>cdb-0.75</tt> package by Dan Bernstein.
+<p>
+CDB is a <em>constant</em> database, that is, it cannot be
+updated at a runtime, only rebuilt.  Rebuilding is atomic operation
+and is very fast - much faster than of many other similar packages.
+Once created, CDB may be queried, and a query takes very little
+time to complete.
+
+<h3><a name=api></a>Programming interface</h3>
+<p>
+There are two interfaces provided by a library, -lcdb, -- create
+interface which is used to create CDB file, and two variants of
+query interface.  A program using any routines should #include &lt;cdb.h&gt;
+header file which holds all required definitions of a library.
+More information together with detailed description of every
+routine is available in manual page inside TinyCDB package.
+<p>
+TinyCDB is different from Dan's cdb-0.75 in the following ways:
+<ul>
+ <li>Only pure object-oriented approach is implemented, i.e.
+   there is no documented way to directly write to or read from
+   a CDB file.  I found this approach more clean.  With this, a
+   record should fit in memory, but I don't know an application
+   which may have a problem with that.  All other hashing packages
+   works the same way.
+ <li>Two query interfaces are provided - one compatible with
+   Dan's cdb-0.75, and another which is compatible with older
+   releases of his cdb library (which in fact allows direct
+   reading of CDB file).
+ <li>At a time of CDB creation (cdb_make), it is possible to
+   determine whenever a given key already exists (but this slows
+   operation down, sometimes significantly), and to replace a
+   key with a new one.
+ <li>TinyCDB usually requires much less memory to create CDB file,
+   and never more than cdb-0.75.
+ <li>There is only one library, -lcdb, which required for linking
+   and incorporates all the functionality (no additional libraries
+   are required), and only one header file, &lt;cdb.h&gt;, which includes
+   definitions for both cdb and cdb_make (it may be linked with
+   cdb_make.h for programs that expects this header file).
+ <li>There is only one utility, <tt>cdb</tt>, which may be used
+   for all the tasks including create, query, dump and so on.
+   It understands Dan <tt>cdbmake</tt>'s input format, and traditional
+   format understood by e.g. <tt>makedb</tt> utility found in
+   BerkeleyDB package.
+</ul>
+
+<h4><a name=create></a>Create interface</h4>
+<p>
+Create interface is built around <tt>struct cdb_make</tt> structure
+which is opaque type.  The following is a sequence of action which
+should be performed in order to create CDB file (error handling is
+omitted):
+<ul><pre>
+struct cdb_make <i>cdbm</i>;
+int <i>fd</i>;
+char *<i>key</i>, *<i>val</i>;
+unsigned <i>klen</i>, <i>vlen</i>;
+
+fd = open(<i>tmpfile</i>, O_RDWR|O_CREAT); /* open temporary file */
+<b>cdb_make_start</b>(&cdbm, fd); /* initialize structure */
+
+<b>cdb_make_add</b>(&cdbm, key, klen, val, vlen)
+/* add as many records as needed */
+
+<b>cdb_make_put</b>(&cdbm, key, klen, val, vlen, <i>flag</i>);
+/* alternative interface.  <i>flags</i> is one of:
+  CDB_PUT_ADD adds new record unconditionally like cdb_make_add()
+  CDB_PUT_REPLACE if a key is already exists, replace the record
+  CDB_PUT_INSERT  add a record only if the key isn't already exists
+ */
+
+<b>cdb_make_exists</b>(&cdbm, key, klen);
+/* a routine to test whenever a given key is already exists */
+
+<b>cdb_make_finish</b>(&cdbm);
+/* final stage - write indexes to CDB file */
+
+rename(<i>tmpfile</i>, <i>cdbfile</i>);
+/* atomically replace CDB file with newly built one */
+</pre></ul>
+
+<h4><a name=query></a>Query interface</h4>
+<p>
+There are two variants of query interface, one as found in
+cdb-0.75, and another as found in earlier versions of cdb (cdb-0.6x).
+
+<h5><a name=query-0.75></a>Query interface 1</h5>
+<p>
+This interface is built around <tt>struct cdb</tt> structure which
+is opaque to the application.  This interface designed to be efficient
+for many queries, for a single query second variant may be more efficient.
+The following is a sequence of calls needed to perform a query of a value
+in a CDB file:
+<ul><pre>
+int <i>fd</i>;
+struct cdb <i>cdb</i>;
+char *<i>key</i>, *<i>val</i>;
+unsigned <i>klen</i>, <i>vlen</i>, <i>vpos</i>;
+
+fd = open(<i>cdbfile</i>, O_RDONLY);
+<b>cdb_init</b>(&cdb, fd); /* initialize internal structure */
+if (<b>cdb_find</b>(&cdb, key, klen) > 0) { /* if search successeful */
+  vpos = cdb_datapos(&cdb); /* position of data in a file */
+  vlen = cdb_datalen(&cdb); /* length of data */
+  val = malloc(vlen); /* allocate memory */
+  <b>cdb_read</b>(&cdb, val, vlen, vpos); /* read the value into buffer */
+  ... /* handle the value */
+}
+</pre></ul>
+and here is what is needed to enumerate all values assotiated with a
+given key:
+<ul><pre>
+struct cdb_find <i>cdbf</i>; /* structure to hold current find position */
+<b>cdb_findinit</b>(&cdbf, &cdb, key, klen); /* initialize search of key */
+while(<b>cdb_findnext</b>(&cdbf) > 0) {
+  vpos = cdb_datapos(&cdb);
+  vlen = cdb_datalen(&cdb);
+  val = malloc(vlen);
+  <b>cdb_read</b>(&cdb, val, vlen, vpos);
+  /* handle the value */
+  free(val);
+}
+</pre></ul>
+
+<h5><a name=query-0.6x></a>Query interface 2</h5>
+<p>
+Another, simpler query interface exists which is sutable for
+a single query.  Two routines provided works with a single
+filedescriptor opened for reading:
+<ul><pre>
+int <i>fd</i>;
+char *<i>key</i>, *<i>val</i>;
+unsigned <i>klen</i>
+cdbi_t <i>vlen</i>;
+
+fd = open(<i>cdbfile</i>, O_RDONLY); /* open a CDB file */
+if (<b>cdb_seek</b>(fd, key, klen, &vlen) > 0) {
+  /* if key was found, file will be positioned to the
+   * start of data value and it's length will be placed to vlen */
+  val = malloc(vlen);
+  <b>cdb_bread</b>(fd, val, len); /* read the value;
+                                   * plain read() will do as well. */
+  /* handle the value */
+}
+</pre></ul>
+
+<h4><a name=format></a>Format of CDB file</h4>
+<p>
+There's a manpage, cdb.5, included with the package.
+
+<h4><a name=license></a>Terms of usage</h4>
+<p>
+Initially it was just "Public domain, that is, you may do anything you want with it."
+However due to this being too vague and questionable,
+with version 0.81 I changed the license to MIT:
+<p>
+Copyright (C) 2001-2023 Michael Tokarev <mjt+cdb@corpit.ru>
+<p>
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of this software and associated documentation files (the "Software"),
+to deal in the Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, sublicense,
+and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+<p>
+The above copyright notice and this permission notice shall be included
+in all copies or substantial portions of the Software.
+<p>
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL
+THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+DEALINGS IN THE SOFTWARE.
+
+<h4><a name=download></a>Download</h4>
+<p>
+Latest version is 0.81, released 25 Dec 2023, and can be found
+<a href=tinycdb/tinycdb-0.81.tar.gz>here</a>.
+It can be built on systems using RedHat Package Manager (rpm) with
+-tb option to create installable .rpm package.  On a Debian GNU/Linux
+system, the preferred way to install it is to use standard apt repository.
+For other versions of the package and pre-built rpms look
+<a href=tinycdb/>here</a>.
+<p>
+<hr>
+Enjoy.  Michael Tokarev, mjt+cdb {at} tls {dot} msk {dot} ru.
+</body>
+</html>

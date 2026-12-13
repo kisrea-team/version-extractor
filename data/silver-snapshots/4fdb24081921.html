@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sitala - Drum Sampler Plugin</title>
+    <link href="/css/bootstrap.min.css" rel="stylesheet" />
+<link href="/css/lightbox.min.css" rel="stylesheet" />
+<link href="/css/decomposer.css" rel="stylesheet" />
+
+
+
+
+<link href="/css/video-js.min.css" rel="stylesheet">
+<link href="/css/video-js.css" rel="stylesheet">
+
+
+    <script src="/js/jquery.min.js" type="text/javascript"></script>
+<script src="/js/bootstrap.min.js" type="text/javascript"></script>
+<script src="/js/lightbox.min.js" type="text/javascript"></script>
+
+
+
+<script src="/js/video.min.js"></script>
+
+
+<script>
+lightbox.option({
+  "maxWidth" : 1000,
+})
+</script>
+
+    <!-- Matomo -->
+<script type="text/javascript">
+  var _paq = _paq || [];
+  /* tracker methods like "setCustomDimension" should be called before "trackPageView" */
+  _paq.push(['trackPageView']);
+  _paq.push(['enableLinkTracking']);
+  (function() {
+    var u="//analytics.decomposer.de/";
+    _paq.push(['setTrackerUrl', u+'piwik.php']);
+    _paq.push(['setSiteId', '1']);
+    var d=document, g=d.createElement('script'), s=d.getElementsByTagName('script')[0];
+    g.type='text/javascript'; g.async=true; g.defer=true; g.src=u+'piwik.js'; s.parentNode.insertBefore(g,s);
+  })();
+</script>
+<!-- End Matomo Code -->
+<script src="/js/videojs.ga.js"></script>
+
+  </head>
+  <body>
+    <div id="container" class="clearfix container">
+      <style>
+#header-download
+{
+    margin-left: 1em;
+}
+#sitala-dropdown
+{
+    float: left !important;
+}
+@media screen and not (min-width: 950px)
+{
+    #header-download
+    {
+        display: none;
+    }
+}
+#old
+{
+    display: none;
+}
+</style>
+<script>
+</script>
+
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+  <a href="/">
+  <img id="logo" class="navbar-brand img-fluid" src="/images/decomposer-logo.png"
+       srcset="/images/decomposer-logo-2x.png 2x" alt="Decomposer" />
+  </a>
+  <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#decomposer-nav"
+          aria-controls="decomposer-nav" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <div class="collapse navbar-collapse" id="decomposer-nav">
+    <ul class="navbar-nav ml-auto">
+      <li class="nav-item dropdown active">
+        <a class="nav-link dropdown-toggle float-right" href="/sitala"
+           id="sitala-dropdown" role="button" data-toggle="dropdown"
+           aria-haspopup="true" aria-expanded="false">
+          Sitala
+        </a>
+        <div class="dropdown-menu" aria-labelledby="sitala-dropdown">
+          <a class="dropdown-item" href="/sitala">Features</a>
+          <a class="dropdown-item" href="/sitala#downloads">Download</a>
+          <a class="dropdown-item" href="/sitala/ios">Sitala for iPad / iPhone</a>
+          <a class="dropdown-item" href="/sitala/kits.html">Extra Kits</a>
+          <a class="dropdown-item" href="/sitala/manual/">Manual</a>
+          <a class="dropdown-item" href="/sitala/faq.html">FAQ</a>
+          <div class="dropdown-divider"></div>
+          <a class="dropdown-item" href="https://licenses.decomposer.de/purchase">Buy Sitala License</a>
+          <a class="dropdown-item" href="https://licenses.decomposer.de/purchase/discounted">Redeem Sitala Coupon</a>
+          <a class="dropdown-item" href="https://licenses.decomposer.de/reminder">License Reminder</a>
+          <a class="dropdown-item" href="https://licenses.decomposer.de/activation/offline">Offline Activation</a>
+          <div class="dropdown-divider"></div>
+          <a class="dropdown-item" href="/sitala/converter">Ableton Kit Converter</a>
+          <a class="dropdown-item" href="/sitala/creating-kits">Creating Kits for Distribution</a>
+          <a class="dropdown-item" href="/sitala/bundling">Bundling</a>
+        </div>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link float-right" href="/dert">Dert</a>
+      </li>
+      <li>
+        
+<a id="header-download-link" href="#downloads">
+  <button type="button" id="header-download" class="btn btn-primary">
+    Download Sitala now!
+  </button>
+</a>
+
+      </li>
+    </ul>
+  </div>
+</nav>
+
+<script>
+(function() {
+    var isMobile = function() {
+        return ($(window).width() < 950);
+    };
+
+    $(".dropdown").hover(
+        function() {
+            if(!isMobile())
+            {
+                $(this).addClass("show");
+                $(this).find("[data-toggle='dropdown']").attr("aria-expanded", true);
+                $(this).find(".dropdown-menu").addClass("show");
+            }
+        },
+        function() {
+            if(!isMobile())
+            {
+                $(this).removeClass("show");
+                $(this).find("[data-toggle='dropdown']").attr("aria-expanded", false); 
+                $(this).find(".dropdown-menu").removeClass("show");
+            }
+        }
+    );
+
+    $(".dropdown a").click(function() {
+        if(!isMobile())
+        {
+            location.href = this.href;
+        }
+    });
+
+    $(function() {
+        if(isMobile())
+        {
+            $(".package-header").removeClass("col-8").addClass("col-12");
+        }
+    });
+})();
+</script>
+
+
+<br />
+
+<video id="video" class="video-js vjs-15:9"
+       controls preload="auto"
+       poster="/videos/sitala-keyframe.png" data-setup="{}">
+  <source src="/videos/sitala.mp4" type="video/mp4" />
+  <p class="vjs-no-js">
+    To view this video please enable JavaScript, and consider upgrading to a web browser that
+    <a href="//videojs.com/html5-video-support/" target="_blank">supports HTML5 video</a>
+  </p>
+</video>
+
+
+<h1 class="slogan"><strong>Sitala</strong> is a drum plugin and standalone app</h1>
+<h3 class="slogan">Sitala&lsquo;s <strong>beauty</strong> is <strong>simplicity</strong>.
+  <span class="highlight">It&lsquo;s <strong>fast</strong> and
+    <strong><em>musical</em></strong>.  Six knobs.  Sixteen pads.  Drag and drop.</span>
+  <strong>Playable like instrument.</strong></h3>
+
+<style>
+#more-new-changelog
+{
+    display: none;
+}
+
+#more-new-changelog ul
+{
+    margin-bottom: 0;
+}
+</style>
+
+<script>
+  $(function() {
+    $("#show-more-new").click(function(e) {
+      e.preventDefault();
+      $("#more-new-changelog").fadeIn();
+    });
+  });
+</script>
+
+<h2 class="new-features">New in <strong>Sitala 2.1.3</strong> &mdash; Released December 3, 2026:</h2>
+
+<div class="new-features features container container-fluid">
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/pitch-snap.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/pitch-snap.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Pitch Snapping</h4>
+      <p>Tuning now shows note labels and snaps to pitches, so you can tune drum
+        hits precisely by ear or by key.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/reaper-project-files.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/reaper-project-files.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Self-Contained REAPER Projects</h4>
+      <p>Kits and samples are automatically collected into the REAPER project
+        folder, so projects are safe to move, archive, or copy.</p>
+    </div>
+  </div>
+  <div id="more-new" class="row align-items-center pt-12 pb-12">
+    <p><strong>Also new:</strong>
+    Switch kits via MIDI,
+    manual missing-sample recovery and missing drive detection,
+    fully offline activation,
+      and drag and drop entire sample folders.
+      <a id="show-more-new" href="#more-new-changelog">See everything that's new.</a></p>
+  </div>
+  <div id="more-new-changelog" class="row align-items-center pt-12 pb-12">
+    
+    
+    
+<ul>
+  <li>Samples are collected into REAPER projects</li>
+  <li>Snap to pitch in tuning</li>
+  <li>Switch kits via MIDI</li>
+  <li>Manual missing-sample recovery and missing drive detection</li>
+  <li>Volume and pan visualization</li>
+  <li>Playback progress and stop button for long samples</li>
+  <li>Offline activation</li>
+  <li>Drag and drop entire sample folders</li>
+  <li>Paste audio files from the system clipboard</li>
+  <li>Favorite folders in sample browser</li>
+</ul>
+
+  </div>
+</div>
+
+<h2 class="noborder">Sitala&lsquo;s Features Include:</h2>
+
+<div class="features container container-fluid">
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/pads.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/pads.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>16 Assignable Pads</h4>
+      <p>Use one of our built-in kits or your own sounds.  Each sample is analyzed for
+        dynamics and pitch, which makes the controls more intuitive and musical.</p>
+      <p>You can save the kits you create to your <em>user kits library</em>.
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/drop-samples.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/drop-samples.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Drag and Drop Sound Management</h4>
+      <p>Drop single samples or groups of samples onto Sitala&rsquo;s pads.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/reorder-samples.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/reorder-samples.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Easily rearrange kits</h4>
+      <p>Move samples around, copy and swap pads with ease.</p>
+      <p>Save your creations to the user kits library and quickly access any
+        frequently used kits.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/beat-slicing.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/beat-slicing.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Beat slicing</h4>
+      <p>Individual hits are automatically detected, and can be sliced out to
+        a series of Sitala pads.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/shape.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/shape.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Shape</h4>
+      <p>Adjust the attack, length and sustain of your sounds while the overall
+        volume remains constant.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/compression.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/compression.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Compression</h4>
+      <p>Make your sounds punchier with more sustain.  Automatic gain
+        makeup maintains the overall volume while chainging dynamics.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/tuning.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/tuning.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Tuning</h4>
+      <p>Pitch sounds up or down by up to one octave while showing
+        you exactly where the current sound falls in the frequency spectrum.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/tone.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/tone.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Tone</h4>
+      <p>Emphasizes the highs or lows in a sound.  Accentuate or scoop the
+        midrange to position the sound in the mix.  Adapts based on the pitch
+        content of each sound.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/volume-pan.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/volume-pan.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Volume / Pan</h4>
+      <p>Adjust the sound&rsquo;s overall volume and place it either to the left or
+        right in the stereo mix.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/mapping.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/mapping.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Editable MIDI Map</h4>
+      <p>MIDI learn sets up triggers for each of Sitala&rsquo;s pads and mappings
+        for each control value.</p>
+      <p>Default mappings are provided for chromatic pitches, white keys
+        or <a href="https://en.wikipedia.org/wiki/General_MIDI" target="_blank">General
+        MIDI</a>.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/file-manager.gif" data-lightbox="screenshots">
+        <img src="/images/sitala-features/file-manager.gif" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Built-In File Browser</h4>
+      <p>The new file browser is available either via a drop down in the sound
+        preview or by right clicking on the pads.
+      </p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/sample-paging.gif" data-lightbox="screenshots">
+        <img class="outlined" src="/images/sitala-features/sample-paging.gif" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Preview All Samples in a Folder</h4>
+      <p>Use arrow buttons to cycle through all samples in the current folder.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/reaper-automatic-multi-out.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/reaper-automatic-multi-out.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Automatic Multi-Out in Reaper</h4>
+      <p>Setting Reaper to multi-out mode automatically puts Sitala into multi-out
+        mode and channel names are kept in sync with Sitala's pad names.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <img src="/images/sitala-features/plugin-formats.png" />
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>VST, AudioUnit, AAX and Standalone</h4>
+      <p>Available in the two most popular plugin formats, as well as AAX for
+        Pro Tools and a standalone application.  Multi-out is supported with
+        one stereo channel per pad for all plugin formats.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/m5.jpg" data-lightbox="screenshots">
+        <img src="/images/sitala-features/m5.jpg" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Apple Silicon Support</h4>
+      <p>All plug-in formats and our standalone run natively on Apple Silicon.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/4x4-layout.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/4x4-layout.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>4x4 Layout</h4>
+      <p>Sitala defaults to an MPC-style 4x4 layout.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/missing-samples.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/missing-samples.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Instant Missing Sample Finder</h4>
+      <p>Finds moved samples <em>instantly</em>.  Uses Spotlight or Windows
+        Search automatically in the background.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/dark-mode.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/dark-mode.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Dark Mode</h4>
+      <p>Sitala follows the system settings for dark or light modes.</p>
+    </div>
+  </div>
+  <div class="row align-items-center pt-4 pb-4">
+    <div class="image col-sm pl-0">
+      <a href="/images/sitala-features/three-kits.png" data-lightbox="screenshots">
+        <img src="/images/sitala-features/three-kits.png" />
+      </a>
+    </div>
+    <div class="col-sm" class="description pr-0">
+      <h4>Factory Kits</h4>
+      <p>In addition to our 808 kit, Sitala includes the <em>Future Retro Pop</em>
+        and <em>Hip Hop Ultra</em> factory kits.</p>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+<div id="downloads">
+  
+  <h2 class="noborder">Downloads</h2>
+  
+  <h3 class="version-info">Version <em>2.1.3</em>
+    <span class="version-build">Build 2.1.3</span>
+    December 3, 2026</h3>
+  <div id="downloads" class="container container-fluid">
+    
+    
+    <div class="package row align-items-center no-gutters">
+      <div class="package-header col-8">
+        <a id="mac-download" href="/releases/Sitala-2.1.3.dmg">
+          <button type="button" class="download btn btn-default">
+            <span class="platform">macOS</span>
+            
+            <span class="requirements">10.12 or later</span>
+            
+            <span class="package-contents">Standalone / VST / AU / AAX</span>
+          </button></a>
+      </div>
+      
+        <div class="package-size col">(79 MB)</div>
+      
+    </div>
+    
+    
+    <div class="package row align-items-center no-gutters">
+      <div class="package-header col-8">
+        <a id="win_64-download" href="/releases/Sitala-2.1.3-Setup.msi">
+          <button type="button" class="download btn btn-default">
+            <span class="platform">Windows 64 Bit</span>
+            
+            <span class="requirements">Windows 10 or later</span>
+            
+            <span class="package-contents">Standalone / VST / AAX</span>
+          </button></a>
+      </div>
+      
+        <div class="package-size col">(30 MB)</div>
+      
+    </div>
+    
+    
+    <div class="package row align-items-center no-gutters">
+      <div class="package-header col-8">
+        <a id="ios-download" href="https://apps.apple.com/us/app/sitala/id1605657678">
+          <button type="button" class="download btn btn-default">
+            <span class="platform">iPad and iPhone</span>
+            
+            <span class="requirements">iOS 14 and up</span>
+            
+            <span class="package-contents">Standalone / AU</span>
+          </button></a>
+      </div>
+      
+    </div>
+    
+  </div>
+  
+  <p class="note">
+    
+This release requires a license.
+<a href="https://licenses.decomposer.de/purchase">Buy one for $20 here.</a>
+Our <a id="show-old" href="#downloads">old version</a> is still available for free.</p>
+
+  </p>
+  
+</div>
+
+
+<div id="old">
+  
+
+<div id="downloads">
+  
+  <h3 class="version-info">Version <em>1.0</em>
+    <span class="version-build">Build 1.0.9</span>
+    February 1, 2021</h3>
+  <div id="downloads" class="container container-fluid">
+    
+    
+    <div class="package row align-items-center no-gutters">
+      <div class="package-header col-8">
+        <a id="mac-download" href="/releases/Sitala-1.0.dmg">
+          <button type="button" class="download btn btn-default">
+            <span class="platform">macOS</span>
+            
+            <span class="requirements">10.10 or later</span>
+            
+            <span class="package-contents">Standalone / VST / AU / AAX</span>
+          </button></a>
+      </div>
+      
+        <div class="package-size col">(21 MB)</div>
+      
+    </div>
+    
+    
+    <div class="package row align-items-center no-gutters">
+      <div class="package-header col-8">
+        <a id="win_64-download" href="/releases/Sitala-1.0-Setup-64.msi">
+          <button type="button" class="download btn btn-default">
+            <span class="platform">Windows 64 Bit</span>
+            
+            <span class="package-contents">Standalone / VST (64 and 32 Bit) / AAX</span>
+          </button></a>
+      </div>
+      
+        <div class="package-size col">(25 MB)</div>
+      
+    </div>
+    
+    
+    <div class="package row align-items-center no-gutters">
+      <div class="package-header col-8">
+        <a id="win_32-download" href="/releases/Sitala-1.0-Setup-32.msi">
+          <button type="button" class="download btn btn-default">
+            <span class="platform">Windows 32 Bit</span>
+            
+            <span class="package-contents">Standalone / VST (32 Bit)</span>
+          </button></a>
+      </div>
+      
+        <div class="package-size col">(16 MB)</div>
+      
+    </div>
+    
+    
+    <div class="package row align-items-center no-gutters">
+      <div class="package-header col-8">
+        <a id="ios-download" href="https://apps.apple.com/us/app/sitala/id1605657678">
+          <button type="button" class="download btn btn-default">
+            <span class="platform">iPad and iPhone</span>
+            
+            <span class="requirements">iOS 14 and up</span>
+            
+            <span class="package-contents">Standalone / AU</span>
+          </button></a>
+      </div>
+      
+    </div>
+    
+    
+    <div class="package row align-items-center no-gutters">
+      <div class="package-header col-8">
+        <a id="ubuntu-download" href="/releases/sitala-1.0_amd64.deb">
+          <button type="button" class="download btn btn-default">
+            <span class="platform">Ubuntu Linux 20.04</span>
+            
+            <span class="package-contents">Standalone / VST</span>
+          </button></a>
+      </div>
+      
+        <div class="package-size col">(9 MB)</div>
+      
+    </div>
+    
+  </div>
+  
+</div>
+
+</div>
+
+<!--
+<div class="section">
+  <img src="/images/asio-logo.png" srcset="/images/asio-logo-2x.png 2x" />
+</div>
+-->
+
+<script>
+  function setPlatform(platform, handle)
+  {
+      $("#header-download").html("Download <strong>Sitala</strong> for <strong>" +
+                                 platform + "</strong> now!");
+      $("#header-download-link").attr("href", $("#" + handle + "-download").attr("href"));
+      $("#header-download-link").attr("href", $("#" + handle + "-download").attr("href"));
+  }
+
+  function setAppStoreLink()
+  {
+      $("#header-download").html("Get Sitala in the <strong>Apple App Store</strong>!");
+      $("#header-download-link").attr("href", "https://apps.apple.com/us/app/sitala/id1605657678");
+  }
+
+  function isTouchDevice()
+  {
+     return (('ontouchstart' in window) ||
+       (navigator.maxTouchPoints > 0) ||
+       (navigator.msMaxTouchPoints > 0));
+  }
+
+  if(navigator.platform.startsWith("Mac"))
+  {
+      if(isTouchDevice())
+      {
+        setAppStoreLink();
+      }
+      else
+      {
+        setPlatform("macOS", "mac");
+      }
+  }
+  else if(navigator.platform.startsWith("Win"))
+  {
+      setPlatform("Windows (64-bit)", "win_64");
+  }
+  else if(navigator.platform == "iPhone" ||
+          navigator.platform == "iPod" ||
+          navigator.platform == "iPad")
+  {
+     setAppStoreLink();
+  }
+
+  var searchParams = new URLSearchParams(window.location.search);
+  var discounted = searchParams.get("discounted");
+
+  if(discounted)
+  {
+      $("a[href='https://licenses.decomposer.de/purchase']").attr("href",
+        "https://licenses.decomposer.de/purchase/discounted"
+      );
+  }
+
+  $(".package-header a, #header-download-link").click(function(a) {
+      a.preventDefault();
+      window.open($(this).attr("href"));
+      if(discounted)
+      {
+          window.location = "https://licenses.decomposer.de/purchase/discounted";
+      }
+      else
+      {
+          window.location = "https://licenses.decomposer.de/purchase";
+      }
+  });
+  $("#show-old").click(function(e) {
+    e.preventDefault();
+    $("#old").fadeIn();
+  });
+</script>
+
+    </div>
+    <div id="footer" class="clearfix container">
+      <h3><a href="/press">Press Releases</a></h3>
+      <div id="social">
+  <h3>Contact</h3>
+  <div>
+    <a href="https://www.facebook.com/decomposermusic" target="_new"><img src="/images/icons/fb.png" width="64"></a>
+    <a href="https://www.facebook.com/decomposermusic">Follow us on Facebook</a> or
+    <a href="https://www.facebook.com/groups/225985624644815/" target="_new">join our users' group</a>
+  </div>
+  <div>
+    <a href="https://twitter.com/decomposermusic" target="_new"><img src="/images/icons/tw.png" width="64"></a>
+    <a href="https://twitter.com/decomposermusic" target="_new">Follow us on Twitter</a>
+  </div>
+  <div>
+    <a href="https://www.youtube.com/channel/UCFD4oFUHDIEexdF-pU1vzaw" target="_new"><img src="/images/icons/youtube.png" width="64"></a>
+    <a href="https://www.youtube.com/channel/UCFD4oFUHDIEexdF-pU1vzaw" target="_new">Subscribe to our YouTube channel</a>
+  </div>
+  <div>
+    <img src="/images/icons/mail.png" width="64">
+    <div id="emailoctopus"><form id="mailinglist" action="/subscribe.php" method="post">
+  <label for="mailinglist-email">Join our mailing list</label>
+  <input type="email" id="mailinglist-email" name="email" placeholder="Email address" autocomplete="email" required>
+  <span class="mailinglist-hp" aria-hidden="true"><input type="text" name="hp_website" tabindex="-1" autocomplete="off"></span>
+  <input type="submit" value="Subscribe">
+  <span class="mailinglist-message" role="status" aria-live="polite"></span>
+</form>
+<script>
+(function () {
+  var form = document.getElementById('mailinglist');
+  if (!form) return;
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var msg = form.querySelector('.mailinglist-message');
+    var btn = form.querySelector('input[type=submit]');
+    btn.disabled = true;
+    msg.textContent = '';
+    fetch(form.action, {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      body: new FormData(form)
+    }).then(function (r) {
+      return r.json();
+    }).then(function (data) {
+      if (data.ok) { form.reset(); }
+      msg.textContent = data.message;
+    }).catch(function () {
+      msg.textContent = 'Sorry, something went wrong. Please try again.';
+    }).finally(function () {
+      btn.disabled = false;
+    });
+  });
+})();
+</script>
+</div>
+  </div>
+  <div>
+    <img src="/images/icons/mail.png" width="64">
+    <a href="mailto:info@decomposer.de">Send us email</a>
+  </div>
+</div>
+
+      <p id="copyright">
+        &copy; 2020 Directed Edge, Inc.<br />
+        &copy; 2018 <a href="https://www.iconfinder.com/hsynckr">Hüseyin Çakır</a> (social media icons)
+      </p>
+    </div>
+  </body>
+</html>

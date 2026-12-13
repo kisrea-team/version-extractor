@@ -1,0 +1,1407 @@
+<!doctype html>
+<html lang="en">
+  <head>
+  <title>Message Queueing and Message Streaming - LavinMQ</title>
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta
+    name="description"
+    content="The extremely fast Message Broker that handles a large amounts of messages and connections, based on the AMQP 0-9-1 protocol." />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link
+    rel="apple-touch-icon"
+    sizes="120x120"
+    href="/img/favicon/apple-icon-120x120-upd.png" />
+  <link
+    rel="icon"
+    type="image/png"
+    sizes="96x96"
+    href="/img/favicon/favicon-96x96-upd.png" />
+  <link
+    rel="icon"
+    type="image/png"
+    sizes="32x32"
+    href="/img/favicon/favicon-32x32-upd.png" />
+  <link
+    rel="icon"
+    type="image/png"
+    sizes="16x16"
+    href="/img/favicon/favicon-16x16-upd.png" />
+  <link rel="stylesheet" href="/dist/main.04c11aff3289a231.css" />
+  <link
+    rel="canonical"
+    href="https://lavinmq.com/" />
+  <meta name="referrer" content="no-referrer-when-downgrade" />
+  <!-- Inline to avoid sidebar flicker. If this script changes, update its
+       sha256 hash in csp-policy.json (script-src). -->
+  <script>
+    try {
+      if (localStorage.getItem("docs-sidebar-collapsed") === "true") {
+        document.documentElement.dataset.sidebarCollapsed = "true";
+      }
+    } catch (e) {}
+  </script>
+  <script src="/js/alpine-components.js"></script>
+  <script defer src="/js/vendor/alpine-csp-3.17.3.min.js"></script>
+  <meta property="og:site_name" content="LavinMQ" />
+  <meta property="og:type" content="website" />
+  <meta
+    property="og:title"
+    content="Message Queueing and Message Streaming" />
+  <meta
+    property="og:description"
+    content="The extremely fast Message Broker that handles a large amounts of messages and connections, based on the AMQP 0-9-1 protocol." />
+  <meta
+    property="og:url"
+    content="https://lavinmq.com/" />
+  <meta
+    property="og:image"
+    content="https://lavinmq.com//img/lavinmq-og-july2024.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta
+    name="twitter:title"
+    content="Message Queueing and Message Streaming" />
+  <meta
+    name="twitter:description"
+    content="The extremely fast Message Broker that handles a large amounts of messages and connections, based on the AMQP 0-9-1 protocol." />
+  <meta
+    name="twitter:url"
+    content="https://lavinmq.com/" />
+  <meta
+    name="twitter:image"
+    content="https://lavinmq.com/img/lavinmq-og-july2024.png" />
+  <meta name="twitter:label1" content="Written by" />
+  <meta name="twitter:data1" content="LavinMQ" />
+  <meta name="twitter:site" content="@lavinmq" />
+  <meta name="twitter:creator" content="@lavinmq" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Website",
+      "publisher": {
+        "@type": "Organization",
+        "name": "LavinMQ",
+        "logo": "https://lavinmq.com/img/logo-lavinmq.png"
+      },
+      "url": "https://lavinmq.com/",
+      "image": {
+        "@type": "ImageObject",
+        "url": "https://lavinmq.com//img/lavinmq-og-july2024.png",
+        "width": 2000,
+        "height": 666
+      },
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://lavinmq.com/"
+      },
+      "description": "The extremely fast Message Broker that handles a large amounts of messages and connections, based on the AMQP 0-9-1 protocol."
+    }
+  </script>
+  <script
+    defer
+    data-domain="lavinmq.com"
+    src="https://plausible.io/js/script.pageview-props.js"></script>
+</head>
+
+  <body class="flex min-h-screen flex-col bg-[#141414] antialiased">
+    <header
+  class="border-b fixed z-50 w-full border-b-[#1B1B1B] bg-[#141414] bg-opacity-100 backdrop-blur-md"
+  x-data="{ open: false }"
+  @keydown.window.escape="open = false">
+  <!--
+  <a id="temp-banner" href="/code-summit" class="group w-full bg-grey-400 p-2 text-center flex justify-between md:justify-center items-center gap-4">
+    <p class="font-mono text-white text-xs w-2/3 md:w-auto text-left md:text-center">LavinMQ Code Summit, October 15th, Skellefteå, Sweden</p>
+    <span class="font-mono text-white text-xs font-semibold w-1/3 md:w-auto text-right md:text-center">[ <span class="text-green-800 group-hover:underline">Read more</span> ]</span>
+  </a>
+  -->
+  <div class="mx-auto px-4 sm:px-4 lg:px-8">
+    <div class="flex justify-between py-[9px] md:justify-start">
+      <div class="flex grow basis-0 items-center">
+        <a href="/" class="shrink-0">
+          <span class="sr-only">LavinMQ</span>
+          <img
+            class="h-5 lg:h-5"
+            src="/img/logo-lavinmq-simple-white.svg"
+            alt="LavinMQ logo" />
+        </a>
+        <a
+          href="https://github.com/cloudamqp/lavinmq/releases"
+          target="_blank"
+          class="text-lighter-100 ml-4 inline-flex items-center gap-x-1.5 whitespace-nowrap rounded-full border border-[#2B2B2B] py-2 pl-[10px] pr-3 font-inter text-[10px] transition hover:bg-light-100/5 min-[380px]:text-xs">
+          <img src="/img/icon-arrow-round-green.svg" />
+          <span class="text-lighter-100 md:hidden lg:inline">Latest stable version:</span>
+          <span class="font-bold">v2.12.1</span>
+        </a>
+      </div>
+      <!-- prettier-ignore -->
+      <div class="flex">
+      <nav
+        class="hidden navigation-menu items-center justify-center font-inter text-sm md:flex gap-4 lg:gap-6 mr-4 lg:mr-6 border-r-strokegrey-50">
+        <a
+          href="/documentation/getting-started"
+          class="text-light-100 text-sm leading-[22px] font-medium hover:text-light-100/80 transition">
+          <span class="md:hidden lg:inline">Documentation</span>
+          <span class="md:inline lg:hidden">Docs</span>
+        </a>
+        <a
+          href="/blog"
+          class="text-light-100 font-medium text-sm leading-[22px] hover:text-light-100/80 transition">
+          Blog
+        </a>
+        <a
+          href="/community"
+          class="text-light-100 font-medium text-sm leading-[22px] hover:text-light-100/80 transition">
+          Community
+        </a>
+        <a
+          href="/resources/getting-started"
+          class="text-light-100 font-medium text-sm leading-[22px] hover:text-light-100/80 transition">
+          Resources
+        </a>
+      </nav>
+      <div class="hidden grow basis-0 items-center justify-end md:inline-flex">
+        <a
+          href="https://github.com/cloudamqp/lavinmq/"
+          class="border-strokegrey-100 text-lighter-100 hover:border-strokegrey-100/50 mr-2 inline-flex items-center justify-center whitespace-nowrap rounded-xl border px-3 py-2 text-center font-inter text-sm font-medium leading-[22px] transition">
+          <svg
+            class="mr-2 h-4 w-4"
+            aria-hidden="true"
+            focusable="false"
+            data-prefix="fab"
+            data-icon="github"
+            role="img"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 496 512"
+            class="svg-inline--fa fa-github fa-w-16 fa-3x">
+            <path
+              fill="currentColor"
+              d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"
+              class=""></path>
+          </svg>
+          GitHub
+        </a>
+        <a
+          href="/documentation/getting-started"
+          class="bg-grey-400 text-lighter-100 inline-flex items-center justify-center whitespace-nowrap rounded-xl border border-transparent px-3 py-2 font-inter text-sm font-medium leading-[22px] shadow-sm transition hover:bg-opacity-90">
+          Get started
+        </a>
+      </div>
+      </div>
+      <div class="flex items-center md:hidden">
+        <button
+          type="button"
+          class="inline-flex items-center justify-center rounded-md p-2 text-light-100 hover:bg-dark-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500"
+          x-on:click="open = true"
+          id="main-menu"
+          aria-haspopup="true">
+          <span class="sr-only">Open main menu</span>
+          <svg
+            class="h-7 w-7"
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            aria-hidden="true">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+  <div
+    class="absolute inset-x-0 top-0 origin-top transform border-b border-b-light-100/10 transition md:hidden"
+    x-show="open"
+    x-on:click.away="open = false"
+    x-transition:enter="transition ease-out duration-200"
+    x-transition:enter-start="opacity-0 translate-y-1"
+    x-transition:enter-end="opacity-100 translate-y-0"
+    x-transition:leave="transition ease-in duration-150"
+    x-transition:leave-start="opacity-100 translate-y-0"
+    x-transition:leave-end="opacity-0 translate-y-1">
+    <div
+      class="overflow-hidden rounded-lg bg-[#101010] pb-6 shadow-md ring-1 ring-black ring-opacity-5">
+      <div class="flex items-center justify-between px-4 pt-[9px]">
+        <div>
+          <a href="/">
+            <img
+              class="h-6"
+              src="/img/lavinmq-logomark-light.svg"
+              alt="LavinMQ logo" />
+          </a>
+        </div>
+        <div>
+          <button
+            x-on:click="open = false"
+            type="button"
+            class="inline-flex items-center justify-center rounded-md p-2 text-light-100 hover:bg-gray-100 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500">
+            <span class="sr-only">Close main menu</span>
+            <!-- Heroicon name: x -->
+            <svg
+              class="h-6 w-6"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              aria-hidden="true">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div role="menu" aria-orientation="vertical" aria-labelledby="main-menu">
+        <div class="px-4 pb-5 pt-2" role="none">
+          <a
+            href="/"
+            class="hover:bg-gray-100/20 text-light-100 block rounded-xl px-3 py-2 text-center text-base font-bold">
+            Home
+          </a>
+          <a
+            href="/documentation/getting-started"
+            class="hover:bg-gray-100/20 text-light-50 block rounded-xl px-3 py-2 text-center text-base font-bold">
+            Documentation
+          </a>
+          <a
+            href="/blog"
+            class="hover:bg-gray-100/20 text-light-50 block rounded-xl px-3 py-2 text-center text-base font-bold">
+            Blog
+          </a>
+          <a
+            href="/community"
+            class="hover:bg-gray-100/20 text-light-50 block rounded-xl px-3 py-2 text-center text-base font-bold">
+            Community
+          </a>
+          <a
+            href="/resources/getting-started"
+            class="hover:bg-gray-100/20 text-light-50 block rounded-xl px-3 py-2 text-center text-base font-bold">
+            Resources
+          </a>
+        </div>
+        <div role="none" class="mb-2 px-6">
+          <a
+            href="/documentation/getting-started"
+            class="block w-full rounded-2xl bg-light-100 px-5 py-4 text-center font-bold text-dark-900 shadow hover:bg-light-100/80"
+            role="menuitem">
+            Get started
+          </a>
+        </div>
+        <div role="none" class="mb-2 px-6">
+          <a
+            href="https://github.com/cloudamqp/lavinmq/"
+            class="block w-full items-center justify-center rounded-2xl border border-light-50 px-5 py-4 text-center text-base font-bold text-light-100 shadow hover:bg-light-100/10"
+            role="menuitem">
+            GitHub Repository
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="flex-grow pt-[58px]"><section class="py-24">
+  <div class="mx-auto max-w-[1440px] px-5 text-left md:px-8">
+    <span class="text-lighter-100/40 mb-3 block font-mono uppercase editable">
+      LavinMQ
+    </span>
+    <h1
+      class="big-hero-title font-title text-lighter-100 max-w-[796px] text-5xl font-bold leading-[100%] tracking-[-2px] md:text-6xl md:leading-[110%] lg:text-8xl lg:text-[80px] lg:font-bold lg:leading-[100%] editable">
+      The Message Broker built for peaks
+    </h1>
+    <p
+      class="mt-6 max-w-2xl text-left font-inter text-xl font-medium leading-8 text-[#D9D6CE] md:mt-6 md:text-lg editable">
+      Empowering developers with a Message Broker for high-speed communication
+      that simplifies scaling of your system.
+    </p>
+    <div class="mt-6 block">
+      <a
+        href="/documentation/getting-started"
+        class="text-lighter-100 inline-block items-center justify-center whitespace-nowrap rounded-xl bg-[#2B2B2B] px-4 py-3 font-inter text-base font-medium transition hover:bg-opacity-90 editable">
+        Get started today ->
+      </a>
+    </div>
+  </div>
+</section>
+
+<section
+  class="mx-auto max-w-[1440px] overflow-hidden pl-5 pr-0 md:pl-8 md:pr-8">
+  <div class="w-[200%] rounded-md bg-[#181818] md:w-full md:rounded-2xl">
+    <img
+      class="w-full editable"
+      src="/img/management-interface/lavinmq-overview-mockup.svg" />
+  </div>
+</section>
+
+<section class="mt-28 bg-gradient-to-b from-[#171717] to-[#141414] py-28">
+  <div
+    class="mx-auto flex w-full max-w-[1440px] flex-col items-center justify-between px-5 md:flex-row md:gap-6 md:px-8">
+    <div class="w-full max-w-lg md:w-1/2">
+      <span class="text-lighter-100/40 mb-3 block font-mono text-sm uppercase editable">
+        Why LavinMQ
+      </span>
+      <h2
+        class="text-lighter-100 mb-3 font-sans text-[26px] font-semibold leading-[32px] editable">
+        Designed for growth
+      </h2>
+      <p class="font-inter text-base leading-[26px] text-[#D9D6CE] editable">
+        A system that uses LavinMQ will not crash or be overloaded. It will
+        scale and adapt to peak hours, and achieve loose coupling to enhance
+        performance.
+      </p>
+      <div class="mt-8 flex flex-row items-start gap-3">
+        <img class="relative top-1 editable" src="/img/icons/icon-communication.svg" />
+        <p class="font-inter text-base leading-[26px] text-[#D9D6CE]">
+          <span class="text-lighter-100 font-medium editable">
+            Efficient communication.
+          </span>
+          <span class="editable">
+            LavinMQ simplifies how messages and/or tasks are exchanged between
+            different parts of a system.
+          </span>
+        </p>
+      </div>
+      <div class="mt-8 flex flex-row items-start gap-3">
+        <img class="relative top-1 editable" src="/img/icons/icon-coupling.svg" />
+        <p class="font-inter text-base leading-[26px] text-[#D9D6CE]">
+          <span class="text-lighter-100 font-medium editable">Loose coupling.</span>
+          <span class="editable">
+            With LavinMQ, parts of a system can communicate without being tightly connected.
+          </span>
+        </p>
+      </div>
+      <div class="mt-8 flex flex-row items-start gap-3">
+        <img class="relative top-1 editable" src="/img/icons/icon-scalability.svg" />
+        <p class="font-inter text-base leading-[26px] text-[#D9D6CE]">
+          <span class="text-lighter-100 font-medium editable">Scalability.</span>
+          <span class="editable">
+            LavinMQ handles growing demands by allowing queues to expand, and
+            supporting the addition of multiple consumers.
+          </span>
+        </p>
+      </div>
+      <div class="mt-8 flex flex-row items-start gap-3">
+        <img class="relative top-1 editable" src="/img/icons/icon-balancing.svg" />
+        <p class="font-inter text-base leading-[26px] text-[#D9D6CE]">
+          <span class="text-lighter-100 font-medium editable">Load balancing.</span>
+          <span class="editable">
+            LavinMQ evenly distribute workloads across components, preventing
+            overload and optimizing resource usage.
+          </span>
+        </p>
+      </div>
+    </div>
+    <div class="mt-8 w-full max-w-[640px] md:mt-0 md:w-1/2">
+      <img class="w-full editable" src="/img/frontpage/temp-growth.png" />
+    </div>
+  </div>
+</section>
+
+<section class="bg-gradient-to-b from-[#171717] to-[#141414] py-28">
+  <div
+    class="mx-auto flex w-full max-w-[1440px] flex-col items-center justify-between px-5 md:flex-row md:gap-6 md:px-8">
+    <div
+      class="mb-8 w-full max-w-[640px] rounded-lg md:mb-0 md:w-1/2"
+      style="
+        background-image: url(&quot;/img/frontpage/nodes-bg.png&quot;);
+        background-position: center;
+      ">
+      <img class="w-full editable" src="/img/frontpage/nodes-v2.svg" />
+    </div>
+    <div class="w-full max-w-[640px] md:w-1/2">
+      <div class="max-w-lg">
+        <span
+          class="text-lighter-100/40 mb-3 block font-mono text-sm uppercase editable">
+          Replication
+        </span>
+        <h2
+          class="text-lighter-100 mb-3 font-sans text-[26px] font-semibold leading-[32px] editable">
+          High Availability through clustering
+        </h2>
+        <p class="font-inter text-base leading-[26px] text-[#D9D6CE] editable">
+          LavinMQ supports single-node and multi-node setups, with data
+          replication ensuring consistency and availability.
+        </p>
+        <a
+          href="/blog/lavinmq-high-availability"
+          class="mt-8 inline-block font-inter text-sm font-medium leading-[22px] text-green-800 hover:text-green-900 editable">
+          Learn more ->
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bg-gradient-to-b from-[#171717] to-[#141414] py-28">
+  <div
+    class="mx-auto flex w-full max-w-[1440px] flex-col items-center justify-between px-5 md:flex-row md:gap-6 md:px-8">
+    <div class="w-full max-w-lg md:w-1/2">
+      <span class="text-lighter-100/40 mb-3 block font-mono text-sm uppercase editable">
+        Throughput
+      </span>
+      <h2
+        class="text-lighter-100 mb-3 font-sans text-[26px] font-semibold leading-[32px] editable">
+        Over 1M msg/s
+      </h2>
+      <p class="font-inter text-base leading-[26px] text-[#D9D6CE] editable">
+        LavinMQ provides fast messaging across systems. We use open-source tools
+        and custom scripts to run our benchmarks. Nothing hidden or proprietary.
+      </p>
+      <a
+        href="/benchmark"
+        class="mt-8 inline-block font-inter text-sm font-medium leading-[22px] text-green-800 hover:text-green-900 editable">
+        Explore our benchmark results ->
+      </a>
+    </div>
+    <div class="relative mt-8 w-full max-w-[640px] md:mt-0 md:w-1/2">
+      <img class="w-full editable" src="/img/frontpage/throughput-bg.png" />
+      <img
+        class="absolute right-0 top-0 w-full editable"
+        src="/img/frontpage/lavinmq-throughput-terminal.svg" />
+    </div>
+  </div>
+</section>
+
+<section class="bg-gradient-to-b from-[#171717] to-[#141414] py-28">
+  <div class="mx-auto max-w-[1440px] px-5 md:px-8">
+    <h2
+      class="text-lighter-100 mx-auto mb-3 max-w-lg text-center font-sans text-[26px] font-bold leading-[32px] md:text-[40px] md:leading-[42px] editable">
+      Most wanted messaging features in one broker
+    </h2>
+    <div class="flex justify-center">
+      <a href="cloudcannon:collections/_data/love-facts.yml"
+          data-cms-bind-style="sidebar"
+          class="show-in-cms-only rounded-md bg-white px-3.5 py-2.5 text-sm font-semibold text-gray-900 shadow-xs hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white dark:bg-white/10 dark:text-white dark:shadow-none dark:inset-ring dark:inset-ring-white/5 dark:hover:bg-white/15 dark:focus-visible:outline-white">
+        Edit facts
+      </a>
+    </div>
+    <div class="py-10">
+      <div class="mx-auto w-full">
+        <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+          
+          <div class="text-left">
+            <h3
+              class="text-lighter-100 mt-2 flex items-center gap-2 font-inter text-sm font-semibold leading-[22px] md:mt-14">
+              <img
+                src="/img/icons/icon-checkbox-rounded-purple.svg"
+                alt="Wide client &amp; Language support" />
+              <span>Wide client &amp; Language support</span>
+            </h3>
+            <p class="mt-2 font-inter text-sm leading-[22px] text-[#D9D6CE]">
+              Enables integration across platforms with broad client language support.
+            </p>
+          </div>
+          
+          <div class="text-left">
+            <h3
+              class="text-lighter-100 mt-2 flex items-center gap-2 font-inter text-sm font-semibold leading-[22px] md:mt-14">
+              <img
+                src="/img/icons/icon-checkbox-rounded-purple.svg"
+                alt="Flexible Routing" />
+              <span>Flexible Routing</span>
+            </h3>
+            <p class="mt-2 font-inter text-sm leading-[22px] text-[#D9D6CE]">
+              LavinMQ offers flexible message routing and filtering based on criteria like message properties or destination addresses for efficient messaging.
+            </p>
+          </div>
+          
+          <div class="text-left">
+            <h3
+              class="text-lighter-100 mt-2 flex items-center gap-2 font-inter text-sm font-semibold leading-[22px] md:mt-14">
+              <img
+                src="/img/icons/icon-checkbox-rounded-purple.svg"
+                alt="AMQP 0.9.1 Protocol" />
+              <span>AMQP 0.9.1 Protocol</span>
+            </h3>
+            <p class="mt-2 font-inter text-sm leading-[22px] text-[#D9D6CE]">
+              AMQP 0.9.1 is a messaging protocol recognized for its reliability and efficiency in application and system communication.
+            </p>
+          </div>
+          
+          <div class="text-left">
+            <h3
+              class="text-lighter-100 mt-2 flex items-center gap-2 font-inter text-sm font-semibold leading-[22px] md:mt-14">
+              <img
+                src="/img/icons/icon-checkbox-rounded-purple.svg"
+                alt="Acknowledgements and Confirms" />
+              <span>Acknowledgements and Confirms</span>
+            </h3>
+            <p class="mt-2 font-inter text-sm leading-[22px] text-[#D9D6CE]">
+              In LavinMQ, acknowledgments and confirms guarantee no message loss, guaranteeing reliable message delivery.
+            </p>
+          </div>
+          
+          <div class="text-left">
+            <h3
+              class="text-lighter-100 mt-2 flex items-center gap-2 font-inter text-sm font-semibold leading-[22px] md:mt-14">
+              <img
+                src="/img/icons/icon-checkbox-rounded-purple.svg"
+                alt="Single Binary" />
+              <span>Single Binary</span>
+            </h3>
+            <p class="mt-2 font-inter text-sm leading-[22px] text-[#D9D6CE]">
+              LavinMQ comes as a single binary, making it easy to install and manage.
+            </p>
+          </div>
+          
+          <div class="text-left">
+            <h3
+              class="text-lighter-100 mt-2 flex items-center gap-2 font-inter text-sm font-semibold leading-[22px] md:mt-14">
+              <img
+                src="/img/icons/icon-checkbox-rounded-purple.svg"
+                alt="Stream Queue" />
+              <span>Stream Queue</span>
+            </h3>
+            <p class="mt-2 font-inter text-sm leading-[22px] text-[#D9D6CE]">
+              Support persistent message storage and replay from any point without duplication. Perfect for large-scale fanouts and real-time streaming.
+            </p>
+          </div>
+          
+          <div class="text-left">
+            <h3
+              class="text-lighter-100 mt-2 flex items-center gap-2 font-inter text-sm font-semibold leading-[22px] md:mt-14">
+              <img
+                src="/img/icons/icon-checkbox-rounded-purple.svg"
+                alt="Unlimited Queue Length" />
+              <span>Unlimited Queue Length</span>
+            </h3>
+            <p class="mt-2 font-inter text-sm leading-[22px] text-[#D9D6CE]">
+              LavinMQ supports queue lengths that are nearly unlimited, with the only limitation being the available disk space.
+            </p>
+          </div>
+          
+          <div class="text-left">
+            <h3
+              class="text-lighter-100 mt-2 flex items-center gap-2 font-inter text-sm font-semibold leading-[22px] md:mt-14">
+              <img
+                src="/img/icons/icon-checkbox-rounded-purple.svg"
+                alt="Replication" />
+              <span>Replication</span>
+            </h3>
+            <p class="mt-2 font-inter text-sm leading-[22px] text-[#D9D6CE]">
+              Replication in LavinMQ ensures data safety and availability by duplicating it across brokers.
+            </p>
+          </div>
+          
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  [x-cloak] {
+    display: none !important;
+  }
+
+  div.architectural-slider-grid div {
+    /*min-height: 630px;*/
+    animation-duration: 0.45s;
+    -webkit-animation-duration: 0.45s;
+    animation-fill-mode: both;
+    -webkit-animation-fill-mode: both;
+    -webkit-animation-name: slideIn;
+    animation-name: slideIn;
+  }
+  @keyframes slideIn {
+    0% {
+      transform: translateY(1rem);
+      opacity: 0;
+    }
+    100% {
+      transform: translateY(0rem);
+      opacity: 1;
+    }
+    0% {
+      transform: translateY(1rem);
+      opacity: 0;
+    }
+  }
+  @-webkit-keyframes slideIn {
+    0% {
+      -webkit-transform: transform;
+      -webkit-opacity: 0;
+    }
+    100% {
+      -webkit-transform: translateY(0);
+      -webkit-opacity: 1;
+    }
+    0% {
+      -webkit-transform: translateY(1rem);
+      -webkit-opacity: 0;
+    }
+  }
+</style>
+
+<section
+  x-data="architecturalslider"
+  class="bg-gradient-to-b from-[#171717] to-[#141414] py-28">
+  <p
+    class="mx-auto mb-3 block text-center font-mono text-sm uppercase text-lighter-100/40 editable">
+    Case studies
+  </p>
+  <h2
+    class="mb-2 text-center font-sans text-[26px] font-semibold leading-[32px] text-lighter-100 editable">
+    Architectural deployments
+  </h2>
+  <article
+    x-ref="architecturalslider"
+    data-interval="6000"
+    class="relative mx-auto my-8 max-w-[1440px] px-5 md:px-8">
+    <nav role="tablist" class="adslider flex items-center">
+      <ul
+        class="isolate mx-auto inline-flex w-full flex-col justify-center p-1 font-inter font-medium md:w-auto md:flex-row">
+        <li>
+          <a
+            class="relative z-10 inline-flex h-full w-full items-center justify-center border-b border-lighter-100 px-3 py-4 text-center text-base leading-tight text-lighter-100 transition editable"
+            href="#"
+            role="tab">
+            Work Queues
+          </a>
+        </li>
+        <li>
+          <a
+            class="relative inline-flex h-full w-full items-center justify-center border-b border-[#2B2B2B] px-3 py-4 text-center text-base leading-tight text-lighter-100/40 transition hover:text-light-100 editable"
+            href="#"
+            role="tab">
+            Streaming
+          </a>
+        </li>
+        <li>
+          <a
+            class="relative inline-flex h-full w-full items-center justify-center border-b border-[#2B2B2B] px-3 py-4 text-center text-base leading-tight text-lighter-100/40 transition hover:text-light-100 editable"
+            href="#"
+            role="tab">
+            IoT
+          </a>
+        </li>
+        <li>
+          <a
+            class="relative inline-flex h-full w-full items-center justify-center border-b border-[#2B2B2B] px-3 py-4 text-center text-base leading-tight text-lighter-100/40 transition hover:text-light-100 editable"
+            href="#"
+            role="tab">
+            Microservices
+          </a>
+        </li>
+        <li>
+          <a
+            class="relative inline-flex h-full w-full items-center justify-center border-b border-[#2B2B2B] px-3 py-4 text-center text-base leading-tight text-lighter-100/40 transition hover:text-light-100 editable"
+            href="#"
+            role="tab">
+            Legacy System Integration
+          </a>
+        </li>
+        <li>
+          <a
+            class="relative inline-flex h-full w-full items-center justify-center border-b border-[#2B2B2B] px-3 py-4 text-center text-base leading-tight text-lighter-100/40 transition hover:text-light-100 editable"
+            href="#"
+            role="tab">
+            Distributed Systems
+          </a>
+        </li>
+        <li>
+          <a
+            class="relative inline-flex h-full w-full items-center justify-center border-b border-[#2B2B2B] px-3 py-4 text-center text-base leading-tight text-lighter-100/40 transition hover:text-light-100 editable"
+            href="#"
+            role="tab">
+            RPC
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <div class="architectural-slider-grid">
+      <div
+        x-show="tab == 0"
+        x-cloak
+        class="mt-12 grid min-h-[568px] grid-cols-1 gap-0 overflow-hidden rounded-lg border border-[#1B1B1B] bg-[#181818] md:grid-cols-2">
+        <div
+          class="min-h-96 content-center text-center text-white"
+          style="
+            background-image: url(&quot;/img/frontpage/work-queues-bg.png&quot;);
+            background-repeat: no-repeat;
+            background-size: cover;
+          ">
+          <img
+            class="inline-block editable"
+            src="img/frontpage/work-queues-illustration.svg" />
+        </div>
+        <div class="content-center p-5 md:px-16">
+          <h2 class="text-[26px] font-bold leading-[32px] text-light-100 editable">
+            Work queues
+          </h2>
+          <p class="mt-4 font-inter text-base leading-[26px] text-[#D9D6CE] editable">
+            LavinMQ is commonly used for work queues, where it distributes tasks
+            among multiple workers. This allows tasks to be processed in
+            parallel, and prevents any single worker from becoming overloaded.
+            LavinMQ ensures that tasks are not lost, even if some workers fail.
+            This setup keeps the workload balanced and contributes to the
+            system's operational stability.
+          </p>
+          <div>
+            <span
+              class="mb-1 mt-6 block font-inter text-sm uppercase text-[#D9D6CE] editable">
+              Read:
+            </span>
+            <a
+              class="mb-2 block font-inter text-sm font-medium leading-[22px] text-green-800 hover:text-green-700 editable"
+              href="blog/automated-email-delivery-system-with-lavinmq-work-queues">
+              Automated email delivery system with LavinMQ work queues ->
+            </a>
+          </div>
+        </div>
+      </div>
+      <div
+        x-show="tab == 1"
+        x-cloak
+        class="mt-12 flex min-h-[568px] flex-col justify-between overflow-hidden rounded-lg border border-[#1B1B1B] bg-[#181818] pb-5 pt-5 sm:pb-7 sm:pt-10">
+        <div class="content-center px-5 md:px-10">
+          <a
+            href="/documentation/streams"
+            class="text-3xl font-bold text-light-100 editable">
+            Streaming
+          </a>
+        </div>
+        <div class="content-center text-center text-white">
+          <img class="w-full editable" src="img/architecture/streaming.svg" />
+        </div>
+        <div class="content-end p-4 md:max-w-[50%] md:px-10">
+          <p class="font-inter text-base leading-normal text-light-50 editable">
+            Stream Queues in LavinMQ manage streaming data, like traditional
+            queues but optimized for real-time data flow. This design ensures
+            that all consumers can access the required data without unnecessary
+            duplication. It is ideal for large fanouts because multiple
+            consumers can read the same stream. Consumers can also navigate
+            through streams for immediate use or to review past events.
+          </p>
+          <a
+            class="mt-2 block text-base font-bold text-green-800 hover:text-green-700 editable"
+            href="/documentation/streams">
+            Read more in the documentation
+          </a>
+        </div>
+      </div>
+      <div
+        x-show="tab == 2"
+        x-cloak
+        class="mt-12 grid min-h-[568px] grid-cols-1 gap-0 overflow-hidden rounded-lg border border-[#1B1B1B] bg-[#181818] md:grid-cols-2">
+        <div class="content-center p-5 md:px-16">
+          <h2 class="text-3xl font-bold text-light-100 editable">
+            Internet of Things (IoT)
+          </h2>
+          <p class="mt-4 font-inter text-base leading-normal text-light-50 editable">
+            IoT involves connecting many devices that rely on constant data
+            exchange for monitoring, automation, and analysis. LavinMQ enables
+            reliable communication between devices, users and systems, and is
+            specifically built to manage the high volume of connections typical
+            of IoT environments.
+          </p>
+          <div class="mt-6">
+            <a
+              class="block font-inter text-sm font-medium leading-[22px] text-green-800 hover:text-green-700 editable"
+              href="iot">
+              Explore LavinMQ and IoT ->
+            </a>
+          </div>
+        </div>
+        <div
+          class="min-h-96 content-center bg-[#2D2C2C] text-center text-white">
+          <img class="inline-block w-full" src="img/architecture/iot-v2.svg" />
+        </div>
+      </div>
+      <div
+        x-show="tab == 3"
+        x-cloak
+        class="mt-12 grid min-h-[568px] grid-cols-1 gap-0 overflow-hidden rounded-lg border border-[#1B1B1B] bg-[#181818] md:grid-cols-2 editable">
+        <div class="content-center p-5 md:px-10">
+          <h2 class="text-3xl font-bold text-light-100 editable">
+            Internal communication (Microservices)
+          </h2>
+          <p class="mt-4 font-inter text-base leading-normal text-light-50 editable">
+            LavinMQ supports internal communication by reliably passing messages
+            between different parts of a system. It uses message queues to
+            enable asynchronous sharing of information, making it easier to
+            build flexible and scalable applications.
+          </p>
+          <div>
+            <span class="mb-1 mt-4 block text-sm uppercase text-light-50 editable">
+              Read:
+            </span>
+            <a
+              class="mb-2 block text-base font-bold text-green-800 hover:text-green-700 editable"
+              href="blog/ecommerce-with-message-queues">
+              Internal communication with message queues in E-commerce
+            </a>
+            <a
+              class="block text-base font-bold text-green-800 hover:text-green-700 editable"
+              href="blog/message-queuing-within-the-healthcare-sector">
+              Message Queueing within the healthcare sector
+            </a>
+          </div>
+        </div>
+        <div
+          class="min-h-96 content-center bg-[#2D2C2C] text-center text-white">
+          <img
+            class="inline-block editable"
+            src="img/architecture/internal-communications.svg" />
+        </div>
+      </div>
+      <div
+        x-show="tab == 4"
+        x-cloak
+        class="mt-12 flex min-h-[568px] flex-col justify-center overflow-hidden rounded-lg border border-[#1B1B1B] bg-[#181818] py-4">
+        <div class="content-center self-center text-center text-white">
+          <img src="img/architecture/legacy-system-integration.svg" class="editable"/>
+        </div>
+        <div class="mb-4 mt-6 p-5 text-center md:mt-12 md:px-10">
+          <h2 class="text-3xl font-bold text-light-100 editable">
+            Legacy system integration
+          </h2>
+        </div>
+        <div class="mx-auto px-10 text-center md:max-w-[50%]">
+          <p class="font-inter text-base leading-normal text-light-50 editable">
+            LavinMQ helps older systems work with newer ones. It enables modern
+            applications and legacy systems to exchange data efficiently through
+            messages that can be transmitted asynchronously.
+          </p>
+          <div>
+            <span class="mb-1 mt-4 block text-sm uppercase text-light-50 editable">
+              Read:
+            </span>
+            <a
+              class="mb-2 block text-base font-bold text-green-800 hover:text-green-700 editable"
+              href="blog/legacy-system-intergation-with-lavinmq">
+              Legacy systems integration with message queues
+            </a>
+          </div>
+        </div>
+      </div>
+      <div
+        x-show="tab == 5"
+        x-cloak
+        class="mt-12 grid min-h-[568px] grid-cols-1 gap-0 overflow-hidden rounded-lg border border-[#1B1B1B] bg-[#181818] md:grid-cols-2">
+        <div
+          class="min-h-96 content-center bg-[#2D2C2C] bg-cover bg-no-repeat text-center text-white"
+          style="
+            background-image: url(img/architecture/distributed-systems.svg);
+          "></div>
+        <div class="content-center p-5 md:px-10">
+          <h2 class="text-3xl font-bold text-light-100 editable">Distributed systems</h2>
+          <p class="mt-4 font-inter text-base leading-normal text-light-50 editable">
+            In distributed systems, LavinMQ acts as a reliable middleman,
+            ensuring effective communication across multiple servers. It
+            guarantees messages reach their destinations. LavinMQ can manage
+            sudden increases in activity and enables maintenance on one part of
+            the system without disrupting the entire service.
+          </p>
+          <div>
+            <span class="mb-1 mt-4 block text-sm uppercase text-light-50 editable">
+              Read:
+            </span>
+            <a
+              class="mb-2 block text-base font-bold text-green-800 hover:text-green-700 editable"
+              href="blog/data-flow-in-distributed-systems-using-message-queues">
+              Data flow in distributed systems using message queues
+            </a>
+          </div>
+        </div>
+      </div>
+      <div
+        x-show="tab == 6"
+        x-cloak
+        class="mt-12 grid min-h-[568px] grid-cols-1 gap-0 overflow-hidden rounded-lg border border-[#1B1B1B] bg-[#181818] md:grid-cols-2">
+        <div
+          class="min-h-96 content-center text-center text-white"
+          style="
+            background-image: url(&quot;/img/frontpage/work-queues-bg.png&quot;);
+            background-repeat: no-repeat;
+            background-size: cover;
+          ">
+          <img
+            class="relative left-[2px] w-full editable"
+            src="img/architecture/rpc.svg" />
+        </div>
+        <div class="content-center p-5 md:px-10">
+          <h2 class="text-3xl font-bold text-light-100 editable">RPC</h2>
+          <p class="mt-4 font-inter text-base leading-normal text-light-50 editable">
+            LavinMQ supports RPC through its message queuing features, which
+            help handle RPC requests in a queued manner. It allows clients to
+            both send RPC requests and receive responses simultaneously. This
+            capability helps manage multiple RPC calls, making RPC
+            implementations with LavinMQ scalable and responsive.
+          </p>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<script src="/js/architectural-slider.js"></script>
+
+
+<section class="bg-gradient-to-b from-[#171717] to-[#141414] py-28">
+  <div class="mx-auto max-w-[1440px] px-5 md:px-8">
+    <h2
+      class="text-lighter-100 mb-3 max-w-[300px] font-sans text-[26px] font-semibold leading-[32px]">
+      Good reads
+    </h2>
+    <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-10">
+      <article
+        class="flex flex-col justify-between rounded-xl border border-[#1B1B1B] bg-[#181818] p-4">
+        <div>
+          <img
+            src="/img/frontpage/article-background-jobs.png"
+            class="mb-3 w-full rounded-lg" />
+          <h3
+            class="text-lighter-100 mb-2 font-sans text-[22px] font-semibold leading-[28px]">
+            Background jobs
+          </h3>
+          <p class="font-inter text-sm leading-[22px] text-[#D9D6CE]">
+            LavinMQ keeps your app focused by handling background tasks
+            asynchronously, queuing and processing them while keeping you
+            updated when they're done.
+          </p>
+        </div>
+        <a
+          href="/blog/lavinmq-background-jobs"
+          class="mt-8 block font-inter text-sm font-medium leading-[22px] text-green-800 transition hover:text-green-700">
+          Learn more about background jobs ->
+        </a>
+      </article>
+      <article
+        class="flex flex-col justify-between rounded-xl border border-[#1B1B1B] bg-[#181818] p-4">
+        <div>
+          <img
+            src="/img/frontpage/article-iot-temp-monitoring.png"
+            class="mb-3 w-full rounded-lg" />
+          <h3
+            class="text-lighter-100 mb-2 font-sans text-[22px] font-semibold leading-[28px]">
+            Real-time temperature monitoring with LavinMQ
+          </h3>
+          <p class="font-inter text-sm leading-[22px] text-[#D9D6CE]">
+            LavinMQ enables reliable communication between devices, users, and
+            systems. It is specifically designed to handle a high volume of
+            connections, a common requirement in IoT.
+          </p>
+        </div>
+        <a
+          href="/blog/real-time-temperature-monitoring-with-lavinmq-iot"
+          class="mt-8 block font-inter text-sm font-medium leading-[22px] text-green-800 transition hover:text-green-700">
+          To the tutorial ->
+        </a>
+      </article>
+      <article
+        class="flex flex-col justify-between rounded-xl border border-[#1B1B1B] bg-[#181818] p-4">
+        <div>
+          <img
+            src="/img/frontpage/article-bluesky.png"
+            class="mb-3 w-full rounded-lg" />
+          <h3
+            class="text-lighter-100 mb-2 font-sans text-[22px] font-semibold leading-[28px]">
+            Building a live Bluesky viewer with streams and WebSockets
+          </h3>
+          <p class="font-inter text-sm leading-[22px] text-[#D9D6CE]">
+            LavinMQ keeps your app focused by handling background tasks
+            asynchronously, queuing and processing them while keeping you
+            updated when they're done.
+          </p>
+        </div>
+        <a
+          href="/blog/building-a-live-bluesky-viewer-with-streams-and-websockets-copy"
+          class="mt-8 block font-inter text-sm font-medium leading-[22px] text-green-800 transition hover:text-green-700">
+          Read article ->
+        </a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="lg:pt-26 mb-24 py-8 md:py-16">
+  <div class="mx-auto max-w-[1440px] px-5 md:px-8">
+    <span class="text-lighter-100/40 mb-3 block font-mono text-sm uppercase">
+      Used everywhere
+    </span>
+    <h2
+      class="text-lighter-100 mb-3 max-w-[300px] font-sans text-[26px] font-semibold leading-[32px]">
+      Industries empowered by Message Queues
+    </h2>
+    <p class="max-w-[512px] font-inter text-base leading-[26px] text-[#D9D6CE]">
+      Message Queues have broad applicability across society, spanning
+      industries from retail, fintech, and entertainment to government and
+      education. Learn about the diverse use-cases by exploring further here.
+    </p>
+  </div>
+  <div class="relative mx-auto mt-12 max-w-full overflow-hidden md:mt-20">
+    <script type="module" src="/js/marquee-init.js"></script>
+
+
+    <div class="marquee relative gap-6 overflow-hidden" id="marquee">
+      
+
+      <a
+        href="/blog/optimizing-iot-workflows-with-lavinmq"
+        aria-current="page"
+        style="margin: 0 12px"
+        class="relative z-10 mx-4 inline-flex min-w-[150px] items-center justify-center whitespace-nowrap rounded-3xl border border-[#1B1B1B] bg-[#181818] px-12 py-16 text-base font-bold text-light-100 transition hover:border-light-100 md:text-lg">
+        Smart Inventory System
+      </a>
+      
+
+      <a
+        href="/blog/automated-email-delivery-system-with-lavinmq-work-queues"
+        aria-current="page"
+        style="margin: 0 12px"
+        class="relative z-10 mx-4 inline-flex min-w-[150px] items-center justify-center whitespace-nowrap rounded-3xl border border-[#1B1B1B] bg-[#181818] px-12 py-16 text-base font-bold text-light-100 transition hover:border-light-100 md:text-lg">
+        Automated Email System
+      </a>
+      
+
+      <a
+        href="/blog/enhance-retail-performance-with-lavinmqs-scalable-messaging"
+        aria-current="page"
+        style="margin: 0 12px"
+        class="relative z-10 mx-4 inline-flex min-w-[150px] items-center justify-center whitespace-nowrap rounded-3xl border border-[#1B1B1B] bg-[#181818] px-12 py-16 text-base font-bold text-light-100 transition hover:border-light-100 md:text-lg">
+        Retail
+      </a>
+      
+
+      <a
+        href="/blog/interactive-entertainment-with-message-queues"
+        aria-current="page"
+        style="margin: 0 12px"
+        class="relative z-10 mx-4 inline-flex min-w-[150px] items-center justify-center whitespace-nowrap rounded-3xl border border-[#1B1B1B] bg-[#181818] px-12 py-16 text-base font-bold text-light-100 transition hover:border-light-100 md:text-lg">
+        Entertainment
+      </a>
+      
+
+      <a
+        href="/blog/optimizing-transportation-operations-with-lavinmq"
+        aria-current="page"
+        style="margin: 0 12px"
+        class="relative z-10 mx-4 inline-flex min-w-[150px] items-center justify-center whitespace-nowrap rounded-3xl border border-[#1B1B1B] bg-[#181818] px-12 py-16 text-base font-bold text-light-100 transition hover:border-light-100 md:text-lg">
+        Food Delivery
+      </a>
+      
+
+      <a
+        href="/blog/message-queuing-within-the-healthcare-sector"
+        aria-current="page"
+        style="margin: 0 12px"
+        class="relative z-10 mx-4 inline-flex min-w-[150px] items-center justify-center whitespace-nowrap rounded-3xl border border-[#1B1B1B] bg-[#181818] px-12 py-16 text-base font-bold text-light-100 transition hover:border-light-100 md:text-lg">
+        Healthcare
+      </a>
+      
+
+      <a
+        href="/blog/message-queuing-within-the-healthcare-sector"
+        aria-current="page"
+        style="margin: 0 12px"
+        class="relative z-10 mx-4 inline-flex min-w-[150px] items-center justify-center whitespace-nowrap rounded-3xl border border-[#1B1B1B] bg-[#181818] px-12 py-16 text-base font-bold text-light-100 transition hover:border-light-100 md:text-lg">
+        Medication Management
+      </a>
+      
+
+      <a
+        href="/blog/ecommerce-with-message-queues"
+        aria-current="page"
+        style="margin: 0 12px"
+        class="relative z-10 mx-4 inline-flex min-w-[150px] items-center justify-center whitespace-nowrap rounded-3xl border border-[#1B1B1B] bg-[#181818] px-12 py-16 text-base font-bold text-light-100 transition hover:border-light-100 md:text-lg">
+        E-commerce
+      </a>
+      
+
+      <a
+        href="/blog/data-flow-in-distributed-systems-using-message-queues"
+        aria-current="page"
+        style="margin: 0 12px"
+        class="relative z-10 mx-4 inline-flex min-w-[150px] items-center justify-center whitespace-nowrap rounded-3xl border border-[#1B1B1B] bg-[#181818] px-12 py-16 text-base font-bold text-light-100 transition hover:border-light-100 md:text-lg">
+        Distributed Systems
+      </a>
+      
+
+      <a
+        href="/blog/optimizing-transportation-operations-with-lavinmq"
+        aria-current="page"
+        style="margin: 0 12px"
+        class="relative z-10 mx-4 inline-flex min-w-[150px] items-center justify-center whitespace-nowrap rounded-3xl border border-[#1B1B1B] bg-[#181818] px-12 py-16 text-base font-bold text-light-100 transition hover:border-light-100 md:text-lg">
+        Taxi & Delivery
+      </a>
+      
+
+      <a
+        href="/blog/optimizing-iot-workflows-with-lavinmq"
+        aria-current="page"
+        style="margin: 0 12px"
+        class="relative z-10 mx-4 inline-flex min-w-[150px] items-center justify-center whitespace-nowrap rounded-3xl border border-[#1B1B1B] bg-[#181818] px-12 py-16 text-base font-bold text-light-100 transition hover:border-light-100 md:text-lg">
+        IoT
+      </a>
+      
+    </div>
+  </div>
+</section>
+
+<section
+  class="mt-32 hidden bg-gradient-to-b from-[#171717] to-[#141414] py-28">
+  <div class="mx-auto max-w-[1440px] px-5 md:px-8">
+    <div
+      class="mx-auto w-full max-w-2xl rounded-xl border border-[#1B1B1B] bg-[#181818] p-10 md:p-14">
+      <p
+        class="mx-auto mt-4 text-left font-inter text-xs uppercase tracking-widest text-light-50">
+        The switch from
+      </p>
+      <h3
+        class="mt-4 text-left font-sans text-[32px] font-bold leading-[100%] text-light-100 sm:text-[40px]">
+        Apache Kafka to LavinMQ
+      </h3>
+      <p class="mt-4 font-sans text-xl text-light-100 md:text-2xl">
+        “I was amazed to find that our memory usage dropped from 5 GB to under
+        40 MB in an instance in a development environment."
+      </p>
+      <div class="mt-8 flex items-center">
+        <img
+          class="max-w-16"
+          src="img/dat-systems-quotee.png"
+          alt="Quote from customer - DAT Systems" />
+        <div class="ml-4 font-inter">
+          <p class="font-semibold text-light-100">Ahsan Nabi Dar</p>
+          <p class="text-light-50">CTO & Co-Founder at DAT Systems</p>
+        </div>
+      </div>
+      <a
+        href="/blog/dat-systems-user-story"
+        class="mt-16 inline-block font-inter font-medium leading-tight text-green-800 transition hover:text-green-700">
+        Read story ->
+      </a>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="relative bg-[#141414]" aria-labelledby="footerHeading">
+  <div
+    class=" absolute left-0 top-0 h-[30px] w-full">
+    <div
+      class="mx-auto h-[30px] w-full max-w-[1376px]"
+      style="background-image: url(&quot;/img/wave-pattern.svg&quot;)"></div>
+  </div>
+  <h2 id="footerHeading" class="sr-only">Footer</h2>
+  <div class="mx-auto max-w-[1440px] px-5 pb-6 pt-12 md:px-8 lg:pt-20">
+    <div class="xl:grid xl:grid-cols-3 xl:gap-8">
+      <div class="grid grid-cols-2 gap-8 font-inter xl:col-span-2">
+        <div class="md:grid md:grid-cols-2 md:gap-8">
+          <div>
+            <h3
+              class="mb-3 block font-mono text-sm uppercase text-lighter-100/40">
+              Menu
+            </h3>
+            <ul class="mt-4 space-y-3">
+              <li>
+                <a
+                  href="/"
+                  class="font-inter text-base font-medium text-light-100 transition hover:text-light-100/80">
+                  Home
+                </a>
+              </li>
+
+              <li>
+                <a
+                  href="/documentation/getting-started"
+                  class="font-inter text-base font-medium text-light-100 transition hover:text-light-100/80">
+                  Documentation
+                </a>
+              </li>
+
+              <li>
+                <a
+                  href="/resources/getting-started"
+                  class="font-inter text-base font-medium text-light-100 transition hover:text-light-100/80">
+                  Resources
+                </a>
+              </li>
+
+              <li>
+                <a
+                  href="/community"
+                  class="font-inter text-base font-medium text-light-100 transition hover:text-light-100/80">
+                  Community
+                </a>
+              </li>
+
+              <li>
+                <a
+                  href="/blog"
+                  class="font-inter text-base font-medium text-light-100 transition hover:text-light-100/80">
+                  Blog
+                </a>
+              </li>
+
+              <li>
+                <a
+                  href="/about"
+                  class="font-inter text-base font-medium text-light-100 transition hover:text-light-100/80">
+                  About LavinMQ
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-12 md:mt-0">
+            <h3
+              class="mb-3 block font-mono text-sm uppercase text-lighter-100/40">
+              Code
+            </h3>
+            <ul class="mt-4 space-y-3">
+              <li>
+                <a
+                  href="/contribute"
+                  class="font-inter text-base font-medium text-light-100 transition hover:text-light-100/80">
+                  Contribute
+                </a>
+              </li>
+
+              <li>
+                <a
+                  href="https://github.com/cloudamqp/lavinmq/issues/"
+                  class="inline-flex items-center font-inter text-base font-medium text-light-100 transition hover:text-light-100/80">
+                  Report Issues
+                  <svg
+                    class="ml-1 h-4 w-4"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <div class="md:grid md:grid-cols-2 md:gap-8">
+          <div>
+            <h3
+              class="mb-3 block font-mono text-sm uppercase text-lighter-100/40">
+              Engage
+            </h3>
+            <ul class="mt-4 space-y-3">
+              <li>
+                <a
+                  href="/community"
+                  class="font-inter text-base font-medium text-light-100 transition hover:text-light-100/80">
+                  Community
+                </a>
+              </li>
+              <li>
+                <a
+                  href="https://github.com/cloudamqp/lavinmq/discussions/"
+                  class="inline-flex items-center font-inter text-base font-medium text-light-100 transition hover:text-light-100/80">
+                  Discussions
+                  <svg
+                    class="ml-1 h-4 w-4"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor">
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-12 md:mt-0">
+            <h3
+              class="mb-3 block font-mono text-sm uppercase text-lighter-100/40">
+              Legal
+            </h3>
+            <ul class="mt-4 space-y-3">
+              <li>
+                <a
+                  href="/license"
+                  class="font-inter text-base font-medium text-light-100 transition hover:text-light-100/80">
+                  License
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="mt-10 text-center xl:mt-0">
+        <img
+          src="/img/logo-lavinmq-simple-white.svg"
+          alt="LavinMQ simple logo"
+          class="mx-auto mb-8 mt-5 max-h-[28px] max-w-full sm:mt-0" />
+        <button
+          type="submit"
+          data-href="https://webforms.pipedrive.com/f/c5ap34s5NE0YPfuGNzVjiOhY6CBzwryS4ePh6HBMAsFQ6cd47UdPQpL0ezi1toy4X9"
+          class="mx-auto mb-4 flex w-full items-center justify-center rounded-3xl border border-[#2B2B2B] px-4 py-6 text-base font-bold text-white transition hover:bg-[#181818] sm:w-1/3 md:w-1/5 xl:w-full">
+          Contact us
+        </button>
+        <div
+          class="border-[#1B1B1B] xl:rounded-2xl xl:border xl:bg-[#181818] xl:px-6 xl:py-6">
+          <h3 class="text-xl font-bold text-light-100">
+            Subscribe to our newsletter
+          </h3>
+          <p class="mt-1 font-inter text-base text-light-50">
+            Get the latest news straight to your inbox.
+          </p>
+          <form
+            class="js-cm-form mx-auto mt-6 sm:flex sm:max-w-md"
+            id="subForm"
+            action="https://www.createsend.com/t/subscribeerror?description="
+            method="post"
+            data-id="92D4C54F0FEC16E5ADC2B1904DE9ED1A724B18591C5B7E20AC159D3CF092095B71678D915A6A3D9263E63BAB9FC634053FD0D5236EFA1DB1860BDC6444FF8F5B">
+            <label for="emailAddress" class="sr-only">Email address</label>
+            <input
+              type="email"
+              id="emailAddress"
+              autocomplete="email"
+              id="fieldEmail"
+              maxlength="200"
+              name="cm-jjoihl-jjoihl"
+              required
+              class="js-cm-email-input qa-input-email w-full min-w-0 appearance-none rounded-md border border-transparent bg-white px-4 py-2 text-base text-gray-900 placeholder-gray-500 focus:border-white focus:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-white focus:ring-offset-2 focus:ring-offset-gray-800"
+              placeholder="Enter your email" />
+            <div class="mt-3 rounded-md sm:ml-2 sm:mt-0 sm:flex-shrink-0">
+              <button
+                type="submit"
+                class="flex w-full items-center justify-center rounded-md border border-transparent bg-green-800 px-4 py-2 font-inter text-sm font-semibold leading-6 text-dark-900 transition hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-gray-800">
+                Subscribe
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="mt-8 border-t border-[#1B1B1B] pb-2 pt-8 text-center">
+      <p class="font-inter text-base text-light-50">
+        &copy; 2019-2026. LavinMQ and the logo are
+        trademarks of
+        <a href="https://84codes.com" target="_blank">
+          <img
+            src="/img/lavinmq-logo-light-opacity.svg"
+            alt="84codes logo"
+            class="relative left-[2px] top-[-2px] inline-block h-6 align-top" />
+        </a>
+      </p>
+    </div>
+  </div>
+</footer>
+<script
+  type="text/javascript"
+  src="https://js.createsend1.com/javascript/copypastesubscribeformlogic.js"></script>
+<script src="/js/utils.js"></script>
+
+
+  </body>
+</html>

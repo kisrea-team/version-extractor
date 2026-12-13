@@ -1,0 +1,709 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<HTML>
+<HEAD>
+<META NAME="generator" CONTENT="http://txt2tags.org">
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=iso-8859-1">
+<TITLE>Numdiff</TITLE>
+</HEAD><BODY BGCOLOR="white" TEXT="black">
+<CENTER>
+<H1>Numdiff</H1>
+<FONT SIZE="4"><I>by Ivano Primi &lt;ivprimi (at) libero (dot) it&gt;</I></FONT><BR>
+<FONT SIZE="4">Last Update: 2017-02-25</FONT>
+</CENTER>
+
+
+<H1>News</H1>
+
+<UL>
+<LI><B>2017-02-22:</B> <B>New</B> <B>version</B> <B>5.9.0</B> <B>.</B> <B>Changelog:</B>
+<P></P>
+<LI>New option --raw for printing the differences between the compared
+files in raw format (the raw format is not convenient for humans
+but is very compact and can be easily parsed by other programs).
+<P></P>
+<LI>The output of the option -S includes now the positions of
+the first occurrences in the compared files of the largest
+absolute/relative error.
+<P></P>
+<LI>Thanks to Elias Pipping, the issue with long execution times and overloading
+of the processor in case Numdiff had been built against GNU MP with
+optimization enabled is now solved.
+<P></P>
+<LI>Documentation updated and corrected where needed.
+<P></P>
+As usual, the tar-gzipped archive with the source code
+of Numdiff is available at
+<P></P>
+<A HREF="http://savannah.nongnu.org/download/numdiff">http://savannah.nongnu.org/download/numdiff</A>
+<P></P>
+<B>To</B> <B>packagers:</B> A long-standing, minor installation issue was discovered,
+read the <A HREF="#issues">Known issues</A> section for more information about it.
+<P></P>
+<LI><B>2013-09-15:</B> <B>New</B> <B>version</B> <B>5.8.1</B> <B>.</B> <B>Changelog:</B>
+<P></P>
+ <UL>
+ <LI>Ndselect recognizes now the options -O (to specify the string to use as
+output separator) and -D (to use Unicode characters or whole strings as
+field delimiters).
+ <P></P>
+ <LI>The long option --separator of Numdiff/Ndselect has been
+changed to --separators and its help message has been improved.
+ <P></P>
+ <LI>The options -s of Numdiff and -S of Ndselect recognize and accept
+now a larger set of escape sequences. 
+ <P></P>
+ <LI>Numdiff can detect if any of the files to compare is binary
+and return a suitable error message.
+ <P></P>
+ <LI>The short form of Numdiff option --dummy is not -D anymore, but -U.
+ <P></P>
+ <LI>Numdiff accepts now the option --delimiters (short form: -D) to  
+use Unicode characters or whole strings as field delimiters.
+ <P></P>
+ <LI>The option --currency of Numdiff now recognizes and accepts escape 
+sequences in its argument.
+ <P></P>
+ <LI>The distribution terms of the documentation have been slightly changed
+to comply with Debian policies.
+ <P></P>
+ </UL>
+<LI><B>2012-02-22:</B> <B>New</B> <B>version</B> <B>5.6.1</B> <B>.</B> <B>Changelog:</B>
+<P></P>
+ <UL>
+ <LI>Added instruction to Makefile.in which creates the directory
+for the man pages in case it does not exist yet.
+ <P></P>
+ </UL>
+<LI><B>2012-02-13:</B> <B>New</B> <B>version</B> <B>5.6.0</B> <B>.</B> <B>Changelog:</B>
+<P></P>
+ <UL>
+ <LI>Several bug fixes and improvements, among which the addition of the
+overview mode to produce side-by-side difference listings.
+The syntax of the options <CODE>-a</CODE> and <CODE>-r</CODE> has been extended,
+ndselect has been improved, man pages are provided. 
+See the <A HREF="numdiff.html">User Manual</A> for additional information.
+Users are strongly encouraged to upgrade to this new release.
+ <P></P>
+ </UL>
+<LI><A HREF="old_news.html">Older news</A>
+</UL>
+
+<H1>About</H1>
+
+<P>
+Numdiff (which I will also write numdiff)
+is a little program that can be used to compare
+putatively similar files line by line and field by field,
+ignoring small numeric differences or/and different numeric formats.
+Equivalently, Numdiff is a program with the capability to <I>appropriately</I>
+compare files containing numerical fields (and not only).
+</P>
+<P>
+Whenever you compare a couple of such files,
+what you want to obtain usually is a list of the numerical fields in
+the second file which <B>numerically</B> differ from the corresponding
+fields in the first file.
+Well known tools like <CODE>diff</CODE>, <CODE>cmp</CODE> or <CODE>wdiff</CODE> 
+can not be used to this purpose:
+they can not recognize whether a difference between two numerical
+fields is only due to the notation or is an actual difference of
+numerical values.
+In addition, sometimes you might also want to ignore differences in
+numerical values as long as they do not exceed a certain threshold.
+In other words, you could desire to neglect all <I>small</I> numerical
+differences too.
+However, programs like <CODE>diff</CODE> and <CODE>wdiff</CODE> can not be used
+to ignore <I>small</I> numerical differences, since they do not even know
+what a numerical difference is.
+These are the reasons why I decided to implement Numdiff.
+</P>
+<P>
+In writing this program I was inspired by <CODE>ndiff</CODE>, 
+a GPL'ed software by Nelson H. F. Beebe of the Salt Lake City
+University, see
+</P>
+<P>
+<A HREF="http://www.math.utah.edu/~beebe/software/ndiff">http://www.math.utah.edu/~beebe/software/ndiff</A>
+</P>
+<P>
+<CODE>ndiff</CODE> is a good tool and I used it for a while.
+But I did not completely like the way it works and so <CODE>numdiff</CODE>
+was conceived.  Although <CODE>ndiff</CODE> inspired <CODE>numdiff</CODE>, they are completely
+different from the viewpoint of the source code: <CODE>numdiff</CODE> has been
+entirely written from scratch with addition of source code
+from GNU bc, GNU diff and GNUlib.
+</P>
+<P>
+When comparing files, Numdiff assumes by default
+that the fields are separated by white-space 
+characters (spaces, horizontal tabulations and newlines), but
+the user can also specify its list of separators through the
+option <CODE>-s</CODE>, see the <A HREF="numdiff.html">User Manual</A>.
+</P>
+<P>
+Numdiff has many features that <CODE>ndiff</CODE> lacks,
+for instance it recognizes complex numbers and allows
+to specify different sets of field delimiters for the
+two files to compare. In addition, starting from version 5
+Numdiff includes a filter which allows it not to get confused
+if one file contains one or more lines for which there exist
+no corresponding lines in the other file. 
+Also this feature is missing in <CODE>ndiff</CODE>.
+</P>
+<P>
+I know that many people could find Numdiff simply useless.
+But people working in Scientific Computing or in Numerical 
+Analysis could find it useful for their job.
+Often they need to compare a file containing the output produced
+by a given numerical program, when running in a certain environment,
+with another file containing the output produced by the same
+program but in a different environment (by different environment
+I mean e.g.a different operating system or a different compiler on
+the same system). 
+Or they need to compare the output of a numerical program,
+which is made to solve a certain problem,
+with the one produced by another program, which solves
+the same problem but using a different algorithm.
+Finally, sometimes they have to compare the output of a numerical
+program with a sample file containing a list of expected data
+(which could have been computed theoretically or come from
+experiments in a laboratory).
+In all these situations Numdiff could turn out very helpful, since
+it also lets the user specify a tolerance for absolute and/or
+relative differences, then reporting only the fields which differ
+enough to exceed these tolerances.
+</P>
+<P>
+To end this presentation, let me say that Numdiff is a console application,
+i.e. a computer program designed to be used 
+via a text-only computer interface, such as a text terminal or 
+the command line interface of some operating systems.
+This means no mouse, no windows, no buttons, no silly icons.
+All modern operating systems provide with the Graphical User Interface (GUI)
+a program to emulate a text terminal. This program
+has different names depending on the operating system you are using: 
+console, terminal emulator, xterm, rxvt, and so on.
+To use Numdiff you have to open the console/terminal emulator,
+start to write there some strange commands, and then press the key <CODE>Enter</CODE> 
+to execute them :)
+If you do not know how to start with a terminal emulator,
+search the web for a user guide and, after reading it carefully,
+come back here.
+</P>
+
+<H1>Sample Output</H1>
+
+<P>
+Since one example is often more useful than many words...
+Let us suppose that <CODE>file1</CODE> contains the list
+of numbers:
+</P>
+
+<PRE>
+  1.25	-3.45		1.23456789E-2   -5.98765432e+5  100.00
+</PRE>
+
+<P>
+and <CODE>file2</CODE> the following one:
+</P>
+
+<PRE>
+  1.250001  -3.450003	1.23456788E-2   -5.98765431e+5  100.000022
+</PRE>
+
+<P>
+We can compare these two files by calling <CODE>numdiff</CODE>
+(the name of the program must be written lower case!)
+and passing it <CODE>file1</CODE> and <CODE>file2</CODE> as arguments:
+</P>
+
+<PRE>
+  numdiff file1 file2
+</PRE>
+
+<P>
+The output of this command will be:
+</P>
+
+<PRE>
+  ----------------
+  ##1       #:1   &lt;== 1.25
+  ##1       #:1   ==&gt; 1.250001
+  @ Absolute error = 1.0000000000e-6, Relative error = 8.0000000000e-7
+  ##1       #:2   &lt;== -3.45
+  ##1       #:2   ==&gt; -3.450003
+  @ Absolute error = 3.0000000000e-6, Relative error = 8.6956521739e-7
+  ##1       #:3   &lt;== 1.23456789E-2
+  ##1       #:3   ==&gt; 1.23456788E-2
+  @ Absolute error = 1.0000000000e-10, Relative error = 8.1000001393e-9
+  ##1       #:4   &lt;== -5.98765432e+5
+  ##1       #:4   ==&gt; -5.98765431e+5
+  @ Absolute error = 1.0000000000e-3, Relative error = 1.6701030958e-9
+  ##1       #:5   &lt;== 100.00
+  ##1       #:5   ==&gt; 100.000022
+  @ Absolute error = 2.2000000000e-5, Relative error = 2.2000000000e-7
+  
+  +++  File "file1" differs from file "file2"
+</PRE>
+
+<P>
+This text should be self-explanatory. The tags <CODE>##l</CODE> and <CODE>#:f</CODE>,
+where <CODE>l</CODE> and <CODE>f</CODE> are integer numbers, refer to the
+line number and to the position of the field within the line,
+respectively. Thus,
+</P>
+
+<PRE>
+  ##1       #:1   &lt;== 1.25
+  ##1       #:1   ==&gt; 1.250001
+  @ Absolute error = 1.0000000000e-6, Relative error = 8.0000000000e-7
+</PRE>
+
+<P>
+means that the first field of the first line is given by
+<CODE>1.25</CODE> in the first file, by <CODE>1.250001</CODE> in the second file.
+The absolute difference between these two numbers is
+<CODE>1.0000000000e-6</CODE>, while the relative difference is <CODE>8.0000000000e-7</CODE>.
+</P>
+<P>
+Numdiff can also print a sort of statistical report about
+the numerical differences discovered in the two files. To this
+end it is sufficient to specify the option <CODE>-S</CODE>. 
+If you are interested only in the statistical report
+and want to remove from the output the detailed list
+of all differences, then you have to specify additionally
+the option <CODE>-q</CODE>.
+The output of the command <CODE>numdiff -S -q file1 file2</CODE> is:
+</P>
+
+<PRE>
+  
+  5 numeric comparisons have been done, all of them
+  have produced an outcome beyond the tolerance threshold
+  
+  Largest absolute error in the set of the major numerical differences:
+  1.0000000000e-3
+  Corresponding relative error:
+  1.6701030958e-9
+  First occurrence (#line, #field) in the  first file: 1, 4
+  First occurrence (#line, #field) in the second file: 1, 4
+  
+  Largest relative error in the set of the major numerical differences:
+  8.6956521739e-7
+  Corresponding absolute error:
+  3.0000000000e-6
+  First occurrence (#line, #field) in the  first file: 1, 2
+  First occurrence (#line, #field) in the second file: 1, 2
+  
+  
+  Sum of all absolute errors:
+  1.0260001000e-3
+  Sum of the major absolute errors:
+  1.0260001000e-3
+  Arithmetic mean of all absolute errors:
+  2.0520002000e-4
+  Arithmetic mean of the major absolute errors:
+  2.0520002000e-4
+  Square root of the sum of the squares of all absolute errors:
+  1.0002469695e-3
+  Quadratic mean of all absolute errors:
+  4.4732404362e-4
+  Square root of the sum of the squares
+  of the major absolute errors:
+  1.0002469695e-3
+  Quadratic mean of the major absolute errors:
+  4.4732404362e-4
+  
+</PRE>
+
+<P>
+You can specify an absolute error tolerance (or a relative
+error tolerance) by means of the option <CODE>-a</CODE> (<CODE>-r</CODE>).
+If an absolute error tolerance is specified,
+<CODE>numdiff</CODE> only reports the absolute differences
+exceeding that tolerance. For instance, the output
+of <CODE>numdiff -a 1.0e-5 file1 file2</CODE> will be
+</P>
+
+<PRE>
+  ----------------
+  ##1       #:4   &lt;== -5.98765432e+5
+  ##1       #:4   ==&gt; -5.98765431e+5
+  @ Absolute error = 1.0000000000e-3, Relative error = 1.6701030958e-9
+  ##1       #:5   &lt;== 100.00
+  ##1       #:5   ==&gt; 100.000022
+  @ Absolute error = 2.2000000000e-5, Relative error = 2.2000000000e-7
+  
+  +++  File "file1" differs from file "file2"
+</PRE>
+
+<P>
+Numdiff can also recognize non-numerical differences between two files.
+If a certain field in any of the two compared files is of non-numerical type,
+then, instead of performing a numeric comparison, Numdiff will
+simply perform a literal (character by character) comparison.
+For example, if the file <CODE>example1</CODE> contains the line
+</P>
+
+<PRE>
+  1.0     xyz     3.0     x       y
+</PRE>
+
+<P>
+and the file <CODE>example2</CODE> the line
+</P>
+
+<PRE>
+  abc     1.1     3.3     x       z
+</PRE>
+
+<P>
+then <CODE>numdiff example1 example2</CODE> will display
+</P>
+
+<PRE>
+  ----------------
+  ##1       #:1   &lt;== 1.0
+  ##1       #:1   ==&gt; abc
+  @                                                     @@
+  ##1       #:2   &lt;== xyz
+  ##1       #:2   ==&gt; 1.1
+  @                                                     @@
+  ##1       #:3   &lt;== 3.0
+  ##1       #:3   ==&gt; 3.3
+  @ Absolute error = 3.0000000000e-1, Relative error = 1.0000000000e-1
+  ##1       #:5   &lt;== y
+  ##1       #:5   ==&gt; z
+  @                                                     @@
+  
+  +++  File "example1" differs from file "example2"
+</PRE>
+
+<P>
+The most appealing feature of Numdiff is the
+ability to detect insertions/deletions
+of lines, similarly to what <CODE>diff</CODE> does, 
+through activation of a filter.
+Suppose that the files <CODE>list1</CODE> and <CODE>list2</CODE> contain the data
+</P>
+
+<PRE>
+  Additional_line_which_creates_confusion
+  Additional_line_which_creates_confusion
+   +1.000
+   +2.510
+  +10.022
+</PRE>
+
+<P>
+and
+</P>
+
+<PRE>
+   +1.003
+   +2.500
+  +10.000
+  Final_line_which_creates_confusion
+</PRE>
+
+<P>
+respectively. What you would expect to find in
+the report displayed by Numdiff is, that <CODE>list1</CODE> contains two
+lines at the beginning which are not present in <CODE>list2</CODE>,
+that the last line of <CODE>list2</CODE> is not present
+in <CODE>list1</CODE> and finally, that the three numerical values 
+in <CODE>list2</CODE> differ from the corresponding values
+in <CODE>list1</CODE> together with the specifications of absolute and relative errors. 
+But the output of the command <CODE>numdiff list1 list2</CODE> differs from
+your expectations, since this is what Numdiff reports:
+</P>
+
+<PRE>
+  ----------------
+  ##1       #:1   &lt;== Additional_line_which_creates_confusion
+  ##1       #:1   ==&gt; +1.003
+  @                                                     @@
+  ----------------
+  ##2       #:1   &lt;== Additional_line_which_creates_confusion
+  ##2       #:1   ==&gt; +2.500
+  @                                                     @@
+  ----------------
+  ##3       #:1   &lt;== +1.000
+  ##3       #:1   ==&gt; +10.000
+  @ Absolute error = 9.0000000000e+0, Relative error = 9.0000000000e+0
+  ----------------
+  ##4       #:1   &lt;== +2.510
+  ##4       #:1   ==&gt; Final_line_which_creates_confusion
+  @                                                     @@
+  ----------------
+  ##5       &lt;== +10.022
+            ==&gt;
+  
+  
+  ***  End of file "list2" reached
+       Likely the files "list1" and "list2" do not have the same number of lines !
+  
+  +++  File "list1" differs from file "list2"
+</PRE>
+
+<P>
+By default Numdiff compares indeed the first, second, third line 
+of the first file (in this case <CODE>list1</CODE>) with
+the first, second, third line of the second file (<CODE>list2</CODE>), 
+and so on. If one of the two compared files
+contain one or more lines for which there
+exist no corresponding lines in the other file,
+Numdiff gets confused and displays a wrong output.
+</P>
+<P>
+The filtering mechanism implemented in Numdiff since version 5
+can detect such situations and re-synchronize the
+two files to obtain the final expected result.
+For instance, the command <CODE>numdiff -z @ list1 list2</CODE>,
+which activates the filter through the option <CODE>-z @</CODE>,
+will print
+</P>
+
+<PRE>
+  ----------------
+  ##1       &lt;== Additional_line_which_creates_confusion
+            ==&gt;
+  
+  ----------------
+  ##2       &lt;== Additional_line_which_creates_confusion
+            ==&gt;
+  
+  ----------------
+  ##3       #:1   &lt;== +1.000
+  ##1       #:1   ==&gt; +1.003
+  @ Absolute error = 3.0000000000e-3, Relative error = 3.0000000000e-3
+  ----------------
+  ##4       #:1   &lt;== +2.510
+  ##2       #:1   ==&gt; +2.500
+  @ Absolute error = 1.0000000000e-2, Relative error = 4.0000000000e-3
+  ----------------
+  ##5       #:1   &lt;== +10.022
+  ##3       #:1   ==&gt; +10.000
+  @ Absolute error = 2.2000000000e-2, Relative error = 2.2000000000e-3
+  ----------------
+            &lt;==
+  ##4       ==&gt; Final_line_which_creates_confusion
+  
+  
+  +++  File "list1" differs from file "list2"
+</PRE>
+
+<P>
+The use of the filter can be sometimes tricky,
+see the <A HREF="numdiff.html">User Manual</A> for
+more examples and additional explanations.
+</P>
+<P>
+Numdiff has many more options and features. 
+In the <A HREF="numdiff.html">User Manual</A> you can
+find a detailed description of them.
+</P>
+
+<H1>Installation</H1>
+
+<P>
+On Unix(R) and GNU systems, like GNU/Linux, configuration, 
+building and installation of Numdiff can be performed through 
+the standard three steps:
+</P>
+
+<PRE>
+          ./configure
+          make
+          make install
+</PRE>
+
+<P>
+This works under the assumption that the target system for installation
+supplies an ANSI C compiler, a POSIX implementation of the <CODE>make</CODE> utility,
+and a shell sh-compatible.
+The compiler should at least accept the option <CODE>-o</CODE>
+to write its output to a specified file,
+the option <CODE>-D</CODE> for macros pre-definition,
+the option <CODE>-l</CODE> to search for a specified library,
+and the options <CODE>-I</CODE> and <CODE>-L</CODE>
+to add a given directory to the search path for include and
+library files, respectively.
+If you want to install the documentation also in the GNU Info
+format, then you need additionally a proper installation of GNU Texinfo.
+Finally, a proper installation of GNU Gettext is needed
+if you care about support for languages other than english
+(at the moment only the Italian localization is available).
+If you leave enabled the Natural Language Support and you
+want to install also the localization files, after
+<CODE>make</CODE> you will have to type and launch
+</P>
+
+<PRE>
+          make install-nls
+</PRE>
+
+<P>
+By default, <CODE>make install</CODE> will install all the files in
+<CODE>/usr/local/bin</CODE>, <CODE>/usr/local/info</CODE>, etc.  You can specify
+an installation prefix different from <CODE>/usr/local</CODE> by using the
+option <CODE>--prefix</CODE> in the <CODE>configure</CODE> step,
+for instance <CODE>--prefix=$HOME</CODE>:
+</P>
+
+<PRE>
+          ./configure --prefix=$HOME
+</PRE>
+
+<P>
+Type <CODE>./configure --help</CODE> to obtain
+the complete list of all available options.
+</P>
+<P>
+Once Numdiff has been installed, you can remove all 
+files previously installed by a simple <CODE>make uninstall</CODE>.
+If you have also installed the localization files trough
+<CODE>make install-nls</CODE>, then, in order to remove
+these ones too, use <CODE>make uninstall-nls</CODE> in place
+of <CODE>make uninstall</CODE>.
+</P>
+<P>
+Look at chapter 4 of the <A HREF="numdiff.html">User Manual</A>
+if you need more information on how to compile, build and
+install Numdiff. 
+</P>
+
+<H1>TODO</H1>
+
+<UL>
+<LI>Should a Graphic User Interface be added?
+</UL>
+
+<A NAME="issues"></A>
+<H1>Known issues</H1>
+
+<P>
+The target installation directory specified by means of the configuration
+option <CODE>--prefix</CODE> cannot contain white spaces:
+<CODE>make install</CODE> does not work at all when the target installation directory
+is in a path which includes a white space (blank or tab).
+It is fairly easy to fix this issue in <CODE>Makefile.in</CODE> with some double quotes
+around each usage of <CODE>$(DESTDIR)</CODE>, but unfortunately also the installation
+script GNU-shtool (of which Numdiff includes the current version) is broken. 
+</P>
+
+<H1>License</H1>
+
+<P>
+Numdiff (also written numdiff) is free software: 
+you can redistribute it and/or modify
+it under the terms of the GNU General Public License 
+as published by the Free Software Foundation, 
+either version 3 of the License, or
+(at your option) any later version.
+</P>
+<P>
+Numdiff is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+GNU General Public License for more details.
+</P>
+<P>
+You should have received a copy of the GNU General Public License
+along with this program.  If not, see <A HREF="http://www.gnu.org/licenses/">http://www.gnu.org/licenses/</A>.
+</P>
+
+<H1>Contact and Bug reports</H1>
+
+<P>
+Bug reports have to be sent to the address &lt;ivprimi (at) libero (dot) it&gt;.
+Please, put Numdiff in the subject and indicate the version of the
+operating system you are running (in particular, do not forget to specify if
+it is a 32- or a 64-bit system), and, if you know it, 
+the version of the compiler used to build Numdiff.
+Please write also whether your version
+of Numdiff uses the GNU MP library or not.
+Before writing an email be sure to run the latest
+stable version of Numdiff, I do not provide
+support for older versions.
+</P>
+
+<H1>Download and Documentation</H1>
+
+<P>
+The tar-gzipped archive with the source code
+of Numdiff can be downloaded from 
+</P>
+<P>
+<A HREF="http://savannah.nongnu.org/download/numdiff">http://savannah.nongnu.org/download/numdiff</A>
+</P>
+<P>
+The latest stable release of Numdiff is provided by version 5.9.0.
+Together with the source code, the archive contains
+a very detailed user manual (in English).
+The manual, which was written by using GNU Texinfo,
+is available in the following formats:
+</P>
+
+<UL>
+<LI>Info (the standard format for GNU documentation)
+<LI>HTML,
+<LI>PDF,
+<LI>plain ASCII text file.
+</UL>
+
+<P>
+Permission is granted to copy, distribute and/or modify this
+manual under the terms of the GNU Free Documentation License, Version
+1.3 or any later version published by the Free Software Foundation.
+A copy of the license is always included in the section entitled 
+"GNU Free Documentation License".
+You can also obtain a copy of the GNU Free Documentation License
+from <A HREF="http://www.gnu.org/copyleft/">http://www.gnu.org/copyleft/</A>.
+</P>
+<P>
+The manual of Numdiff can also be browsed online
+<A HREF="numdiff.html">here</A>.
+</P>
+
+<H1>Acknowledgments</H1>
+
+<P>
+First I want to thank all the
+people till now involved in the Free Software
+community, starting from those ones directly involved
+in the GNU project (<A HREF="http://www.gnu.org">http://www.gnu.org</A>).
+Without their great work, this little one
+would have never been done. 
+</P>
+<P>
+I have also to thank Aurelio Marinho Jargas 
+(<A HREF="mailto:verde@aurelio.net">verde@aurelio.net</A>), author of txt2tags 
+(<A HREF="http://txt2tags.sf.net">http://txt2tags.sf.net</A>), a free (GPL'ed) and wonderful
+text formatting and conversion tool, 
+which I used in writing this web page.
+</P>
+<P>
+Many thanks also to Mr. Norman Clerman of Opcon Associates, Inc.
+for several suggestions he gave me to improve the readability
+and the effectiveness of the output produced by Numdiff.
+He also pointed out the need to implement a filter
+for resynchronizing the lines between two files in case of
+addition or deletion of one or more lines.
+I have to give him credit for the urge to prepare the
+versions 4.x and 5.x of Numdiff.
+</P>
+<P>
+Finally, I want to thank my friends Mariapia Palombaro,
+since she removed some errors while
+reviewing the first version of this document, and
+Paolo Caramanica, who suggested me to add more
+information to the output of the option <CODE>-S</CODE> of Numdiff. 
+</P>
+<P>
+<IMG ALIGN="left" SRC="freedom.jpg" BORDER="0" ALT="">			<IMG ALIGN="right" SRC="valid-html40.png" BORDER="0" ALT="">
+</P>
+
+<!-- html code generated by txt2tags 2.6 (http://txt2tags.org) -->
+<!-- cmdline: txt2tags -t html /home/ivano/Myprojs/numdiff_home/index.t2t -->
+</BODY></HTML>

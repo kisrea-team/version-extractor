@@ -1,0 +1,916 @@
+<html><head><title>ZPAQ</title>
+<style type="text/css">
+body
+{
+  font-family: Sans-Serif;
+}
+  .centered
+{
+text-align: center;
+}
+  .preformatted
+{
+font-family: Monospace, "Courier New";
+font-size: 13px;
+white-space: pre;
+}
+</style>
+</head>
+<body>
+<p class="centered"><img src="zpaqlogo.png" alt="ZPAQ"></p>
+<h1 class="centered">Incremental Journaling Backup Utility and Archiver</h1>
+
+<p><b>zpaq</b> is a free and open source
+incremental, journaling command-line archiver for Windows, Linux and Mac OS/X.
+<i>Incremental</i> means that when you back up your hard drive, for
+example:
+<pre>
+  zpaq add e:\backup.zpaq c:\*
+</pre>
+then only those files whose last-modified date or size has changed since
+the previous
+backup are added. For 100 GB of files, this typically takes about a minute, vs.
+an hour to create the first version.
+<i>Journaling</i> means that the archive is append-only. When you add
+files or directories to the archive, both the old and new versions are saved.
+You can recover old versions by specifying the date or version number,
+for example:
+<pre>
+  zpaq extract e:\backup.zpaq c:\Users\Bob -to tmp -until 2013-10-30
+</pre>
+will extract all the files and directories in c:\Users\Bob as of the last
+backup on or before Oct. 30, 2013 and put them in a directory named tmp.
+
+<p>zpaq is faster and compresses better than most other popular archivers
+and backup programs,
+especially for realistic backups that have a lot of duplicate files
+and a lot of already compressed files.
+
+
+<p class="centered"><img src=10gb.png>
+
+<p class="centered">Archive size vs. time to
+compress and extract 10 GB (79,431 files) to an external USB hard
+drive at default and maximum
+settings on a Dell Latitude E6510 laptop (Core i7 M620, 2+2
+hyperthreads, 2.66 GHz, 4 GB, Ubuntu Linux, Wine 1.6).
+<a href=https://docs.google.com/spreadsheet/ccc?key=0AttLICteMs_OdGxKdmFfZXRVWVRzZW5FM0QxM3pEclE&usp=sharing>
+Data</a> from
+<a href=10gb.html>10 GB Benchmark</a> (system 4).
+
+<p>Feature comparison
+<pre>
+             zpaq  pcompress exdupe freearc obnam rar 7zip zip
+Windows        W               W       W           W    W   W
+Linux          L       L       L       L      L    L    L   L
+Update         U               U       U      U    U    U   U
+Incremental    I               I              I    I        I
+Rollback       R                              R
+Dedupe         D       D       D              D
+Encryption     E       E               E           E    E   E
+GUI                                    G           G    G   G
+Free           F       F       F       F      F         F   F
+Open source    O       O       O       O      O         O   O
+Specification  S                                            S
+</pre>
+ 
+<h2>Download</h2>
+
+<p><a href=zpaq.exe>zpaq.exe</a> for Windows.
+
+<p>The latest version is <a href=zpaq715.zip>zpaq v7.15</a>,
+released Aug. 17, 2016. The download
+contain source code (zpaq.cpp, libzpaq.cpp, libzpaq.h), Windows executables
+(32 or 64 bit, XP or later), documentation (zpaq.pod),
+and a Makefile for compiling in Linux, BSD, or Mac OS/X.
+You may need <a href=unzip.exe>unzip.exe</a> to unzip from the
+Windows command line.<br>
+
+<p><a href=zpaqdoc.html>zpaq man page</a> (HTML, latest version).
+
+<p>The ZPAQ archive format is described by a
+<a href=zpaq206.pdf>specification</a> and <a href=unzpaq206.cpp>
+reference decoder</a>.
+A <a href=calgarytest2.zpaq>test case</a>
+exercising all of the specification features should decompress to the
+Calgary corpus.
+The compression algorithm is described
+<a href=zpaq_compression.pdf>here</a>.
+
+<p>The source code includes the libzpaq API providing compression
+and decompression services for applications in C++.
+Developers may be interested in the
+<tt>zpaqd</tt> development tool and sample configuration files
+found on the <a href=zpaqutil.html>utilities</a> page.
+
+<p>zpaq is written by Matt Mahoney and released to the public domain.
+It includes code from libdivsufsort 2.0 (C) Yuta Mori, 2003-2008, MIT license,
+public domain code for AES from libtomcrypt by Tom St Denis and
+public domain code for salsa20 by D. J. Bernstein.
+
+<hr>
+
+<h2>Features</h2>
+
+<p>A zpaq archive can contain at most 4 billion files and at most
+250 terabytes of data after deduplication and before compression.
+
+<p>zpaq is for user-level backups. Do not use it to back up the operating
+system or any software that requires a password to install.
+zpaq saves regular files and directories, last-modified dates (to the
+nearest second), and (optionally) Windows attributes or Linux
+permissions. It does not follow or save symbolic links or junctions.
+It unknowingly follows hard links. It does not save owner or group IDs,
+ACLs, extended attributes,
+the registry, or special file types like devices, sockets, or named pipes.
+
+<h3>Open standard specification</h3>
+
+The zpaq archive format is described by a precise
+specification and reference decoder (above).
+The format is not encumbered by any patents or pending patents
+in any country as far as I know.  I have purposely published all
+past versions (below) to establish prior art so that no patents can be filed.
+
+<h3>Backward and forward compatibility</h3>
+
+<p>All versions of zpaq can read archives produced by older versions
+back to version 1.00 (March 2009). To some extent, older versions can
+read archives produced by newer versions (forward compatibility) provided
+they don't use any unsupported features. These are as follows:
+
+<ul>
+<li>v1.00 (Mar. 2009). Level 1 format. Streaming archives with at least
+one context model. Does not support deduplication or rollback.
+<li>v5.00 (Aug. 2012). Level 2 format. Adds support for compression
+with pre/post processing with no context modeling (e.g. uncompressed or LZ77).
+<li>v6.00 (Sept. 2012). Journaling format (dedupe and rollback).
+<li>v6.44 (Jan. 2014). Encrypted archives.
+<li>v6.47 (Jan. 2014). Multi-part archives. Older versions can read
+ them if concatenated.
+</ul>
+
+<p>Many intermediate versions include compression improvements. This does
+not break forward compatibility because the decompression code
+is stored in the archive. The code is written in a sandboxed,
+virtual machine language called ZPAQL. On x86-32 and x86-64
+processors, the ZPAQL code is translated to machine code and executed,
+so it is as fast as compression algorithms written in compiled
+languages like C or C++. On other hardware, the ZPAQL code is interpreted,
+which takes about twice as long.
+
+<p>For example, the following will create a streaming archive using BWT
+compression that can be extracted by all versions back to v1.00, even though
+most of these versions could not compress using BWT.
+
+<pre>
+  zpaq add archive.zpaq files -method s4.3ci1
+</pre>
+
+<h3>Rollback</h3>
+
+<p>An archive is updated only by appending changes to it. You can
+roll back the archive to an earlier state by using the <tt>-until</tt> option
+to specify the date and time or version number where to stop reading.
+
+<p>When updating, <tt>-until</tt> will truncate the archive at that
+point before appending. So if you backed up some files you didn't mean
+to, then you can truncate the last update and repeat:
+
+<pre>
+  zpaq add backup c:\ -not c:\tmp -until -1
+</pre>
+
+<h3>Transacted updates</h3>
+
+<p>Updates are committed by first appending a temporary header and then
+updating it when all of the compressed data and index changes are appended.
+If you interrupt zpaq (by typing Ctrl-C), then the partially appended
+data will be ignored and overwritten on the next update.
+
+<h3>Deduplication</h3>
+
+<p>When adding files,
+zpaq uses a rolling hash function to split files into fragments
+with an average size of 64 KB along content-dependent boundaries.
+Then it computes the SHA-1 hash of the fragment and compares it with
+saved hashes from the current and previous versions.
+If it finds a match then the fragment is not stored.
+
+<p>Deduplication requires 1 MB of memory per GB of deduplicated
+but uncompressed archive data to update, and 0.5 MB per GB to
+list or extract.
+
+<h3>Incremental update and restore</h3>
+
+<p>Files are added only if the date has changed since the last update.
+You can use the -force option to override, but in this case the file
+will be deduplicated and not saved unless the contents have really changed.
+This is slower than comparing dates but faster than compressing it again.
+
+<p>Extraction will not clobber existing files unless you give the
+-force option to allow overwrite. In this case, the file to be overwritten
+is compared with the stored hashes and not decompressed unless the size
+or contents is different.
+
+<h3>Remote archive support</h3>
+
+<p>zpaq updates an archive by appending changes to it. To support
+remote backups without having to move huge files,
+zpaq can put the appended changes into a separate,
+numbered file that you would copy or move to remote storage.
+You can concatenate the parts to form a complete archive, or simply
+read them all at once by specifying a pattern in the archive name
+like "part???.zpaq".
+zpaq will then search for part001.zpaq, part002.zpaq, etc. and regard
+the concatenated sequence as a single archive.
+
+<p>To make incremental backups with a local copy:
+
+<pre>
+  zpaq add "arc???" files
+  (copy arc001.zpaq)
+  zpaq add "arc???" files
+  (copy arc002.zpaq)
+  zpaq list "arc???"        (show contents)
+  zpaq extract "arc???"     (restore)
+</pre>
+
+To back up without keeping a local copy of the archive, you keep
+a small local index (arc000.zpaq) as a copy of the remote archive minus
+the compressed file contents. zpaq maintains consistency between the
+index and archive.
+
+<pre>
+  zpaq add "arc???" files -index arc000.zpaq
+  (move arc001.zpaq)
+  zpaq add "arc???" files -index arc000.zpaq
+  (move arc002.zpaq)
+  zpaq list arc000          (show arc???.zpaq contents)
+</pre>
+
+<h3>Encryption</h3>
+
+<p>Archives can be encrypted using AES-256 in CTR mode.
+A password must be given every time an encrypted archive is used.
+Keys are strengthened with Scrypt(N=16384, r=8, p=1)
+(requiring 208M operations and 16 MB memory)
+to slow down brute force search for weak
+keys. Encrypted archives are prefixed with a 32 byte random salt, which
+also provides an 8 byte IV for the first half of the 16 byte AES counter.
+If a remote archive has a local index, then both are encrypted with the
+same key but different salts to generate independent keystreams.
+Encryption provides privacy but not authentication against tampering.
+
+<p>All of the encryption code (AES, Scrypt, SHA-1, SHA-256)
+is public domain and tested against published test vectors.
+The AES code is derived from libtomcrypt 1.17.
+
+<h3>Multithreaded compression</h3>
+
+<p>zpaq has 5 compression levels. The default, -method 1, is the fastest.
+It is best for backups where you compress often and extract rarely.
+-method 2 compresses slower but decompresses as fast as -method 1.
+It is best for distributing files where you compress once and extract
+often. Methods 3, 4, and 5 are slower with better compression.
+
+<p>Fragments not removed by deduplication are packed into blocks
+for compression. Files are sorted by filename extension and then by
+decreasing size in order to group similar files together.
+The block size is 16 MB for method 1 and 64 MB for higher methods.
+You can change the block size to trade compression for memory usage.
+
+<p>Blocks are compressed or decompressed in parallel in separate threads.
+zpaq automatically detects the number of processor cores and uses all of them
+in the 64 bit version or at most 2 in the 32 bit version (which is limited
+to 2 GB memory).
+You can use the -threads option to change the number of threads.
+Resident memory per thread required to compress or decompress is
+approximately as follows. Virtual memory usage may be higher.
+<pre>
+  Method  Compress  Decompress  Algorithm
+  ------  --------  ----------  ---------
+    1      128 MB     32 MB     LZ77
+    2      450 MB    128 MB     LZ77
+    3      450 MB    400 MB     LZ77+CM or BWT
+    4      550 MB    550 MB     LZ77+CM, BWT or CM
+    5      850 MB    850 MB     CM
+</pre>
+
+<p>Method 1 uses LZ77, compressing by replacing duplicate strings with
+pointers to previous occurrences. Method 2 is the same but spends
+more time looking for better matches (using a suffix array instead of
+a hash table). Method 3 uses either BWT (context sorting) or
+LZ77 for long matches and an order 1 context model and arithmetic
+coding for literals depending on the file type. Method 4 either uses LZ77, BWT
+or a high order context model. Method 5 uses a complex, high order context
+mixing model with over 20 bit prediction components.
+
+<p>All methods except 5 test whether the data appears to be compressible
+or already compressed (random). Uncompressible data is simply stored.
+
+<p>An E8E9 filter is applied if x86 data (normally found in .exe and .dll
+files) is detected. The filter replaces x86 CALL and JMP relative
+addresses with absolute addresses to make the data more compressible.
+
+<h3>Data analysis</h3>
+
+<p>zpaq has list options to make it easier to examine the contents
+of archives containing millions of files. For example, the following
+compares external dir1 to internal dir2 and lists only differences.
+Files are compared quickly by size and last modified date, or thoroughly
+by reading the file, computing its SHA-1 hashes and comparing with
+the hashes stored in the archive.
+<pre>
+  zpaq list backup dir1 -to dir2 -not =             (compare dates)
+  zpaq list backup dir1 -to dir2 -not = -force      (compare contents)
+</pre>
+Other useful list options:
+<pre>
+  -only *.exe    List only files ending with .exe
+  -not *.exe     Don't list files matching a pattern.
+  -summary 20    List the 20 largest files and identify duplicates.
+  -all           Show all file versions.
+  -until 20      List contents as of the 20'th update
+</pre>
+
+<h3>Error detection and recovery</h3>
+
+<p>zpaq archives are designed to minimize data loss if damaged. An
+archive is divided into blocks that can be decompressed independently.
+Each block begins with a 13 byte tag that can be found by scanning
+if the previous block is damaged. Each block ends with the SHA-1 hash
+of the uncompressed data, which is verified to detect errors. Blocks
+with hash mismatches or other errors are ignored with a warning
+without killing zpaq.
+
+<p>Each update contains 4 types of blocks.
+<ul>
+<li>C - Update header: date, size of compressed data.
+<li>D - Compressed data fragments, list of fragment sizes.
+<li>H - List of fragment hashes and sizes, one per D block.
+<li>I - Index updates: list of files updated or deleted. Each update
+  includes the date, attributes, and list of fragments.
+</ul>
+
+<p>C blocks are used to skip over D blocks to read the index quickly.
+They are not needed to extract.
+If a D or H block is lost then so are any files that point to it.
+If an I block is lost, then so are
+any files in it. I blocks are small (16 KB) to minimize damage.
+
+<p>When extracting files, the D block is decompressed up to the last
+used fragment and those fragments are hashed and compared to the
+stored hashes in the H block.
+
+<p>The zpaq <tt>-test -all</tt> extract option will decompress internally
+and verify all of the fragment hashes without writing the output files.
+
+<h3>Public Domain API</h3>
+
+<p>The source download includes <i>libzpaq</i>,
+a public domain application programming interface (API) in C++ that
+provides streaming compression and decompression services
+to and from files, strings, or arrays using built-in and custom
+compression algorithms. To use the code, you include <tt>libzpaq.h</tt>
+in your program and link to <tt>libzpaq.cpp</tt>.
+The API documentation is in <tt>libzpaq.h</tt>. The precise semantics is
+described in the ZPAQ specification.
+
+<p>In the simplest case,
+the application provides an error handling function and derived
+implementations of two abstract classes, Reader and Writer,
+specifying the input and output byte streams. For example, to compress
+from stdin to stdout (assuming binary I/O as in Linux):
+
+<pre>
+  #include "libzpaq.h"
+  #include &lt;stdio.h&gt;
+  #include &lt;stdlib.h&gt;
+
+  void libzpaq::error(const char* msg) {  // print message and exit
+    fprintf(stderr, "Oops: %s\n", msg);
+    exit(1);
+  }
+
+  class In: public libzpaq::Reader {
+  public:
+    int get() {return getchar();}  // returns byte 0..255 or -1 at EOF
+  } in;
+
+  class Out: public libzpaq::Writer {
+  public:
+    void put(int c) {putchar(c);}  // writes 1 byte 0..255
+  } out;
+
+  int main() {
+    libzpaq::compress(&in, &out, "1");  // -method 1
+  }
+</pre>
+
+To decompress:
+
+<pre>
+  libzpaq::decompress(&in, &out);
+</pre>
+
+<p>There are also functions for reading and writing block and segment
+headers and for passing specialized methods or ZPAQL code to the compressor,
+as documented in libzpaq.h.
+The <a href=zpaqutil.html>ZPAQ utilities</a> page
+contains sample compression algorithms written in ZPAQL
+and a tool <i>zpaqd</i> for running, testing, and debugging ZPAQL.
+
+<hr>
+
+<a name="history">
+<h2>History</h2>
+
+<p>All versions of the software and documentation can be downloaded
+below. The major development steps were:
+<ul>
+<li>Feb. 15, 2009: zpaq 0.01, First of 9 experimental, mutually
+ incompatible versions.
+<li>Mar. 12, 2009: zpaq 1.00. First level 1 standard conforming archiver
+ using interpreted ZPAQL for forward and backward compatibility.
+<li>Sept. 29, 2010: libzpaq 1.00. First version of API providing
+ compression services to applications in C++.
+<li>Nov. 5, 2010: libzpaq 2.01. If an external C++ compiler is available
+ then zpaq will translate ZPAQL to C++ and recompile itself to improve speed.
+<li>Jan. 26, 2011: pzpaq 0.01. First multi-threaded version (later renamed
+ zp, then merged back into zpaq).
+<li>Nov. 13, 2011: libzpaq/zpaq 4.00. First version with JIT-accelerated
+ ZPAQL for x86/64, eliminating need for external C++ compiler.
+<li>Feb. 1, 2012: libzpaq 5.00. Level 2 standard allowed high speed
+ compression without a context model (pre/post processing only).
+<li>Sept. 26, 2012: zpaq 6.00. Journaling format to support deduplication,
+ fast indexing, update recovery, and storing multiple versions of files
+ and directories.
+<li>June 11, 2013: zpaq 6.27. Moved developer tools into zpaqd.
+<li>Dec. 20, 2013: zpaq 6.43. Adds AES encryption.
+<li>Nov. 22, 2014: zpaq 6.56. Supports remote multi-part archives with
+ a local index.
+</ul>
+
+<p>zpaq versions 7.00 and older are licensed under GPL v3.
+The SHA-1 code used in versions prior to libzpaq 1.00
+is derived from
+<a href=http://datatracker.ietf.org/doc/rfc3174/>RFC 3174</a>, which
+is copyright (C) 2001, The Internet Society. Please see this
+document for the full license.</p>
+
+<p><a href=zpaq001.zip>zpaq v0.01</a>
+  Open source (C++) and Win32 executables, Feb. 15, 2009.<br>
+<a href=zpaq002.zip>zpaq v0.02</a> adds E8E9 transform. Fully
+  supports post-processing. Not compatible with v0.01. Feb. 19, 2009.<br>
+<a href=zpaq003.zip>zpaq v0.03</a> modifies MIX, MIX2, IMIX to
+  fix poor compression on large files. Not compatible with v0.02.
+  Feb. 19, 2009.<br>
+<a href=zpaq004.zip>zpaq v0.04</a> modifies train() and
+  squash() for improved compression. Not compatible with v0.03.
+  Feb. 21, 2009.<br>
+<a href=zpaq005.zip>zpaq v0.05</a> modifies probability
+  representation and mixer weights to prevent mixer overflow and
+  to improve compression for highly redundant data.
+  Not compatible with v0.04. Feb. 26, 2009.<br>
+<a href=zpaq006.zip>zpaq v0.06</a> adds SHA1 checksums,
+  replaces IMIX2 with ISSE. Not compatible with v0.05. Feb. 27, 2009.<br>
+<a href=zpaq007.zip>zpaq v0.07</a> improves ISSE and bit-history
+  state table. Not compatible with v0.06. Feb. 28, 2009.<br>
+<a href=zpaq008.zip>zpaq v0.08</a> adds LZP transform and
+  minor improvements. Not compatible with v0.07. Mar. 8, 2009.<br>
+<a href=zpaq009.zip>zpaq v0.09</a> removes counters from
+  ISSE and ICM to improve speed. Not compatible with v0.09. Mar. 9, 2009.<br>
+<a href=zpaq100.zip>zpaq v1.00</a> (first level 1 compliant version) includes 
+  <a href=unzpaq1.cpp>unzpaq1</a>
+  candidate reference decoder. Simplified bit history tables.
+  Not compatible with earlier versions. Mar. 12, 2009.<br>
+<a href=fast.cfg>fast.cfg</a> written Apr. 26, 2010.
+  Now part of libzpaq distribution.<br>
+<a href=unzpaq101.cpp>unzpaq 1.01</a> updates reference
+  decoder comments and help message
+  and fixes some VS2005 compiler issues. Compatible with 1.00.
+  Apr. 27, 2009.<br>
+<a href=unzpaq102.cpp>unzpaq 1.02</a> and <a href=zpaq102.zip>zpaq 1.02</a>
+  closes extracted files immediately after decompression instead of when
+  program exits. Fixes g++ 4.4 warnings. Compatible with 1.00 and 1.01.
+  June 14, 2009.<br>
+<a href=unzpaq103.cpp>unzpaq 1.03</a> and <a href=zpaq103a.zip>zpaq 1.03</a>
+  has a default compression mode (mid.cfg),
+  supports compressing files in segments to separate blocks and extracting
+  them as suggested in part 7 of the spec. Does not store paths by default.
+  Does not extract to absolute paths by default. Some minor improvements.
+  Sept. 7, 2009 (added zpaq.exe Sept. 8, 2009).<br>
+<a href=zpaq103b.zip>zpaq103b</a> adds zpaqsfx 1.03,
+  a stub for creating self extracting
+  archives. No changes to zpaq or unzpaq. Sept. 14, 2009.<br>
+<a href=zpaq104.zip>zpaq104</a> can list and extract from self
+  extracting archives without running them. Added progress meter.
+  zpaqsfx.exe stub is slightly smaller. unzpaq unchanged. Sept. 18, 2009.<br>
+<a href=zpaq105.zip>zpaq105</a> removes built in x and p preprocessors
+  and makes them separate programs called from config files with compile
+  time postprocessor testing. Adds if-else-endif
+  and do-while to ZPAQL. Many small changes. Sept. 28, 2009.<br>
+<a href=zpaq106.zip>zpaq106</a> adds "ta" to append locater tags to
+  allow ZPAQ streams to be detected when embedded in arbitrary data.
+  <a href=zpaq1.pdf>zpaq1.pdf</a> revision 1 adds this recommendation.
+  <a href=unzpaq106.cpp>unzpaq106.cpp</a> implements it.
+  Sept. 29, 2009.<br>
+<a href=zpaqsfx106.zip>zpaqsfx 1.06</a> self extracting archive stub is now
+  separate from the ZPAQ distribution.
+  Updated Sept. 29, 2009, posted Oct. 26, 2009. (Replaced by zpsfx in libzpaq 2.01)<br>
+<a href=zpipe100.zip>zpipe v1.00</a>, a simple streaming compressor,
+  Sept. 30, 2009. Linux patch added Jan. 18, 2010.<br>
+<a href=zpaq107.zip>zpaq107</a> adds config file parameters and fixes
+  some bugs. From now on the specification and reference decoder are not
+  included unless they change. Oct. 2, 2009.<br>
+<a href=bwt_j2.zip>bwt_j2</a> is a config file (by Jan Ondrus) and
+  preprocessor for BWT compression. Posted Oct. 7, 2009.<br>
+<a href=bwt_j3.zip>bwt_j3</a> is a bug fix for bwt_j2 to accept
+  multiple files. Jan Ondrus, Oct 7, 2009.<br>
+<a href=exe_j1.zip>exe_j1</a> is a config file and preprocessor
+  for .exe and .dll files. It extends the E8E9 transform in exe.cfg
+  to conditional jumps. Jan Ondrus, Oct. 7, 2009.<br>
+<a href=unzpaq108.cpp>unzpaq108.cpp</a> removes undefined behavior
+  of ZPAQL shifts larger than 31 bits on non x86 hardware.
+  Oct. 14, 2009.<br>
+<a href=zpaq108.zip>zpaq108</a> generates optimized code that runs
+  about twice as fast on systems with a C++ compiler installed.
+  Oct. 14, 2009.<br>
+<a href=bmp_j4.zip>bmp_j4</a>, configuration for .bmp files by Jan Ondrus,
+  Oct. 14, 2009.<br>
+<a href=bwt_slowmode1.zip>bwt_slowmode1</a> BWT compression based
+  on BBB slow mode. Jan Ondrus, Oct. 15, 2009.<br>
+<a href=jpg_test2.zip>jpg_test2</a> JPEG config by Jan Ondrus, Oct. 20, 2009,
+  posted Oct. 26, 2009.<br>
+<a href=zpaq109.zip>zpaq109</a> Linux port and some cosmetic bug fixes.
+  Oct. 21, 2009.<br>
+<a href=zpaq110.zip>zpaq110</a> bug fix for Linux/g++ 4.4.1, Dec. 28, 2009.<br>
+<a href=zp100.zip>zp v1.00</a> simple ZPAQ compatible archiver with 3 optimized
+  compression levels, Apr. 26, 2010.<br>
+Added a license file to zpaq 1.10, zpipe 1.00, zpaqsfx 1.06, and zp 1.00
+  distributions on May 23, 2010. No software changes.<br>
+<a href=libzpaq001.zip>libzpaq 0.01</a>, Sept. 27, 2010.<br>
+<a href=libzpaq002.zip>libzpaq 0.02</a>, Sept. 28, 2010.<br>
+<a href=zpipe200.zip>zpipe 2.00</a> updated to use libzpaq 0.02, Sept. 28, 2010.<br>
+<a href=libzpaq100.zip>libzpaq 1.00</a>, Sept. 29, 2010. Package includes
+  libzpaq, ZPAQ specification, reference decoder, zp, zpipe, and fast, mid, max
+  config files.<br>
+<a href=libzpaq101.zip>libzpaq 1.01</a>, Oct. 14, 2010. Updates libzpaq
+  interface to use inheritance instead of templates, requiring changes
+  to zp and zpipe. Now compiles faster.<br>
+<a href=libzpaq102.zip>libzpaq 1.02</a>, Oct. 20, 2010. Adds zpsfx self extracting
+  archive stub. Separates optimized models from libzpaq.cpp to libzpaqo.cpp.<br>
+<a href=libzpaq200.zip>libzpaq 2.00</a>, Oct. 30, 2010. Ports zpaq to
+  libzpaq, replacing zp.<br>
+<a href=libzpaq201.zip>libzpaq 2.01</a>, Nov. 5, 2010. Added optimized self
+  extracting archives. Simplified installation.<br>
+<a href=libzpaq202.zip>libzpaq 2.02</a>, Nov. 13, 2010. zpaq shows
+  compression component statistics. Libzpaq support added.<br>
+<a href=zpaq203.zip>zpaq 2.03</a>, Dec. 23, 2010,
+  adds Linux support. The remaining
+  code is split into <a href=libzpaq.202>libzpaq 2.02</a>,
+  <a href=zpipe.201>zpipe 2.01</a>,
+  <a href=zpsfx.100>zpsfx 1.00</a>,
+  and configuration files
+  <a href=min.zip>min</a>, <a href=fast.cfg>fast</a>, 
+  <a href=mid.cfg>mid</a>, and <a href=max.cfg>max</a>.<br>
+<a href=zpaq204.zip>zpaq 2.04</a>, Dec.29, 2010,
+  adds support for Visual C++, Borland, and Mars compilers in addition to g++.
+  A Windows install script is added.<br>
+<a href=zpaq205.zip>zpaq 2.05</a>, Jan. 5, 2011. Fixed a bug in which
+  zpaq crashed when decompressing an unnamed file (as created with zpipe
+  or zpaq nc) without renaming. Separated zpaq.1.pod.
+  (Updated corrupted install.sh on Jan. 13, 2011).<br>
+<a href=libzpaq.202a.zip>libzpaq 2.02a</a>, Jan. 6, 2011. Updates the documentation.<br>
+<a href=pzpaq.001.zip>pzpaq 0.01</a> parallel file compressor,
+ Jan. 21, 2011.<br>
+<a href=pzpaq.002.zip>pzpaq 0.02</a>, Jan. 26, 2011,
+ adds large file support (over 2 GB) to Windows.<br>
+<a href=pzpaq.003.zip>pzpaq 0.03</a>, Feb. 2, 2011,
+ optimizes decompression for nonstandard compression levels by recompiling
+ itself with g++ (like "zpaq ox").<br>
+<a href=pzpaq.004.zip>pzpaq 0.04</a>, Feb. 4, 2011,
+ Windows version uses native threads and no longer requires pthreads-win32.<br>
+<a href=pzpaq.005.zip>pzpaq 0.05</a>, Feb. 10, 2011
+ removes -s option, puts temporary files in $TMPDIR or %TEMP%.<br>
+<a href=bwt.1.zip>bwt v1</a>, Mar. 16, 2011. 4 BWT based configurations.<br>
+<a href=unzp.100.zip>unzp 1.00</a>, May 10, 2011, a block level parallel decompresser
+optimized for fast, mid, max, bwtrle1, bwt2 models with source level JIT
+for other models.<br>
+<a href=zp.101.zip>zp 1.01</a>, May 12, 2011, a block level parallel compressor
+with 4 levels (bwtrle1, bwt2, mid, max). With unzp replaces pzpaq.<br>
+<a href=zp.102.zip>zp 1.02</a>, May 16, 2011. Fixed -t option.<br>
+May 18, 2011. Undated zp.102.zip and unzp.100.zip with static x86-64 Linux binaries.<br>
+<a href=zp.103.zip>zp 1.03</a>, May 26, 2011. Merges the compressor and decompresser
+unzp into one program.<br>
+<a href=wbpe100.zip>wbpe 1.00</a>, June 12, 2011. Dictionary preprocessor
+for text files.<br>
+<a href=wbpe110.zip>wbpe 1.10</a>, June 21, 2011.<br>
+<a href=zpaq300.zip>zpaq 3.00</a>, July 16, 2011. Combines features of
+zpaq v2.05 and zp v1.03. zp support is discontinued. Windows only.<br>
+<a href=zpaq301.zip>zpaq 3.01</a>, July 21, 2011. Adds 64 bit Linux support.
+Includes libzpaq 3.00.<br>
+<a href=bmp_j4a.zip>bmp_j4a</a>, July 21, 2011. Updated bmp_j4 .bmp
+configuration for zpaq v3.01.<br>
+<a href=libzpaq300.zip>libzpaq 3.00</a>, July 28, 2011, from zpaq v3.01
+but as a separate download.<br>
+<a href=libzpaq400.zip>libzpaq 4.00</a>, Nov. 13, 2011. libzpaq.cpp,
+libzpaq.h, libzpaq.3.pod. Replaces
+source-level JIT with internal JIT for x86-32 and x86-64.<br>
+<a href=zpaq400.zip>zpaq 4.00</a>, Nov. 13, 2011. zpaq.cpp, zpaq.1.pod
+for use with libzpaq 4.00. Removes source generation,
+b and e commands and -j option.<br>
+<a href=calgarytest.zpaq>calgarytest.zpaq</a>, Nov. 13, 2011. 
+Test case for ZPAQ compliance.<br>
+<a href=zpipe.201.zip>zpipe v2.01</a>, Nov. 13, 2011. zpipe.exe linked
+to libzpaq v4.00. Source unchanged.<br>
+<a href=zpaq401.zip>zpaq v4.01</a>, Nov. 26, 2011. Source code adds
+incremental update and extraction.<br>
+<a href=zpaq402.zip>zpaq v4.02</a>, Nov. 28, 2011. Source code adds
+commands c, x output/, list hcomp/pcomp. Updated <a href=pi.cfg>pi.cfg</a>
+for this version.<br>
+<a href=libzpaq401.zip>libzpaq v4.01</a>, Dec. 20, 2011. Fix for Mac OS
+(MAP_ANONYMOUS -> MAP_ANON).<br>
+<a href=zpaq403.zip>zpaq v4.03</a>, Dec. 21, 2011. Adds -n, -r, and -f options.
+Fixed bug in u (did not save filenames with no args).<br>
+<a href=lz1.zip>lz1.zip</a>, Dec. 29, 2011. LZ77 model.<br>
+<a href=zpaq200.pdf>ZPAQ level 2 standard</a>,
+<a href=unzpaq200.cpp>unzpaq200.cpp</a> reference decoder,
+<a href=libzpaq500.zip>libzpaq 5.00</a> support, and
+<a href=calgarytest2.zpaq>calgarytest2.zpaq</a> test case, Feb. 1, 2012.
+ Level 2 allows the COMP section to be empty to store uncompressed (but possibly
+ preprocessed) data to support faster compression models.<br>
+<a href=libzpaq501.zip>libzpaq 5.01</a>, Feb. 2, 2012. Removed debugging code
+ from libzpaq.cpp.<br>
+<a href=tiny_unzpaq.cpp>tiny_unzpaq.cpp v1.0</a>, Mar. 21, 2012.<br>
+<a href=zpaq404.zip>zpaq v4.04</a>, Mar. 26, 2012. Fixed bug in r command that
+ truncated output file.<br>
+<a href=zpsfx101.cpp>zpsfx v1.01</a>, Apr. 4, 2012. Self extractor modified
+ by Klaus Post to create directories as needed.<br>
+<a href=zpaq500.zip>zpaq v5.00</a>, Aug. 27, 2012. Candidate release,
+  primarily a small development tool.  Updates libzpaq to v6.00a
+ to include ZPAQL compiler.<br>
+<a href=zpaq600.zip>zpaq v6.00</a>, Sept.26, 2012. Candidate release. Adds
+ journaling, incremental update, and deduplication to support large backups.
+ Includes 4 compression levels (fast and slow LZ77, BWT, mid) plus all
+ v5.00 features.<br>
+<a href=zpaq201.pdf>zpaq201.pdf</a>, Sept. 28, 2012. Updated specification
+ to describe streaming and journaling archive formats.<br>
+<a href=zpaq601.zip>zpaq v6.01</a>, Sept. 28, 2012. Adds -method 0, -list -force,
+ improves -list -detailed, and bug fixes.<br>
+<a href=zpaq602.zip>zpaq v6.02</a>, Sept. 29, 2012. Speed and compression
+ improvements. Adds -quiet option.<br>
+<a href=zpaq603.zip>zpaq v6.03</a>, Sept. 30, 2012. Saves and restores
+ file attributes. Cleans up -list.<br>
+<a href=zpaq604.zip>zpaq v6.04</a>, Oct. 1, 2012. Compression and speed
+ improvements by sorting by filename extension and storing uncompressible
+ data. Adds -list -quiet.<br>
+<a href=bmp_j4b.zip>bmp_j4b.zip</a>, Oct. 1, 2012. Updated bmp_j4 .bmp
+ model to work with zpaq v6.xx<br>
+<a href=zpaq605.zip>zpaq v6.05</a>, Oct. 2, 2012. Adds -list -history -summary,
+ Linux port, bug fixes, and improved docs.<br>
+<a href=zpaq606.zip>zpaq v6.06</a>, Oct. 4, 2012. Simplifies -list and
+ adds -compare.<br>
+<a href=zpaq607.zip>zpaq v6.07</a>, Oct. 7, 2012. Fixes porting issues
+ with Mac OS/X and Visual C++.<br>
+<a href=lazy100.zip>lazy v1.00</a>, Oct. 10, 2012. A fast LZ77
+ compressor/preprocessor and and config.<br>
+<a href=lazy210.zip>lazy2 v1.00</a>, Oct. 31, 2012. lazy with an E8E9
+ filter (and 1 GB file size limit).<br>
+<a href=zpaq616.zip>zpaq v6.16</a>, Nov. 5, 2012. Better compression
+ using lazy (-method 1) + e8e9 (all methods). Adds -test and -post.<br>
+<a href=zpaq617.zip>zpaq v6.17</a>, Dec. 13, 2012. Fixed display of
+ international characters. libzpaq v6.17 has slightly faster SHA1.
+ Has bugs. Do not use.<br>
+<a href=zpaq618.zip>zpaq v6.18</a>, Dec. 14, 2012. Bug fix.<br>
+<a href=zpaq619.zip>zpaq v6.19</a>, Jan. 23, 2013. Splits into zpaq (journaling
+ archiver) and zpaqd (development tool). Adds methods 5-9.
+ libzpaq v6.19 adds single pass compression checksums.<br>
+<a href=bmp_j4c.zip>bmp_j4c</a>, Jan. 24, 2013. Updated .bmp config file
+ to work with new zpaq/zpaqd syntax.<br>
+<a href=zpaq620.zip>zpaq v6.20</a>, Feb. 1, 2013. Improved compression
+ for methods 5 through 9. zpaq64.exe added Feb. 4, 2013.<br>
+<a href=zpaq621.zip>zpaq v6.21</a>, Feb. 6, 2013. Extract directories restores
+ timestamps and attributes. Adds -until date. Lists alphabetically. Fixed docs.
+ zpaq621-64.exe added Feb. 8, 2013.<br>
+<a href=zpaq622.zip>zpaq v6.22</a>, Feb. 13, 2013. -method supports custom
+ algorithms. zpaqd and libzpaq fixes for Win64. Command line accepts
+ international characters.<br>
+<a href=zpaq623.zip>zpaq v6.23</a>, Mar. 25, 2013. -method supports config
+ files without preprocessors. zpaqd 6.23 speed improvements for g++ 4.7.0
+ and "ds" command. libzpaq 6.23 faster initialization.<br>
+<a href=zpaq624.zip>zpaq v6.24</a>, Apr. 12, 2013. Adds d (delete) command.
+ Works with wildcards. zpaqd adds built-in configs 1..3.<br>
+<a href=zpaq624a.zip>zpaq v6.24a</a>, Apr. 14, 2013. Recompile zpaq.exe, zpaqd.exe
+ to get around compiler bug in 64 bit version of MinGW causing 32 bit
+ zpaq to crash in WinXP.<br>
+<a href=zpaq625.zip>zpaq v6.25</a>, Apr. 19, 2013.
+ libzpaq optimizations (3-5% faster) and
+ bug fix for WinXP. No changes to zpaq or zpaqd except version number.<br>
+<a href=zpaq626.zip>zpaq v6.26</a>, May 9, 2013. Optimizations:
+ zpaq improves grouping of incompressible files into blocks, faster StringBuffer.
+ libzpaq JIT optimizes consecutive ZPAQL increments. zpaqd fixes compiler
+ warning.<br>
+<a href=zpaq627.zip>zpaq v6.27</a>, May 13, 2013. Adds -all and -test
+ options. Improved recovery of damaged archives. zpaqd updated to verify
+ checksums when listing journaling archives.<br>
+ <a href=zpaq628.zip>zpaq v6.28</a>, May 22, 2013. Changed zpaq -test
+ to a command. Improved handling of damaged archives.<br>
+<a href=zpaq202.pdf>zpaq202.pdf</a>, June 3, 2013. Level 2 revision 2 of
+ spec adds a fragmentation recommendation for deduplication compatibility.<br>
+<a href=zpaq629.zip>zpaq v6.29</a>, June 6, 2013. Improved compression.
+ Extended method 1 and 2 LZ77 parameters.
+ Test command implements new 2.02 spec.<br>
+<a href=zpaq630.zip>zpaq v6.30</a>, June 7, 2013. Fixes bug in extracting
+ read-only files. Adds -attr option.<br>
+<a href=zpaq631.zip>zpaq v6.31</a>, June 7, 2013. Changed -attr default
+ to select all files.<br>
+<a href=zpaqd627.zip>zpaqd v6.27</a>, June 11, 2013. From zpaq 6.27 but now a
+ separate distribution.<br>
+<a href=zpaqd632.zip>zpaqd v6.32</a>, June 19, 2013. Faster I/O when linked
+ with libzpaq v6.32 (included).<br>
+<a href=zpaqd633.zip>zpaqd v6.33</a>, June 20, 2013. libzpaq 6.33 bug fix
+ and recompile to fix list command. No change to zpaqd 6.32 source.<br>
+<a href=zpaq633.zip>zpaq v6.33</a>, June 21, 2013. Improved compression,
+ supports block sizes, streaming mode, -fragile option and compress
+ to empty archive. Removed -attributes, -above. -method is 0..7<br>
+<a href=zpaq634.zip>zpaq v6.34</a>, June 25, 2013. Supports long LZ77 offsets.
+ -method is 0..6. Default block size increased to 64 MB for 2..6.<br>
+<a href=zpaq635.zip>zpaq v6.35</a>, June 28, 2013. LZ77 look-ahead
+ and other improvements. Better handling of nonexistent input files.<br>
+<a href=zpaq636.zip>zpaq v6.36</a>, July 5, 2013. LZ77 compression
+ improvements. Memory options for special methods.<br>
+<a href=zpaq637.zip>zpaq v6.37</a>, July 15, 2013. Adds purge command.<br>
+<a href=zpaq638.zip>zpaq v6.38</a>, July 18, 2013. Fixes extraction bug
+ in v6.28-6.37. Adds compare command.<br>
+<a href=zpaq639.zip>zpaq v6.39</a>, July 25, 2013. List command shows
+ compression ratios. Fixes -method 0 compression in DEBUG mode.<br>
+<a href=zpaq640.zip>zpaq v6.40</a>, July 28, 2013. Adds -noattributes option.
+ Windows version does not add reparse points.<br>
+<a href=zpaq641.zip>zpaq v6.41</a>, Aug. 2, 2013. Adds restore command.
+ Fixed wildcard handling and extract -fragile.<br>
+<a href=zpaq642.zip>zpaq v6.42</a>, Sept. 26, 2013. Adds list -duplicates,
+ faster updates, minor bug fixes.<br>
+<a href=zpaq643.zip>zpaq v6.43</a>, Dec. 20, 2013. Adds -key (encryption),
+ show, sha1, sha256 commands. Updates libzpaq to v6.43 (adds AES, SHA256,
+ Scrypt)<br>
+<a href=zpaq644.zip>zpaq v6.44</a>, Jan. 9, 2014. Adds encrypt command,
+ removes restore, show, sha1, sha256, changes extract to skip existing
+ files instead of error, changes purge syntax, prompt for passwords
+ without echo, faster -method 5, some minor bug fixes.<br>
+<a href=zpaq645.zip>zpaq v6.45</a>, Jan. 12, 2014. Improves compression
+ by sorting files by case insensitive extension, then by decreasing size
+ rounded to 16K. Fixed VC++ compile error in 6.44.<br>
+<a href=zpaq203.pdf>zpaq203.pdf</a>, Jan. 16, 2014.
+ Level 2 revision 3 of the specification adds encryption.<br>
+<a href=zpaq646.zip>zpaq v6.46</a>, Jan. 17, 2014. Improved compare,
+ added -fragment option. Fixed extracting streaming encrypted archives.<br>
+<a href=zpaq647.zip>zpaq v6.47</a>, Jan. 21, 2014. Adds snip command
+ to support remote backups.
+ Extends -since to extract and compare. Increased compression buffers
+ for better core utilization.<br>
+<a href=zpaq648.zip>zpaq v6.48</a>, Jan. 23, 2014. Adds join command.
+ Renames snip to split. Optimized decoder in libzpaq.cpp 6.48.<br>
+<a href=zpaq649.zip>zpaq v6.49</a>, Jan. 31, 2014. Adds progress indicator
+ and other UI improvements. test can take filename args.
+ libzpaq.cpp 6.49 and Makefile to fix Mac OS/X compiler warnings.<br>
+<a href=zpaq650.zip>zpaq v6.50</a>, Mar. 21, 2014. 
+ Reduced compression levels to -method 0..5 with better
+ compression. Added -nodelete. Remove encrypt command, replaced
+ with purge -all -newkey. Supports split archives directly, replacing
+ split and join commands.<br>
+<a href=zpaq651.zip>zpaq v6.51</a>, May 7, 2014. Better method 2 compression
+ using LZ77 look-ahead.
+ Allows filtering by attributes and clearing Windows archive bit.
+ libzpaq.h v6.51 allows empty Arrays.<br>
+<a href=zpaq652.zip>zpaq v6.52</a>, June 6, 2014. Fixes some usability issues.
+ Improved memory use for extraction. libzpaq.cpp v6.52 fixes some harmless
+ Mac OS/X compiler warnings.<br>
+<a href=zpaq653.zip>zpaq v6.53</a>, June 13, 2014. Smaller zpaq.exe and
+ zpaq64.exe. Updated docs. No functional changes. Updated June 19, 2014
+ to remove UPX compression of zpaq.exe and zpaq64.exe
+ because of false virus detection.<br>
+<a href=zpaq654.zip>zpaq v6.54</a>, June 16, 2014. Identical to updated 6.53
+ without UPX compression.<br>
+<a href=zpaq655.zip>zpaq v6.55</a>, July 24, 2014. Fixes cosmetic bugs in
+ zpaq extract display.<br>
+<a href=zpaq204.pdf>zpaq204.pdf</a>, Nov. 18, 2014. Adds a recommendation
+ for multi-part archives with indexes for remote backups.<br>
+<a href=zpaq656.zip>zpaq v6.56</a>, Nov. 22, 2014. Adds indexes for
+ multi-part archives, -method i, until -version, compare -with. Embeds
+ divsufsort in zpaq.cpp. Separates docs to zpaq.pod.<br>
+<a href=zpaq657.zip>zpaq v6.57</a>, Nov. 25, 2014. Fixes excess memory
+ usage bug introduced in v6.56.<br>
+<a href=zpaq658.zip>zpaq v6.58</a>, Dec. 10, 2014. Replaced purge with
+ extract -to out.zpaq. Replaced compare with list -not =. Removed delete,
+ extract -since, -not :attr, add -to. Added -only. Simplified test.<br>
+<a href=zpaq659.zip>zpaq v6.59</a>, Dec. 12, 2014. Added test -until,
+ extract -to out.zpaq, list -to other.zpaq with renaming.<br>
+<a href=zpaq660.zip>zpaq v6.60</a>, Dec. 19, 2014. Requires "-method i"
+ to update an index.<br>
+<a href=zpaq700.zip>zpaq v7.00</a>, Jan. 30, 2015. Adds compression methods
+ to libzpaq. Removes -quiet, -fragment, -fragile, -since, -duplicates,
+ -newkey. Allows add -to, extract -all, list files (compare).<br>
+<a href=zpaq701.zip>zpaq v7.01</a>, Feb. 9. 2015. Licensed changed
+ from GPL v3 to public domain. Restores -fragment option.<br>
+<a href=zpaq702.zip>zpaq v7.02</a>, Feb. 13, 2015. Adds -test option.
+ libzpaq v7.02 fixes some bugs in handling of malformed archives.<br>
+<a href=zpaq703.zip>zpaq v7.03</a>, Mar. 11, 2015. Removed test cmd.
+ Some bug fixes. Supports alternate data streams (Win64). libzpaq 7.03
+ increases decoder buffer size for better speed.<br>
+<a href=zpaq704.zip>zpaq v7.04</a>, Mar. 20, 2015. Fixed stall when
+ compression runs out of memory. Fixed detecting number of CPUs in BSD.<br>
+<a href=zpaq705.zip>zpaq v7.05</a>, Apr. 17, 2015. Fixed -method 111.
+ libzpaq.cpp v7.05 fixes a valgrind warning (LZ77 read past end of input).<br>
+<a href=zpaq706.zip>zpaq v7.06</a>, Mar. 16, 2016. Fixes handling of some
+ corrupted archives. Conforms to new spec <a href=zpaq205.pdf>zpaq205.pdf</a>.
+ New man page, Makefile, COPYING.<br>
+<a href=zpaq707.zip>zpaq v7.07</a>, Mar. 18, 2016. Fixes v7.06 bug in
+ creating multipart encrypted archives with incorrectly salted index.<br>
+<a href=zpaq206.pdf>zpaq206.pdf</a>, Mar. 22, 2016 makes fragment list
+ sizes in D blocks required and references <a href=unzpaq206.cpp>unzpaq206.cpp</a>,
+ which is updated to read journaling and encrypted formats.<br>
+<a href=zpaqd707.zip>zpaqd v7.07</a>, Mar. 26, 2016. Development tool
+  adds encrypt command. Links to updated libzpaq 7.06.<br>
+<a href=zpaq708.zip>zpaq v7.08</a>, Mar. 30, 2016. Removes requirement for
+ separate WinXP version. Fixes Intel and VS 2015 compiler errors.
+ Removes multi-part archive support, -nodelete, add -test, and -key prompt.
+ Updated to libzpaq v7.08 (smaller decoder buffer). Updated Makefile
+ to link libzpaq.o statically.<br>
+<a href=zpaq709.zip>zpaq v7.09</a>, Apr. 5, 2016. Fixes bug in extracting
+ streaming archive with empty first file name.<br>
+<a href=zpaq710.zip>zpaq v7.10</a>, Apr. 8, 2016. Adds multi-part archives,
+ -index. Some UI changes. Updates libzpaq.h, zpaq.pod.<br>
+<a href=zpaq711.zip>zpaq v7.11</a>, Apr. 13, 2016. Adds -repack, -encrypt.
+ Updates libzpaq.cpp, zpaq.pod<br>
+<a href=zpaq712.zip>zpaq v7.12</a>, Apr. 26, 2016. Faster extract.
+ Removes -encrypt (combined with -repack). Updates libzpaq.h, zpaq.pod.
+ Apr. 29, 2016: added zpaq-gcc481.exe for older machines.<br>
+<a href=zpaq713.zip>zpaq v7.13</a>, May 4, 2016. Adds support for
+ sparse files in Windows.<br>
+<a href=zpaqd708.zip>zpaqd v7.08</a>, June 21, 2016. Fixes double close
+ in r command to output file.<br>
+<a href=zpaq714.zip>zpaq v7.14</a>, July 19, 2016. Faster backup to a network drive.
+ Fixes Makefile for Mac.<br>
+<a href=zpaq715.zip>zpaq 7.15</a> and <a href=zpaqd715.zip>zpaqd v7.15</a>, Aug. 17, 2016. Fixes incorrect JIT
+ assembly of "a+= 128" in libzpaq. Fixes "make install" on Mac.
+</p>
+
+<p><a href=http://encode.su/threads/456-zpaq-updates>Discussion</a> about
+ZPAQ updates.
+
+<p>ZPAQ is intended to replace <a href="./">PAQ</a>
+and its variants (PAQ8, PAQ9A, LPAQ, LPQ1, etc)
+with similar or better compression in a portable, standard format.
+Current versions of PAQ break archive compatibility with each compression improvement.
+ZPAQ is intended to fix that. I no longer maintain the older PAQ code.</p>
+
+<h2>Related projects</h2>
+
+<a href=https://launchpad.net/~abbat/+archive/ubuntu/zpaq-upstream>PPA packages</a> by Anton Batenev.<br>
+
+<a href=http://www.ghisler.com/>Total Commander</a> <a href=http://totalcmd.net/plugring/ZPAQ.html>plug-in</a> by Andrei Piasetski<br>
+
+<a href=http://www.mmnbackupmaker.blogspot.com.br/>MMN backup maker</a> (uses zpaq64) by Marcelo Marchi Negreira<br>
+
+<a href=https://github.com/paulharris/zpaq>zpaq fork</a> by Paul Harris<br>
+
+<a href=https://github.com/thometal/zpaqgui>Open source ZPAQ GUI</a>
+by thometal.<br>
+
+<a href=http://encode.su/threads/1755-Zpaq-Explorer-0-1?p=42339&viewfull=1#post42339>
+Zpaq Explorer</a> GUI for browsing archives (list and extract only) by Luis Len.<br>
+
+<a href=http://winzpaq.com/>WinZPAQ GUI interface</a>
+<a href=http://encode.su/threads/1672-GUI-winzpaq-updates>(discussion)</a>
+for benchmark testing, by Sportman.<br>
+
+<a href=https://peazip.github.io/>PeaZip</a> by Giorgio Tani,
+supports ZPAQ streaming format, among many others. Does not support
+journaling format.<br>
+
+<a href=http://encode.su/threads/1860-PAKKA-(ZPAQ-s-Win32-quot-versioned-quot-unpacker)>PAKKA</a>
+GUI versioned extractor.<br>
+
+<a href=https://github.com/zpaq/zpaq>Github Repository</a>
+maintained by Evan Nemerson and Yonggang Luo.
+Includes <a href=https://github.com/zpaq/zpaq/releases>history</a>
+and <a href=https://github.com/zpaq/zpaq-tools>convert script</a><br>
+
+<a href=http://packages.debian.org/search?keywords=zpaq>Debian packages</a>,
+very old version.<br>
+
+<a href=https://github.com/pothos/zpaqlpy>Python subset to ZPAQL compiler</a>
+(in Rust)
+and <a href=https://github.com/pothos/papers/raw/master/BSc_thesis_ZPAQL_compiler.pdf>
+thesis</a> by Kai Lke.<br>
+
+<a href=http://www.bandisoft.com/>bandizip</a> will extract zpaq.<br>
+
+<h2>Contact</h2>
+
+<p>zpaq was written by <a href="../">Matt Mahoney</a>, mattmahoneyfl (at) gmail (dot) com</p>
+
+</body>
+</html>

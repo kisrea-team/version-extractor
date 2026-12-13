@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- iOS alone keeps the page from zooming in when a field or the editor takes focus: it lets people pinch to zoom
+     whatever the tag says, where another browser would take maximum-scale as zoom turned off (WCAG 1.4.4) -->
+<script>if (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) document.querySelector('meta[name="viewport"]').content += ", maximum-scale=1";</script>
+<!-- installable: from an iPad's Home Screen it opens full screen -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sonic Pi">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="data/icon-256.png">
+<link rel="icon" href="data/icon-256.png">
+<title>Sonic Pi - Code. Music. Live.</title>
+<meta name="description" content="Sonic Pi - Code. Music. Live.">
+<link rel="stylesheet" href="simple-keyboard.css">
+<link rel="stylesheet" href="site/css/landing.css">
+<link rel="stylesheet" href="app.css">
+<script>
+  // Scripts run here: what only they drive may be laid out from the first paint (the page bar, style.css)
+  document.documentElement.classList.add("js");
+  // A plugin's window opens at the editor's address, and its page then goes to where the last window was left
+  // (main.js returnToPlace). When that is not the editor, nothing is shown until it is there (style.css).
+  if (typeof window.__sonicPiPluginPlace === "string" && !/^code\.html(#|$)/.test(window.__sonicPiPluginPlace)) document.documentElement.classList.add("returning");
+  // The saved editor size before the editor draws, so it doesn't jump.
+  try { var px = parseInt(localStorage.getItem("sp-font-size"), 10); if (px >= 8 && px <= 40) document.documentElement.style.setProperty("--editor-font-size", px + "px"); } catch (e) {}
+  // The theme last applied (theme.js saves it), before the first paint: a chosen theme does not flash the default.
+  // A first visit has none, and paints in the default app.css carries.
+  try { var t = JSON.parse(localStorage.getItem("sp-theme-vars")), r = document.documentElement; if (t && t.vars) { for (var i = 0; i < t.vars.length; i++) r.style.setProperty(t.vars[i][0], t.vars[i][1]); r.style.colorScheme = t.colorScheme; r.dataset.scheme = t.scheme; } } catch (e) {}
+</script>
+<meta property="og:site_name" content="Sonic Pi">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sonic-pi.net/">
+<meta property="og:title" content="Sonic Pi - Code. Music. Live.">
+<meta property="og:description" content="Sonic Pi - Code. Music. Live.">
+<meta property="og:image" content="https://sonic-pi.net/site/media/images/social-card.png">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="Sonic Pi's logo, a pink square with a π and three sound waves, above the name Sonic Pi and the address sonic-pi.net">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://sonic-pi.net/site/media/images/social-card.png">
+<meta name="twitter:image:alt" content="Sonic Pi's logo, a pink square with a π and three sound waves, above the name Sonic Pi and the address sonic-pi.net">
+<script type="application/json" id="site-map">{"pages":[{"key":"about","file":"index.html","ids":["about-content","intro","see-it-running","for-whom","hear","sp-hero-card","synths-to-code","learn-to-code","connectivity","perf","story","get-sonic-pi","web-or-app","web","windows","mac","rp","get-plugin","open-source"]},{"key":"examples","file":"examples.html","ids":["examples-content","examples","sp-live-cards","level-patterns","example-drumgrid","example-breakonthebeat","example-acidline","example-wobblebass","example-glidinglead","example-sametuneeverytime","level-one-shots","example-riser","example-snarefill","example-bassdrop","level-starters","example-drumsbasslead","example-miditoatrack","example-onebaronce","level-tracks","example-haunted","example-ambient_experiment","example-chord_inversions","example-filtered_dnb","example-fm_noise","example-ocean","example-acid","example-echo_drama","example-tron_bike","example-wob_rhyth","example-bach","example-driving_pulse","example-monday_blues","example-rerezzed","example-square_skit","example-blimp_zones","example-blip_rhythm","example-shufflit","example-tilburg_2","example-time_machine","example-blockgame","example-cloud_beat","example-sonic_dreams"]},{"key":"learn","file":"learn.html","ids":["learn-content","learn-why","course","learn-tutorial","book","teachers","creativeintro","talks","community","in_thread_img"]},{"key":"support","file":"support.html","ids":["support-content","communitysponsors","sponsors","supporters"]},{"key":"plugin","file":"plugin.html","ids":["plugin-content","plugin","plugin-roles-title","ai","synths-fx","midi","randomisation","tutorial","supersonic","in-your-daw","history","buy","plugin-support"]},{"key":"plugin-terms","file":"plugin-terms.html","tab":"plugin","ids":["plugin-terms-content","terms","privacy","refunds"]},{"key":"plugin-thanks","file":"plugin-thanks.html","tab":"plugin","ids":["plugin-thanks-content","thanks"]},{"key":"plugin-licence","file":"plugin-licence.html","tab":"plugin","ids":["plugin-licence-content","again","again-email"]},{"key":"tutorial","file":"tutorial.html","tab":"tutorial","ids":["tutorial-content","tut-01-welcome-to-sonic-pi","tut-01-1-live-coding","tut-01-2-exploring-the-interface","tut-01-3-learning-through-play"]},{"key":"tutorial-02","file":"tutorial-02.html","tab":"tutorial","ids":["tutorial-02-content","tut-02-synths","tut-02-1-your-first-beeps","tut-02-2-synth-params","tut-02-3-switching-synths","tut-02-4-durations-with-envelopes"]},{"key":"tutorial-03","file":"tutorial-03.html","tab":"tutorial","ids":["tutorial-03-content","tut-03-samples","tut-03-1-triggering-samples","tut-03-2-sample-params","tut-03-3-stretching-samples","tut-03-4-enveloped-samples","tut-03-5-partial-samples","tut-03-6-external-samples","tut-03-7-sample-packs"]},{"key":"tutorial-04","file":"tutorial-04.html","tab":"tutorial","ids":["tutorial-04-content","tut-04-randomisation"]},{"key":"tutorial-05","file":"tutorial-05.html","tab":"tutorial","ids":["tutorial-05-content","tut-05-programming-structures","tut-05-1-blocks","tut-05-2-iteration-and-loops","tut-05-3-conditionals","tut-05-4-threads","tut-05-5-functions","tut-05-6-variables","tut-05-7-thread-synchronisation"]},{"key":"tutorial-06","file":"tutorial-06.html","tab":"tutorial","ids":["tutorial-06-content","tut-06-fx","tut-06-1-adding-fx","tut-06-2-fx-in-practice"]},{"key":"tutorial-07","file":"tutorial-07.html","tab":"tutorial","ids":["tutorial-07-content","tut-07-control","tut-07-1-controlling-running-synths","tut-07-2-controlling-fx","tut-07-3-sliding-parameters"]},{"key":"tutorial-08","file":"tutorial-08.html","tab":"tutorial","ids":["tutorial-08-content","tut-08-data-structures","tut-08-1-lists","tut-08-2-chords","tut-08-3-scales","tut-08-4-rings","tut-08-5-ring-chains"]},{"key":"tutorial-09","file":"tutorial-09.html","tab":"tutorial","ids":["tutorial-09-content","tut-09-live-coding","tut-09-1-live-coding-fundamentals","tut-09-2-live-loops","tut-09-3-multiple-live-loops","tut-09-4-ticking"]},{"key":"tutorial-10","file":"tutorial-10.html","tab":"tutorial","ids":["tutorial-10-content","tut-10-state","tut-10-1-set-and-get","tut-10-2-sync","tut-10-3-pattern-matching"]},{"key":"tutorial-11","file":"tutorial-11.html","tab":"tutorial","ids":["tutorial-11-content","tut-11-midi","tut-11-1-midi-in","tut-11-2-midi-out"]},{"key":"tutorial-12","file":"tutorial-12.html","tab":"tutorial","ids":["tutorial-12-content","tut-12-osc","tut-12-1-receiving-osc","tut-12-2-sending-osc"]},{"key":"tutorial-13","file":"tutorial-13.html","tab":"tutorial","ids":["tutorial-13-content","tut-13-multichannel-audio","tut-13-1-sound-in","tut-13-2-live-audio","tut-13-3-sound-out"]},{"key":"tutorial-99","file":"tutorial-99.html","tab":"tutorial","ids":["tutorial-99-content","tut-99-conclusions"]},{"key":"tutorial-a","file":"tutorial-a.html","tab":"tutorial","ids":["tutorial-a-content","tut-a-articles","tut-a-01-tips","tut-a-02-live-coding","tut-a-03-coded-beats","tut-a-04-synth-riffs","tut-a-05-acid-bass","tut-a-06-minecraft","tut-a-07-bizet","tut-a-08-minecraft-vj","tut-a-09-randomisation","tut-a-10-controlling-your-sound","tut-a-11-beat-tracking","tut-a-12-sample-slicing","tut-a-13-probabilistic-sequencer","tut-a-14-amplitude-modulation","tut-a-15-performance","tut-a-16-practice","tut-a-17-sample-stretching","tut-a-18-additive-synthesis","tut-a-19-subtractive-synthesis","tut-a-20-creative-coding-in-the-classroom"]},{"key":"tutorial-b","file":"tutorial-b.html","tab":"tutorial","ids":["tutorial-b-content","tut-b-essential-knowledge","tut-b-01-using-shortcuts","tut-b-02-shortcut-cheatsheet","tut-b-03-sharing","tut-b-04-performing","tut-b-05-using-a-screen-reader"]}],"code":{"file":"code.html","title":"Code · Sonic Pi"},"page":"about"}</script>
+<script>addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".sp-card .qs-run:not(.qs-stop)");if(!b)return;window.spPendingPlay=b.closest(".sp-card").dataset.key;b.closest(".qs-transport").classList.add("busy");try{if(!window.spAudioContext){var l=null;try{l=JSON.parse(localStorage.getItem("sp-low-latency"))}catch(x){}window.spAudioContext=new AudioContext({latencyHint:l===false?"interactive":0,sampleRate:48000})}window.spAudioContext.resume()}catch(x){}},true)</script>
+</head>
+<body class="info-open">
+<!-- a keyboard's or a screen reader's first stop: past the bar to the page (the build points it at the page's <main>) -->
+<a class="skip-link" href="#about-content">Skip to content</a>
+<!-- the website's bar (main.js): sonic-pi.net's nav across the top of the app, opening its pages under it; its fold (^) folds it to a strip with the wordmark at the top left and the fold, turned down, to bring it back -->
+<nav id="site-nav" aria-label="sonic-pi.net">
+  <a class="sn-brand" href="#about">sonic-pi.net</a>
+  <!-- stops everything, quietly, while anything sounds; its room is kept when it is not, so nothing moves (main.js showJobs) -->
+  <button class="sn-stop" type="button" title="Stop everything" aria-label="Stop everything"><canvas class="sn-stop-rings" aria-hidden="true"></canvas><svg class="tb-icon" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg></button>
+  <div class="ic-tabs"><a class="ic-tab ic-tab-home active" href="index.html" data-tab="about" title="Home: Discover Sonic Pi" aria-label="Home" aria-current="page"><svg class="tb-icon home-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12h-2c-.894 0 -1.662 -.857 -1.761 -2c-.296 -3.45 -.749 -6 -2.749 -6s-2.5 3.582 -2.5 8s-.5 8 -2.5 8s-2.452 -2.547 -2.749 -6c-.1 -1.147 -.867 -2 -1.763 -2h-2" /></svg></a><a class="ic-tab" href="examples.html" data-tab="examples" title="Pieces of music to play, change and learn from">Examples</a><a class="ic-tab" href="learn.html" data-tab="learn" title="The tutorial, lessons, books and talks">Learn</a><a class="ic-tab" href="tutorial.html" data-tab="tutorial" title="From your first beep to live coding a set">Tutorial</a><a class="ic-tab" href="support.html" data-tab="support" title="Help keep Sonic Pi free for everyone">Support</a><a class="ic-tab" href="plugin.html" data-tab="plugin" title="Sonic Pi as a plugin in your DAW">Plugin</a><a class="ic-tab ic-tab-code" href="code.html" data-tab="code" title="Open the Sonic Pi code editor">Code</a></div>
+  <!-- in the app, everything playing as one thin scope across the bar's spare room, after the tabs (loopscope.js draws it) -->
+  <canvas class="sn-scope" aria-hidden="true"></canvas>
+  <!-- the colour theme, a click away wherever you are: its menu (main.js buildThemeMenu) -->
+  <!-- Code: the editor, code.html (the site's pages' words are its tabs; this, beside the palette, is the app) -->
+  <a class="sn-code" href="code.html" data-tab="code" title="Open the Sonic Pi code editor" aria-label="Code"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8l-4 4l4 4" /> <path d="M17 8l4 4l-4 4" /> <path d="M14 4l-4 16" /></svg></a>
+  <button class="sn-theme" type="button" title="Colour theme" aria-label="Colour theme" aria-haspopup="dialog" aria-expanded="false" aria-controls="theme-menu"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.58 13.79c.27 .68 .42 1.43 .42 2.21c0 1.77 -.77 3.37 -2 4.46a5.93 5.93 0 0 1 -4 1.54c-3.31 0 -6 -2.69 -6 -6c0 -2.76 1.88 -5.1 4.42 -5.79"/><path d="M17.58 10.21c2.54 .69 4.42 3.03 4.42 5.79c0 3.31 -2.69 6 -6 6a5.93 5.93 0 0 1 -4 -1.54"/><path d="M6 8a6 6 0 1 0 12 0a6 6 0 1 0 -12 0"/></svg></button>
+  <button class="sn-close" title="Hide the sonic-pi.net bar" aria-label="Hide the sonic-pi.net bar"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6 -6l6 6"/></svg></button>
+</nav>
+<!-- a phone: the page bar for whatever page shows, under the tabs (main.js, ui/pagebar.js); each page's own fold
+     stays hidden and only anchors the list it drops (site.css) -->
+<div id="site-strip" class="on"><div class="pb pb-eased"><div class="pb-row"><button class="pb-nav pb-prev" type="button" aria-label="Previous" disabled><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6l6 6"/></svg></button><button class="pb-now" type="button" aria-haspopup="true" aria-expanded="false"><span class="pb-words"><span class="pb-eyebrow">Discover</span><span class="pb-main">Sonic Pi</span></span><svg class="pb-jump" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg></button><button class="pb-nav pb-next" type="button" aria-label="Next"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6"/></svg></button><span class="pb-said" aria-live="polite"></span></div><div class="pb-extra"></div><div class="pb-line"><span class="pb-grp here" style="flex-grow: 9;" title="Discover"><button class="pb-tick" type="button" tabindex="-1" aria-hidden="true"><i style="width: 100%;"></i></button><button class="pb-tick" type="button" tabindex="-1" aria-hidden="true"><i style="width: 0%;"></i></button><button class="pb-tick" type="button" tabindex="-1" aria-hidden="true"><i style="width: 0%;"></i></button><button class="pb-tick" type="button" tabindex="-1" aria-hidden="true"><i style="width: 0%;"></i></button><button class="pb-tick" type="button" tabindex="-1" aria-hidden="true"><i style="width: 0%;"></i></button><button class="pb-tick" type="button" tabindex="-1" aria-hidden="true"><i style="width: 0%;"></i></button><button class="pb-tick" type="button" tabindex="-1" aria-hidden="true"><i style="width: 0%;"></i></button><button class="pb-tick" type="button" tabindex="-1" aria-hidden="true"><i style="width: 0%;"></i></button><button class="pb-tick" type="button" tabindex="-1" aria-hidden="true"><i style="width: 0%;"></i></button></span><span class="pb-grp" style="flex-grow: 7;" title="Get Sonic Pi"><button class="pb-tick" type="button" tabindex="-1" aria-hidden="true"><i style="width: 0%;"></i></button><button class="pb-tick" type="button" tabindex="-1" aria-hidden="true"><i style="width: 0%;"></i></button><button class="pb-tick" type="button" tabindex="-1" aria-hidden="true"><i style="width: 0%;"></i></button><button class="pb-tick" type="button" tabindex="-1" aria-hidden="true"><i style="width: 0%;"></i></button><button class="pb-tick" type="button" tabindex="-1" aria-hidden="true"><i style="width: 0%;"></i></button><button class="pb-tick" type="button" tabindex="-1" aria-hidden="true"><i style="width: 0%;"></i></button><button class="pb-tick" type="button" tabindex="-1" aria-hidden="true"><i style="width: 0%;"></i></button></span></div></div></div>
+<div class="toolbar-region" role="region" aria-label="Controls">
+<div id="toolbar" inert role="toolbar" aria-label="Sonic Pi">
+  <!-- native Sonic Pi's toolbar (MainWindow::createToolBar), in its order, with its "pro" icons
+       (app/gui/images/toolbar/pro), tinted as SonicPiTheme::tintedIcon tints
+       them: the window's foreground, and when toggled the bordered icon in the accent -->
+  <button id="btn-run" class="tb-icon" data-tip-title="Run" title="Run the code in the current buffer" aria-label="Run"><i class="tb-glyph" style="--icon: url(data/toolbar/run.png)"></i></button>
+  <button id="btn-stop" class="tb-icon" data-tip-title="Stop" title="Stop all running code" aria-label="Stop"><i class="tb-glyph" style="--icon: url(data/toolbar/stop.png)"></i></button>
+  <button id="btn-record" class="tb-icon tb-rec" data-tip-title="Start Recording" title="Start recording to a WAV audio file" aria-label="Record"><i class="tb-glyph" style="--icon: url(data/toolbar/rec.png)"></i></button>
+  <button id="btn-load" class="tb-icon" data-tip-title="Load into Buffer..." title="Load code or a set from a file" aria-label="Load"><i class="tb-glyph" style="--icon: url(data/toolbar/load.png)"></i></button>
+  <button id="btn-share" class="tb-icon" data-tip-title="Save and Share..." title="Save or share your code" aria-label="Save and Share" aria-haspopup="menu" aria-expanded="false" aria-controls="link-menu"><i class="tb-glyph" style="--icon: url(data/toolbar/save.png)"></i></button>
+  <span id="toast" class="toast" hidden></span>
+  <div class="tb-spacer"></div>
+  <div class="tb-spacer"></div>
+  <button id="btn-size-down" class="tb-icon" data-tip-title="Code Size Down" title="Decrease Text Size" aria-label="Code size down"><i class="tb-glyph" style="--icon: url(data/toolbar/size-down.png)"></i></button>
+  <button id="btn-size-up" class="tb-icon" data-tip-title="Code Size Up" title="Increase Text Size" aria-label="Code size up"><i class="tb-glyph" style="--icon: url(data/toolbar/size-up.png)"></i></button>
+  <button id="btn-scope" class="tb-icon" data-tip-title="Show Scopes" title="Toggle visibility of audio oscilloscope" aria-label="Scope"><i class="tb-glyph" style="--icon: url(data/toolbar/scope.png); --icon-on: url(data/toolbar/scope-bordered.png)"></i></button>
+  <button id="btn-info" class="tb-icon" data-tip-title="Show Info" title="Toggle information about Sonic Pi" aria-label="Info"><i class="tb-glyph" style="--icon: url(data/toolbar/info.png); --icon-on: url(data/toolbar/info-bordered.png)"></i></button>
+  <button id="btn-help" class="tb-icon" data-tip-title="Show Help" title="Toggle the visibility of the help pane" aria-label="Help"><i class="tb-glyph" style="--icon: url(data/toolbar/help.png); --icon-on: url(data/toolbar/help-bordered.png)"></i></button>
+  <button id="btn-prefs" class="tb-icon" data-tip-title="Show Preferences" title="Toggle the visibility of the preferences pane" aria-label="Preferences"><i class="tb-glyph" style="--icon: url(data/toolbar/prefs.png); --icon-on: url(data/toolbar/prefs-bordered.png)"></i></button>
+  <!-- full screen -->
+  <button id="btn-zen" class="tb-icon tb-zen" data-tip-title="Full Screen Mode" title="Toggle fullscreen mode" aria-label="Full screen"><i class="tb-glyph" style="--icon: url(data/toolbar/zen.png); --icon-on: url(data/toolbar/unzen.png)"></i></button>
+</div>
+</div>   <!-- .toolbar-region: a landmark around the toolbar, laid out as if it were not there (style.css) -->
+<!-- the Share button's menu (share-menu.js): copy the link, a QR code, or the link itself -->
+<div id="link-menu" role="dialog" aria-label="Save and Share" hidden></div>
+<div id="sets-menu" role="dialog" aria-label="Switch sets" hidden></div>
+<!-- the colour theme's menu, under its button in the bar (main.js buildThemeMenu) -->
+<div id="theme-menu" role="dialog" aria-label="Colour theme" hidden></div>
+
+<input id="load-file" type="file" accept=".rb,.txt,.sonicpi,text/plain,text/x-ruby" hidden>
+<div id="main" inert>
+  <!-- sonic-pi.net as a view of this area, in place of the editor and its panels (site.js, main.js setSiteView) -->
+  <div id="editor-column" role="main">
+    <h2 class="sr-only">Sonic Pi: the code editor</h2>
+    <!-- the editor and what floats over its foot, apart from the error pane under them: the foot sits at the bottom of
+         this, so the pane never comes up underneath it -->
+    <div id="editor-stage">
+    <div id="editor-mount"></div>
+    <!-- the error, where the error pane cannot be seen (a phone with the keyboard up or a drawer open): main.js showError -->
+    <div id="error-strip" hidden><button type="button" class="es-go"><span class="es-title"></span><span class="es-msg"></span></button><button type="button" class="es-fix" hidden></button></div>
+    <div id="editor-foot">
+      <span id="caret-pos" role="region" aria-label="Run context">Line: 1,  Position: 1</span>
+      <div id="buffer-tabs"></div>
+    </div>
+    </div>
+    <!-- the error, as Sonic Pi explains it (main.js showError, friendly.js): what went wrong, the line with the place
+         marked, the fix when there is a sure one, and the parser's own words under Details -->
+    <section id="error-pane" class="err-card" aria-label="Error" tabindex="-1" hidden>
+      <div class="err-head">
+        <span id="err-title"></span><span id="err-where"></span>
+        <button id="err-close" class="icon-btn" title="Close (Esc)" aria-label="Close"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <p id="err-message"></p>
+      <p id="err-hint" hidden></p>
+      <div id="err-code" hidden></div>
+      <p id="err-example" hidden><span class="err-example-lead">For example</span><code></code></p>
+      <pre id="err-details" hidden></pre>
+      <div class="err-actions">
+        <button id="err-more" type="button" class="err-link">Details</button>
+        <button id="err-copy" type="button" class="err-link">Copy</button>
+        <span class="spacer"></span>
+        <button id="err-jump" type="button">Jump to error</button>
+        <button id="err-fix" type="button" hidden></button>
+      </div>
+    </section>
+  </div>
+  <div id="panel-divider" title="Drag to resize">
+    <!-- the chevron: tap to hide the side column, tap again to bring it back (main.js showSide says which) -->
+    <div id="side-grip" class="divider-grip" role="button" tabindex="0" aria-controls="sidebar" aria-expanded="true"><svg viewBox="0 0 16 16"><polyline points="6,3 11,8 6,13"/></svg></div>
+  </div>
+  <aside id="sidebar" aria-label="Scope, log and cues">
+    <section id="scope-section" class="pane" aria-label="Scope">
+      <div class="pane-head"><span>Scope</span><button id="btn-scope-mode" class="icon-btn" title="Choose how the scope looks">Bars</button></div>
+      <div id="scope-container" title="Tap to resize" role="button" tabindex="0" aria-label="Scope at half height" aria-pressed="false">
+        <canvas id="scope-canvas" role="img" aria-label="Audio oscilloscope"></canvas>
+        <div id="scope-boot">booting SuperSonic</div>
+      </div>
+    </section>
+    <!-- the sidebar's splitters, as native's: the scope's height, and how the log and the cues share the rest (main.js) -->
+    <div id="scope-divider" class="side-divider" role="separator" aria-orientation="horizontal" aria-controls="scope-section" aria-label="Scope height" tabindex="0" title="Drag to resize"></div>
+    <!-- a phone (style.css): one of the log and the cues at a time, picked here; a wide screen shows both -->
+    <div id="strip-head" class="tabs-head"><div class="seg strip-tabs" role="tablist"><button type="button" data-strip="log" class="active" role="tab" aria-selected="true">Log</button><button type="button" data-strip="cues" role="tab" aria-selected="false">Cues</button></div><span class="spacer"></span><button id="strip-clear" class="icon-btn" title="Clear">clear</button></div>
+    <section id="log-section" class="pane">
+      <div class="pane-head"><span>Log</span><button class="icon-btn" id="log-clear" aria-label="Clear the log">clear</button></div>
+      <div id="log" class="pane-body" role="region" aria-label="Log" data-empty></div>
+    </section>
+    <div id="log-divider" class="side-divider" role="separator" aria-orientation="horizontal" aria-controls="log-section cue-section" aria-label="Log and cues heights" tabindex="0" title="Drag to resize"></div>
+    <section id="cue-section" class="pane">
+      <div class="pane-head"><span>Cues</span><button class="icon-btn" id="cue-clear" aria-label="Clear the cues">clear</button></div>
+      <div id="cues" class="pane-body" role="region" aria-label="Cues" data-empty></div>
+    </section>
+    <section id="link-section" class="pane" aria-label="Metronome and global time warp">
+      <div class="pane-head"><span>Metronome &amp; global time warp</span></div>
+      <!-- native's SonicPiMetro. Joining a Link network and start/stop sync are native-only (SuperSonic
+           ignores Link on the web), so those two buttons are not here; the tempo, tapping it and the
+           time warp work, on the runtime's and SuperSonic's shared timeline. -->
+      <div class="link-bar">
+        <button type="button" id="lk-tap" class="lk-btn lk-square" data-tip-title="Tap tempo" title="Click repeatedly to the beat to set the BPM manually. Accuracy increases with every additional click.">Tap</button>
+        <input id="lk-bpm" class="lk-field lk-scrub" value="120 bpm" aria-label="Metronome tempo" data-tip-title="Tempo (BPM)" title="Current tempo in beats per minute. Edit, drag or scroll to modify. Double click to reset to 120.">
+        <input id="lk-warp-slider" class="lk-slider" type="range" min="-250" max="999" step="1" value="0" aria-label="Global time warp" data-tip-title="Global Time Warp" title="Slide to shift the phase of all triggered synths / FX and sent MIDI/OSC events. Negative values trigger everything earlier, positive values trigger things later. The unit is milliseconds.">
+        <input id="lk-warp" class="lk-field lk-ms lk-scrub" value="0 ms" aria-label="Global time warp in ms" data-tip-title="Global Time Warp" title="Adjust to shift the phase of all triggered synths / FX and sent MIDI/OSC events. Negative values trigger everything earlier, positive values trigger things later. Edit, drag or scroll to modify. Double click to reset to 0. The unit is milliseconds.">
+      </div>
+    </section>
+    <section id="prefs-pane" aria-label="Preferences"></section>
+  </aside>
+  <div id="drawer-divider" title="Drag to resize">
+    <!-- the chevron: tap to hide what is below the divider, tap again to bring it back -->
+    <!-- and beside it, up: the help panel full size, over the code's room; its down chevron then steps back -->
+    <div id="divider-full" class="divider-grip divider-full" role="button" tabindex="0" title="Make the help panel full size" aria-label="Make the help panel full size"><svg viewBox="0 0 16 16"><polyline points="3,10 8,5 13,10"/></svg></div>
+    <div id="divider-grip" class="divider-grip" role="button" tabindex="0" title="Hide the documentation and information panel" aria-label="Hide the documentation and information panel"><svg viewBox="0 0 16 16"><polyline points="3,6 8,11 13,6"/></svg></div>
+  </div>
+  <div id="drawer">
+    <!-- native's south tabs (MainWindow::applySouthTabIcons): tabler's grid-dots, book, radioactive and binary-tree (mirrored) -->
+    <nav id="drawer-rail" aria-label="Help panes">
+      <button data-drawer="quickstart" data-tip-title="Cards" title="Short pieces of code to get you started." aria-label="Cards"><svg viewBox="0 0 24 24"><path d="M4 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M18 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M4 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M18 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M4 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M18 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg></button>
+      <button data-drawer="docs" data-tip-title="Docs" title="Tutorial, examples and reference documentation." aria-label="Docs"><svg viewBox="0 0 24 24"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/></svg></button>
+      <!-- a phone: the scope, log and cues (the sidebar on a wide screen) as a pane of the drawer's, so they have the rail too (tabler's activity) -->
+      <button data-drawer="output" title="Scope, log and cues" aria-label="Scope, log and cues"><svg viewBox="0 0 24 24"><path d="M3 12h4l3 8l4 -16l3 8h4"/></svg></button>
+      <button data-drawer="insight" title="Threads" aria-label="Threads"><svg viewBox="0 0 24 24"><g transform="translate(24 0) scale(-1 1)"><path d="M6 20a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M16 4a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M16 20a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M11 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M21 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0"/><path d="M5.058 18.306l2.88 -4.606"/><path d="M10.061 10.303l2.877 -4.604"/><path d="M10.065 13.705l2.876 4.6"/><path d="M15.063 5.7l2.881 4.61"/></g></svg></button>
+      <button data-drawer="debug" data-tip-title="Debug" title="SuperSonic's metrics, node tree and logs." aria-label="Debug"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M13.41 10.59l2.59 -2.59"/><path d="M7 12a5 5 0 0 1 5 -5"/></svg></button>
+      <button data-drawer="logs" data-tip-title="Logs" title="A live view of Sonic Pi's logs." aria-label="Logs"><svg viewBox="0 0 24 24"><path d="M13.5 14.6l3 5.19a9 9 0 0 0 4.5 -7.79h-6a3 3 0 0 1 -1.5 2.6"/><path d="M13.5 9.4l3 -5.19a9 9 0 0 0 -9 0l3 5.19a3 3 0 0 1 3 0"/><path d="M10.5 14.6l-3 5.19a9 9 0 0 1 -4.5 -7.79h6a3 3 0 0 0 1.5 2.6"/></svg></button>   <!-- the logs last: the places to learn first, the record of what ran at the foot -->
+    </nav>
+    <div id="drawer-column">
+      <div id="drawer-head">
+        <span id="drawer-title"></span>
+      </div>
+      <div id="drawer-panes">
+        <div id="docs-pane" role="region" aria-label="Documentation"></div>
+        <div id="logs-pane" role="region" aria-label="Logs"></div>
+        <div id="quickstart-pane" role="region" aria-label="Quickstart cards"></div>
+        <div id="insight-pane" role="region" aria-label="Threads"></div>
+        <!-- native's Debug pane: the engine's live metrics, read from SuperSonic itself (main.js showDebug) -->
+        <div id="debug-pane" role="region" aria-label="Debug"><div class="tabs-head debug-head"><div class="seg debug-tabs" role="tablist"><button type="button" data-debug="metrics" class="active" role="tab" aria-selected="true">Metrics</button><button type="button" data-debug="messages" role="tab" aria-selected="false">Messages</button></div></div><p class="debug-idle">Press Run to start the engine: its live metrics show here.</p><clockwork-metrics hidden></clockwork-metrics><div class="debug-logs" role="region" aria-label="OSC to and from SuperSonic"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- the code keyboard (keyboard.js), docked at the bottom while it is up -->
+<div id="input-dock" hidden><div id="code-keyboard"></div></div>
+<footer id="statusbar" inert aria-label="Status">
+  <span id="status-engine">loading</span>
+  <span id="status-jobs"></span>
+  <span class="spacer"></span>
+  <!-- the flight recorder's count of trouble: shown only when it has some (main.js); its buttons are in Preferences too -->
+  <!-- build-site.mjs fills this in for the web; main.js sets it again at startup, for the web or the VST -->
+  <span id="status-version" class="status-version">Sonic Pi v5.1 Web</span>
+</footer>
+<!-- Info, native's λ, with sonic-pi.net as its pages (info.js): the pages in a shadow root under the bar, the build's versions -->
+<div id="info-card">
+  <div id="info-body" class="ic-body"><div class="site-body"><div class="ic-page ic-split" data-tab="about"><div class="ic-fold-bar"><button class="ic-fold" type="button" aria-expanded="false"><span>Contents</span><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg></button><nav class="ic-side" aria-label="Contents"><div class="docs-list"><div class="docs-group">Discover</div><a class="docs-item" href="#intro" data-key="intro"><img class="tb-icon logo-icon logo-icon-plain" src="data/icon-256.png" alt=""><img class="tb-icon logo-icon logo-icon-lit" alt=""><span>Sonic Pi</span></a><a class="docs-item" href="#see-it-running" data-key="see-it-running"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16l13 -8l-13 -8" /></svg><span>Code. Music. Live.</span></a><a class="docs-item" href="#for-whom" data-key="for-whom"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h.5" />
+  <path d="M18 22l3.35 -3.284a2.143 2.143 0 0 0 .005 -3.071a2.242 2.242 0 0 0 -3.129 -.006l-.224 .22l-.223 -.22a2.242 2.242 0 0 0 -3.128 -.006a2.143 2.143 0 0 0 -.006 3.071l3.355 3.296" /></svg><span>Designed for You</span></a><a class="docs-item" href="#hear" data-key="hear"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14l-2 -2l2 -2" />
+  <path d="M14 10l2 2l-2 2" />
+  <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" /></svg><span>Code as Music</span></a><a class="docs-item" href="#synths-to-code" data-key="synths-to-code"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h5l4 8v-16l4 8h5" /></svg><span>Synths as Code</span></a><a class="docs-item" href="#learn-to-code" data-key="learn-to-code"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0" />
+  <path d="M3 14.5a6.5 6.5 0 1 0 13 0a6.5 6.5 0 1 0 -13 0" /></svg><span>Learn Code and Music Together</span></a><a class="docs-item" href="#connectivity" data-key="connectivity"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 19a2 2 0 1 0 -4 0a2 2 0 0 0 4 0" />
+  <path d="M18 5a2 2 0 1 0 -4 0a2 2 0 0 0 4 0" />
+  <path d="M10 5a2 2 0 1 0 -4 0a2 2 0 0 0 4 0" />
+  <path d="M6 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0" />
+  <path d="M18 19a2 2 0 1 0 -4 0a2 2 0 0 0 4 0" />
+  <path d="M14 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0" />
+  <path d="M22 12a2 2 0 1 0 -4 0a2 2 0 0 0 4 0" />
+  <path d="M6 12h4" />
+  <path d="M14 12h4" />
+  <path d="M15 7l-2 3" />
+  <path d="M9 7l2 3" />
+  <path d="M11 14l-2 3" />
+  <path d="M13 14l2 3" /></svg><span>Compose and Connect</span></a><a class="docs-item" href="#perf" data-key="perf"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10l4.553 -2.276a1 1 0 0 1 1.447 .894v6.764a1 1 0 0 1 -1.447 .894l-4.553 -2.276v-4" />
+  <path d="M3 8a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2l0 -8" /></svg><span>Live Coded Performances</span></a><a class="docs-item" href="#story" data-key="story"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.731 19h11.539a1 1 0 0 0 .866 -1.5l-5.769 -10a1 1 0 0 0 -1.732 0l-5.769 10a1 1 0 0 0 .865 1.5" />
+  <path d="M2 13h4.45" />
+  <path d="M18 5l-4.5 6" />
+  <path d="M22 9l-7.75 3.25" />
+  <path d="M22 15l-7 -1.5" /></svg><span>The Sonic Pi Story</span></a><div class="docs-group">Get Sonic Pi</div><a class="docs-item" href="#get-sonic-pi" data-key="get-sonic-pi"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+  <path d="M7 11l5 5l5 -5" />
+  <path d="M12 4l0 12" /></svg><span>Get Sonic Pi</span></a><a class="docs-item" href="#web" data-key="web"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16" />
+  <path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12" />
+  <path d="M8 4v4" /></svg><span>Web</span></a><a class="docs-item" href="#windows" data-key="windows"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 20l-12 -1.5c-1 -.1 -1.8 -.9 -1.8 -1.9v-9.2c0 -1 .8 -1.8 1.8 -1.9l12 -1.5c1.2 -.1 2.2 .8 2.2 1.9v12.1c0 1.2 -1.1 2.1 -2.2 1.9l0 .1" />
+  <path d="M12 5l0 14" />
+  <path d="M4 12l16 0" /></svg><span>Windows</span></a><a class="docs-item" href="#mac" data-key="mac"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.286 7.008c-3.216 0 -4.286 3.23 -4.286 5.92c0 3.229 2.143 8.072 4.286 8.072c1.165 -.05 1.799 -.538 3.214 -.538c1.406 0 1.607 .538 3.214 .538s4.286 -3.229 4.286 -5.381c-.03 -.011 -2.649 -.434 -2.679 -3.23c-.02 -2.335 2.589 -3.179 2.679 -3.228c-1.096 -1.606 -3.162 -2.113 -3.75 -2.153c-1.535 -.12 -3.032 1.077 -3.75 1.077c-.729 0 -2.036 -1.077 -3.214 -1.077" />
+  <path d="M12 4a2 2 0 0 0 2 -2a2 2 0 0 0 -2 2" /></svg><span>macOS</span></a><a class="docs-item" href="#rp" data-key="rp"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+  <path d="M17.723 7.41a7.992 7.992 0 0 0 -3.74 -2.162m-3.971 0a7.993 7.993 0 0 0 -3.789 2.216m-1.881 3.215a8 8 0 0 0 -.342 2.32c0 .738 .1 1.453 .287 2.132m1.96 3.428a7.993 7.993 0 0 0 3.759 2.19m4 0a7.993 7.993 0 0 0 3.747 -2.186m1.962 -3.43a8.008 8.008 0 0 0 .287 -2.131c0 -.764 -.107 -1.503 -.307 -2.203" />
+  <path d="M3 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+  <path d="M17 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /></svg><span>Linux</span></a><a class="docs-item" href="#get-plugin" data-key="get-plugin"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5" />
+  <path d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5" />
+  <path d="M3 21l2.5 -2.5" />
+  <path d="M18.5 5.5l2.5 -2.5" />
+  <path d="M10 11l-2 2" />
+  <path d="M13 14l-2 2" /></svg><span>Plugin</span></a><a class="docs-item" href="#open-source" data-key="open-source"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 0 1 3.618 17.243l-2.193 -5.602a3 3 0 1 0 -2.849 0l-2.193 5.603a9 9 0 0 1 3.617 -17.244" /></svg><span>Open Source</span></a></div></nav></div><main class="ic-main" id="about-content" tabindex="-1" aria-label="Home">
+    <div class="wrapper style1 first">
+      <div class="hero-grid">
+        <div class="hero-words">
+          <article class="container centred" id="intro" data-title="Sonic Pi" data-icon="logo">
+            <div class="row">
+              <div class="u8">
+                <header>
+                  <span class="image fit logo"><span class="logo-tile"><svg class="logo-punched" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 323 311"><defs>
+<g>
+<g id="glyph-0-0">
+<path d="M 60.765625 -11.984375 C 59.734375 -10.484375 58.441406 -8.929688 56.890625 -7.328125 C 55.335938 -5.734375 53.691406 -4.300781 51.953125 -3.03125 C 50.210938 -1.757812 48.445312 -0.726562 46.65625 0.0625 C 44.875 0.863281 43.28125 1.265625 41.875 1.265625 C 40.65625 1.265625 39.617188 0.84375 38.765625 0 C 37.921875 -0.84375 37.453125 -2.160156 37.359375 -3.953125 C 37.359375 -4.328125 37.378906 -4.675781 37.421875 -5 C 37.472656 -5.332031 37.5 -5.640625 37.5 -5.921875 L 45.828125 -53.296875 L 27.921875 -53.296875 L 18.609375 0 L 8.890625 0 L 18.328125 -53.296875 L 9.875 -53.296875 L 12.265625 -58.796875 L 64.71875 -58.796875 C 65.75 -58.796875 66.6875 -58.910156 67.53125 -59.140625 C 68.382812 -59.378906 69.140625 -59.640625 69.796875 -59.921875 L 66.125 -53.859375 L 55.546875 -53.296875 L 49.203125 -17.484375 C 49.015625 -16.734375 48.828125 -15.816406 48.640625 -14.734375 C 48.453125 -13.648438 48.359375 -12.734375 48.359375 -11.984375 C 48.359375 -9.628906 48.972656 -8.453125 50.203125 -8.453125 C 51.234375 -8.453125 52.617188 -9.0625 54.359375 -10.28125 C 56.097656 -11.507812 57.671875 -13.066406 59.078125 -14.953125 Z M 60.765625 -11.984375 "/>
+</g>
+<g id="glyph-1-0">
+<path d="M 6.28125 -90.125 C 11.175781 -86.113281 15.867188 -82.097656 20.359375 -78.078125 C 24.859375 -74.054688 28.8125 -69.753906 32.21875 -65.171875 C 35.625 -60.585938 38.351562 -55.539062 40.40625 -50.03125 C 42.457031 -44.53125 43.484375 -38.242188 43.484375 -31.171875 C 43.484375 -24.535156 42.457031 -18.421875 40.40625 -12.828125 C 38.351562 -7.242188 35.601562 -2.097656 32.15625 2.609375 C 28.707031 7.328125 24.664062 11.695312 20.03125 15.71875 C 15.40625 19.738281 10.519531 23.492188 5.375 26.984375 L 3.140625 24.765625 C 11.441406 16.898438 17.488281 8.34375 21.28125 -0.90625 C 25.082031 -10.164062 26.984375 -20.472656 26.984375 -31.828125 C 26.984375 -36.546875 26.585938 -41.265625 25.796875 -45.984375 C 25.015625 -50.703125 23.707031 -55.394531 21.875 -60.0625 C 20.039062 -64.738281 17.617188 -69.367188 14.609375 -73.953125 C 11.597656 -78.535156 7.863281 -83.054688 3.40625 -87.515625 Z M 6.28125 -90.125 "/>
+</g>
+<g id="glyph-2-0">
+<path d="M 4.9375 -70.859375 C 8.789062 -67.703125 12.484375 -64.546875 16.015625 -61.390625 C 19.554688 -58.234375 22.664062 -54.847656 25.34375 -51.234375 C 28.019531 -47.628906 30.164062 -43.664062 31.78125 -39.34375 C 33.394531 -35.019531 34.203125 -30.078125 34.203125 -24.515625 C 34.203125 -19.296875 33.394531 -14.488281 31.78125 -10.09375 C 30.164062 -5.695312 28 -1.644531 25.28125 2.0625 C 22.570312 5.769531 19.394531 9.203125 15.75 12.359375 C 12.113281 15.515625 8.269531 18.46875 4.21875 21.21875 L 2.46875 19.46875 C 8.988281 13.289062 13.742188 6.5625 16.734375 -0.71875 C 19.722656 -8 21.21875 -16.101562 21.21875 -25.03125 C 21.21875 -28.738281 20.90625 -32.445312 20.28125 -36.15625 C 19.664062 -39.863281 18.632812 -43.550781 17.1875 -47.21875 C 15.75 -50.894531 13.847656 -54.535156 11.484375 -58.140625 C 9.117188 -61.742188 6.179688 -65.296875 2.671875 -68.796875 Z M 4.9375 -70.859375 "/>
+</g>
+<g id="glyph-3-0">
+<path d="M 7.578125 -108.703125 C 13.484375 -103.859375 19.144531 -99.015625 24.5625 -94.171875 C 29.988281 -89.328125 34.753906 -84.140625 38.859375 -78.609375 C 42.972656 -73.078125 46.265625 -66.992188 48.734375 -60.359375 C 51.210938 -53.722656 52.453125 -46.140625 52.453125 -37.609375 C 52.453125 -29.597656 51.210938 -22.222656 48.734375 -15.484375 C 46.265625 -8.742188 42.945312 -2.53125 38.78125 3.15625 C 34.625 8.84375 29.753906 14.109375 24.171875 18.953125 C 18.585938 23.804688 12.691406 28.335938 6.484375 32.546875 L 3.796875 29.859375 C 13.796875 20.378906 21.085938 10.054688 25.671875 -1.109375 C 30.253906 -12.273438 32.546875 -24.703125 32.546875 -38.390625 C 32.546875 -44.078125 32.070312 -49.765625 31.125 -55.453125 C 30.175781 -61.140625 28.59375 -66.800781 26.375 -72.4375 C 24.164062 -78.070312 21.242188 -83.65625 17.609375 -89.1875 C 13.984375 -94.71875 9.484375 -100.171875 4.109375 -105.546875 Z M 7.578125 -108.703125 "/>
+</g>
+<g id="glyph-4-0">
+<path d="M 42.3125 -40.796875 C 42.207031 -43.253906 41.6875 -45.390625 40.75 -47.203125 C 39.820312 -49.015625 38.554688 -50.53125 36.953125 -51.75 C 35.359375 -52.976562 33.453125 -53.898438 31.234375 -54.515625 C 29.023438 -55.128906 26.613281 -55.4375 24 -55.4375 C 22.394531 -55.4375 20.671875 -55.25 18.828125 -54.875 C 16.992188 -54.5 15.289062 -53.84375 13.71875 -52.90625 C 12.144531 -51.976562 10.847656 -50.726562 9.828125 -49.15625 C 8.816406 -47.582031 8.3125 -45.625 8.3125 -43.28125 C 8.3125 -40.988281 8.875 -39.117188 10 -37.671875 C 11.125 -36.234375 12.59375 -35.070312 14.40625 -34.1875 C 16.21875 -33.3125 18.296875 -32.609375 20.640625 -32.078125 C 22.984375 -31.546875 25.359375 -31.039062 27.765625 -30.5625 C 30.210938 -30.082031 32.597656 -29.507812 34.921875 -28.84375 C 37.242188 -28.175781 39.320312 -27.269531 41.15625 -26.125 C 43 -24.976562 44.476562 -23.484375 45.59375 -21.640625 C 46.71875 -19.796875 47.28125 -17.488281 47.28125 -14.71875 C 47.28125 -11.726562 46.640625 -9.21875 45.359375 -7.1875 C 44.078125 -5.164062 42.460938 -3.515625 40.515625 -2.234375 C 38.566406 -0.953125 36.40625 -0.0351562 34.03125 0.515625 C 31.664062 1.078125 29.390625 1.359375 27.203125 1.359375 C 23.835938 1.359375 20.6875 1 17.75 0.28125 C 14.820312 -0.4375 12.265625 -1.609375 10.078125 -3.234375 C 7.890625 -4.867188 6.171875 -6.960938 4.921875 -9.515625 C 3.671875 -12.078125 3.070312 -15.195312 3.125 -18.875 L 6.640625 -18.875 C 6.484375 -15.726562 6.9375 -13.078125 8 -10.921875 C 9.0625 -8.765625 10.539062 -6.988281 12.4375 -5.59375 C 14.332031 -4.207031 16.554688 -3.207031 19.109375 -2.59375 C 21.671875 -1.988281 24.367188 -1.6875 27.203125 -1.6875 C 28.910156 -1.6875 30.734375 -1.894531 32.671875 -2.3125 C 34.617188 -2.738281 36.40625 -3.457031 38.03125 -4.46875 C 39.664062 -5.488281 41.03125 -6.820312 42.125 -8.46875 C 43.21875 -10.125 43.765625 -12.207031 43.765625 -14.71875 C 43.765625 -17.113281 43.203125 -19.070312 42.078125 -20.59375 C 40.960938 -22.113281 39.484375 -23.34375 37.640625 -24.28125 C 35.796875 -25.21875 33.710938 -25.960938 31.390625 -26.515625 C 29.078125 -27.078125 26.691406 -27.597656 24.234375 -28.078125 C 21.835938 -28.554688 19.460938 -29.113281 17.109375 -29.75 C 14.765625 -30.394531 12.6875 -31.265625 10.875 -32.359375 C 9.0625 -33.453125 7.59375 -34.863281 6.46875 -36.59375 C 5.351562 -38.332031 4.796875 -40.5625 4.796875 -43.28125 C 4.796875 -46 5.367188 -48.332031 6.515625 -50.28125 C 7.660156 -52.226562 9.15625 -53.800781 11 -55 C 12.84375 -56.195312 14.910156 -57.078125 17.203125 -57.640625 C 19.492188 -58.203125 21.757812 -58.484375 24 -58.484375 C 26.988281 -58.484375 29.773438 -58.148438 32.359375 -57.484375 C 34.941406 -56.816406 37.207031 -55.773438 39.15625 -54.359375 C 41.101562 -52.941406 42.660156 -51.113281 43.828125 -48.875 C 45.003906 -46.632812 45.675781 -43.941406 45.84375 -40.796875 Z M 42.3125 -40.796875 "/>
+</g>
+<g id="glyph-4-1">
+<path d="M 2.5625 -20.5625 C 2.5625 -23.488281 2.972656 -26.242188 3.796875 -28.828125 C 4.628906 -31.421875 5.84375 -33.703125 7.4375 -35.671875 C 9.039062 -37.648438 11.015625 -39.210938 13.359375 -40.359375 C 15.703125 -41.503906 18.394531 -42.078125 21.4375 -42.078125 C 24.476562 -42.078125 27.171875 -41.503906 29.515625 -40.359375 C 31.867188 -39.210938 33.84375 -37.648438 35.4375 -35.671875 C 37.039062 -33.703125 38.253906 -31.421875 39.078125 -28.828125 C 39.898438 -26.242188 40.3125 -23.488281 40.3125 -20.5625 C 40.3125 -17.625 39.898438 -14.847656 39.078125 -12.234375 C 38.253906 -9.617188 37.039062 -7.335938 35.4375 -5.390625 C 33.84375 -3.453125 31.867188 -1.910156 29.515625 -0.765625 C 27.171875 0.378906 24.476562 0.953125 21.4375 0.953125 C 18.394531 0.953125 15.703125 0.378906 13.359375 -0.765625 C 11.015625 -1.910156 9.039062 -3.453125 7.4375 -5.390625 C 5.84375 -7.335938 4.628906 -9.617188 3.796875 -12.234375 C 2.972656 -14.847656 2.5625 -17.625 2.5625 -20.5625 Z M 5.59375 -20.5625 C 5.59375 -18.101562 5.941406 -15.738281 6.640625 -13.46875 C 7.335938 -11.207031 8.351562 -9.195312 9.6875 -7.4375 C 11.019531 -5.675781 12.671875 -4.273438 14.640625 -3.234375 C 16.609375 -2.203125 18.875 -1.6875 21.4375 -1.6875 C 24 -1.6875 26.265625 -2.203125 28.234375 -3.234375 C 30.210938 -4.273438 31.867188 -5.675781 33.203125 -7.4375 C 34.535156 -9.195312 35.546875 -11.207031 36.234375 -13.46875 C 36.929688 -15.738281 37.28125 -18.101562 37.28125 -20.5625 C 37.28125 -23.007812 36.929688 -25.367188 36.234375 -27.640625 C 35.546875 -29.910156 34.535156 -31.921875 33.203125 -33.671875 C 31.867188 -35.429688 30.210938 -36.832031 28.234375 -37.875 C 26.265625 -38.914062 24 -39.4375 21.4375 -39.4375 C 18.875 -39.4375 16.609375 -38.914062 14.640625 -37.875 C 12.671875 -36.832031 11.019531 -35.429688 9.6875 -33.671875 C 8.351562 -31.921875 7.335938 -29.910156 6.640625 -27.640625 C 5.941406 -25.367188 5.59375 -23.007812 5.59375 -20.5625 Z M 5.59375 -20.5625 "/>
+</g>
+<g id="glyph-4-2">
+<path d="M 4.484375 -41.125 L 7.515625 -41.125 L 7.515625 -32.3125 L 7.6875 -32.3125 C 8.21875 -33.863281 8.972656 -35.238281 9.953125 -36.4375 C 10.941406 -37.632812 12.085938 -38.660156 13.390625 -39.515625 C 14.703125 -40.367188 16.128906 -41.007812 17.671875 -41.4375 C 19.222656 -41.863281 20.800781 -42.078125 22.40625 -42.078125 C 24.800781 -42.078125 26.835938 -41.78125 28.515625 -41.1875 C 30.203125 -40.601562 31.578125 -39.832031 32.640625 -38.875 C 33.703125 -37.914062 34.539062 -36.835938 35.15625 -35.640625 C 35.769531 -34.441406 36.207031 -33.226562 36.46875 -32 C 36.738281 -30.769531 36.898438 -29.582031 36.953125 -28.4375 C 37.015625 -27.289062 37.046875 -26.289062 37.046875 -25.4375 L 37.046875 0 L 34 0 L 34 -26 C 34 -27.007812 33.914062 -28.285156 33.75 -29.828125 C 33.59375 -31.378906 33.128906 -32.863281 32.359375 -34.28125 C 31.585938 -35.695312 30.414062 -36.910156 28.84375 -37.921875 C 27.269531 -38.929688 25.09375 -39.4375 22.3125 -39.4375 C 19.96875 -39.4375 17.890625 -39.007812 16.078125 -38.15625 C 14.265625 -37.300781 12.71875 -36.113281 11.4375 -34.59375 C 10.15625 -33.070312 9.179688 -31.257812 8.515625 -29.15625 C 7.847656 -27.050781 7.515625 -24.742188 7.515625 -22.234375 L 7.515625 0 L 4.484375 0 Z M 4.484375 -41.125 "/>
+</g>
+<g id="glyph-4-3">
+<path d="M 5.203125 -48.875 L 5.203125 -57.125 L 8.234375 -57.125 L 8.234375 -48.875 Z M 5.203125 0 L 5.203125 -41.125 L 8.234375 -41.125 L 8.234375 0 Z M 5.203125 0 "/>
+</g>
+<g id="glyph-4-4">
+<path d="M 35.4375 -28.40625 C 35.28125 -30.21875 34.8125 -31.816406 34.03125 -33.203125 C 33.257812 -34.585938 32.257812 -35.734375 31.03125 -36.640625 C 29.8125 -37.546875 28.382812 -38.238281 26.75 -38.71875 C 25.125 -39.195312 23.378906 -39.4375 21.515625 -39.4375 C 18.960938 -39.4375 16.695312 -38.914062 14.71875 -37.875 C 12.75 -36.832031 11.097656 -35.445312 9.765625 -33.71875 C 8.429688 -31.988281 7.414062 -30.015625 6.71875 -27.796875 C 6.03125 -25.585938 5.6875 -23.304688 5.6875 -20.953125 C 5.6875 -18.179688 6.003906 -15.625 6.640625 -13.28125 C 7.273438 -10.9375 8.257812 -8.894531 9.59375 -7.15625 C 10.925781 -5.425781 12.578125 -4.082031 14.546875 -3.125 C 16.523438 -2.164062 18.847656 -1.6875 21.515625 -1.6875 C 23.441406 -1.6875 25.21875 -2.003906 26.84375 -2.640625 C 28.46875 -3.273438 29.90625 -4.148438 31.15625 -5.265625 C 32.414062 -6.390625 33.441406 -7.738281 34.234375 -9.3125 C 35.035156 -10.894531 35.570312 -12.617188 35.84375 -14.484375 L 38.875 -14.484375 C 38.5625 -12.023438 37.894531 -9.835938 36.875 -7.921875 C 35.863281 -6.003906 34.582031 -4.390625 33.03125 -3.078125 C 31.488281 -1.773438 29.726562 -0.773438 27.75 -0.078125 C 25.78125 0.609375 23.703125 0.953125 21.515625 0.953125 C 18.160156 0.953125 15.296875 0.351562 12.921875 -0.84375 C 10.546875 -2.039062 8.597656 -3.648438 7.078125 -5.671875 C 5.554688 -7.703125 4.4375 -10.035156 3.71875 -12.671875 C 3 -15.316406 2.640625 -18.078125 2.640625 -20.953125 C 2.640625 -23.835938 3.050781 -26.554688 3.875 -29.109375 C 4.707031 -31.671875 5.921875 -33.910156 7.515625 -35.828125 C 9.117188 -37.753906 11.09375 -39.273438 13.4375 -40.390625 C 15.78125 -41.515625 18.472656 -42.078125 21.515625 -42.078125 C 23.753906 -42.078125 25.847656 -41.796875 27.796875 -41.234375 C 29.742188 -40.679688 31.476562 -39.84375 33 -38.71875 C 34.519531 -37.601562 35.757812 -36.175781 36.71875 -34.4375 C 37.675781 -32.707031 38.265625 -30.695312 38.484375 -28.40625 Z M 35.4375 -28.40625 "/>
+</g>
+<g id="glyph-4-5">
+</g>
+<g id="glyph-4-6">
+<path d="M 5.046875 -57.125 L 29.359375 -57.125 C 30.960938 -57.125 32.734375 -56.9375 34.671875 -56.5625 C 36.617188 -56.1875 38.429688 -55.425781 40.109375 -54.28125 C 41.796875 -53.132812 43.195312 -51.503906 44.3125 -49.390625 C 45.4375 -47.285156 46 -44.53125 46 -41.125 C 46 -36.101562 44.453125 -32.234375 41.359375 -29.515625 C 38.265625 -26.796875 33.835938 -25.4375 28.078125 -25.4375 L 8.5625 -25.4375 L 8.5625 0 L 5.046875 0 Z M 8.5625 -28.484375 L 28.640625 -28.484375 C 31.203125 -28.484375 33.375 -28.867188 35.15625 -29.640625 C 36.945312 -30.410156 38.375 -31.410156 39.4375 -32.640625 C 40.507812 -33.867188 41.285156 -35.226562 41.765625 -36.71875 C 42.242188 -38.207031 42.484375 -39.703125 42.484375 -41.203125 C 42.484375 -42.265625 42.320312 -43.53125 42 -45 C 41.675781 -46.46875 41.035156 -47.878906 40.078125 -49.234375 C 39.117188 -50.597656 37.769531 -51.742188 36.03125 -52.671875 C 34.300781 -53.609375 32 -54.078125 29.125 -54.078125 L 8.5625 -54.078125 Z M 8.5625 -28.484375 "/>
+</g>
+</g>
+<mask id="logo-holes" maskUnits="userSpaceOnUse" x="0" y="0" width="323" height="311"><rect width="323" height="311" fill="white"/>
+<g fill="black" fill-opacity="1">
+<use xlink:href="#glyph-0-0" x="59.8663" y="139.448"/>
+</g>
+<g fill="black" fill-opacity="1">
+<use xlink:href="#glyph-1-0" x="161.9386" y="140.195"/>
+</g>
+<g fill="black" fill-opacity="1">
+<use xlink:href="#glyph-2-0" x="129.7914" y="133.142"/>
+</g>
+<g fill="black" fill-opacity="1">
+<use xlink:href="#glyph-3-0" x="198.5846" y="146.405"/>
+</g>
+<g fill="black" fill-opacity="1">
+<use xlink:href="#glyph-4-0" x="22.425" y="264.405"/>
+<use xlink:href="#glyph-4-1" x="72.825" y="264.405"/>
+<use xlink:href="#glyph-4-2" x="115.785" y="264.405"/>
+<use xlink:href="#glyph-4-3" x="157.305" y="264.405"/>
+<use xlink:href="#glyph-4-4" x="170.745" y="264.405"/>
+<use xlink:href="#glyph-4-5" x="212.265" y="264.405"/>
+<use xlink:href="#glyph-4-6" x="234.505" y="264.405"/>
+</g>
+<g fill="black" fill-opacity="1">
+<use xlink:href="#glyph-4-3" x="282.745" y="264.405"/>
+</g>
+</mask></defs><path fill-rule="nonzero" fill="currentColor" mask="url(#logo-holes)" fill-opacity="1" d="M 18.429688 0.941406 L 304.429688 0.941406 C 314.371094 0.941406 322.429688 9.003906 322.429688 18.941406 L 322.429688 292.941406 C 322.429688 302.882812 314.371094 310.941406 304.429688 310.941406 L 18.429688 310.941406 C 8.488281 310.941406 0.429688 302.882812 0.429688 292.941406 L 0.429688 18.941406 C 0.429688 9.003906 8.488281 0.941406 18.429688 0.941406 Z M 18.429688 0.941406 "/></svg></span></span>
+                  <!-- the page's one h1, its name in words (the logo above it is a picture of them) -->
+                  <h1 class="sec-title hero-title"><span class="sr-only">Sonic Pi: </span>Express yourself<br><strong>with code</strong>.</h1>
+                </header>
+                <p class="tagline">Sonic Pi is a free instrument that you play by writing code: compose, perform and learn to program as you go.</p>
+                <!-- Three buttons of equal size: App, Web (filled: the main one) and Plugin. Each has a verb (.way-verb), the
+                     product name (.way-name) and a short note (.way-what). -->
+                <div class="hero-launch hero-ways">
+                  <a class="button medium way-outline" href="#get-sonic-pi"><span class="way-icon" aria-hidden="true"><svg class="way-art" viewBox="-24 0 84 48"><rect x="4" y="10" width="28" height="21" rx="2.5"/><path class="w-clip" d="M0 33h36v1a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3z"/><path class="w-cut" d="M14.5 33.7h7"/><path class="w-code" d="M9 16h8M9 21h12M9 26h6"/><svg class="logo-mark" x="38" y="11" width="22" height="26" viewBox="128 33 128 151"><path class="w-wave w1" transform="translate(129.7914 133.142)" d="M 4.9375 -70.859375 C 8.789062 -67.703125 12.484375 -64.546875 16.015625 -61.390625 C 19.554688 -58.234375 22.664062 -54.847656 25.34375 -51.234375 C 28.019531 -47.628906 30.164062 -43.664062 31.78125 -39.34375 C 33.394531 -35.019531 34.203125 -30.078125 34.203125 -24.515625 C 34.203125 -19.296875 33.394531 -14.488281 31.78125 -10.09375 C 30.164062 -5.695312 28 -1.644531 25.28125 2.0625 C 22.570312 5.769531 19.394531 9.203125 15.75 12.359375 C 12.113281 15.515625 8.269531 18.46875 4.21875 21.21875 L 2.46875 19.46875 C 8.988281 13.289062 13.742188 6.5625 16.734375 -0.71875 C 19.722656 -8 21.21875 -16.101562 21.21875 -25.03125 C 21.21875 -28.738281 20.90625 -32.445312 20.28125 -36.15625 C 19.664062 -39.863281 18.632812 -43.550781 17.1875 -47.21875 C 15.75 -50.894531 13.847656 -54.535156 11.484375 -58.140625 C 9.117188 -61.742188 6.179688 -65.296875 2.671875 -68.796875 Z M 4.9375 -70.859375 "/><path class="w-wave w2" transform="translate(161.9386 140.195)" d="M 6.28125 -90.125 C 11.175781 -86.113281 15.867188 -82.097656 20.359375 -78.078125 C 24.859375 -74.054688 28.8125 -69.753906 32.21875 -65.171875 C 35.625 -60.585938 38.351562 -55.539062 40.40625 -50.03125 C 42.457031 -44.53125 43.484375 -38.242188 43.484375 -31.171875 C 43.484375 -24.535156 42.457031 -18.421875 40.40625 -12.828125 C 38.351562 -7.242188 35.601562 -2.097656 32.15625 2.609375 C 28.707031 7.328125 24.664062 11.695312 20.03125 15.71875 C 15.40625 19.738281 10.519531 23.492188 5.375 26.984375 L 3.140625 24.765625 C 11.441406 16.898438 17.488281 8.34375 21.28125 -0.90625 C 25.082031 -10.164062 26.984375 -20.472656 26.984375 -31.828125 C 26.984375 -36.546875 26.585938 -41.265625 25.796875 -45.984375 C 25.015625 -50.703125 23.707031 -55.394531 21.875 -60.0625 C 20.039062 -64.738281 17.617188 -69.367188 14.609375 -73.953125 C 11.597656 -78.535156 7.863281 -83.054688 3.40625 -87.515625 Z M 6.28125 -90.125 "/><path class="w-wave w3" transform="translate(198.5846 146.405)" d="M 7.578125 -108.703125 C 13.484375 -103.859375 19.144531 -99.015625 24.5625 -94.171875 C 29.988281 -89.328125 34.753906 -84.140625 38.859375 -78.609375 C 42.972656 -73.078125 46.265625 -66.992188 48.734375 -60.359375 C 51.210938 -53.722656 52.453125 -46.140625 52.453125 -37.609375 C 52.453125 -29.597656 51.210938 -22.222656 48.734375 -15.484375 C 46.265625 -8.742188 42.945312 -2.53125 38.78125 3.15625 C 34.625 8.84375 29.753906 14.109375 24.171875 18.953125 C 18.585938 23.804688 12.691406 28.335938 6.484375 32.546875 L 3.796875 29.859375 C 13.796875 20.378906 21.085938 10.054688 25.671875 -1.109375 C 30.253906 -12.273438 32.546875 -24.703125 32.546875 -38.390625 C 32.546875 -44.078125 32.070312 -49.765625 31.125 -55.453125 C 30.175781 -61.140625 28.59375 -66.800781 26.375 -72.4375 C 24.164062 -78.070312 21.242188 -83.65625 17.609375 -89.1875 C 13.984375 -94.71875 9.484375 -100.171875 4.109375 -105.546875 Z M 7.578125 -108.703125 "/></svg></svg></span><span class="way-verb">Download</span><span class="way-name"><span class="way-sp">Sonic Pi </span>App</span><span class="way-what">for <span class="way-os">Windows</span><span class="way-os">macOS</span><span class="way-os">Linux</span></span></a>
+                  <a class="button medium launch" href="code.html"><span class="way-icon" aria-hidden="true"><svg class="way-art" viewBox="-24 0 84 48"><circle cx="18" cy="24" r="14"/><ellipse cx="18" cy="24" rx="6" ry="14"/><path d="M4 24h28M6.5 16.5h23M6.5 31.5h23"/><svg class="logo-mark" x="38" y="11" width="22" height="26" viewBox="128 33 128 151"><path class="w-wave w1" transform="translate(129.7914 133.142)" d="M 4.9375 -70.859375 C 8.789062 -67.703125 12.484375 -64.546875 16.015625 -61.390625 C 19.554688 -58.234375 22.664062 -54.847656 25.34375 -51.234375 C 28.019531 -47.628906 30.164062 -43.664062 31.78125 -39.34375 C 33.394531 -35.019531 34.203125 -30.078125 34.203125 -24.515625 C 34.203125 -19.296875 33.394531 -14.488281 31.78125 -10.09375 C 30.164062 -5.695312 28 -1.644531 25.28125 2.0625 C 22.570312 5.769531 19.394531 9.203125 15.75 12.359375 C 12.113281 15.515625 8.269531 18.46875 4.21875 21.21875 L 2.46875 19.46875 C 8.988281 13.289062 13.742188 6.5625 16.734375 -0.71875 C 19.722656 -8 21.21875 -16.101562 21.21875 -25.03125 C 21.21875 -28.738281 20.90625 -32.445312 20.28125 -36.15625 C 19.664062 -39.863281 18.632812 -43.550781 17.1875 -47.21875 C 15.75 -50.894531 13.847656 -54.535156 11.484375 -58.140625 C 9.117188 -61.742188 6.179688 -65.296875 2.671875 -68.796875 Z M 4.9375 -70.859375 "/><path class="w-wave w2" transform="translate(161.9386 140.195)" d="M 6.28125 -90.125 C 11.175781 -86.113281 15.867188 -82.097656 20.359375 -78.078125 C 24.859375 -74.054688 28.8125 -69.753906 32.21875 -65.171875 C 35.625 -60.585938 38.351562 -55.539062 40.40625 -50.03125 C 42.457031 -44.53125 43.484375 -38.242188 43.484375 -31.171875 C 43.484375 -24.535156 42.457031 -18.421875 40.40625 -12.828125 C 38.351562 -7.242188 35.601562 -2.097656 32.15625 2.609375 C 28.707031 7.328125 24.664062 11.695312 20.03125 15.71875 C 15.40625 19.738281 10.519531 23.492188 5.375 26.984375 L 3.140625 24.765625 C 11.441406 16.898438 17.488281 8.34375 21.28125 -0.90625 C 25.082031 -10.164062 26.984375 -20.472656 26.984375 -31.828125 C 26.984375 -36.546875 26.585938 -41.265625 25.796875 -45.984375 C 25.015625 -50.703125 23.707031 -55.394531 21.875 -60.0625 C 20.039062 -64.738281 17.617188 -69.367188 14.609375 -73.953125 C 11.597656 -78.535156 7.863281 -83.054688 3.40625 -87.515625 Z M 6.28125 -90.125 "/><path class="w-wave w3" transform="translate(198.5846 146.405)" d="M 7.578125 -108.703125 C 13.484375 -103.859375 19.144531 -99.015625 24.5625 -94.171875 C 29.988281 -89.328125 34.753906 -84.140625 38.859375 -78.609375 C 42.972656 -73.078125 46.265625 -66.992188 48.734375 -60.359375 C 51.210938 -53.722656 52.453125 -46.140625 52.453125 -37.609375 C 52.453125 -29.597656 51.210938 -22.222656 48.734375 -15.484375 C 46.265625 -8.742188 42.945312 -2.53125 38.78125 3.15625 C 34.625 8.84375 29.753906 14.109375 24.171875 18.953125 C 18.585938 23.804688 12.691406 28.335938 6.484375 32.546875 L 3.796875 29.859375 C 13.796875 20.378906 21.085938 10.054688 25.671875 -1.109375 C 30.253906 -12.273438 32.546875 -24.703125 32.546875 -38.390625 C 32.546875 -44.078125 32.070312 -49.765625 31.125 -55.453125 C 30.175781 -61.140625 28.59375 -66.800781 26.375 -72.4375 C 24.164062 -78.070312 21.242188 -83.65625 17.609375 -89.1875 C 13.984375 -94.71875 9.484375 -100.171875 4.109375 -105.546875 Z M 7.578125 -108.703125 "/></svg></svg></span><span class="way-verb">Launch</span><span class="way-name"><span class="way-sp">Sonic Pi </span>Web</span><span class="way-what">start here</span></a>
+                  <a class="button medium way-outline" href="plugin.html"><span class="way-icon" aria-hidden="true"><svg class="way-art" viewBox="-24 0 84 48"><g transform="translate(17 24) scale(1.15) translate(-17 -24)"><path class="w-cable" d="M2.5 24h-4q-3 0-4.5 2.5"/><path class="w-clip" d="M2 22.75l5-1.5v5.5l-5-1.5z"/><rect class="w-clip" x="7" y="19" width="13" height="10" rx="2.5"/><path class="w-cut" d="M12 21v6M15.5 21v6"/><rect class="w-clip" x="20" y="20.75" width="2" height="6.5" rx="0.6"/><rect class="w-clip" x="22" y="21.9" width="7" height="4.2"/><path class="w-clip" d="M29 21.9h0.7a2.1 2.1 0 0 1 0 4.2H29z"/><path class="w-cut" d="M24.75 21.4v5.2M27.75 21.4v5.2"/></g><svg class="logo-mark" x="38" y="11" width="22" height="26" viewBox="128 33 128 151"><path class="w-wave w1" transform="translate(129.7914 133.142)" d="M 4.9375 -70.859375 C 8.789062 -67.703125 12.484375 -64.546875 16.015625 -61.390625 C 19.554688 -58.234375 22.664062 -54.847656 25.34375 -51.234375 C 28.019531 -47.628906 30.164062 -43.664062 31.78125 -39.34375 C 33.394531 -35.019531 34.203125 -30.078125 34.203125 -24.515625 C 34.203125 -19.296875 33.394531 -14.488281 31.78125 -10.09375 C 30.164062 -5.695312 28 -1.644531 25.28125 2.0625 C 22.570312 5.769531 19.394531 9.203125 15.75 12.359375 C 12.113281 15.515625 8.269531 18.46875 4.21875 21.21875 L 2.46875 19.46875 C 8.988281 13.289062 13.742188 6.5625 16.734375 -0.71875 C 19.722656 -8 21.21875 -16.101562 21.21875 -25.03125 C 21.21875 -28.738281 20.90625 -32.445312 20.28125 -36.15625 C 19.664062 -39.863281 18.632812 -43.550781 17.1875 -47.21875 C 15.75 -50.894531 13.847656 -54.535156 11.484375 -58.140625 C 9.117188 -61.742188 6.179688 -65.296875 2.671875 -68.796875 Z M 4.9375 -70.859375 "/><path class="w-wave w2" transform="translate(161.9386 140.195)" d="M 6.28125 -90.125 C 11.175781 -86.113281 15.867188 -82.097656 20.359375 -78.078125 C 24.859375 -74.054688 28.8125 -69.753906 32.21875 -65.171875 C 35.625 -60.585938 38.351562 -55.539062 40.40625 -50.03125 C 42.457031 -44.53125 43.484375 -38.242188 43.484375 -31.171875 C 43.484375 -24.535156 42.457031 -18.421875 40.40625 -12.828125 C 38.351562 -7.242188 35.601562 -2.097656 32.15625 2.609375 C 28.707031 7.328125 24.664062 11.695312 20.03125 15.71875 C 15.40625 19.738281 10.519531 23.492188 5.375 26.984375 L 3.140625 24.765625 C 11.441406 16.898438 17.488281 8.34375 21.28125 -0.90625 C 25.082031 -10.164062 26.984375 -20.472656 26.984375 -31.828125 C 26.984375 -36.546875 26.585938 -41.265625 25.796875 -45.984375 C 25.015625 -50.703125 23.707031 -55.394531 21.875 -60.0625 C 20.039062 -64.738281 17.617188 -69.367188 14.609375 -73.953125 C 11.597656 -78.535156 7.863281 -83.054688 3.40625 -87.515625 Z M 6.28125 -90.125 "/><path class="w-wave w3" transform="translate(198.5846 146.405)" d="M 7.578125 -108.703125 C 13.484375 -103.859375 19.144531 -99.015625 24.5625 -94.171875 C 29.988281 -89.328125 34.753906 -84.140625 38.859375 -78.609375 C 42.972656 -73.078125 46.265625 -66.992188 48.734375 -60.359375 C 51.210938 -53.722656 52.453125 -46.140625 52.453125 -37.609375 C 52.453125 -29.597656 51.210938 -22.222656 48.734375 -15.484375 C 46.265625 -8.742188 42.945312 -2.53125 38.78125 3.15625 C 34.625 8.84375 29.753906 14.109375 24.171875 18.953125 C 18.585938 23.804688 12.691406 28.335938 6.484375 32.546875 L 3.796875 29.859375 C 13.796875 20.378906 21.085938 10.054688 25.671875 -1.109375 C 30.253906 -12.273438 32.546875 -24.703125 32.546875 -38.390625 C 32.546875 -44.078125 32.070312 -49.765625 31.125 -55.453125 C 30.175781 -61.140625 28.59375 -66.800781 26.375 -72.4375 C 24.164062 -78.070312 21.242188 -83.65625 17.609375 -89.1875 C 13.984375 -94.71875 9.484375 -100.171875 4.109375 -105.546875 Z M 7.578125 -108.703125 "/></svg></svg></span><span class="way-verb">Buy</span><span class="way-name"><span class="way-sp">Sonic Pi </span>Plugin</span><span class="way-what">for your DAW</span></a>
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+        <!-- Sonic Pi, running, after the hero rather than in it: the first screen is the mark, the words and the three ways
+             in. The live picture loads once it is scrolled to (data-wide), so a visit that stays up top never fetches it -->
+        <article class="container small" id="see-it-running" data-icon="player-play">
+          <header>
+            <h2 class="sec-title">Code. Music. Live.</h2>
+            <p>Used in classrooms, on stages and in studios around the world, Sonic Pi is a live coding instrument that anyone can pick up.</p>
+          </header>
+          <!-- a phone's picture of it: the same piece, still (the live one below is a wide screen's), the way in on a tap.
+               The hero's Web button is the way in for the keyboard and a screen reader: this is a picture -->
+          <a class="hero-still" href="code.html" tabindex="-1">
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="site/media/home/tilburg-2-dark.webp">
+              <img src="site/media/home/tilburg-2-light.webp" alt="Sonic Pi running Tilburg 2 by Sam Aaron: its code, scopes, log and its loops on a timeline" width="1280" height="799" loading="lazy">
+            </picture>
+          </a>
+          <!-- Sonic Pi, running: the app itself in a frame, playing a piece with no sound until it is asked for
+               (site.js mountShowcase, showcase.js), as the plugin page opens. data-wide: a wide screen's only, loaded
+               once it is on show (at a phone's width the app is too small to read, and the engine is 1.7 MB) -->
+          <figure class="showcase-fig">
+            <div class="showcase" data-view="timeline" data-wide data-title="Sonic Pi running Tilburg 2 by Sam Aaron: its code, scopes, log and its loops on a timeline">
+              <script type="application/json" class="showcase-code">{"code":"# Coded by Sam Aaron\n\nuse_debug false\nload_samples :guit_em9, :bd_haus\n\nlive_loop :low do\n  tick\n  synth :zawa, wave: 1, phase: 0.5, release: 10, note: (knit :e1, 12, :c1, 4).look, cutoff: (line 60, 120, steps: 6).look\n  sleep 8\nend\n\nwith_fx :reverb, room: 1 do\n  live_loop :lands, auto_cue: false do\n    use_synth :dsaw\n    use_random_seed 310003\n    ns = (scale :e2, :minor_pentatonic, num_octaves: 4).take(4)\n    16.times do\n      play ns.choose, detune: 12, release: 0.2, amp: 2, amp: rand + 0.5, cutoff: rrand(70, 120), amp: 2\n      sleep 0.25\n    end\n  end\nend\n\nlive_loop :fietsen do\n  sleep 0.5\n  sample :guit_em9, rate: -1\n  sleep 15.5\nend\n\nlive_loop :tijd do\n  sample :bd_haus, amp: 2.5, cutoff: 100\n  sleep 1\nend\n\nlive_loop :ind do\n  sample :loop_industrial, beat_stretch: 2\n  sleep 2\nend\n"}</script>
+              <button type="button" class="showcase-sound" aria-pressed="false"><span data-off="Sound on" data-on="Sound off">Sound on</span></button>
+            </div>
+            <div class="showcase-views seg" role="group" aria-label="What the preview shows">
+              <button type="button" class="active" data-view="timeline" title="Switch to events on a timeline" aria-pressed="true">Timeline</button>
+              <button type="button" data-view="processes" title="Switch to the node tree of running threads, FX and synths" aria-pressed="false">Processes</button>
+              <button type="button" data-view="roll" title="Switch to notes on a piano roll" aria-pressed="false">Piano roll</button>
+            </div>
+            <figcaption>Sonic Pi running Tilburg 2 by Sam Aaron. Try the different views, and click the preview to turn its sound on and off.</figcaption>
+          </figure>
+        </article>
+        <!-- what Sonic Pi is, and for whom: four words, each the toolbar's own glyph, the word, and whom it is for. All
+             on show and still (they once took turns under the hero, and were taken for controls) -->
+        <article class="container small" id="for-whom" data-icon="user-heart">
+          <header>
+            <h2 class="sec-title">Designed for You</h2>
+          </header>
+          <ul class="facet-list">
+            <li><i class="sp-glyph" style="--icon: url(data/toolbar/scope.png)" aria-hidden="true"></i><strong>Powerful</strong><span>for professional musicians and DJs.</span></li>
+            <li><i class="sp-glyph" style="--icon: url(data/toolbar/run.png)" aria-hidden="true"></i><strong>Expressive</strong><span>for composition and performance.</span></li>
+            <li><i class="sp-glyph" style="--icon: url(data/toolbar/help.png)" aria-hidden="true"></i><strong>Accessible</strong><span>for blind and partially sighted people.</span></li>
+            <li><i class="sp-glyph" style="--icon: url(data/toolbar/prefs.png)" aria-hidden="true"></i><strong>Simple</strong><span>for computing and music lessons.</span></li>
+          </ul>
+        </article>
+        <article class="container small" id="hear" data-icon="code-circle">
+          <header>
+            <h2 class="sec-title">Code as Music</h2>
+            <p>Compose and perform using the incredible expressive power of algorithms and code</p>
+          </header>
+          <div class="hero-example"><div class="qs-grid" id="sp-hero-card"><section class="qs-card sp-card qs-wide" data-key="pentatonicbleeps" data-title="Pentatonic Bleeps" data-blurb="Code with scales and chords..." data-wide data-kind="example" role="group" aria-label="Pentatonic Bleeps"><header class="qs-card-head"><h3 class="qs-card-title">Pentatonic Bleeps</h3><button class="qs-card-action qs-card-edit" type="button" title="Edit" aria-label="Edit" aria-pressed="false"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4"/><path d="M13.5 6.5l4 4"/></svg></button><button class="qs-card-action qs-card-reset" type="button" title="Reset" aria-label="Reset"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4h4"/></svg></button><button class="qs-card-action qs-card-copy" type="button" title="Copy" aria-label="Copy"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666"/><path d="M4.012 16.737a2 2 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"/></svg></button><button class="qs-card-action qs-card-open" type="button" title="Open in Sonic Pi" aria-label="Open in Sonic Pi"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6"/><path d="M11 13l9 -9"/><path d="M15 4h5v5"/></svg></button></header><div class="qs-card-body" tabindex="0" role="group" aria-label="Pentatonic Bleeps, code"><div class="cm-editor sp-code qs-static"><div class="cm-scroller"><div class="cm-content"><div class="cm-line">with_fx <span class="sp-symbol">:reverb</span>, <span class="sp-symbol">mix:</span> <span class="sp-number">0.2</span> <span class="sp-keyword">do</span></div><div class="cm-line">  live_loop <span class="sp-symbol">:bleeps</span> <span class="sp-keyword">do</span></div><div class="cm-line">    play scale(<span class="sp-symbol">:Eb2</span>, <span class="sp-symbol">:major_pentatonic</span>, <span class="sp-symbol">num_octaves:</span> <span class="sp-number">3</span>).choose, <span class="sp-symbol">release:</span> <span class="sp-number">0.25</span>, <span class="sp-symbol">amp:</span> rand</div><div class="cm-line">    sleep <span class="sp-number">0.25</span></div><div class="cm-line">  <span class="sp-keyword">end</span></div><div class="cm-line"><span class="sp-keyword">end</span></div></div></div></div></div><footer class="qs-card-foot"><div class="qs-foot-main"><p class="qs-blurb">Code with scales and chords... <span class="qs-state"></span></p><div class="qs-out" role="log" aria-live="polite"></div></div><div class="qs-transport"><div class="qs-scope qs-scope-play"><button class="qs-run" type="button" title="Play this card"><svg viewBox="0 0 24 24" aria-hidden="true">
+  <path class="qs-disc" d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path class="qs-glyph qs-glyph-play" d="M15.5 12l-5 -4v8l5 -4" />
+</svg><span class="sr-only">Play</span></button></div><div class="qs-scope qs-scope-stop"><button class="qs-run qs-stop" type="button" title="Stop" disabled><svg viewBox="0 0 24 24" aria-hidden="true">
+  <path class="qs-disc" d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+  <path class="qs-glyph qs-glyph-stop" d="M9.5 9.5h5v5h-5z" />
+</svg><span class="sr-only">Stop</span></button></div></div></footer></section></div></div>
+        </article>
+      </div>
+    </div>
+    <div class="wrapper style2">
+      <article class="container small" id="synths-to-code" data-icon="wave-saw-tool">
+        <header>
+          <h2 class="sec-title">Synths as Code</h2>
+          <p>In Sonic Pi synths are code, giving you incredible algorithmic precision and control over the sound.</p>
+        </header>
+        <!-- a live synth, the docs pane's (info.js mounts it): keys to play, dials to turn, the code they make -->
+        <div class="home-synth" data-synth="pluck">
+          <p class="home-synth-static">Every synth has its own page <a href="code.html#docs/synths/pluck">in the docs</a>, to play from its keys and shape with its dials.</p>
+          <script type="application/json" class="synth-page">{"key":"pluck","title":"SynthPluck","summary":"A basic plucked string synthesiser that uses Karplus-Strong synthesis.","doc_html":"\u003cp>A basic plucked string synthesiser that uses Karplus-Strong synthesis. Note that due to the plucked nature of this synth the envelope opts such as \u003ccode>attack:\u003c/code>, \u003ccode>sustain:\u003c/code> and \u003ccode>release:\u003c/code> do not work as expected. They can only shorten the natural length of the note, not prolong it. Also, the \u003ccode>note:\u003c/code> opt will only honour whole tones.\u003c/p>","opts":[{"name":"note","default":52,"doc":"Note to play. Either a MIDI number or a symbol representing a note. For example: `30`, `52`, `:C`, `:C2`, `:Eb4`, or `:Ds3`. Note that the piano synth can only play whole tones such as 60 and does not handle floats such as 60.3","min":30,"max":130,"slidable":true,"type":"note"},{"name":"amp","default":1,"doc":"The amplitude of the sound. Typically a value between 0 and 1. Higher amplitudes may be used, but won't make the sound louder, they will just reduce the quality of all the sounds currently being played (due to compression.)","min":0,"max":4,"slidable":true,"type":"number"},{"name":"pan","default":0,"doc":"Position of sound in stereo. With headphones on, this means how much of the sound is in the left ear, and how much is in the right ear. With a value of -1, the sound is completely in the left ear, a value of 0 puts the sound equally in both ears and a value of 1 puts the sound in the right ear. Values in between -1 and 1 move the sound accordingly.","min":-1,"max":1,"slidable":true,"type":"number"},{"name":"attack","default":0,"doc":"Amount of time (in beats) for sound to reach full amplitude (attack_level). A short attack (i.e. 0.01) makes the initial part of the sound very percussive like a sharp tap. A longer attack (i.e 1) fades the sound in gently. Full length of sound is attack + decay + sustain + release.","min":0,"max":1,"slidable":false,"type":"time"},{"name":"sustain","default":0,"doc":"Amount of time (in beats) for sound to remain at sustain level amplitude. Longer sustain values result in longer sounds. With the piano synth, this opt can only have the effect of controlling the amp within the natural duration of the note and can not prolong the sound.","min":0,"max":1,"slidable":false,"type":"time"},{"name":"release","default":1,"doc":"Amount of time (in beats) for sound to move from sustain level amplitude to silent. A short release (i.e. 0.01) makes the final part of the sound very percussive (potentially resulting in a click). A longer release (i.e 1) fades the sound out gently. With the piano synth, this opt can only have the effect of controlling the amp within the natural duration of the note and can not prolong the sound.","min":0,"max":4,"slidable":false,"type":"time"},{"name":"attack_level","default":1,"doc":"Amplitude level reached after attack phase and immediately before decay phase","min":0,"max":4,"slidable":false,"type":"number"},{"name":"decay","default":0,"doc":"Amount of time (in beats) for the sound to move from full amplitude (attack_level) to the sustain amplitude (sustain_level). With the piano synth, this opt can only have the effect of controlling the amp within the natural duration of the note and can not prolong the sound.","min":0,"max":1,"slidable":false,"type":"time"},{"name":"decay_level","default":":sustain_level","doc":"Amplitude level reached after decay phase and immediately before sustain phase. Defaults to sustain_level unless explicitly set","slidable":false,"type":"number"},{"name":"sustain_level","default":1,"doc":"Amplitude level reached after decay phase and immediately before release phase.","min":0,"max":4,"slidable":false,"type":"number"},{"name":"noise_amp","default":0.8,"doc":"Amplitude of source (pink) noise.","min":0,"max":1,"slidable":false,"type":"number"},{"name":"max_delay_time","default":0.125,"doc":"Maximum length of the delay line buffer.","min":0.125,"max":1,"slidable":false,"type":"number"},{"name":"pluck_decay","default":30,"doc":"How long the pluck takes to stabilise on a note. This doesn't have a dramatic effect on the sound.","min":1,"max":100,"slidable":false,"type":"number"},{"name":"coef","default":0.3,"doc":"Coefficient of the internal OnePole filter. Values around zero are resonant and bright, values towards 1 sound more dampened and cutoff. It's a little bit like playing nearer the soundhole/fingerboard for values near zero and more toward the bridge for values approaching one, although this isn't an exact comparison.","min":-1,"max":1,"min_excl":true,"max_excl":true,"slidable":false,"type":"number"}],"gui":{"basic":["coef","noise_amp"]}}</script>
+        </div>
+      </article>
+    </div>
+    <div class="wrapper style1">
+      <article class="container small hero-after" id="learn-to-code" data-icon="blend-mode">
+        <header>
+          <h2 class="sec-title">Learn Code and Music Together</h2>
+          <p>Rather than learning to code in a distant, abstract way, Sonic Pi lets you learn by making music.</p>
+          <p>Instead of sequencing, you write melodies. Instead of iteration, repeating rhythms. Instead of lists, bass lines and riffs.</p>
+          <p>Explore, experiment and have fun!</p>
+        </header>
+        <div class="hero-launch">
+          <a class="button medium" href="learn.html">Start learning</a>
+        </div>
+      </article>
+    </div>
+    <div class="wrapper style2">
+      <article id="connectivity" class="container small" data-icon="topology-star-3">
+        <header>
+          <h2 class="sec-title">Compose and Connect</h2>
+          <p>Sonic Pi lets you use <strong>simple code</strong> to turn your computer into a fully networked live coding <strong>music studio</strong>.</p>
+        </header>
+
+        <div class="row">
+          <div class="u6">
+            <section>
+              <svg class="connectivity-diagram" role="img" aria-label="Diagram of Sonic Pi's audio, MIDI, OSC and Link connectivity" xmlns="http://www.w3.org/2000/svg" xmlns:xl="http://www.w3.org/1999/xlink" xmlns:dc="http://purl.org/dc/elements/1.1/" version="1.1" viewBox="-71 120 1024 718">
+  <defs>
+    <marker orient="auto" overflow="visible" markerUnits="strokeWidth" id="FilledArrow_Marker" stroke-linejoin="miter" stroke-miterlimit="10" viewBox="-1 -3 6 6" markerWidth="6" markerHeight="6" color="black">
+      <g>
+        <path d="M 3.2 0 L 0 -1.2 L 0 1.2 Z" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+      </g>
+    </marker>
+    <marker orient="auto" overflow="visible" markerUnits="strokeWidth" id="FilledArrow_Marker_2" stroke-linejoin="miter" stroke-miterlimit="10" viewBox="-5 -3 6 6" markerWidth="6" markerHeight="6" color="black">
+      <g>
+        <path d="M -3.2 0 L 0 1.2 L 0 -1.2 Z" fill="currentColor" stroke="currentColor" stroke-width="1"/>
+      </g>
+    </marker>
+  </defs>
+  <g stroke-dasharray="none" fill="none" stroke="none" fill-opacity="1" stroke-opacity="1">
+    <g>
+      <g>
+        <path d="M 728 249 L 939 249 C 945.6274 249 951 254.37258 951 261 L 951 679 C 951 685.6274 945.6274 691 939 691 L 728 691 C 721.3726 691 716 685.6274 716 679 L 716 261 C 716 254.37258 721.3726 249 728 249 Z" fill="var(--PaneBackground)"/>
+        <path d="M 728 249 L 939 249 C 945.6274 249 951 254.37258 951 261 L 951 679 C 951 685.6274 945.6274 691 939 691 L 728 691 C 721.3726 691 716 685.6274 716 679 L 716 261 C 716 254.37258 721.3726 249 728 249 Z" stroke="#ff2f92" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+      </g>
+      <g>
+        <path d="M 290 122 L 583 122 C 589.6274 122 595 127.37258 595 134 L 595 214 C 595 220.62742 589.6274 226 583 226 L 290 226 C 283.37258 226 278 220.62742 278 214 L 278 134 C 278 127.37258 283.37258 122 290 122 Z" fill="var(--PaneBackground)"/>
+        <path d="M 290 122 L 583 122 C 589.6274 122 595 127.37258 595 134 L 595 214 C 595 220.62742 589.6274 226 583 226 L 290 226 C 283.37258 226 278 220.62742 278 214 L 278 134 C 278 127.37258 283.37258 122 290 122 Z" stroke="#76d6ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+      </g>
+      <g>
+        <path d="M 338 660 L 535 660 C 541.6274 660 547 665.3726 547 672 L 547 824 C 547 830.6274 541.6274 836 535 836 L 338 836 C 331.3726 836 326 830.6274 326 824 L 326 672 C 326 665.3726 331.3726 660 338 660 Z" fill="var(--PaneBackground)"/>
+        <path d="M 338 660 L 535 660 C 541.6274 660 547 665.3726 547 672 L 547 824 C 547 830.6274 541.6274 836 535 836 L 338 836 C 331.3726 836 326 830.6274 326 824 L 326 672 C 326 665.3726 331.3726 660 338 660 Z" stroke="#8efa00" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+      </g>
+      <g>
+        <path d="M -57 249 L 154 249 C 160.62742 249 166 254.37258 166 261 L 166 679 C 166 685.6274 160.62742 691 154 691 L -57 691 C -63.62742 691 -69 685.6274 -69 679 L -69 261 C -69 254.37258 -63.62742 249 -57 249 Z" fill="var(--PaneBackground)"/>
+        <path d="M -57 249 L 154 249 C 160.62742 249 166 254.37258 166 261 L 166 679 C 166 685.6274 160.62742 691 154 691 L -57 691 C -63.62742 691 -69 685.6274 -69 679 L -69 261 C -69 254.37258 -63.62742 249 -57 249 Z" stroke="#ff2f92" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+      </g>
+      <g>
+        <g>
+          <path d="M 481.63694 419.13107 L 386.3636 419.13107 C 384.47343 419.13107 382.9354 420.7257 382.9354 422.686 L 382.9354 475.04177 C 382.9354 477.0018 384.47317 478.5967 386.3636 478.5967 L 481.63694 478.5967 C 483.5271 478.5967 485.06514 477.0021 485.06514 475.04177 L 485.06514 422.686 C 485.06487 420.7257 483.5271 419.13107 481.63694 419.13107 Z M 481.34146 474.73564 L 386.6588 474.73564 L 386.6588 422.9921 L 481.34146 422.9921 L 481.34146 474.73564 Z" fill="currentColor"/>
+        </g>
+        <g>
+          <path d="M 492.0085 481.6982 L 492.0085 418.4179 C 492.0085 414.87896 489.23217 412 485.8194 412 L 382.18087 412 C 378.7681 412 375.99176 414.87896 375.99176 418.4179 L 375.99176 481.6982 L 371.5 481.6982 L 371.5 487.5314 C 371.5 491.3442 374.4915 494.446 378.1681 494.446 L 489.8319 494.446 C 493.50877 494.446 496.5 491.3439 496.5 487.5314 L 496.5 481.6982 Z M 379.71518 418.4179 C 379.71518 417.00805 380.8213 415.86105 382.18087 415.86105 L 485.8194 415.86105 C 487.17897 415.86105 488.2851 417.00805 488.2851 418.4179 L 488.2851 481.6982 L 379.71518 481.6982 Z M 492.77685 487.5314 C 492.77685 489.2151 491.45584 490.58495 489.83217 490.58495 L 378.1681 490.58495 C 376.54443 490.58495 375.2234 489.2151 375.2234 487.5314 L 375.2234 485.55925 L 492.77685 485.55925 Z" fill="currentColor"/>
+        </g>
+        <g>
+          <rect x="396.9139" y="429.10774" width="40.0937" height="3.861045" fill="currentColor"/>
+        </g>
+        <g>
+          <rect x="396.9139" y="436.87065" width="28.301656" height="3.861045" fill="currentColor"/>
+        </g>
+        <g>
+          <rect x="396.9139" y="444.63383" width="55.8956" height="3.861045" fill="currentColor"/>
+        </g>
+        <g>
+          <rect x="396.9139" y="452.39674" width="36.7921" height="3.861045" fill="currentColor"/>
+        </g>
+      </g>
+      <g>
+        <path d="M 683.0469 442 L 690 442 L 690 463.4976 L 683.0469 463.4976 Z M 656.2906 442 L 676.6219 442 C 678.6844 442 679.8875 443.3667 679.8875 444.9899 L 679.8875 460.8314 C 679.8875 462.84543 678.79375 463.4976 676.4125 463.4976 L 656.2906 463.4976 L 656.2906 449.8404 L 663.24375 449.8404 L 663.24375 458.2443 L 673.0406 458.2443 L 673.0406 446.8505 L 656.2906 446.8505 Z M 646.18125 442 L 653.025 442 L 653.025 463.4976 L 646.18125 463.4976 Z M 615 442 L 639.54375 442 C 641.60625 442 642.8094 443.3667 642.8094 444.9899 L 642.8094 463.5 L 635.9625 463.5 L 635.9625 447.41156 L 631.9594 447.41156 L 631.9594 463.4952 L 625.74375 463.4952 L 625.74375 447.41396 L 621.8469 447.41396 L 621.8469 463.4976 L 615 463.4976 Z" fill="currentColor"/>
+      </g>
+      <g>
+        <g>
+          <path d="M 88.50127 313.47924 C 80.64652 305.64826 68.08247 304.81253 59.27626 311.5359 C 58.647246 312.016 58.52791 312.9137 59.00928 313.54063 C 59.49065 314.16757 60.391046 314.28712 61.02025 313.80662 C 68.68911 307.95198 79.63118 308.68055 86.47251 315.5017 C 93.31403 322.3225 94.04517 333.23172 88.1729 340.87756 C 87.69133 341.5047 87.81067 342.4022 88.43988 342.8823 C 88.69997 343.081 89.00674 343.1771 89.31082 343.1771 C 89.74209 343.1771 90.16838 342.98393 90.45085 342.6163 C 97.19388 333.83654 96.35583 321.3102 88.50127 313.47924 Z" fill="currentColor"/>
+        </g>
+        <g>
+          <path d="M 85.66869 323.50964 C 85.25999 323.50964 84.87578 323.66828 84.58814 323.95505 C 84.29859 324.24297 84.1389 324.62623 84.13871 325.0339 C 84.13852 325.44155 84.29763 325.825 84.58699 326.11367 C 84.87597 326.4018 85.26019 326.56042 85.66869 326.56042 C 86.0772 326.56042 86.46161 326.4018 86.75058 326.11367 C 87.03975 325.8252 87.19887 325.44193 87.19868 325.03408 C 87.19849 324.62623 87.03879 324.24316 86.75039 323.9564 C 86.46161 323.66828 86.07739 323.50964 85.66869 323.50964 Z" fill="currentColor"/>
+        </g>
+        <g>
+          <path d="M 85.68208 328.859 C 84.90446 329.18124 84.53344 330.07473 84.8557 330.85078 C 85.09323 331.423 85.64823 331.7929 86.2694 331.7929 C 86.47098 331.7929 86.66777 331.7538 86.85252 331.67773 C 87.23138 331.52195 87.52628 331.2283 87.68311 330.85097 C 87.83993 330.47362 87.83917 330.05795 87.68292 329.68423 C 87.44539 329.11202 86.89038 328.7421 86.26921 328.7421 C 86.06764 328.7421 85.87084 328.781 85.68208 328.859 Z" fill="currentColor"/>
+        </g>
+        <g>
+          <path d="M 87.82521 344.15963 C 87.16272 344.81936 84.87578 344.63784 81.25794 342.74616 C 77.40257 340.73016 72.97135 337.319 68.78072 333.14077 C 64.5899 328.96253 61.16809 324.5446 59.14621 320.70082 C 57.24846 317.09365 57.06677 314.8134 57.72849 314.15365 C 58.288656 313.59517 58.288656 312.68966 57.72849 312.13136 C 57.16813 311.57288 56.26009 311.57288 55.69992 312.13136 C 54.926514 312.90264 54.298455 314.208 54.588196 316.39712 C 51.88586 320.219 50.4712 324.81137 50.542916 329.49928 L 44.51554 336.58777 C 44.499475 336.60627 44.48303 336.62457 44.46792 336.64383 L 10.35614 376.76144 C 7.004517 380.70324 7.259451 386.883 10.924339 390.53706 C 12.871053 392.47793 15.536478 393.4637 18.203624 393.4637 C 20.553872 393.4637 22.90546 392.6974 24.764965 391.1438 L 72.42667 351.32134 C 72.54295 351.32325 72.65923 351.32725 72.77532 351.32725 C 77.35839 351.32725 81.83321 349.91684 85.57364 347.28782 C 85.9395 347.33644 86.29407 347.36333 86.63335 347.36333 C 87.93957 347.36333 89.03906 346.9942 89.85377 346.1819 C 90.41413 345.62343 90.41413 344.7181 89.85397 344.15963 C 89.2938 343.60114 88.38537 343.60114 87.82521 344.15963 Z M 22.922098 388.9516 C 20.06313 391.34056 15.590601 391.14455 12.952907 388.5146 C 10.317891 385.88766 10.134675 381.44477 12.54421 378.61098 L 45.080487 340.34596 C 46.575665 344.02615 48.81346 347.40585 51.642784 350.22687 C 51.92296 350.506 52.29016 350.6458 52.657164 350.6458 C 53.02417 350.6458 53.391365 350.5062 53.671544 350.22687 C 54.23171 349.6684 54.23171 348.76288 53.671544 348.2046 C 50.75157 345.29337 48.52716 341.72567 47.20583 337.8466 L 50.95716 333.4348 C 51.803814 337.73125 53.913664 341.7047 57.052237 344.83366 C 60.184116 347.95614 64.1594 350.05755 68.458274 350.9053 L 64.00162 354.62896 C 61.85333 353.89734 59.80831 352.9009 57.914766 351.65674 C 57.25324 351.2224 56.36374 351.4043 55.9277 352.064 C 55.49184 352.72356 55.674676 353.6104 56.336204 354.0451 C 57.957796 355.1104 59.68056 356.00906 61.477335 356.7382 Z M 59.081 342.8112 C 53.02111 336.7695 51.76212 327.44534 55.67831 320.08704 C 55.93688 320.69358 56.242874 321.339 56.605863 322.02906 C 58.758935 326.1217 62.36224 330.78614 66.75234 335.16287 C 71.636435 340.0325 77.240005 344.25096 81.87165 346.2048 C 74.4912 350.1077 65.13993 348.8521 59.081 342.8112 Z" fill="currentColor"/>
+        </g>
+      </g>
+      <g>
+        <g>
+          <g>
+            <path d="M 94.45788 418.4918 C 93.73808 417.51053 93.02108 416.52073 92.51821 415.8235 C 92.15296 415.3173 91.50065 414.69877 90.96647 414.3529 C 90.27441 413.9043 89.22423 413.22126 88.15117 412.51406 C 87.44655 412.04946 86.61612 411.88985 85.87156 412.07594 C 85.22656 412.23733 84.69275 412.6541 84.40663 413.2193 C 82.99176 416.0172 79.29316 418.6532 78.193105 419.39434 C 77.61711 419.7825 77.21999 420.37117 77.07524 421.0519 L 76.80805 422.3099 C 76.78049 422.44 76.7278 422.5408 76.65186 422.6092 L 49.75046 446.86305 C 49.379586 446.3894 49.07359 446.03534 48.84034 445.81424 C 43.987493 441.2141 36.4596 440.8631 32.058813 445.03256 C 30.835195 446.19246 29.94945 448.0032 29.497953 450.2681 C 28.672582 454.39207 24.913042 457.35864 20.53288 457.35864 C 20.495755 457.35864 20.458443 457.35846 20.420943 457.3581 C 14.223917 457.2897 8.428513 459.369 4.532849 463.06196 C -3.893727 471.04953 -2.5403598 485.3298 7.550081 494.89477 C 13.190236 500.2412 20.38213 503.00053 27.102654 503 C 32.406623 502.99964 37.417344 501.28006 41.13451 497.7565 C 45.30655 493.79957 47.483785 487.908 47.108225 481.5917 C 46.85735 477.3922 49.770334 473.6539 54.035934 472.70264 C 56.11511 472.23734 57.730975 471.46863 58.83928 470.41804 C 59.96859 469.34755 60.80371 468.07284 61.319704 466.63283 C 61.88764 465.0627 61.65664 463.3604 60.68633 461.96214 C 59.72971 460.58363 58.198785 459.72144 56.48617 459.59667 C 55.753236 459.543 55.062865 459.24174 54.54218 458.748 C 54.51068 458.71813 54.482556 458.68614 54.452744 458.6552 L 83.80513 429.3905 C 83.8777 429.31833 83.9842 429.2684 84.12182 429.24226 L 85.44856 428.99024 C 86.16781 428.85356 86.78974 428.4771 87.1998 427.93023 C 87.98167 426.88763 90.76247 423.3818 93.71389 422.0408 C 94.31014 421.76994 94.74963 421.26393 94.91988 420.65235 C 95.11619 419.9473 94.94782 419.15973 94.45788 418.4918 Z M 9.715318 492.8423 C 8.861448 492.0327 8.077703 491.18616 7.363707 490.31117 L 10.971749 487.9057 L 14.924788 491.65324 L 12.387928 495.0723 C 11.464308 494.395 10.569938 493.6526 9.715318 492.8423 Z M 56.251046 462.4909 C 57.012104 462.5462 57.6961 462.93506 58.1281 463.5575 C 58.57378 464.1998 58.68122 464.9774 58.42172 465.6951 C 58.05647 466.7139 57.468476 467.61215 56.673856 468.36556 C 55.98367 469.0198 54.82812 469.5427 53.33319 469.8774 C 47.61972 471.15155 43.715994 476.14714 44.051055 481.7554 C 44.37768 487.2474 42.52519 492.3315 38.969085 495.70435 C 35.84048 498.67 31.611065 500.1127 27.09703 500.1125 C 23.066928 500.11235 18.81089 498.9608 14.911288 496.71744 L 18.170206 492.3251 C 18.598266 491.748 18.52683 490.96274 18.000332 490.464 L 12.226491 484.99086 C 11.700182 484.49196 10.871812 484.42424 10.26319 484.82983 L 5.6289674 487.9194 C .6116842 480.08325 .7764958 470.72766 6.698461 465.1141 C 10.014942 461.9703 15.002787 460.20257 20.384943 460.26015 C 20.435193 460.2607 20.484693 460.26087 20.534755 460.26087 C 26.38472 460.2607 31.406504 456.30627 32.506748 450.80787 C 32.83881 449.14197 33.44893 447.8198 34.22405 447.08504 C 37.43047 444.0472 43.01625 444.39787 46.675477 447.86636 C 46.813664 447.99735 47.093037 448.3244 47.513597 448.8798 L 39.921767 455.72437 C 39.622706 455.994 39.451144 456.3667 39.445894 456.7579 C 39.440644 457.1491 39.602456 457.5257 39.894204 457.80226 L 46.685415 464.2398 C 46.972663 464.5121 47.3621 464.66495 47.768033 464.66495 C 47.77441 464.66495 47.78097 464.66495 47.787346 464.6648 C 48.199843 464.66 48.59303 464.49717 48.87765 464.2135 L 52.33963 460.7619 C 52.352756 460.7747 52.364006 460.7884 52.376944 460.8008 C 53.414 461.7839 54.78968 462.3841 56.251046 462.4909 Z M 47.740096 461.13514 L 43.16925 456.80233 L 78.05998 425.3463 L 80.91859 428.05624 Z M 84.77207 426.15857 L 83.5207 426.3962 C 83.51451 426.39744 83.50851 426.39904 83.50232 426.4003 L 79.80728 422.8975 C 79.80822 422.8925 79.80991 422.88754 79.81122 422.8824 L 80.06322 421.69583 C 81.60521 420.64773 84.99594 418.12905 86.79218 415.15253 C 87.73399 415.77176 88.62611 416.3517 89.23904 416.74894 C 89.46029 416.89237 89.83979 417.2521 89.99129 417.46183 C 90.43491 418.0768 91.04334 418.9175 91.67484 419.78056 C 88.53461 421.48326 85.87775 424.6965 84.77207 426.15857 Z" fill="currentColor"/>
+          </g>
+        </g>
+      </g>
+      <g>
+        <g>
+          <g>
+            <path d="M 40.004454 478.0491 L 39.97314 477.9993 C 39.43802 477.1503 38.17109 477.0429 37.505093 477.8047 C 36.52316 478.9278 35.352793 480.8747 34.79761 484.0835 C 34.342174 486.71684 33.539866 488.25496 32.96612 489.0681 C 32.613434 489.5679 32.620934 490.22124 32.993682 490.7079 C 32.99387 490.70805 32.99387 490.70805 32.99387 490.70805 C 33.61299 491.53754 34.917796 491.5251 35.51423 490.6805 C 36.331538 489.5229 37.292844 487.597 37.81953 484.5531 C 38.21365 482.27383 38.95746 480.87595 39.511894 480.1046 C 39.63733 479.93005 39.758643 479.77915 39.872267 479.64976 C 40.27014 479.1962 40.323577 478.5558 40.004454 478.0491 Z" fill="currentColor"/>
+          </g>
+        </g>
+      </g>
+      <g>
+        <g>
+          <g>
+            <path d="M 25.39454 464.14686 C 24.87723 463.7999 24.19061 463.7955 23.662987 464.12855 C 22.813617 464.66495 21.193064 465.4235 18.40608 465.85684 C 12.35624 466.79723 10.559063 469.60064 10.373815 469.9172 C 9.96413 470.6182 10.231315 471.5017 10.971186 471.89004 L 10.971374 471.89004 C 11.710869 472.2784 12.642739 472.0251 13.052611 471.3238 C 13.063486 471.3051 14.345791 469.4293 18.902015 468.72103 C 22.11312 468.22195 24.144671 467.3107 25.365852 466.53596 C 26.256472 465.9706 26.269597 464.73374 25.39454 464.14686 Z" fill="currentColor"/>
+          </g>
+        </g>
+      </g>
+      <g>
+        <g>
+          <g>
+            <path d="M 24.063297 486.3589 L 16.557153 479.24363 C 15.95922 478.67684 14.98985 478.67684 14.392104 479.24363 C 13.79417 479.81043 13.79417 480.72914 14.392104 481.29594 L 21.898247 488.4112 C 22.19712 488.6947 22.588993 488.8363 22.980866 488.8363 C 23.37255 488.8363 23.76461 488.6947 24.063484 488.4112 C 24.66123 487.8444 24.66123 486.9257 24.063297 486.3589 Z" fill="currentColor"/>
+          </g>
+        </g>
+      </g>
+      <g>
+        <g>
+          <g>
+            <path d="M 29.115267 481.57 L 21.609124 474.45475 C 21.01119 473.88796 20.04182 473.88796 19.444074 474.45475 C 18.84614 475.02155 18.84614 475.94026 19.444074 476.50705 L 26.950218 483.6223 C 27.24909 483.9058 27.640963 484.04745 28.032836 484.04745 C 28.42471 484.04745 28.81658 483.9058 29.115455 483.6223 C 29.7132 483.0555 29.7132 482.1368 29.115267 481.57 Z" fill="currentColor"/>
+          </g>
+        </g>
+      </g>
+      <g>
+        <g>
+          <g>
+            <path d="M 32.868058 478.0121 L 25.361914 470.89686 C 24.76398 470.33007 23.79461 470.33007 23.196865 470.89686 C 22.59893 471.46366 22.59893 472.38237 23.196865 472.94916 L 30.703008 480.0644 C 31.00188 480.3479 31.393754 480.48955 31.785627 480.48955 C 32.177312 480.48955 32.569372 480.3479 32.868245 480.0644 C 33.46618 479.498 33.46618 478.5789 32.868058 478.0121 Z" fill="currentColor"/>
+          </g>
+        </g>
+      </g>
+      <g>
+        <g>
+          <g>
+            <path d="M 904.375 310 C 907.2227 310 909.5762 311.41116 909.9487 313.24204 L 910 313.75103 L 910 386.24897 C 910 388.14797 907.8838 389.7174 905.1383 389.96576 L 904.375 390 L 765.625 390 C 762.7773 390 760.4238 388.58884 760.05135 386.75796 L 760 386.24897 L 760 313.75103 C 760 311.85203 762.11615 310.28262 764.8617 310.03424 L 765.625 310 Z M 790 350.011 L 771.25 350.011 L 771.25 382.49794 L 898.75 382.49794 L 898.75 350.011 L 880 350.011 L 880 371.24485 C 880 373.3165 877.4816 374.9959 874.375 374.9959 C 871.5273 374.9959 869.1738 373.58472 868.8013 371.75384 L 868.75 371.24485 L 868.75 350.011 L 853.75 350.011 L 853.75 371.24485 C 853.75 373.3165 851.2316 374.9959 848.125 374.9959 C 845.2773 374.9959 842.9238 373.58472 842.5513 371.75384 L 842.5 371.24485 L 842.5 350.011 L 827.5 350.011 L 827.5 371.24485 C 827.5 373.3165 824.9816 374.9959 821.875 374.9959 C 819.0273 374.9959 816.6738 373.58472 816.30135 371.75384 L 816.25 371.24485 L 816.25 350.011 L 801.25 350.011 L 801.25 371.24485 C 801.25 373.3165 798.7316 374.9959 795.625 374.9959 C 792.7773 374.9959 790.4238 373.58472 790.05135 371.75384 L 790 371.24485 Z M 874.375 327.48745 L 855.625 327.48745 L 854.8617 327.5217 C 852.1162 327.77008 850 329.3395 850 331.2385 C 850 333.1375 852.1162 334.7069 854.8617 334.95527 L 855.625 334.9895 L 874.375 334.9895 L 875.1383 334.95527 C 877.8838 334.7069 880 333.1375 880 331.2385 C 880 329.16685 877.4816 327.48745 874.375 327.48745 Z M 791.875 327.48284 C 788.7684 327.48284 786.25 329.16223 786.25 331.23387 C 786.25 333.3055 788.7684 334.9849 791.875 334.9849 C 794.9816 334.9849 797.5 333.3055 797.5 331.23387 C 797.5 329.16223 794.9816 327.48284 791.875 327.48284 Z M 814.375 327.48284 C 811.2684 327.48284 808.75 329.16223 808.75 331.23387 C 808.75 333.3055 811.2684 334.9849 814.375 334.9849 C 817.4816 334.9849 820 333.3055 820 331.23387 C 820 329.16223 817.4816 327.48284 814.375 327.48284 Z" fill="currentColor"/>
+          </g>
+        </g>
+      </g>
+      <g>
+        <g>
+          <path d="M 79.70521 552.554 L 47.998403 552.554 C 44.920857 552.554 42.2087 554.38613 42.2087 556.75417 L 42.2087 610.1955 C 42.2087 612.56324 44.920857 614.3885 47.998775 614.3885 L 58.20852 614.3885 L 58.20852 626.4119 L 51.8432 626.4119 C 48.760813 626.4119 46.261865 628.3345 46.261865 630.7059 C 46.261865 633.0774 48.760813 635 51.8432 635 L 75.8619 635 C 78.94429 635 81.44323 633.0774 81.44323 630.7059 C 81.44323 628.3345 78.94429 626.4119 75.8619 626.4119 L 69.371185 626.4119 L 69.371185 614.3885 L 79.70521 614.3885 C 82.78275 614.3885 84.99892 612.56324 84.99892 610.1955 L 84.99892 556.75417 C 84.99892 554.38613 82.78313 552.554 79.70521 552.554 Z M 63.85236 563.7618 C 67.47539 563.7618 70.41229 566.0213 70.41229 568.80874 C 70.41229 571.59616 67.47539 573.856 63.85236 573.856 C 60.22896 573.856 57.29244 571.59616 57.29244 568.80874 C 57.29244 566.0213 60.22896 563.7618 63.85236 563.7618 Z M 63.85236 602.71094 C 57.576714 602.71094 52.48877 598.7962 52.48877 593.9685 C 52.48877 589.1403 57.576714 585.2255 63.85236 585.2255 C 70.12801 585.2255 75.21558 589.1403 75.21558 593.9685 C 75.21558 598.7959 70.12801 602.71094 63.85236 602.71094 Z" fill="currentColor"/>
+        </g>
+        <g>
+          <path d="M 26.248323 552.554 L -5.458109 552.554 C -8.536028 552.554 -11 554.38613 -11 556.75417 L -11 610.1955 C -11 612.56324 -8.536028 614.3885 -5.458109 614.3885 L 4.6277304 614.3885 L 4.6277304 626.4119 L -1.6136874 626.4119 C -4.696071 626.4119 -7.19502 628.3345 -7.19502 630.7059 C -7.19502 633.0774 -4.696071 635 -1.6136874 635 L 22.405018 635 C 25.487402 635 27.98635 633.0774 27.98635 630.7059 C 27.98635 628.3345 25.487402 626.4119 22.405018 626.4119 L 15.790395 626.4119 L 15.790395 614.3885 L 26.248323 614.3885 C 29.32587 614.3885 31.790214 612.56324 31.790214 610.1955 L 31.790214 556.75417 C 31.790214 554.38613 29.326242 552.554 26.248323 552.554 Z M 10.395479 563.7618 C 14.018508 563.7618 16.955405 566.0213 16.955405 568.80874 C 16.955405 571.59616 14.018508 573.856 10.395479 573.856 C 6.772078 573.856 3.8355533 571.59616 3.8355533 568.80874 C 3.8355533 566.0213 6.772078 563.7618 10.395479 563.7618 Z M 10.395479 602.71094 C 4.119829 602.71094 -.9681133 598.7962 -.9681133 593.9685 C -.9681133 589.1403 4.119829 585.2255 10.395479 585.2255 C 16.67113 585.2255 21.7587 589.1403 21.7587 593.9685 C 21.7587 598.7959 16.67113 602.71094 10.395479 602.71094 Z" fill="currentColor"/>
+        </g>
+      </g>
+      <g>
+        <g>
+          <g>
+            <path d="M 910 573.4537 L 910 508.5485 C 910 504.37917 905.6756 501 900.3419 501 L 769.657 501 C 764.3237 501 760 504.37917 760 508.5485 L 760 573.4537 C 760 577.6214 764.3237 581 769.657 581 L 900.3416 581 C 905.6756 581.0003 910 577.6214 910 573.4537 Z M 784.1431 542.0094 C 784.1431 544.9069 782.6968 547.3956 780.6011 548.6584 L 780.6011 571.19025 C 780.6011 572.4429 779.3046 573.45395 777.7053 573.45395 C 776.1033 573.45395 774.8089 572.4407 774.8089 571.19025 L 774.8089 548.8548 C 772.53445 547.66387 770.9472 545.0548 770.9472 542.0094 L 770.9472 538.2328 C 770.9472 535.1861 772.5348 532.5762 774.8089 531.38304 L 774.8089 507.7936 C 774.8089 506.54344 776.1061 505.53044 777.7053 505.53044 C 779.3074 505.53044 780.6011 506.5437 780.6011 507.7936 L 780.6011 531.5819 C 782.69895 532.84444 784.1431 535.3329 784.1431 538.2328 Z M 803.6133 569.43415 L 794.1991 569.43415 C 793.1348 569.43415 792.2686 568.75743 792.2686 567.9243 C 792.2686 567.09 793.1323 566.4144 794.1991 566.4144 L 803.6133 566.4144 C 804.6815 566.4144 805.5452 567.09 805.5452 567.9243 C 805.5452 568.7552 804.6786 569.43415 803.6133 569.43415 Z M 803.6133 562.7653 L 794.1991 562.7653 C 793.1348 562.7653 792.2686 562.0897 792.2686 561.25546 C 792.2686 560.4223 793.1323 559.7467 794.1991 559.7467 L 803.6133 559.7467 C 804.6815 559.7467 805.5452 560.422 805.5452 561.25546 C 805.5452 562.0897 804.6786 562.7653 803.6133 562.7653 Z M 803.6133 556.0998 L 794.1991 556.0998 C 793.1348 556.0998 792.2686 555.4245 792.2686 554.58994 C 792.2686 553.7579 793.1323 553.08034 794.1991 553.08034 L 803.6133 553.08034 C 804.6815 553.08034 805.5452 553.7535 805.5452 554.58994 C 805.5452 555.42227 804.6786 556.0998 803.6133 556.0998 Z M 803.6133 549.431 L 794.1991 549.431 C 793.1348 549.431 792.2686 548.75564 792.2686 547.9214 C 792.2686 547.0899 793.1323 546.41234 794.1991 546.41234 L 803.6133 546.41234 C 804.6815 546.41234 805.5452 547.0855 805.5452 547.9214 C 805.5452 548.7554 804.6786 549.431 803.6133 549.431 Z M 803.6133 542.76546 L 794.1991 542.76546 C 793.1348 542.76546 792.2686 542.08985 792.2686 541.2556 C 792.2686 540.42354 793.1323 539.7457 794.1991 539.7457 L 803.6133 539.7457 C 804.6815 539.7457 805.5452 540.42354 805.5452 541.2556 C 805.5452 542.08765 804.6786 542.76546 803.6133 542.76546 Z M 803.6133 536.0961 L 794.1991 536.0961 C 793.1348 536.0961 792.2686 535.4216 792.2686 534.5873 C 792.2686 533.75224 793.1323 533.078 794.1991 533.078 L 803.6133 533.078 C 804.6815 533.078 805.5452 533.7525 805.5452 534.5873 C 805.5452 535.4216 804.6786 536.0961 803.6133 536.0961 Z M 803.6133 529.4311 L 794.1991 529.4311 C 793.1348 529.4311 792.2686 528.7536 792.2686 527.92125 C 792.2686 527.08644 793.1323 526.4119 794.1991 526.4119 L 803.6133 526.4119 C 804.6815 526.4119 805.5452 527.08644 805.5452 527.92125 C 805.5452 528.7536 804.6786 529.4311 803.6133 529.4311 Z M 803.6133 522.762 L 794.1991 522.762 C 793.1348 522.762 792.2686 522.0853 792.2686 521.2538 C 792.2686 520.41817 793.1323 519.74393 794.1991 519.74393 L 803.6133 519.74393 C 804.6815 519.74393 805.5452 520.41844 805.5452 521.2538 C 805.5452 522.0853 804.6786 522.762 803.6133 522.762 Z M 803.6133 516.09375 L 794.1991 516.09375 C 793.1348 516.09375 792.2686 515.4195 792.2686 514.5855 C 792.2686 513.75045 793.1323 513.07566 794.1991 513.07566 L 803.6133 513.07566 C 804.6815 513.07566 805.5452 513.75045 805.5452 514.5855 C 805.5452 515.41924 804.6786 516.09375 803.6133 516.09375 Z M 830.9774 532.57425 C 830.9774 535.5472 829.4614 538.09456 827.2789 539.3246 L 827.2789 571.19245 C 827.2789 572.44535 825.9817 573.45863 824.3825 573.45863 C 822.7832 573.45863 821.4867 572.4429 821.4867 571.19245 L 821.4867 539.3246 C 819.3004 538.09456 817.7808 535.5472 817.7808 532.57425 L 817.7808 528.79875 C 817.7808 525.8258 819.3004 523.27954 821.4867 522.0495 L 821.4867 507.7936 C 821.4867 506.54344 822.7832 505.53044 824.3825 505.53044 C 825.9817 505.53044 827.2789 506.5437 827.2789 507.7936 L 827.2789 522.0495 C 829.4614 523.27954 830.9774 525.8258 830.9774 528.79875 Z M 845.3782 541.6296 L 835.9633 541.6296 C 834.8973 541.6296 834.0314 540.9529 834.0314 540.1217 C 834.0314 539.2852 834.8952 538.6107 835.9633 538.6107 L 845.3782 538.6107 C 846.4457 538.6107 847.3073 539.2852 847.3073 540.1217 C 847.3133 540.9529 846.446 541.6296 845.3782 541.6296 Z M 862.845 546.6627 C 862.845 549.63645 861.3296 552.18274 859.1436 553.4133 L 859.1436 571.19245 C 859.1436 572.44535 857.844 573.45863 856.2469 573.45863 C 854.6455 573.45863 853.3487 572.4429 853.3487 571.19245 L 853.3487 553.4155 C 851.1655 552.18714 849.6473 549.63865 849.6473 546.6652 L 849.6473 542.89243 C 849.6473 539.91924 851.1655 537.3727 853.3487 536.14153 L 853.3487 507.7936 C 853.3487 506.54344 854.6483 505.53044 856.2469 505.53044 C 857.844 505.53044 859.1436 506.5437 859.1436 507.7936 L 859.1436 536.1377 C 861.3296 537.3683 862.845 539.91456 862.845 542.888 Z M 876.2812 541.6296 L 866.8656 541.6296 C 865.7982 541.6296 864.9337 540.9529 864.9337 540.1217 C 864.9337 539.2852 865.7982 538.6107 866.8656 538.6107 L 876.2812 538.6107 C 877.3473 538.6107 878.2103 539.2852 878.2103 540.1217 C 878.2146 540.9529 877.3473 541.6296 876.2812 541.6296 Z M 896.0034 538.611 C 896.0034 541.58335 894.4849 544.13184 892.2961 545.3624 L 892.2961 571.19 C 892.2961 572.4426 890.9992 573.4537 889.3993 573.4537 C 887.8008 573.4537 886.5043 572.4404 886.5043 571.19 L 886.5043 545.3624 C 884.3207 544.13184 882.8026 541.58665 882.8026 538.611 L 882.8026 534.83685 C 882.8026 531.86393 884.3207 529.31654 886.5043 528.0865 L 886.5043 507.7914 C 886.5043 506.54124 887.8008 505.52796 889.3993 505.52796 C 891.0052 505.52796 892.2961 506.54124 892.2961 507.7914 L 892.2961 528.084 C 894.4849 529.31407 896.0034 531.86035 896.0034 534.8333 Z" fill="currentColor"/>
+          </g>
+        </g>
+      </g>
+      <g>
+        <g>
+          <g>
+            <g>
+              <path d="M 450.5547 279.41744 C 449.6333 279.41744 448.7254 279.0598 448.0208 278.3445 C 438.3459 268.53675 422.62755 268.53675 412.95263 278.3445 C 411.55695 279.76133 409.2805 279.76133 407.8848 278.3445 C 406.48914 276.92767 406.48914 274.61673 407.8848 273.1999 C 420.3511 260.54474 440.62235 260.54474 453.0886 273.1999 C 454.4843 274.61673 454.4843 276.92767 453.0886 278.3445 C 452.384 279.0598 451.4626 279.41744 450.5547 279.41744 Z" fill="currentColor"/>
+            </g>
+          </g>
+          <g>
+            <g>
+              <path d="M 440.8527 289.2527 C 439.9313 289.2527 439.0234 288.89506 438.3188 288.17976 C 436.23205 286.0614 433.4407 284.89217 430.4867 284.89217 C 427.53276 284.89217 424.7414 286.0614 422.65465 288.17976 C 421.25897 289.5966 418.9825 289.5966 417.58684 288.17976 C 416.19115 286.76293 416.19115 284.452 417.58684 283.03516 C 421.0286 279.54124 425.6086 277.61545 430.4867 277.61545 C 435.36483 277.61545 439.94483 279.54124 443.3866 283.04892 C 444.7823 284.46575 444.7823 286.7767 443.3866 288.19352 C 442.69554 288.89506 441.7741 289.2527 440.8527 289.2527 Z" fill="currentColor"/>
+            </g>
+          </g>
+          <g>
+            <g>
+              <ellipse cx="430.4867" cy="296.14426" rx="4.78326589181471" ry="4.85574181410547" fill="currentColor"/>
+            </g>
+          </g>
+          <g>
+            <g>
+              <path d="M 460.4058 269.4171 C 459.48436 269.4171 458.5765 269.05946 457.8719 268.34417 C 442.7633 253.0204 418.21015 253.0204 403.1151 268.34417 C 401.71943 269.761 399.443 269.761 398.0473 268.34417 C 396.6516 266.92734 396.6516 264.6164 398.0473 263.19957 C 406.7195 254.39598 418.23725 249.554 430.50027 249.554 C 442.7633 249.554 454.28105 254.39598 462.95324 263.19957 C 464.3489 264.6164 464.3489 266.92734 462.95324 268.34417 C 462.2351 269.05946 461.31365 269.4171 460.4058 269.4171 Z" fill="currentColor"/>
+            </g>
+          </g>
+        </g>
+      </g>
+      <g>
+        <g>
+          <path d="M 353.8871 167.02729 L 321.11308 167.02729 C 320.46286 167.02729 319.93378 167.70423 319.93378 168.53642 L 319.93378 190.7625 C 319.93378 191.59458 320.46277 192.27164 321.11308 192.27164 L 353.8871 192.27164 C 354.53732 192.27164 355.0664 191.5947 355.0664 190.7625 L 355.0664 168.53642 C 355.0663 167.70423 354.53732 167.02729 353.8871 167.02729 Z M 353.78546 190.63255 L 321.21463 190.63255 L 321.21463 168.66638 L 353.78546 168.66638 L 353.78546 190.63255 Z" fill="currentColor"/>
+        </g>
+        <g>
+          <path d="M 357.45492 193.5883 L 357.45492 166.72452 C 357.45492 165.22218 356.49986 164 355.32587 164 L 319.67422 164 C 318.50023 164 317.54517 165.22218 317.54517 166.72452 L 317.54517 193.5883 L 316 193.5883 L 316 196.06462 C 316 197.68322 317.02907 199 318.29383 199 L 356.70617 199 C 357.971 199 359 197.6831 359 196.06462 L 359 193.5883 Z M 318.82602 166.72452 C 318.82602 166.12602 319.20653 165.6391 319.67422 165.6391 L 355.32587 165.6391 C 355.79357 165.6391 356.17407 166.12602 356.17407 166.72452 L 356.17407 193.5883 L 318.82602 193.5883 Z M 357.71924 196.06462 C 357.71924 196.77938 357.2648 197.3609 356.70627 197.3609 L 318.29383 197.3609 C 317.7353 197.3609 317.28085 196.77938 317.28085 196.06462 L 317.28085 195.2274 L 357.71924 195.2274 Z" fill="currentColor"/>
+        </g>
+        <g>
+          <rect x="324.74238" y="171.26258" width="13.792234" height="1.639092" fill="currentColor"/>
+        </g>
+        <g>
+          <rect x="324.74238" y="174.5581" width="9.73577" height="1.639092" fill="currentColor"/>
+        </g>
+        <g>
+          <rect x="324.74238" y="177.85372" width="19.228086" height="1.639092" fill="currentColor"/>
+        </g>
+        <g>
+          <rect x="324.74238" y="181.14923" width="12.656482" height="1.639092" fill="currentColor"/>
+        </g>
+      </g>
+      <g>
+        <g>
+          <g>
+            <path d="M 194.10278 478.2025 C 201.9826 475.54426 203.41863 470.63973 203.25169 463.8807 C 203.12397 458.7098 201.92172 453.55556 201.33433 448.4145 C 201.09347 446.3049 201.00394 444.1847 201.04896 442.06766 C 201.1247 438.48453 203.82088 438.45117 206.90268 438.64043 C 208.45352 440.81265 211.63118 442.3064 215.31094 442.3064 L 229.17015 442.3064 L 229.17015 439.9489 L 233.83904 439.9489 L 233.83904 431.3573 L 229.17015 431.3573 L 229.17015 429 L 215.31197 429 C 211.92687 429 208.96788 430.2652 207.30778 432.15866 C 198.0772 431.63313 193.52197 435.7597 193.35568 443.5938 C 193.25324 448.4189 194.3248 453.30333 195.0127 458.07544 C 195.59685 462.1287 197.78848 469.98913 192.06725 471.9193 C 187.53111 473.4493 189.5064 479.7532 194.10278 478.2025 Z" fill="currentColor"/>
+          </g>
+          <g>
+            <path d="M 239.33127 438.8919 C 239.9993 437.99367 239.80797 438.75607 241.2374 439.27337 C 242.66749 439.7911 246.5 436.07214 246.5 436.07214 L 246.5 436.02924 L 246.5 435.2978 L 246.5 435.25445 C 246.5 435.25445 242.66645 431.5355 241.2374 432.0532 C 239.8068 432.57096 239.99826 433.33336 239.33127 432.4347 C 238.66377 431.53636 237.13874 431.3762 237.13874 431.3762 L 237.13874 431.3573 L 235.86592 431.3573 L 235.86592 439.94975 L 237.13874 439.94975 C 237.1386 439.94975 238.66377 439.79034 239.33127 438.8919 Z" fill="currentColor"/>
+          </g>
+        </g>
+      </g>
+      <g>
+        <path d="M 461.4779 600.1992 C 461.41 599.885 461.189 599.61345 460.874 599.4578 L 458.91494 598.4897 L 459.8368 597.0213 C 460.16413 596.4998 459.95303 595.84164 459.36533 595.5514 C 458.7771 595.261 458.03556 595.4484 457.7084 595.9696 L 456.78654 597.438 L 454.8275 596.47015 C 454.5125 596.3145 454.1357 596.29075 453.7993 596.405 C 453.4624 596.51924 453.2003 596.7601 453.0828 597.0625 L 450.68016 603.2548 C 450.4882 603.7499 450.72367 604.29584 451.2393 604.5507 L 452.0644 604.9586 L 448.0417 611.3658 L 444.5515 595.64155 C 444.22276 594.1604 442.6321 593 440.9301 593 L 431.17534 593 C 429.47367 593 427.88303 594.1604 427.55394 595.64155 L 420.45 627.6482 C 420.44967 627.65005 420.4493 627.65174 420.44897 627.6536 L 418.0597 638.4182 C 417.886 639.2005 418.0954 639.98244 418.634 640.5634 C 419.1723 641.1442 419.9965 641.4774 420.8952 641.4774 L 451.21043 641.4774 C 452.10895 641.4774 452.933 641.1442 453.4716 640.5634 C 454.01023 639.98244 454.2196 639.2006 454.0461 638.41804 L 451.6563 627.651 C 451.6561 627.6507 451.6561 627.65035 451.6561 627.65035 L 448.77 614.64715 L 454.1928 606.01015 L 455.01805 606.41804 C 455.2046 606.51036 455.4084 606.5547 455.6101 606.5547 C 455.96616 606.5547 456.31597 606.41634 456.5542 606.15774 L 461.2245 601.0857 C 461.45265 600.83805 461.5454 600.5132 461.4779 600.1992 Z M 429.9446 596.0593 C 430.049 595.5894 430.63567 595.1614 431.17534 595.1614 L 440.9301 595.1614 C 441.4701 595.1614 442.0566 595.5892 442.16085 596.0592 L 446.2069 614.2874 L 440.96787 622.6319 C 439.8941 622.2235 438.6844 621.9175 437.2711 621.8039 L 437.2711 619.50044 L 439.1785 619.50044 C 439.8513 619.50044 440.3967 619.0166 440.3967 618.41974 C 440.3967 617.8229 439.8513 617.339 439.1785 617.339 L 437.2711 617.339 L 437.2711 610.9766 L 439.1785 610.9766 C 439.8513 610.9766 440.3967 610.49276 440.3967 609.8959 C 440.3967 609.29905 439.8513 608.8152 439.1785 608.8152 L 437.2711 608.8152 L 437.2711 602.4529 L 439.1785 602.4529 C 439.8513 602.4529 440.3967 601.9691 440.3967 601.3722 C 440.3967 600.7754 439.8513 600.2915 439.1785 600.2915 L 437.2711 600.2915 L 437.2711 598.39396 C 437.2711 597.7971 436.7257 597.31325 436.0529 597.31325 C 435.3801 597.31325 434.8347 597.7971 434.8347 598.39396 L 434.8347 600.2915 L 432.9273 600.2915 C 432.2545 600.2915 431.7091 600.7754 431.7091 601.3722 C 431.7091 601.9691 432.2545 602.4529 432.9273 602.4529 L 434.8347 602.4529 L 434.8347 608.8152 L 432.9273 608.8152 C 432.2545 608.8152 431.7091 609.29905 431.7091 609.8959 C 431.7091 610.49276 432.2545 610.9766 432.9273 610.9766 L 434.8347 610.9766 L 434.8347 617.339 L 432.9273 617.339 C 432.2545 617.339 431.7091 617.8229 431.7091 618.41974 C 431.7091 619.0166 432.2545 619.50044 432.9273 619.50044 L 434.8347 619.50044 L 434.8347 621.8039 C 431.4503 622.0761 429.2328 623.454 427.2532 624.6857 C 425.8794 625.54035 424.6471 626.30565 423.16 626.6268 Z M 451.59 639.1906 C 451.5148 639.2713 451.3801 639.3161 451.21043 639.3161 L 420.8952 639.3161 C 420.72533 639.3161 420.59063 639.2715 420.51563 639.1904 C 420.44044 639.10954 420.4173 638.98356 420.45 638.8358 L 422.65585 628.89764 C 425.11786 628.6517 426.91177 627.53796 428.65207 626.45525 C 430.7507 625.1496 432.73274 623.9165 436.0527 623.9165 C 439.3727 623.9165 441.35474 625.1496 443.4532 626.45525 C 445.1937 627.5381 446.9874 628.65186 449.4496 628.89764 L 451.65543 638.83566 C 451.6885 638.9834 451.6652 639.1094 451.59 639.1906 Z M 448.94577 626.6268 C 447.4587 626.30565 446.2262 625.54035 444.8524 624.6855 C 444.29985 624.3417 443.72886 623.9866 443.11923 623.6471 L 446.93537 617.5694 Z M 455.3127 604.0894 L 453.31585 603.1026 L 454.91293 598.98634 L 458.4172 600.71794 Z" fill="currentColor"/>
+      </g>
+      <g>
+        <g>
+          <path d="M 423.5965 722.8357 C 421.62913 722.8357 420.03786 724.179 420.03786 725.8399 C 420.03786 727.5007 421.62913 728.8441 423.5965 728.8441 L 442.4024 728.8441 C 444.3698 728.8441 445.96105 727.5007 445.96105 725.8399 C 445.96105 724.179 444.3698 722.8357 442.4024 722.8357 L 436.5581 722.8357 L 436.5581 718.61024 L 456.3477 718.61024 C 460.97683 718.61024 464.738 715.4351 464.738 711.5272 L 464.738 683.2193 C 464.738 679.3114 460.97683 676.1362 456.3477 676.1362 L 409.65123 676.1362 C 405.0221 676.1362 401.2609 679.3114 401.2609 683.2193 L 401.2609 711.5516 C 401.2609 715.4595 405.0221 718.6347 409.65123 718.6347 L 429.4408 718.6347 L 429.4408 722.8601 L 423.5965 722.8601 Z M 408.3493 711.5516 L 408.3493 683.2193 C 408.3493 682.6087 408.9279 682.1202 409.65123 682.1202 L 456.3477 682.1202 C 457.071 682.1202 457.64964 682.6087 457.64964 683.2193 L 457.64964 711.5516 C 457.64964 712.1622 457.071 712.6507 456.3477 712.6507 L 409.65123 712.6507 C 408.9279 712.6263 408.3493 712.1378 408.3493 711.5516 Z" fill="currentColor"/>
+        </g>
+        <g>
+          <path d="M 406.6712 784.9958 C 406.6712 783.3349 405.07995 781.9916 403.11256 781.9916 L 397.26827 781.9916 L 397.26827 777.7662 L 417.0868 777.7662 C 421.71593 777.7662 425.4771 774.591 425.4771 770.6831 L 425.4771 742.3752 C 425.4771 738.4673 421.71593 735.2921 417.0868 735.2921 L 370.3903 735.2921 C 365.76118 735.2921 362 738.4673 362 742.3752 L 362 770.6831 C 362 774.591 365.76118 777.7662 370.3903 777.7662 L 390.1799 777.7662 L 390.1799 781.9916 L 384.3356 781.9916 C 382.3682 781.9916 380.77696 783.3349 380.77696 784.9958 C 380.77696 786.6567 382.3682 788 384.3356 788 L 403.1415 788 C 405.07995 787.9756 406.6712 786.6567 406.6712 784.9958 Z M 369.08837 770.7075 L 369.08837 742.3752 C 369.08837 741.7646 369.667 741.2761 370.3903 741.2761 L 417.0868 741.2761 C 417.8101 741.2761 418.38873 741.7646 418.38873 742.3752 L 418.38873 770.6831 C 418.38873 771.2937 417.8101 771.7822 417.0868 771.7822 L 370.3903 771.7822 C 369.667 771.7822 369.08837 771.2937 369.08837 770.7075 Z" fill="currentColor"/>
+        </g>
+        <g>
+          <path d="M 495.6086 777.7662 C 500.23774 777.7662 503.9989 774.591 503.9989 770.6831 L 503.9989 742.3752 C 503.9989 738.4673 500.23774 735.2921 495.6086 735.2921 L 448.91213 735.2921 C 444.283 735.2921 440.5218 738.4673 440.5218 742.3752 L 440.5218 770.6831 C 440.5218 774.591 444.283 777.7662 448.91213 777.7662 L 468.7017 777.7662 L 468.7017 781.9916 L 462.8574 781.9916 C 460.89004 781.9916 459.29877 783.3349 459.29877 784.9958 C 459.29877 786.6567 460.89004 788 462.8574 788 L 481.6633 788 C 483.6307 788 485.22196 786.6567 485.22196 784.9958 C 485.22196 783.3349 483.6307 781.9916 481.6633 781.9916 L 475.819 781.9916 L 475.819 777.7662 Z M 447.6102 770.7075 L 447.6102 742.3752 C 447.6102 741.7646 448.18883 741.2761 448.91213 741.2761 L 495.6086 741.2761 C 496.3319 741.2761 496.91054 741.7646 496.91054 742.3752 L 496.91054 770.6831 C 496.91054 771.2937 496.3319 771.7822 495.6086 771.7822 L 448.91213 771.7822 C 448.18883 771.7822 447.6102 771.2937 447.6102 770.7075 Z" fill="currentColor"/>
+        </g>
+        <g>
+          <path d="M 373.48606 690.59544 C 371.51867 690.59544 369.9274 691.9388 369.9274 693.59965 L 369.9274 725.8399 C 369.9274 727.5007 371.51867 728.8441 373.48606 728.8441 C 375.45344 728.8441 377.0447 727.5007 377.0447 725.8399 L 377.0447 696.5794 L 391.6265 696.5794 C 393.5939 696.5794 395.18516 695.2361 395.18516 693.5752 C 395.18516 691.9144 393.5939 690.571 391.6265 690.571 L 373.48606 690.571 Z" fill="currentColor"/>
+        </g>
+        <g>
+          <path d="M 470.81376 693.59965 C 470.81376 695.2605 472.405 696.60385 474.3724 696.60385 L 488.98314 696.60385 L 488.98314 725.8643 C 488.98314 727.52515 490.5744 728.8685 492.5418 728.8685 C 494.5092 728.8685 496.10044 727.52515 496.10044 725.8643 L 496.10044 693.6241 C 496.10044 691.9632 494.5092 690.6199 492.5418 690.6199 L 474.3724 690.6199 C 472.405 690.59544 470.81376 691.9388 470.81376 693.59965 Z" fill="currentColor"/>
+        </g>
+      </g>
+      <g>
+        <g>
+          <path d="M 447.8871 166.02729 L 415.1131 166.02729 C 414.46286 166.02729 413.9338 166.70423 413.9338 167.53642 L 413.9338 189.7625 C 413.9338 190.59458 414.46277 191.27164 415.1131 191.27164 L 447.8871 191.27164 C 448.5373 191.27164 449.0664 190.5947 449.0664 189.7625 L 449.0664 167.53642 C 449.0663 166.70423 448.5373 166.02729 447.8871 166.02729 Z M 447.78546 189.63255 L 415.21463 189.63255 L 415.21463 167.66638 L 447.78546 167.66638 L 447.78546 189.63255 Z" fill="currentColor"/>
+        </g>
+        <g>
+          <path d="M 451.4549 192.5883 L 451.4549 165.72452 C 451.4549 164.22218 450.49986 163 449.32587 163 L 413.6742 163 C 412.50023 163 411.54517 164.22218 411.54517 165.72452 L 411.54517 192.5883 L 410 192.5883 L 410 195.06462 C 410 196.68322 411.02907 198 412.29383 198 L 450.7062 198 C 451.971 198 453 196.6831 453 195.06462 L 453 192.5883 Z M 412.826 165.72452 C 412.826 165.12602 413.20653 164.6391 413.6742 164.6391 L 449.32587 164.6391 C 449.79357 164.6391 450.17407 165.12602 450.17407 165.72452 L 450.17407 192.5883 L 412.826 192.5883 Z M 451.71924 195.06462 C 451.71924 195.77938 451.2648 196.3609 450.70627 196.3609 L 412.29383 196.3609 C 411.7353 196.3609 411.28085 195.77938 411.28085 195.06462 L 411.28085 194.2274 L 451.71924 194.2274 Z" fill="currentColor"/>
+        </g>
+        <g>
+          <rect x="418.7424" y="170.26258" width="13.792234" height="1.639092" fill="currentColor"/>
+        </g>
+        <g>
+          <rect x="418.7424" y="173.5581" width="9.73577" height="1.639092" fill="currentColor"/>
+        </g>
+        <g>
+          <rect x="418.7424" y="176.85372" width="19.228086" height="1.639092" fill="currentColor"/>
+        </g>
+        <g>
+          <rect x="418.7424" y="180.14923" width="12.656482" height="1.639092" fill="currentColor"/>
+        </g>
+      </g>
+      <g>
+        <g>
+          <path d="M 541.8871 167.02729 L 509.1131 167.02729 C 508.46286 167.02729 507.9338 167.70423 507.9338 168.53642 L 507.9338 190.7625 C 507.9338 191.59458 508.46277 192.27164 509.1131 192.27164 L 541.8871 192.27164 C 542.5373 192.27164 543.0664 191.5947 543.0664 190.7625 L 543.0664 168.53642 C 543.0663 167.70423 542.5373 167.02729 541.8871 167.02729 Z M 541.78546 190.63255 L 509.2146 190.63255 L 509.2146 168.66638 L 541.78546 168.66638 L 541.78546 190.63255 Z" fill="currentColor"/>
+        </g>
+        <g>
+          <path d="M 545.4549 193.5883 L 545.4549 166.72452 C 545.4549 165.22218 544.49986 164 543.3259 164 L 507.6742 164 C 506.5002 164 505.54517 165.22218 505.54517 166.72452 L 505.54517 193.5883 L 504 193.5883 L 504 196.06462 C 504 197.68322 505.0291 199 506.2938 199 L 544.7062 199 C 545.971 199 547 197.6831 547 196.06462 L 547 193.5883 Z M 506.826 166.72452 C 506.826 166.12602 507.2065 165.6391 507.6742 165.6391 L 543.3259 165.6391 C 543.79357 165.6391 544.1741 166.12602 544.1741 166.72452 L 544.1741 193.5883 L 506.826 193.5883 Z M 545.71924 196.06462 C 545.71924 196.77938 545.2648 197.3609 544.70627 197.3609 L 506.2938 197.3609 C 505.7353 197.3609 505.28085 196.77938 505.28085 196.06462 L 505.28085 195.2274 L 545.71924 195.2274 Z" fill="currentColor"/>
+        </g>
+        <g>
+          <rect x="512.7424" y="171.26258" width="13.792234" height="1.639092" fill="currentColor"/>
+        </g>
+        <g>
+          <rect x="512.7424" y="174.5581" width="9.73577" height="1.639092" fill="currentColor"/>
+        </g>
+        <g>
+          <rect x="512.7424" y="177.85372" width="19.228086" height="1.639092" fill="currentColor"/>
+        </g>
+        <g>
+          <rect x="512.7424" y="181.14923" width="12.656482" height="1.639092" fill="currentColor"/>
+        </g>
+      </g>
+      <g>
+        <line x1="296.89856" y1="457.7667" x2="340.10144" y2="457.2333" marker-end="url(#FilledArrow_Marker)" marker-start="url(#FilledArrow_Marker_2)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+      </g>
+      <g>
+        <line x1="532.89856" y1="453.7667" x2="576.10144" y2="453.2333" marker-end="url(#FilledArrow_Marker)" marker-start="url(#FilledArrow_Marker_2)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+      </g>
+      <g>
+        <line x1="436.7164" y1="528.8997" x2="436.894" y2="560.564" marker-end="url(#FilledArrow_Marker)" marker-start="url(#FilledArrow_Marker_2)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+      </g>
+      <g>
+        <line x1="431.106" y1="345.882" x2="431.2836" y2="377.5463" marker-end="url(#FilledArrow_Marker)" marker-start="url(#FilledArrow_Marker_2)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+      </g>
+      <g>
+        <line x1="297.89856" y1="458.7667" x2="341.10144" y2="458.2333" marker-end="url(#FilledArrow_Marker)" marker-start="url(#FilledArrow_Marker_2)" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+      </g>
+      <g>
+        <text transform="translate(414.304 132)" fill="currentColor">
+          <tspan font-family="Helvetica Neue" font-weight="bold" font-size="16" fill="currentColor" x="0" y="16">OSC</tspan>
+        </text>
+      </g>
+      <g>
+        <text transform="translate(796 653)" fill="currentColor">
+          <tspan font-family="Helvetica Neue" font-weight="bold" font-size="16" fill="currentColor" x="37658765e-20" y="16">MIDI In/Out</tspan>
+        </text>
+      </g>
+      <g>
+        <text transform="translate(421.248 802.552)" fill="currentColor">
+          <tspan font-family="Helvetica Neue" font-weight="bold" font-size="16" fill="currentColor" x="2344791e-19" y="16">Link</tspan>
+        </text>
+      </g>
+      <g>
+        <text transform="translate(1.216001 657)" fill="currentColor">
+          <tspan font-family="Helvetica Neue" font-weight="bold" font-size="16" fill="currentColor" x="2344791e-19" y="16">Audio In/Out</tspan>
+        </text>
+      </g>
+    </g>
+  </g>
+</svg>
+            </section>
+          </div>
+          <div class="u6 centered-cell">
+            <section>
+              <table class="conn-table">
+                <thead><tr><th><span class="sr-only">Feature</span></th><th><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10" />
+  <path d="M7 20h10" />
+  <path d="M9 16v4" />
+  <path d="M15 16v4" /></svg>App</th><th><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16" />
+  <path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12" />
+  <path d="M8 4v4" /></svg>Web</th><th><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5" />
+  <path d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5" />
+  <path d="M3 21l2.5 -2.5" />
+  <path d="M18.5 5.5l2.5 -2.5" />
+  <path d="M10 11l-2 2" />
+  <path d="M13 14l-2 2" /></svg>Plugin</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><strong>Gamepad</strong> input</th><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td><td><span class="conn-no"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg><span class="sr-only">no</span></span></td></tr>
+                  <tr><th scope="row">Live <strong>audio</strong> in and out</th><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span><small class="conn-note">multichannel</small></td><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span><small class="conn-note">stereo</small></td><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span><small class="conn-note">stereo</small></td></tr>
+                  <tr><th scope="row">Well-timed <strong>MIDI</strong> in and out</th><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span><small class="conn-note">not Safari</small></td><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span><small class="conn-note">your DAW</small></td></tr>
+                  <tr><th scope="row"><strong>Low-latency</strong> audio through your interface (ASIO, Core Audio, PipeWire)</th><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td><td><span class="conn-no"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg><span class="sr-only">no</span></span></td><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span><small class="conn-note">your DAW</small></td></tr>
+                  <tr><th scope="row">Well-timed <strong>OSC</strong> in and out</th><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td><td><span class="conn-no"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg><span class="sr-only">no</span></span></td><td><span class="conn-no"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg><span class="sr-only">no</span></span></td></tr>
+                  <tr><th scope="row">Ableton <strong>Link</strong> and <strong>Link Audio</strong></th><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td><td><span class="conn-no"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg><span class="sr-only">no</span></span></td><td><span class="conn-no"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg><span class="sr-only">no</span></span></td></tr>
+                </tbody>
+              </table>
+            </section>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="wrapper style3">
+      <article id="perf" class="container small" data-icon="video">
+        <header>
+          <h2 class="sec-title">Live Coded Performances</h2>
+          <p>
+            Sonic Pi is a <strong>new kind of musical instrument</strong>.<br />
+            Watch how you can use it for live performances from ambient sets to
+            dance music in nightclubs....
+          </p>
+        </header>
+
+        <div>
+          <div class="row">
+            <div class="u6">
+              <section>
+                <div class="videoWrapper"><a class="yt-lite" href="https://www.youtube.com/watch?v=w2s1DK1w3WI" target="_blank" rel="noopener" data-yt="w2s1DK1w3WI" title="Array by DJ_Dave"><img src="site/media/yt/w2s1DK1w3WI-480.webp" srcset="site/media/yt/w2s1DK1w3WI-480.webp 480w, site/media/yt/w2s1DK1w3WI-960.webp 960w" sizes="(max-width: 520px) 90vw, 481px" alt="" loading="lazy" decoding="async"><span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z"/></svg></span><span class="sr-only">Array by DJ_Dave (YouTube)</span></a></div>
+
+                <h3 class="sub">Array by DJ_Dave</h3>
+              </section>
+            </div>
+
+            <div class="u6">
+              <section>
+                <div class="videoWrapper"><a class="yt-lite" href="https://www.youtube.com/watch?v=zdc94RAX9UY" target="_blank" rel="noopener" data-yt="zdc94RAX9UY" title="Sonic Pi Band - Sam Aaron and Ben Smith"><img src="site/media/yt/zdc94RAX9UY-480.webp" srcset="site/media/yt/zdc94RAX9UY-480.webp 480w, site/media/yt/zdc94RAX9UY-960.webp 960w" sizes="(max-width: 520px) 90vw, 481px" alt="" loading="lazy" decoding="async"><span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z"/></svg></span><span class="sr-only">Sonic Pi Band - Sam Aaron and Ben Smith (YouTube)</span></a></div>
+
+                <h3 class="sub">Sonic Pi Band - Sam Aaron &amp; Ben Smith</h3>
+              </section>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="u6">
+              <section>
+                <div class="videoWrapper"><a class="yt-lite" href="https://www.youtube.com/watch?v=eq_jNF34-qQ" target="_blank" rel="noopener" data-yt="eq_jNF34-qQ" title="alsoknownasrox at The Lot Radio"><img src="site/media/yt/eq_jNF34-qQ-480.webp" srcset="site/media/yt/eq_jNF34-qQ-480.webp 480w, site/media/yt/eq_jNF34-qQ-960.webp 960w" sizes="(max-width: 520px) 90vw, 481px" alt="" loading="lazy" decoding="async"><span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z"/></svg></span><span class="sr-only">alsoknownasrox at The Lot Radio (YouTube)</span></a></div>
+                <h3 class="sub">alsoknownasrox @ The Lot Radio</h3>
+              </section>
+            </div>
+
+            <div class="u6">
+              <section>
+                <div class="videoWrapper"><a class="yt-lite" href="https://www.youtube.com/watch?v=cydH_JAgSfg" target="_blank" rel="noopener" data-yt="cydH_JAgSfg" title="Daft Punk - Aerodynamic coded by Sébastien Rannou"><img src="site/media/yt/cydH_JAgSfg-480.webp" srcset="site/media/yt/cydH_JAgSfg-480.webp 480w, site/media/yt/cydH_JAgSfg-960.webp 960w" sizes="(max-width: 520px) 90vw, 481px" alt="" loading="lazy" decoding="async"><span class="yt-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4v16a1 1 0 0 0 1.524 .852l13 -8a1 1 0 0 0 0 -1.704l-13 -8a1 1 0 0 0 -1.524 .852z"/></svg></span><span class="sr-only">Daft Punk - Aerodynamic coded by Sébastien Rannou (YouTube)</span></a></div>
+
+                <h3 class="sub">Daft Punk - Aerodynamic<br />coded by Sébastien Rannou</h3>
+              </section>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+    <div class="wrapper style1">
+      <!-- highlights from Sonic Pi's news: undated, so they read as a story rather than as old news -->
+      <article id="story" class="container small" data-icon="prism-light">
+        <header>
+          <h2 class="sec-title">The Sonic Pi Story</h2>
+          <p>Initially a Computer Lab research project at Cambridge University in collaboration with Raspberry Pi.</p>
+          <p>Now independent, open source and community supported, Sonic Pi has been seen from school assemblies to the Royal Albert Hall, and all the way up to the International Space Station.</p>
+        </header>
+        <ul class="highlights">
+          <li><a href="https://vimeo.com/328673793#t=3534s" target="_blank" rel="noopener">
+            <img src="site/media/images/home/highlights/convo.jpg" alt="" width="480" height="354" loading="lazy">
+            <strong>Convo at the Royal Albert Hall</strong>
+            <span>1,000 young musicians playing traditional instruments, accompanied by a Sonic Pi quartet.</span>
+          </a></li>
+          <li><a href="https://www.youtube.com/watch?v=UqzDW-OdFJI" target="_blank" rel="noopener">
+            <img src="site/media/images/home/highlights/codebus-africa.jpg" alt="" width="480" height="354" loading="lazy">
+            <strong>Codebus Africa</strong>
+            <span>Creative coding workshops for nearly 2,000 children across 10 African countries.</span>
+          </a></li>
+          <li><a href="https://www.rollingstone.com/music/music-live-reviews/moogfest-2016-was-it-actually-the-future-of-music-58300/" target="_blank" rel="noopener">
+            <img src="site/media/images/home/highlights/rolling-stone.jpg" alt="" width="480" height="354" loading="lazy">
+            <strong>Rolling Stone at Moogfest</strong>
+            <span>Sam Aaron's live coded set at Moogfest 2016 “transcended the present”.</span>
+          </a></li>
+          <li><a href="https://www.bbc.co.uk/newsround/av/30151730" target="_blank" rel="noopener">
+            <img src="site/media/images/home/highlights/newsround.jpg" alt="" width="480" height="354" loading="lazy">
+            <strong>BBC Newsround</strong>
+            <span>Sonic Pi on the BBC's news programme for children.</span>
+          </a></li>
+          <li><a href="https://www.musicmark.org.uk/news/full-list-of-winners-at-the-music-teacher-awards-for-excellence/" target="_blank" rel="noopener">
+            <img src="site/media/images/home/highlights/music-teacher-awards.jpg" alt="" width="480" height="354" loading="lazy">
+            <strong>Music Teacher Awards</strong>
+            <span>A finalist for the Awards for Excellence, alongside Boss and Korg.</span>
+          </a></li>
+          <li><a href="https://web.archive.org/web/20200817011601/https://astro-pi.org/principia/sonic-pi-winners/" target="_blank" rel="noopener">
+            <img src="site/media/images/home/highlights/space.jpg" alt="" width="480" height="354" loading="lazy">
+            <strong>Music in Space</strong>
+            <span>Students' Sonic Pi compositions played aboard the International Space Station by astronaut Tim Peake.</span>
+          </a></li>
+        </ul>
+        <p class="highlights-more">Sonic Pi has also won a <strong>Google Open Source</strong> award.</p>
+      </article>
+    </div>
+    <div class="wrapper style2">
+      <article id="get-sonic-pi" class="container small" data-icon="download" data-group="Get Sonic Pi">
+        <header>
+          <h2 class="sec-title">Get Sonic Pi</h2>
+          <p>Launch Sonic Pi right now in your browser or download the app to run offline.</p>
+        </header>
+        <!-- which one: what both do, and what each does that the other does not; what each connects to is Compose and
+             Connect's table -->
+        <section id="web-or-app">
+          <table class="conn-table">
+            <thead><tr><th><span class="sr-only">Feature</span></th><th><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a1 1 0 0 1 1 -1h16a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-10" />
+  <path d="M7 20h10" />
+  <path d="M9 16v4" />
+  <path d="M15 16v4" /></svg>App</th><th><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16" />
+  <path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12" />
+  <path d="M8 4v4" /></svg>Web</th><th><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5" />
+  <path d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5" />
+  <path d="M3 21l2.5 -2.5" />
+  <path d="M18.5 5.5l2.5 -2.5" />
+  <path d="M10 11l-2 2" />
+  <path d="M13 14l-2 2" /></svg>Plugin</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><strong>Live loops</strong>, synths, samples and FX</th><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td></tr>
+              <tr><th scope="row"><strong>Deterministic</strong> randomness: a program plays exactly the same every time</th><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td></tr>
+              <tr><th scope="row">Nothing to <strong>install</strong></th><td><span class="conn-no"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg><span class="sr-only">no</span></span></td><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td><td><span class="conn-no"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg><span class="sr-only">no</span></span></td></tr>
+              <tr><th scope="row">Runs on a <strong>phone</strong> or tablet</th><td><span class="conn-no"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg><span class="sr-only">no</span></span></td><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td><td><span class="conn-no"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg><span class="sr-only">no</span></span></td></tr>
+              <tr><th scope="row">Works <strong>offline</strong></th><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td><td><span class="conn-no"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg><span class="sr-only">no</span></span></td><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td></tr>
+              <tr><th scope="row">Runs inside your <strong>DAW</strong></th><td><span class="conn-no"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg><span class="sr-only">no</span></span></td><td><span class="conn-no"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l14 0" /></svg><span class="sr-only">no</span></span></td><td><span class="conn-yes"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg><span class="sr-only">yes</span></span></td></tr>
+            </tbody>
+          </table>
+          <p class="conn-more">App and Web differ in <a href="#connectivity">IO functionality</a> (MIDI, OSC, Link) too.</p>
+        </section>
+      </article>
+    </div>
+    <div class="wrapper style2">
+      <article id="web" class="container small dl" data-icon="browser">
+        <header>
+          <svg class="dl-glyph dl-platform" role="img" aria-label="Web" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16" />
+  <path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12" />
+  <path d="M8 4v4" /></svg>
+          <div><h2 class="sec-title">Web</h2><p>Sonic Pi running in the browser on your computer, tablet or phone. Nothing to install.</p></div>
+        </header>
+        <div class="dl-rows">
+          <a class="dl-row main" href="code.html">
+            <span class="dl-chiptag"><svg class="dl-glyph" role="img" aria-label="A browser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16" />
+  <path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12" />
+  <path d="M8 4v4" /></svg></span>
+            <span class="dl-what"><strong>Sonic Pi in your browser</strong><span class="dl-meta">v5.0.0 · Chrome, Safari, Edge or Firefox</span></span>
+            <span class="dl-go">Launch<svg class="dl-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></span>
+          </a>
+        </div>
+      </article>
+    </div>
+    <div class="wrapper style2">
+      <article id="windows" class="container small dl" data-icon="brand-windows">
+        <header>
+          <svg class="dl-glyph dl-platform" role="img" aria-label="Windows" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 20l-12 -1.5c-1 -.1 -1.8 -.9 -1.8 -1.9v-9.2c0 -1 .8 -1.8 1.8 -1.9l12 -1.5c1.2 -.1 2.2 .8 2.2 1.9v12.1c0 1.2 -1.1 2.1 -2.2 1.9l0 .1" />
+  <path d="M12 5l0 14" />
+  <path d="M4 12l16 0" /></svg>
+          <div><h2 class="sec-title">Windows</h2><p>Turn any PC into a full Sonic Pi workstation.</p></div>
+        </header>
+        <div class="dl-rows">
+          <a class="dl-row main" href="https://sonic-pi.net/files/releases/v5.0.0/Sonic-Pi-for-Win-x64-v5.0.0.msi" rel="noopener">
+            <span class="dl-chiptag">x64</span>
+            <span class="dl-what"><strong>Intel or AMD</strong><span class="dl-meta">v5.0.0 · Windows 10 or 11 · most PCs</span></span>
+            <span class="dl-go">.msi<svg class="dl-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+  <path d="M7 11l5 5l5 -5" />
+  <path d="M12 4l0 12" /></svg></span>
+          </a>
+          <a class="dl-row" href="https://sonic-pi.net/files/releases/v5.0.0/Sonic-Pi-for-Win-arm64-v5.0.0.msi" rel="noopener">
+            <span class="dl-chiptag">Arm64</span>
+            <span class="dl-what"><strong>Arm</strong><span class="dl-meta">v5.0.0 · Windows 11 · Snapdragon and other Arm PCs</span></span>
+            <span class="dl-go">.msi<svg class="dl-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+  <path d="M7 11l5 5l5 -5" />
+  <path d="M12 4l0 12" /></svg></span>
+          </a>
+        </div>
+        <p class="dl-hint">Which chip? Settings › System › About. Both are signed MSI installers.</p>
+      </article>
+    </div>
+    <div class="wrapper style2">
+      <article id="mac" class="container small dl" data-icon="brand-apple">
+        <header>
+          <svg class="dl-glyph dl-platform" role="img" aria-label="macOS" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.286 7.008c-3.216 0 -4.286 3.23 -4.286 5.92c0 3.229 2.143 8.072 4.286 8.072c1.165 -.05 1.799 -.538 3.214 -.538c1.406 0 1.607 .538 3.214 .538s4.286 -3.229 4.286 -5.381c-.03 -.011 -2.649 -.434 -2.679 -3.23c-.02 -2.335 2.589 -3.179 2.679 -3.228c-1.096 -1.606 -3.162 -2.113 -3.75 -2.153c-1.535 -.12 -3.032 1.077 -3.75 1.077c-.729 0 -2.036 -1.077 -3.214 -1.077" />
+  <path d="M12 4a2 2 0 0 0 2 -2a2 2 0 0 0 -2 2" /></svg>
+          <div><h2 class="sec-title">macOS</h2><p>Use the full power of your Mac to take Sonic Pi to the next level.</p></div>
+        </header>
+        <div class="dl-rows">
+          <a class="dl-row main" href="https://sonic-pi.net/files/releases/v5.0.0/Sonic-Pi-for-Mac-arm64-v5.0.0.dmg" rel="noopener">
+            <span class="dl-chiptag">Apple</span>
+            <span class="dl-what"><strong>Apple silicon</strong><span class="dl-meta">v5.0.0 · macOS 13 Ventura or later · M series Macs</span></span>
+            <span class="dl-go">.dmg<svg class="dl-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+  <path d="M7 11l5 5l5 -5" />
+  <path d="M12 4l0 12" /></svg></span>
+          </a>
+          <a class="dl-row" href="https://sonic-pi.net/files/releases/v5.0.0/Sonic-Pi-for-Mac-x64-v5.0.0.dmg" rel="noopener">
+            <span class="dl-chiptag">x64</span>
+            <span class="dl-what"><strong>Intel</strong><span class="dl-meta">v5.0.0 · macOS 13 Ventura or later · older Macs</span></span>
+            <span class="dl-go">.dmg<svg class="dl-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+  <path d="M7 11l5 5l5 -5" />
+  <path d="M12 4l0 12" /></svg></span>
+          </a>
+        </div>
+        <p class="dl-hint">Which chip? Apple menu › About This Mac. On macOS 12 or earlier, <a href="https://github.com/sonic-pi-net/sonic-pi/releases" rel="noopener" target="_blank">an earlier release</a>.</p>
+      </article>
+    </div>
+    <div class="wrapper style2">
+      <article id="rp" class="container small dl" data-icon="brand-ubuntu">
+        <header>
+          <svg class="dl-glyph dl-platform" role="img" aria-label="Linux" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+  <path d="M17.723 7.41a7.992 7.992 0 0 0 -3.74 -2.162m-3.971 0a7.993 7.993 0 0 0 -3.789 2.216m-1.881 3.215a8 8 0 0 0 -.342 2.32c0 .738 .1 1.453 .287 2.132m1.96 3.428a7.993 7.993 0 0 0 3.759 2.19m4 0a7.993 7.993 0 0 0 3.747 -2.186m1.962 -3.43a8.008 8.008 0 0 0 .287 -2.131c0 -.764 -.107 -1.503 -.307 -2.203" />
+  <path d="M3 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+  <path d="M17 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /></svg>
+          <div><h2 class="sec-title">Linux</h2><p>Live code everything from a Raspberry Pi to a powerful desktop.</p></div>
+        </header>
+        <div class="dl-rows">
+          <a class="dl-row main" href="https://sonic-pi.net/files/releases/v5.0.0/Sonic-Pi-for-Linux-x64-v5.0.0.AppImage" rel="noopener">
+            <span class="dl-chiptag">x64</span>
+            <span class="dl-what"><strong>Intel or AMD</strong><span class="dl-meta">v5.0.0 · AppImage · most PCs</span></span>
+            <span class="dl-go">AppImage<svg class="dl-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+  <path d="M7 11l5 5l5 -5" />
+  <path d="M12 4l0 12" /></svg></span>
+          </a>
+          <a class="dl-row" href="https://sonic-pi.net/files/releases/v5.0.0/Sonic-Pi-for-Linux-arm64-v5.0.0.AppImage" rel="noopener">
+            <span class="dl-chiptag">Arm64</span>
+            <span class="dl-what"><strong>Arm</strong><span class="dl-meta">v5.0.0 · AppImage · Raspberry Pi and other Arm devices</span></span>
+            <span class="dl-go">AppImage<svg class="dl-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+  <path d="M7 11l5 5l5 -5" />
+  <path d="M12 4l0 12" /></svg></span>
+          </a>
+          <a class="dl-row" href="https://sonic-pi.net/files/releases/v5.0.0/Sonic-Pi-for-Linux-x86-v5.0.0.AppImage" rel="noopener">
+            <span class="dl-chiptag">x86</span>
+            <span class="dl-what"><strong>32 bit</strong><span class="dl-meta">v5.0.0 · AppImage · older 32 bit PCs</span></span>
+            <span class="dl-go">AppImage<svg class="dl-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+  <path d="M7 11l5 5l5 -5" />
+  <path d="M12 4l0 12" /></svg></span>
+          </a>
+        </div>
+        <p class="dl-hint">No installing: make it executable and run it. <code>chmod +x Sonic-Pi-*.AppImage</code> then <code>./Sonic-Pi-*.AppImage</code></p>
+      </article>
+    </div>
+    <div class="wrapper style2">
+      <article id="get-plugin" class="container small dl" data-icon="plug-connected">
+        <header>
+          <svg class="dl-glyph dl-platform" role="img" aria-label="Plugin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5" />
+  <path d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5" />
+  <path d="M3 21l2.5 -2.5" />
+  <path d="M18.5 5.5l2.5 -2.5" />
+  <path d="M10 11l-2 2" />
+  <path d="M13 14l-2 2" /></svg>
+          <div><h2 class="sec-title">Plugin</h2><p>Sonic Pi Plugin puts a whole live coding studio on a track in your DAW.</p></div>
+        </header>
+        <div class="plugin-top-offer">
+            <div class="hero-launch"><a class="button medium plugin-buy" href="https://buy.polar.sh/polar_cl_EiREKfH1DNWN1bTqGRxTfv7E2FbXm6G77uQan49SnEI">Buy Sonic Pi Plugin<span class="plugin-price">$99</span></a></div>
+        </div>
+        <div class="dl-rows">
+          <a class="dl-row main" href="plugin.html">
+            <span class="dl-chiptag">VST3</span>
+            <span class="dl-what"><strong>VST3</strong><span class="dl-meta">macOS and Windows</span></span>
+            <span class="dl-go">Learn more<svg class="dl-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></span>
+          </a>
+          <a class="dl-row" href="plugin.html">
+            <span class="dl-chiptag">AUv2</span>
+            <span class="dl-what"><strong>Audio Unit v2</strong><span class="dl-meta">macOS</span></span>
+            <span class="dl-go">Learn more<svg class="dl-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6l-6 6" /></svg></span>
+          </a>
+        </div>
+      </article>
+    </div>
+    <div class="wrapper style1 ic-open-source">
+      <article class="container small" id="open-source" data-icon="brand-open-source">
+        <header>
+          <h2 class="sec-title">Open Source</h2>
+          <p>Sonic Pi is open source software made by over 200 contributors all over the world, in development since 2012. The app and the web version are free.</p>
+        </header>
+        <dl class="os-stats"><div><dt>Since 2012</dt><dd>open source</dd></div><div><dt>200+</dt><dd>contributors</dd></div><div><dt>13k+</dt><dd>commits</dd></div></dl>
+        <div class="dl-rows os-repos">
+          <a class="dl-row" href="https://github.com/sonic-pi-net/sonic-pi" target="_blank" rel="noopener">
+            <span class="dl-chiptag"><img class="os-logo" src="data/icon-256.png" alt=""></span>
+            <span class="dl-what"><strong>Sonic Pi</strong><span class="dl-meta">Code. Music. Live.</span></span>
+            <span class="dl-go">GitHub<svg class="dl-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" />
+  <path d="M11 13l9 -9" />
+  <path d="M15 4h5v5" /></svg></span>
+          </a>
+          <a class="dl-row" href="https://github.com/samaaron/supersonic" target="_blank" rel="noopener">
+            <span class="dl-chiptag"><img class="os-logo" src="site/media/images/home/supersonic.png" alt=""></span>
+            <span class="dl-what"><strong>SuperSonic</strong><span class="dl-meta">A Clockwork scsynth</span></span>
+            <span class="dl-go">GitHub<svg class="dl-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" />
+  <path d="M11 13l9 -9" />
+  <path d="M15 4h5v5" /></svg></span>
+          </a>
+          <a class="dl-row" href="https://github.com/samaaron/clockwork" target="_blank" rel="noopener">
+            <span class="dl-chiptag"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.003 21c-.732 .001 -1.465 -.438 -1.678 -1.317a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c.886 .215 1.325 .957 1.318 1.694" />
+  <path d="M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0" />
+  <path d="M17.001 19a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+  <path d="M19.001 15.5v1.5" />
+  <path d="M19.001 21v1.5" />
+  <path d="M22.032 17.25l-1.299 .75" />
+  <path d="M17.27 20l-1.3 .75" />
+  <path d="M15.97 17.25l1.3 .75" />
+  <path d="M20.733 20l1.3 .75" /></svg></span>
+            <span class="dl-what"><strong>Clockwork</strong><span class="dl-meta">Clockwork-like infrastructure for hosting realtime DSP engines.</span></span>
+            <span class="dl-go">GitHub<svg class="dl-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6" />
+  <path d="M11 13l9 -9" />
+  <path d="M15 4h5v5" /></svg></span>
+          </a>
+        </div>
+        <div class="os-ways">
+          <a href="https://github.com/sonic-pi-net/sonic-pi/issues" target="_blank" rel="noopener"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9v-1a3 3 0 0 1 6 0v1" />
+  <path d="M8 9h8a6 6 0 0 1 1 3v3a5 5 0 0 1 -10 0v-3a6 6 0 0 1 1 -3" />
+  <path d="M3 13l4 0" />
+  <path d="M17 13l4 0" />
+  <path d="M12 20l0 -6" />
+  <path d="M4 19l3.35 -2" />
+  <path d="M20 19l-3.35 -2" />
+  <path d="M4 7l3.75 2.4" />
+  <path d="M20 7l-3.75 2.4" /></svg><span>Report a bug</span></a>
+          <a href="https://github.com/sonic-pi-net/sonic-pi/blob/dev/TRANSLATION.md" target="_blank" rel="noopener"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.371c0 4.418 -2.239 6.629 -5 6.629" />
+  <path d="M4 6.371h7" />
+  <path d="M5 9c0 2.144 2.252 3.908 6 4" />
+  <path d="M12 20l4 -9l4 9" />
+  <path d="M19.1 18h-6.2" />
+  <path d="M6.694 3l.793 .582" /></svg><span>Help translate</span></a>
+          <a href="https://github.com/sonic-pi-net/sonic-pi/blob/dev/LICENSE.md" target="_blank" rel="noopener"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21h-9a3 3 0 0 1 -3 -3v-1h10v2a2 2 0 0 0 4 0v-14a2 2 0 1 1 2 2h-2m2 -4h-11a3 3 0 0 0 -3 3v11" />
+  <path d="M9 7l4 0" />
+  <path d="M9 11l4 0" /></svg><span>License</span></a>
+          <a href="https://github.com/sonic-pi-net/sonic-pi/blob/dev/CONTRIBUTING.md" target="_blank" rel="noopener"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+  <path d="M4 6a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+  <path d="M16 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" />
+  <path d="M6 8l0 8" />
+  <path d="M11 6h5a2 2 0 0 1 2 2v8" />
+  <path d="M14 9l-3 -3l3 -3" /></svg><span>Contribute</span></a>
+        </div>
+      </article>
+    </div>
+    <footer class="wrapper style2 ic-support">
+      <div class="container small">
+        <header>
+          <h2 class="sec-title">Keep Sonic Pi free</h2>
+          <p>The Sonic Pi app and web version are free because they are supported by the community. Please consider helping from the price of a coffee a month. Buying the plugin helps too.</p>
+        </header>
+        <a class="button" href="support.html">Support on Patreon</a>
+      </div>
+    </footer>
+    <p class="site-footer">Plugin: <a href="plugin-terms.html">Terms</a> &middot; <a href="plugin-terms.html#privacy">Privacy</a> &middot; <a href="plugin-terms.html#refunds">Refunds</a></p>
+
+</main></div></div></div>
+  <footer class="ic-foot">
+    <span id="info-versions"></span>
+  </footer>
+</div>
+<!-- Info, as native's λ (MainWindow::createInfoPane): About, Supporters, License —
+     the About page the app's own, the rest native's texts (scripts/build-info.mjs → web/info/) -->
+<div id="about-overlay" hidden>
+  <div class="install-card info-dialog" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="info-head">
+      <div class="seg info-tabs" role="tablist" aria-label="Info">
+        <button type="button" class="active" data-info="about" role="tab" aria-selected="true">About</button>
+        <button type="button" data-info="supporters" role="tab" aria-selected="false">Supporters</button>
+        <button type="button" data-info="license" role="tab" aria-selected="false">License</button>
+      </div>
+      <button type="button" id="about-close" class="round-btn square dialog-close" title="Close (Esc)" aria-label="Close"></button>
+    </div>
+    <div class="info-page" id="info-page">
+      <section id="info-about">
+        <div class="info-lockup">
+          <img class="info-mark" src="data/icon-256.png" alt="">
+          <div><h3 id="about-title">Sonic Pi</h3><p class="info-lead">Lowering the many barriers of entry for creative experiences with code.</p></div>
+        </div>
+        <dl class="info-versions">
+          <div><dt id="about-l-target">Build</dt><dd id="about-v-target"></dd></div>
+          <div><dt>Language</dt><dd id="about-v-language"></dd></div>
+          <div><dt>Sound</dt><dd id="about-v-sound">SuperSonic</dd></div>
+          <div id="about-licence" hidden><dt>Licensed to</dt><dd id="about-v-licensee"></dd></div>
+        </dl>
+        <div class="info-panels">
+          <div class="info-panel">
+            <h4>Get the app</h4>
+            <p><strong>Free</strong> for Windows, macOS and Linux.</p>
+            <ul class="info-checks">
+              <li>No network needed</li>
+              <li>Multi-channel audio in and out</li>
+              <li>ASIO and pro audio interfaces</li>
+              <li>MIDI clock</li>
+              <li>OSC to and from other apps and devices</li>
+              <li>Link and Link Audio</li>
+            </ul>
+            <div class="info-dl"><a href="#windows"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 20l-12 -1.5c-1 -.1 -1.8 -.9 -1.8 -1.9v-9.2c0 -1 .8 -1.8 1.8 -1.9l12 -1.5c1.2 -.1 2.2 .8 2.2 1.9v12.1c0 1.2 -1.1 2.1 -2.2 1.9l0 .1"/><path d="M12 5l0 14"/><path d="M4 12l16 0"/></svg><span>Windows</span></a><a href="#mac"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.286 7.008c-3.216 0 -4.286 3.23 -4.286 5.92c0 3.229 2.143 8.072 4.286 8.072c1.165 -.05 1.799 -.538 3.214 -.538c1.406 0 1.607 .538 3.214 .538s4.286 -3.229 4.286 -5.381c-.03 -.011 -2.649 -.434 -2.679 -3.23c-.02 -2.335 2.589 -3.179 2.679 -3.228c-1.096 -1.606 -3.162 -2.113 -3.75 -2.153c-1.535 -.12 -3.032 1.077 -3.75 1.077c-.729 0 -2.036 -1.077 -3.214 -1.077"/><path d="M12 4a2 2 0 0 0 2 -2a2 2 0 0 0 -2 2"/></svg><span>macOS</span></a><a href="#rp"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17.723 7.41a7.992 7.992 0 0 0 -3.74 -2.162m-3.971 0a7.993 7.993 0 0 0 -3.789 2.216m-1.881 3.215a8 8 0 0 0 -.342 2.32c0 .738 .1 1.453 .287 2.132m1.96 3.428a7.993 7.993 0 0 0 3.759 2.19m4 0a7.993 7.993 0 0 0 3.747 -2.186m1.962 -3.43a8.008 8.008 0 0 0 .287 -2.131c0 -.764 -.107 -1.503 -.307 -2.203"/><path d="M3 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/><path d="M17 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"/></svg><span>Linux</span></a></div>
+          </div>
+          <div class="info-col">
+            <div class="info-panel">
+              <h4>Buy the plugin</h4>
+              <p>Put a whole live coding studio on a track in your DAW and support <strong>open source</strong> development.</p>
+              <div class="info-dl"><a class="info-main" href="#plugin"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5"/><path d="M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5"/><path d="M3 21l2.5 -2.5"/><path d="M18.5 5.5l2.5 -2.5"/><path d="M10 11l-2 2"/><path d="M13 14l-2 2"/></svg><span>Discover the plugin</span></a></div>
+              <ul class="plugin-formats" aria-label="Formats and systems">
+                <li title="VST3 for macOS and Windows"><span class="fmt">VST3</span><span class="oses"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.286 7.008c-3.216 0 -4.286 3.23 -4.286 5.92c0 3.229 2.143 8.072 4.286 8.072c1.165 -.05 1.799 -.538 3.214 -.538c1.406 0 1.607 .538 3.214 .538s4.286 -3.229 4.286 -5.381c-.03 -.011 -2.649 -.434 -2.679 -3.23c-.02 -2.335 2.589 -3.179 2.679 -3.228c-1.096 -1.606 -3.162 -2.113 -3.75 -2.153c-1.535 -.12 -3.032 1.077 -3.75 1.077c-.729 0 -2.036 -1.077 -3.214 -1.077"/><path d="M12 4a2 2 0 0 0 2 -2a2 2 0 0 0 -2 2"/></svg><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 20l-12 -1.5c-1 -.1 -1.8 -.9 -1.8 -1.9v-9.2c0 -1 .8 -1.8 1.8 -1.9l12 -1.5c1.2 -.1 2.2 .8 2.2 1.9v12.1c0 1.2 -1.1 2.1 -2.2 1.9l0 .1"/><path d="M12 5l0 14"/><path d="M4 12l16 0"/></svg><span class="sr-only">for macOS and Windows</span></span></li>
+                <li title="Audio Unit for macOS"><span class="fmt">Audio Unit</span><span class="oses"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.286 7.008c-3.216 0 -4.286 3.23 -4.286 5.92c0 3.229 2.143 8.072 4.286 8.072c1.165 -.05 1.799 -.538 3.214 -.538c1.406 0 1.607 .538 3.214 .538s4.286 -3.229 4.286 -5.381c-.03 -.011 -2.649 -.434 -2.679 -3.23c-.02 -2.335 2.589 -3.179 2.679 -3.228c-1.096 -1.606 -3.162 -2.113 -3.75 -2.153c-1.535 -.12 -3.032 1.077 -3.75 1.077c-.729 0 -2.036 -1.077 -3.214 -1.077"/><path d="M12 4a2 2 0 0 0 2 -2a2 2 0 0 0 -2 2"/></svg><span class="sr-only">for macOS</span></span></li>
+              </ul>
+            </div>
+            <div class="info-panel">
+              <h4>Keep it free</h4>
+              <p>The app and the web version are free because they are supported by the community. Please consider helping from the price of a coffee a month.</p>
+              <div class="info-dl"><a class="info-support" href="#support"><svg class="tb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.572l-7.5 7.428l-7.5 -7.428a5 5 0 1 1 7.5 -6.566a5 5 0 1 1 7.5 6.572"/></svg><span>Support on Patreon</span></a></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<!-- The sound paused by the browser (a call, another app, the tab away): only a tap may start it again, so it asks
+     for one, and the tap is the resume (main.js, resume card) -->
+<div id="resume-overlay" hidden>
+  <div class="install-card resume-card" role="alertdialog" aria-modal="true" aria-labelledby="resume-title" aria-describedby="resume-why">
+    <h3 id="resume-title">Audio paused</h3>
+    <p id="resume-why">The browser paused Sonic Pi's audio.</p>
+    <button id="resume-go" type="button" class="resume-go">Tap to resume</button>
+  </div>
+</div>
+<div id="install-overlay" hidden>
+  <div class="install-card" role="dialog" aria-labelledby="install-title">
+    <h3 id="install-title">Install Sonic Pi</h3>
+    <p>For the best experience on iPad, install Sonic Pi as an app. It runs full screen with no browser chrome.</p>
+    <ol>
+      <li>Tap <svg class="install-share" viewBox="0 0 50 50" aria-label="Share"><rect x="10" y="18" width="30" height="25" rx="4"/><path d="M25 4v26M17 12l8-8 8 8"/></svg> in Safari's toolbar</li>
+      <li>Scroll down and tap <strong>Add to Home Screen</strong></li>
+      <li>Tap <strong>Add</strong> to confirm</li>
+    </ol>
+    <p>Then open Sonic Pi from your Home Screen: it will launch full screen.</p>
+    <div class="install-actions"><button id="install-close" class="sp-mini-btn">Got it</button></div>
+  </div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

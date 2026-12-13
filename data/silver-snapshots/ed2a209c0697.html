@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>FMail3</title>
+<meta name="description" content="Fastmail and FMail3: Since 2019 bridging the Gap on macOS">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="canonical" href="https://fmail3.appmac.fr">
+<meta property="og:type" content="website">
+<meta property="og:title" content="FMail3">
+<meta property="og:description" content="Fastmail and FMail3: Since 2019 bridging the Gap on macOS">
+<meta property="og:url" content="https://fmail3.appmac.fr">
+<meta property="og:image" content="https://fmail3.appmac.fr/main.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FMail3">
+<meta name="twitter:description" content="Fastmail and FMail3: Since 2019 bridging the Gap on macOS">
+<meta name="twitter:image" content="https://fmail3.appmac.fr/main.webp">
+<script type="application/ld+json">{"url":"https:\/\/fmail3.appmac.fr","softwareVersion":"3.1.2","description":"Fastmail and FMail3: Since 2019 bridging the Gap on macOS","@context":"https:\/\/schema.org","@type":"SoftwareApplication","name":"FMail3","downloadUrl":"https:\/\/fmail3.appmac.fr\/update\/download\/","applicationCategory":"UtilitiesApplication","image":"https:\/\/fmail3.appmac.fr\/main.webp","operatingSystem":"macOS"}</script>
+<style>*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+@font-face {
+  font-family: "Inter";
+  src: url('Inter-Variable.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --bg: #ffffff; --bg-2: #f5f5f7; --bg-card: #ffffff;
+  --border: rgba(0,0,0,.08);
+  --text: #1d1d1f; --text-2: #6e6e73;
+  --accent: #0A84FF;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.04), 0 2px 6px rgba(0,0,0,.05);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.05), 0 12px 32px rgba(0,0,0,.09);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,.06), 0 32px 72px rgba(0,0,0,.12);
+  --radius-sm: 12px; --radius-md: 18px; --radius-lg: 26px;
+  --font: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", sans-serif;
+  --donate-bg: #f5f5f7; --donate-border: rgba(0,0,0,.10);
+  --tinted-bg: color-mix(in srgb, var(--accent) 8%, var(--bg-2));
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000; --bg-2: #1c1c1e; --bg-card: #1c1c1e;
+    --border: rgba(255,255,255,.1);
+    --text: #f5f5f7; --text-2: #98989d;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.25), 0 2px 6px rgba(0,0,0,.2);
+    --shadow-md: 0 4px 12px rgba(0,0,0,.3), 0 12px 32px rgba(0,0,0,.32);
+    --donate-bg: #2d2f36; --donate-border: transparent;
+  }
+}
+html { scroll-behavior: smooth; }
+body { font-family: var(--font); background: var(--bg); color: var(--text); line-height: 1.6;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+a { color: var(--accent); text-decoration: none; }
+img { max-width: 100%; }
+/* Nav */
+.nav { position: sticky; top: 0; z-index: 100;
+  background: rgba(255,255,255,.8); backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border); }
+@media (prefers-color-scheme: dark) { .nav { background: rgba(0,0,0,.8); } }
+.nav-inner { max-width: 960px; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between; height: 52px; }
+.nav-brand-group { display: flex; flex-direction: column; gap: 1px; }
+.nav-brand { font-weight: 600; font-size: 17px; color: var(--text); transition: opacity .2s; }
+.nav-brand:hover { opacity: .7; }
+.nav-domain { font-size: 11px; color: var(--text-2); transition: color .2s; }
+.nav-domain:hover { color: var(--accent); }
+.nav-links { display: flex; gap: 24px; }
+.nav-link { color: var(--text-2); font-size: 15px; transition: color .2s; position: relative; padding-bottom: 2px; }
+.nav-link::after { content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+  height: 2px; background: var(--accent); border-radius: 1px;
+  transform: scaleX(0); transition: transform .2s ease; transform-origin: center; }
+.nav-link:hover { color: var(--accent); }
+.nav-link:hover::after, .nav-link.active::after { transform: scaleX(1); }
+.nav-link.active { color: var(--accent); }
+/* Buttons */
+.btn-primary { display: inline-block; padding: 14px 28px; background: var(--accent);
+  color: #fff; border-radius: var(--radius-sm); font-weight: 600; font-size: 17px;
+  transition: transform .15s ease, box-shadow .15s ease, opacity .15s; }
+.btn-primary:hover { color: #fff; transform: scale(1.04);
+  box-shadow: 0 8px 24px rgba(0,0,0,.22); }
+.btn-primary:active { transform: scale(.98); }
+/* Hero */
+.hero { padding: 96px 24px 64px; text-align: center; overflow: hidden; }
+.hero-inner { max-width: 720px; margin: 0 auto; }
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-10px); }
+}
+@keyframes heroFadeUp {
+  from { opacity: 0; transform: translateY(22px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-icon    { animation: heroFloat 6s ease-in-out infinite; }
+  .hero-title  { animation: heroFadeUp .55s .05s ease both; }
+  .hero-tagline{ animation: heroFadeUp .55s .15s ease both; }
+  .hero-screenshot-wrap { animation: heroFadeUp .55s .2s ease both; }
+  .hero-desc   { animation: heroFadeUp .55s .25s ease both; }
+  .hero .btn-primary { animation: heroFadeUp .55s .35s ease both; }
+}
+.app-icon { width: 120px; height: 120px; border-radius: 26px;
+  box-shadow: var(--shadow-md); margin-bottom: 24px; }
+.hero-title { font-size: clamp(36px,6vw,56px); font-weight: 700;
+  letter-spacing: -.3px; margin-bottom: 12px; }
+.hero-tagline { font-size: clamp(18px,3vw,22px); color: var(--text-2);
+  font-weight: 500; margin-bottom: 16px; }
+.hero-desc { font-size: 17px; color: var(--text-2); margin-bottom: 32px;
+  max-width: 920px; margin-left: auto; margin-right: auto; }
+/* Hero screenshot: may be wider than the 720px hero column, centred on it */
+.hero-screenshot-wrap { --w: min(720px, 100vw - 48px); width: var(--w);
+  margin: 8px 0 32px calc((100% - var(--w)) / 2); }
+.hero-screenshot-wrap .screenshot { display: block; width: 100%; }
+/* Screenshot */
+.screenshot-section { padding: 0 24px 80px; text-align: center; }
+.screenshot-wrap { max-width: 800px; margin: 0 auto; }
+.screenshot { border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  transition: transform .4s ease, box-shadow .4s ease; }
+.screenshot:hover { transform: scale(1.015) translateY(-4px);
+  box-shadow: 0 40px 80px rgba(0,0,0,.16); }
+.screenshot-wrap.video-wrap { max-width: 800px; }
+.video-player { width: 100%; display: block; }
+/* Same look as an <h2> inside .hero-desc (1.5em of its 17px) */
+.media-title { font-size: calc(17px * 1.5); color: var(--text-2); margin-bottom: 24px; }
+/* Sections */
+.section { padding: 96px 24px; }
+.section-alt { background: var(--bg-2); }
+.section-inner { max-width: 960px; margin: 0 auto; }
+.eyebrow { font-size: 13px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+.section-title { font-size: clamp(28px,4vw,36px); font-weight: 700;
+  letter-spacing: -.2px; margin-bottom: 40px; }
+.eyebrow + .gallery-grid { margin-top: 24px; }
+.eyebrow + .features-grid { margin-top: 52px; }
+/* Feature cards */
+/* At most 3 columns: each column is at least a third of the row
+   (minus the gaps), at least 240px, and never wider than the row. */
+.features-grid { display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(240px, calc((100% - 40px) / 3))), 1fr));
+  gap: 52px 20px; }
+/* Titles and texts left aligned; the icon badge stays centred on the top edge. */
+.feature-card { position: relative; text-align: left;
+  background: color-mix(in srgb, var(--accent) 8%, var(--bg-card)); border-radius: var(--radius-md);
+  padding: 24px; border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  scroll-margin-top: 72px;
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+.feature-card:hover { transform: translateY(-5px);
+  box-shadow: var(--shadow-md); border-color: var(--accent); }
+/* Icon badge centered on the card's top edge */
+.feature-card.has-icon { padding-top: 56px; }
+.feature-icon { position: absolute; top: 0; left: 50%; transform: translate(-50%, -40%);
+  width: 62px; height: 62px; display: grid; place-items: center; font-size: 36px;
+  background: var(--bg-card); border: 1px solid color-mix(in srgb, var(--accent) 25%, var(--border));
+  border-radius: 22px; box-shadow: var(--shadow-sm); }
+.feature-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 8px; }
+.feature-card p { font-size: 14px; color: var(--text-2); line-height: 1.5; }
+.feature-image { display: block; width: 100%; aspect-ratio: 16/10; object-fit: cover;
+  border-radius: var(--radius-sm); border: 1px solid var(--border); margin-bottom: 16px; }
+/* Inline images in feature, FAQ and release-note HTML */
+.feature-card p img, .faq-a img, .release-content img { display: block; max-width: 100%;
+  height: auto; border-radius: var(--radius-sm); border: 1px solid var(--border); margin: 12px 0; }
+.feature-card p img { margin: 12px auto; }
+/* Gallery */
+.gallery-grid { display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px,1fr)); gap: 24px; }
+.gallery-item { text-align: center; }
+.gallery-item:only-child { width: 100%; max-width: 450px; justify-self: center; }
+.gallery-image { display: block; width: 100%; height: auto; cursor: zoom-in;
+  border-radius: var(--radius-md); border: 1px solid var(--border); box-shadow: var(--shadow-md);
+  transition: transform .22s ease, box-shadow .22s ease; }
+.gallery-image:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.gallery-item figcaption { margin-top: 12px; font-size: 14px; color: var(--text-2); }
+.lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.85);
+  display: flex; align-items: center; justify-content: center; padding: 32px; cursor: zoom-out; }
+.lightbox[hidden] { display: none; }
+.lightbox img { max-width: 100%; max-height: 100%; border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg); }
+/* Requirements */
+.req-pills { display: flex; flex-wrap: wrap; gap: 12px; }
+.req-pill { background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 8px 20px; font-size: 15px; font-weight: 500;
+  transition: border-color .2s, color .2s; }
+.req-pill:hover { border-color: var(--accent); color: var(--accent);
+  transform: translateY(-2px); }
+/* Page header */
+.page-header { padding: 72px 24px 56px; background: var(--tinted-bg);
+  border-bottom: 1px solid var(--border); text-align: center;
+  position: relative; overflow: hidden; }
+.page-header .eyebrow, .page-header h1 { position: relative; }
+.page-header h1 { font-size: clamp(32px,5vw,48px); font-weight: 700;
+  letter-spacing: -.3px; }
+.page-header::before { content: ''; position: absolute; inset: 0;
+  background: url('main.webp') center top / cover no-repeat;
+  opacity: .07; pointer-events: none; }
+/* Main / footer */
+.main-content { max-width: 760px; margin: 0 auto; padding: 64px 24px; }
+.footer { border-top: 1px solid var(--border); padding: 32px 24px;
+  background: var(--tinted-bg); }
+.footer-inner { max-width: 960px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 14px; color: var(--text-2); flex-wrap: wrap; gap: 12px; }
+.footer-links { display: flex; gap: 20px; }
+.footer-links a { color: var(--text-2); transition: color .2s; }
+.footer-links a:hover { color: var(--accent); }
+/* Donation */
+.donate-section { text-align: center; }
+.donate-inner { max-width: 560px; }
+.donate-text { font-size: 17px; color: var(--text-2); margin-bottom: 28px; }
+.donate-buttons { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; align-items: center; }
+.donate-btn { display: inline-flex; align-items: center; gap: 10px;
+  background: var(--donate-bg); border: 1px solid var(--donate-border);
+  border-radius: var(--radius-sm); padding: 12px 20px;
+  font-weight: 600; font-size: 17px;
+  transition: transform .15s ease, box-shadow .15s ease; }
+.donate-btn:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+.donate-btn img { height: 28px; width: auto; display: block; }
+.donate-bmc span { color: #3fba5f; }
+.donate-pp span  { color: #009cde; }
+/* Scroll reveal */
+.reveal { opacity: 0; transform: translateY(26px);
+  transition: opacity .55s ease, transform .55s ease;
+  transition-delay: var(--reveal-delay, 0s); }
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+/* Compatibility note below the Download button */
+.compat-note { margin-top: 12px; font-size: 14px; color: var(--text-2); }
+.compat-note.ok { color: #248a3d; }
+.compat-note.warn { color: #c93400; }
+@media (prefers-color-scheme: dark) {
+  .compat-note.ok { color: #30d158; }
+  .compat-note.warn { color: #ff9f0a; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .compat-note { animation: heroFadeUp .55s .35s ease both; }
+}
+/* Version line below the hero title */
+.version-note { margin: -4px 0 14px; font-size: 14px; color: var(--text-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .version-note { animation: heroFadeUp .55s .1s ease both; }
+}</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-brand-group">
+      <a href="https://fmail3.appmac.fr" class="nav-brand">FMail3</a>
+      <a href="https://appmac.fr" class="nav-domain">AppMac</a>
+    </div>
+    <div class="nav-links"><a href="index.html?t=1795703292" class="nav-link active">Home</a>
+    <a href="changelog.html?t=1795703292" class="nav-link">Changelog</a>
+    <a href="faqs.html?t=1795703292" class="nav-link">FAQ</a>
+    <a href="legal.html?t=1795703292" class="nav-link">Legal</a></div>
+  </div>
+</nav>
+<section class="hero">
+  <div class="hero-inner">
+    <img src="icon.png" alt="FMail3 icon" class="app-icon">
+    <h1 class="hero-title">FMail3</h1>
+<p class="version-note">Version 3.1.2 (113)</p>
+    <p class="hero-tagline">Fastmail and FMail3: Since 2019 bridging the Gap on macOS</p>
+    
+    <div class="hero-desc"><h2>What Is FMail3?</h2>FMail3 is a native macOS app that wraps Fastmail's web interface in a proper Mac shell. You get the full Fastmail experience (every feature, every update) with the native window management, notifications, and system integrations you expect from a Mac app.<br>No Electron. No compromises. Just Fastmail, done right.<br><br>FMail3 isn't a weekend project: it has been actively developed since 2019, when it began life as FMail, and it's been rebuilt and expanded ever since. FMail3 is the latest generation of that ongoing work.<br><br><h2>Native Mac Windows And Tabs</h2>Open multiple Fastmail views as real macOS tabs. Switch between them with Command+Tab (or Command+Number), exactly like Safari or any other Mac browser. Your tabs, along with their scroll position, navigation history, and open conversations, are saved and restored automatically every time you launch.<br><br><h2>All Your Fastmail Accounts</h2>New in FMail3 3.0: use more than one Fastmail account side by side. Log in to another account with Fastmail's own account menu, and FMail3 picks it up by itself. The Dock badge counts the unread mail of all accounts together, every account gets its own notifications, and each tab shows which account it belongs to.</div>
+    <a href="https://fmail3.appmac.fr/update/download/" class="btn-primary">Download FMail3</a>
+<p class="compat-note" id="__compat">Requires macOS 15.6 or later</p>
+  </div>
+</section>
+<section class="screenshot-section">
+  <div class="screenshot-wrap reveal">
+    <img src="main.webp" alt="FMail3 screenshot" class="screenshot">
+  </div>
+</section>
+<section class="section">
+  <div class="section-inner">
+    <p class="eyebrow reveal">Gallery</p>
+    <div class="gallery-grid"><figure class="gallery-item reveal" style="--reveal-delay:0.00s">
+  <img src="images/general.webp" alt="General" class="gallery-image" loading="lazy">
+  <figcaption>General</figcaption>
+</figure>
+<figure class="gallery-item reveal" style="--reveal-delay:0.07s">
+  <img src="images/ui.webp" alt="User Interface" class="gallery-image" loading="lazy">
+  <figcaption>User Interface</figcaption>
+</figure>
+<figure class="gallery-item reveal" style="--reveal-delay:0.14s">
+  <img src="images/notifications.webp" alt="Notifications" class="gallery-image" loading="lazy">
+  <figcaption>Notifications</figcaption>
+</figure>
+<figure class="gallery-item reveal" style="--reveal-delay:0.21s">
+  <img src="images/advanced.webp" alt="Advanced" class="gallery-image" loading="lazy">
+  <figcaption>Advanced</figcaption>
+</figure>
+<figure class="gallery-item reveal" style="--reveal-delay:0.28s">
+  <img src="images/claude.webp" alt="Claude" class="gallery-image" loading="lazy">
+  <figcaption>Claude</figcaption>
+</figure></div>
+  </div>
+</section>
+<div class="lightbox" id="__lightbox" hidden><img alt=""></div>
+<section class="section">
+  <div class="section-inner">
+    <p class="eyebrow reveal">Features</p>
+    <div class="features-grid"><div class="feature-card has-icon reveal" style="--reveal-delay:0.00s">
+  <div class="feature-icon">🪟</div>
+  
+  <h3>Native Windows &amp; Tabs</h3>
+  <p>Multiple macOS windows and tabs, saved automatically and restored exactly as you left them, also after restarting your Mac. Use ⌘+number to jump to a specific tab, and ⌘[ / ⌘] to go back and forward.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:0.07s">
+  <div class="feature-icon">👥</div>
+  
+  <h3>Multiple Fastmail Accounts</h3>
+  <p>New in 3.0: log in to more than one Fastmail account with Fastmail's own account menu (your avatar, top right). One Dock badge for all accounts, notifications that name the account, unread lists grouped per account, and a Focus filter to let only your work account notify while you're working.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:0.14s">
+  <div class="feature-icon">🖱️</div>
+  
+  <h3>Smart Click Modifiers</h3>
+  <p>⌘+click opens a new tab, ⇧⌘+click focuses it, ⌥⌘+click opens a new window, ⇧⌥⌘+click opens and focuses a new window. While writing an email, ⌘+click or ⌥+click a link to open it in your default web browser.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:0.21s">
+  <div class="feature-icon">🔔</div>
+  
+  <h3>Real-Time Inbox Count</h3>
+  <p>Your dock icon and menu bar always show your real inbox count, updated in real time via Fastmail's JMAP push connection. No polling delay. No manual refresh. The menu bar also lists your newest unread emails (click one to open it, or mark them all as read), and right-clicking the Dock icon shows your unread emails plus New Message and Open Inbox.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:0.28s">
+  <div class="feature-icon">💬</div>
+  
+  <h3>Native Notifications</h3>
+  <p>New email notifications arrive natively through macOS. Reply, Mark as Read, Archive, Flag or Delete right from the notification, no open window required. A notification disappears by itself once the email is read or moved, even on another device.</p>
+</div>
+<div class="feature-card has-icon reveal" id="default-client" style="--reveal-delay:0.35s">
+  <div class="feature-icon">✉️</div>
+  
+  <h3>Default Email Client</h3>
+  <p>One click in Settings ▸ General registers FMail3 as your default email client, no manual steps in System Settings needed. Every mailto: link on the web then opens a pre-filled Fastmail compose window.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:0.42s">
+  <div class="feature-icon">✍️</div>
+  
+  <h3>Compose-in-Window Mode</h3>
+  <p>Prefer to write email without your inbox staring back at you? Enable compose-in-window mode for a clean, focused drafting experience. New Message from the Dock, the menu bar or Shortcuts follows this setting too; mailto: links from other apps keep opening in the main window.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:0.49s">
+  <div class="feature-icon">↩️</div>
+  
+  <h3>Reply With Just Your Selection</h3>
+  <p>Select any text in an email before clicking Reply or Reply All, and only that selection gets quoted, not the whole message. No selection means the normal full quote, exactly as before.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:0.56s">
+  <div class="feature-icon">🎭</div>
+  
+  <h3>Masked Email Creation</h3>
+  <p>Easily create a new masked email address directly from within FMail3.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:0.63s">
+  <div class="feature-icon">🔗</div>
+  
+  <h3>Deep Links, Hookmark &amp; Linker</h3>
+  <p>Copy a message:// deep link in both Fastmail and Apple Mail RFC-5322 formats, or open any Fastmail link straight back into FMail3, from the Tools menu or the Terminal.<br><br>Or simply right-click an email to copy its Apple Mail or Hookmark link, and right-click a Fastmail link to open it in a new FMail3 tab or window.<br><br>Full <a href="https://hookproductivity.com" target="_blank">Hookmark</a> and <a href="https://linker.appmac.fr" target="_blank">Linker</a> support for personal linking workflows, also with Hide when losing focus turned on.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:0.70s">
+  <div class="feature-icon">⚙️</div>
+  
+  <h3>Shortcuts &amp; Siri</h3>
+  <p>Get Unread Mail Count, Search Mail, Open Mailbox, Open Email, New Message and Mark Emails are available as actions in the Shortcuts app, in Spotlight and with Siri. Try “How many unread emails in FMail3”.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:0.77s">
+  <div class="feature-icon">🔍</div>
+  
+  <h3>Find Emails With Spotlight</h3>
+  <p>Turn on Show emails in Spotlight in Settings ▸ General, and your emails from the last 12 months show up in Spotlight (⌘Space) by subject, sender or recipient, for every Fastmail account you're logged in to. Choose one to open it right in FMail3.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:0.84s">
+  <div class="feature-icon">🤖</div>
+  
+  <h3>Claude (MCP) Integration</h3>
+  <p>Let Claude work with your mail: search by text, sender, recipient, mailbox, unread, flagged or attachments, read emails, open them in FMail3, mark them read or flagged, and move them to another mailbox. Nothing can be deleted or sent.<br><br>Use it from Claude Code on this Mac, or (protected by an access token) from another computer on your network or Tailscale.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:0.91s">
+  <div class="feature-icon">📄</div>
+  
+  <h3>Export to PDF</h3>
+  <p>Save any email directly as a PDF from the File menu (⇧⌘P): clean output with Fastmail UI chrome hidden.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:0.98s">
+  <div class="feature-icon">📎</div>
+  
+  <h3>Attached Files Browser</h3>
+  <p>Browse every attachment across your whole mailbox from one native window (Tools ▸ Show Attached Files, ⇧⌘A), with live thumbnail previews for images and PDFs.<br><br>Filter by type (PDFs, images, documents, and more), search by filename or sender, and download, print, or QuickLook-preview any file directly from its row. Jump straight to the source email with Show Email. Spam and inline logos/signature graphics are automatically left out.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:1.05s">
+  <div class="feature-icon">☁️</div>
+  
+  <h3>Large Attachments via Fastmail Files</h3>
+  <p>Attach a file that's too big to send, and FMail3 automatically uploads it to Fastmail Files, turns on its share link, and adds it to your email, right in the draft you're already writing. A chip shows upload progress and turns into a clickable link once it's done. No manual upload, no new compose window, nothing to copy and paste.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:1.12s">
+  <div class="feature-icon">🖍️</div>
+  
+  <h3>Text Highlights</h3>
+  <p>Select any text in an email and click Highlight (or right-click ▸ Highlight Selection) to remember it. It reappears automatically next time you open that email, even after quitting and relaunching. Threads with a highlight get a small marker in the mailbox list, and you can optionally sync a Fastmail tag automatically to any thread with a highlight (Settings ▸ Advanced).</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:1.19s">
+  <div class="feature-icon">📤</div>
+  
+  <h3>Export &amp; Import Highlights</h3>
+  <p>Save every highlight you've made to a standalone HTML file (Highlights ▸ Export Highlights…, ⇧⌘E), newest first, with each quote linking straight back to its email in Fastmail, so your highlights aren't locked into FMail3.<br><br>To just browse them, Highlights ▸ Show Highlights (⇧⌘H) opens the same list in a window that stays up to date as you add or remove highlights.<br><br>Bring that same file back in anytime with Highlights ▸ Import Highlights… (⇧⌘I), handy for backups or moving to a new Mac.<br><br>Want a clean slate instead? Highlights ▸ Remove All Highlights clears everything in one click.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:1.26s">
+  <div class="feature-icon">🎨</div>
+  
+  <h3>Toolbar &amp; Appearance</h3>
+  <p>Customize or hide the toolbar with standard shortcuts. With the toolbar hidden, Fastmail fills the whole window up to its top edge, just like Fastmail's own desktop app. Inject your own JavaScript or CSS to tailor the Fastmail experience.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:1.33s">
+  <div class="feature-icon">👁️</div>
+  
+  <h3>Auto-Hide &amp; Focus</h3>
+  <p>Lock a toolbar button to hide FMail3 automatically when it loses focus, or set a custom keyboard shortcut to toggle visibility.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:1.40s">
+  <div class="feature-icon">🔒</div>
+  
+  <h3>Secure &amp; Private</h3>
+  <p>Sandboxed and notarized by Apple. Not running in your browser means better protection against web tracking. Mouse-over reveals hidden link destinations before you click. No user data collected, ever.</p>
+</div>
+<div class="feature-card has-icon reveal" style="--reveal-delay:1.47s">
+  <div class="feature-icon">⚡</div>
+  
+  <h3>Lightweight &amp; Modern</h3>
+  <p>Just over 10 MB, built with SwiftUI and Swift 6, fully adapted for macOS Tahoe, with Settings in the style of System Settings, and actively developed since 2019.</p>
+</div></div>
+  </div>
+</section>
+<section class="section section-alt">
+  <div class="section-inner">
+    <p class="eyebrow reveal">Requirements</p>
+    <h2 class="section-title reveal" style="--reveal-delay:.05s">What you need</h2>
+    <div class="req-pills reveal" style="--reveal-delay:.1s"><span class="req-pill">macOS 15.0 Sequoia or later</span>
+<span class="req-pill">Fastmail subscription</span></div>
+  </div>
+</section>
+<section class="section donate-section">
+  <div class="section-inner donate-inner">
+    <p class="eyebrow">Support</p>
+    <h2 class="section-title">Enjoy FMail3?</h2>
+    <p class="donate-text">If you find FMail3 useful, consider buying me a coffee or making a small donation. It helps keep the app going.</p>
+    <div class="donate-buttons"><a href="https://www.buymeacoffee.com/loeribas" class="donate-btn donate-bmc"><span>Buy Me a Coffee</span><img src="coffee.png" alt=""></a>
+    <a href="https://www.paypal.com/donate/?hosted_button_id=425PFFQHZ8CRQ" class="donate-btn donate-pp"><span>Donate via Paypal</span><img src="paypal.png" alt=""></a></div>
+  </div>
+</section>
+<footer class="footer">
+  <div class="footer-inner">
+    <span>© 2026 FMail3 3.1.2</span>
+    <div class="footer-links"><a href="changelog.html">Changelog</a>
+    <a href="faqs.html">FAQ</a>
+    <a href="legal.html">Privacy</a>
+    <a href="#" id="__contact">Contact</a></div>
+  </div>
+</footer>
+<script>
+(function(){
+  if(!window.IntersectionObserver) return;
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){ e.target.classList.add('is-visible'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+})();(function(){
+  var box=document.getElementById('__lightbox');
+  if(!box)return;
+  var big=box.querySelector('img');
+  document.querySelectorAll('.gallery-image').forEach(function(img){
+    img.addEventListener('click',function(){ big.src=img.currentSrc||img.src; big.alt=img.alt; box.hidden=false; });
+  });
+  box.addEventListener('click',function(){ box.hidden=true; });
+  document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') box.hidden=true; });
+})();(function(){
+  var el=document.getElementById('__contact');
+  if(!el)return;
+  var c=[105,110,102,111,64,97,112,112,109,97,99,46,102,114];
+  var addr=c.map(function(n){return String.fromCharCode(n);}).join('');
+  el.href='mailto:'+addr+'?subject='+encodeURIComponent("FMail3");
+})();</script>
+<script>
+(function(){
+  var note=document.getElementById('__compat');
+  if(!note) return;
+  var minimum=[15,6], appleSiliconOnly=false, texts={"compatible":"Compatible with your Mac","intel":"Requires a Mac with Apple silicon. This Mac has an Intel processor.","notMac":"This app is for Mac","tooOld":"Requires macOS 15.6 or later. You're on macOS {current}."};
+  function show(text,state){ note.textContent=text; note.className='compat-note '+state; }
+  var ua=navigator.userAgent||'', data=navigator.userAgentData;
+  if(/iPhone|iPad|iPod|Android|Windows|Linux|CrOS/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>1)){
+    show(texts.notMac,'warn');
+    return;
+  }
+  if(!/Macintosh/.test(ua) || !data || !data.getHighEntropyValues) return;
+  data.getHighEntropyValues(['platformVersion','architecture']).then(function(v){
+    var mac=String(v.platformVersion||'').split('.').map(Number);
+    if(data.platform!=='macOS' || !mac[0]) return;
+    while(mac.length>1 && mac[mac.length-1]===0) mac.pop();
+    for(var i=0;i<Math.max(mac.length,minimum.length);i++){
+      var have=mac[i]||0, need=minimum[i]||0;
+      if(have<need){ show(texts.tooOld.replace('{current}',mac.join('.')),'warn'); return; }
+      if(have>need) break;
+    }
+    if(appleSiliconOnly && v.architecture==='x86'){ show(texts.intel,'warn'); return; }
+    show(texts.compatible,'ok');
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>

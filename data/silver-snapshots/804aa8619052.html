@@ -1,0 +1,321 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<link rel="alternate" type="text/markdown" href="index.md">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome to shub’s documentation! &mdash; shub 2.19.1 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+
+  
+    <link rel="canonical" href="https://shub.readthedocs.io/en/stable/index.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=8a779a3c"></script>
+      <script src="_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="_static/copybutton.js?v=f281be69"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+      <script>
+(function () {
+    var DEFAULT_LABEL = 'M↓';
+    var SUCCESS_LABEL = 'Copied';
+    var ERROR_LABEL = 'Error';
+
+    function markdownPathFromCurrentPage(pathname) {
+        if (pathname.endsWith('.html')) {
+            return pathname.slice(0, -5) + '.md';
+        }
+        if (pathname.endsWith('/')) {
+            return pathname + 'index.md';
+        }
+        var lastPart = pathname.split('/').pop() || '';
+        if (!lastPart.includes('.')) {
+            return pathname + '.md';
+        }
+        return pathname + '.md';
+    }
+
+    async function copyToClipboard(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return;
+        }
+        var textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', 'readonly');
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+    }
+
+    function setTemporaryLabel(button, label, previousLabel) {
+        var prev = typeof previousLabel !== 'undefined' ? previousLabel : button.textContent;
+        button.textContent = label;
+        window.setTimeout(function () {
+            button.textContent = prev;
+            button.disabled = false;
+        }, 1000);
+    }
+
+    async function onButtonClick(button) {
+        var previousLabel = button.textContent;
+        button.disabled = true;
+        button.textContent = '...';
+        try {
+            var mdPath = markdownPathFromCurrentPage(window.location.pathname);
+            var response = await fetch(mdPath, { credentials: 'same-origin' });
+            if (!response.ok) {
+                throw new Error('Unable to fetch markdown source');
+            }
+            var markdown = await response.text();
+            await copyToClipboard(markdown);
+            setTemporaryLabel(button, SUCCESS_LABEL, previousLabel);
+        } catch (_error) {
+            setTemporaryLabel(button, ERROR_LABEL, previousLabel);
+        }
+    }
+
+    function addStyles() {
+        var style = document.createElement('style');
+        style.textContent = [
+            '.scrapy-copy-as-markdown {',
+            '  display: inline-block;',
+            '  margin-left: 0.25rem;',
+            '  border: 1px solid #c9d4de;',
+            '  border-radius: 0.45rem;',
+            '  background: #ffffff;',
+            '  color: #233a50;',
+            '  font: inherit;',
+            '  font-size: 0.875rem;',
+            '  line-height: 1;',
+            '  padding: 0.25rem 0.25rem;',
+            '  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);',
+            '  cursor: pointer;',
+            '}',
+            '.scrapy-copy-as-markdown:hover {',
+            '  background: #f3f7fb;',
+            '}',
+            '.scrapy-copy-as-markdown:disabled {',
+            '  opacity: 0.75;',
+            '  cursor: default;',
+            '}',
+            '.scrapy-copy-as-markdown-title-wrapper {',
+            '  display: flex;',
+            '  align-items: center;',
+            '  justify-content: space-between;',
+            '  gap: 1rem;',
+            '  width: 100%;',
+            '}',
+            '.scrapy-copy-as-markdown-title-wrapper h1 {',
+            '  margin: 0;',
+            '}',
+        ].join('\n');
+        document.head.appendChild(style);
+    }
+
+    function addButton() {
+        if (!document.body || document.querySelector('.scrapy-copy-as-markdown')) {
+            return;
+        }
+
+        addStyles();
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'scrapy-copy-as-markdown';
+        button.title = 'Copy this page as Markdown';
+        button.setAttribute('aria-label', 'Copy this page as Markdown');
+        button.textContent = DEFAULT_LABEL;
+        button.addEventListener('click', function () {
+            onButtonClick(button);
+        });
+
+        var h1 = document.querySelector('#main h1') || document.querySelector('h1');
+        if (h1 && h1.parentNode) {
+            var parent = h1.parentNode;
+            var wrapper = document.createElement('div');
+            wrapper.className = 'scrapy-copy-as-markdown-title-wrapper';
+            parent.replaceChild(wrapper, h1);
+            wrapper.appendChild(h1);
+            wrapper.appendChild(button);
+        } else {
+            // fallback: insert at top of body but keep within the first container
+            var container = document.body.firstElementChild || document.body;
+            container.insertBefore(button, container.firstChild);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', addButton);
+    } else {
+        addButton();
+    }
+})();
+</script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Quickstart" href="quickstart.html" /> 
+<script async type="text/javascript" src="/_/static/javascript/readthedocs-addons.js"></script><meta name="readthedocs-project-slug" content="shub" /><meta name="readthedocs-version-slug" content="latest" /><meta name="readthedocs-resolver-filename" content="/" /><meta name="readthedocs-http-status" content="200" /></head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="#" class="icon icon-home">
+            shub
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a></li>
+<li class="toctree-l1"><a class="reference internal" href="configuration.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deploying.html">Deploying projects and dependencies</a></li>
+<li class="toctree-l1"><a class="reference internal" href="scheduling.html">Scheduling jobs and fetching job data</a></li>
+<li class="toctree-l1"><a class="reference internal" href="deploy-custom-image.html">Deploying custom Docker images</a></li>
+<li class="toctree-l1"><a class="reference internal" href="custom-images-contract.html">Custom Images contract</a></li>
+<li class="toctree-l1"><a class="reference internal" href="changes.html">Changes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="#">shub</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Welcome to shub’s documentation!</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="welcome-to-shub-s-documentation">
+<h1>Welcome to shub’s documentation!<a class="headerlink" href="#welcome-to-shub-s-documentation" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">shub</span></code> is the Scrapinghub command line client. It allows you to deploy
+projects or dependencies, schedule spiders, and retrieve scraped data or logs
+without leaving the command line.</p>
+<section id="contents">
+<h2>Contents<a class="headerlink" href="#contents" title="Link to this heading"></a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="quickstart.html">Quickstart</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#installation">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#getting-help">Getting help</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#shell-completion">Shell completion</a></li>
+<li class="toctree-l2"><a class="reference internal" href="quickstart.html#basic-usage">Basic usage</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="configuration.html">Configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="configuration.html#where-to-configure-shub">Where to configure shub</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration.html#defining-target-projects">Defining target projects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration.html#the-configuration-options">The configuration options</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration.html#configuration-via-environment-variables">Configuration via environment variables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration.html#example-configurations">Example configurations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="configuration.html#advanced-use-cases">Advanced use cases</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="deploying.html">Deploying projects and dependencies</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="deploying.html#deploying-projects">Deploying projects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deploying.html#deploying-dependencies">Deploying dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deploying.html#choosing-a-scrapy-cloud-stack">Choosing a Scrapy Cloud stack</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="scheduling.html">Scheduling jobs and fetching job data</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="scheduling.html#listing-jobs">Listing jobs</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="deploy-custom-image.html">Deploying custom Docker images</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="deploy-custom-image.html#deployment">Deployment</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deploy-custom-image.html#create-docker-image-for-existing-scrapy-project">Create Docker image for existing Scrapy project</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deploy-custom-image.html#commands">Commands</a></li>
+<li class="toctree-l2"><a class="reference internal" href="deploy-custom-image.html#troubleshooting">Troubleshooting</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="custom-images-contract.html">Custom Images contract</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="custom-images-contract.html#contract-statements">Contract statements</a></li>
+<li class="toctree-l2"><a class="reference internal" href="custom-images-contract.html#environment-variables">Environment variables</a></li>
+<li class="toctree-l2"><a class="reference internal" href="custom-images-contract.html#scrapy-entrypoint">Scrapy entrypoint</a></li>
+<li class="toctree-l2"><a class="reference internal" href="custom-images-contract.html#scrapy-addons">Scrapy addons</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="changes.html">Changes</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="changes.html#id1">2.19.1 (2026-12-12)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changes.html#id2">2.19.0 (2026-12-08)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changes.html#id3">2.18.1 (2026-07-08)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changes.html#id4">2.18.0 (2026-06-19)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changes.html#id5">2.17.1 (2026-04-21)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changes.html#id6">2.17.0 (2026-04-07)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changes.html#id7">2.16.0 (2025-11-05)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changes.html#id8">2.15.4 (2024-02-08)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changes.html#id9">2.15.3 (2024-01-23)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="changes.html#id10">2.15.2 (2024-01-17)</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="quickstart.html" class="btn btn-neutral float-right" title="Quickstart" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright Scrapinghub.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>myrepos</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<link rel="icon" href="favicon.ico" type="image/x-icon" />
+
+<link rel="stylesheet" href="style.css" type="text/css" />
+
+<link rel="stylesheet" href="local.css" type="text/css" />
+
+
+
+
+<link rel="alternate" type="application/x-wiki" title="Edit this page" href="/ikiwiki.cgi?do=edit&amp;page=index" />
+
+<link rel="alternate" type="application/rss+xml" title="myrepos (RSS feed)" href="index.rss" /><link rel="alternate" type="application/atom+xml" title="myrepos (Atom feed)" href="index.atom" />
+<link rel="vcs-git" href="ssh://b-myrepos@myrepos.branchable.com/" title="wiki git repository" />
+<link rel="vcs-git" href="git://myrepos.branchable.com/" title="wiki git repository" />
+
+
+
+
+</head>
+<body>
+
+<div class="page">
+
+<div class="pageheader">
+<div class="header">
+<span>
+<span class="parentlinks">
+
+</span>
+<span class="title">
+myrepos
+
+</span>
+</span>
+
+
+<form method="get" action="/ikiwiki.cgi" id="searchform">
+<div>
+<input type="text" id="searchbox" name="P" value="" size="16"
+  placeholder="search" />
+</div>
+</form>
+
+
+
+</div>
+
+
+<div class="actions">
+<ul>
+
+<li><a href="/ikiwiki.cgi?do=edit&amp;page=index" rel="nofollow">Edit</a></li>
+
+
+<li><a href="./recentchanges/">RecentChanges</a></li>
+
+
+<li><a rel="nofollow" href="http://source.myrepos.branchable.com/?p=source.git;a=history;f=doc/index.mdwn;hb=HEAD">History</a></li>
+
+
+
+<li><a rel="nofollow" href="/ikiwiki.cgi?do=prefs">Preferences</a></li>
+
+
+
+<li><a href="/ikiwiki.cgi?do=branchable">Branchable</a></li>
+
+
+
+
+
+</ul>
+</div>
+
+
+
+
+
+
+
+
+</div>
+
+
+
+<div class="sidebar">
+<p><a href="./install/">Install</a><br/>
+<a href="./todo/">Todo</a><br/>
+<a href="./forum/">Forum</a></p>
+
+</div>
+
+
+
+<div id="pagebody">
+
+<div id="content" role="main">
+<p>You have a lot of version control repositories. Sometimes you want to
+update them all at once. Or push out all your local changes. You use
+special command lines in some repositories to implement specific workflows.
+Myrepos provides a <code>mr</code> command, which is a tool to manage all your version
+control repositories.</p>
+
+<h2>getting started</h2>
+
+<p>All you need to get started is some already checked out repos.
+These could be using git, or bzr, mercurial or darcs, or many other version
+control systems. Doesn't matter, they're all supported!</p>
+
+<p>Inside each of your repositories, run <code>mr register</code>.
+That sets up a <code>~/.mrconfig</code> file listing your repositories.</p>
+
+<p>Now you can run <code>mr update</code> in your home directory, and it'll update
+every one of your repositories that you've registered with myrepos.</p>
+
+<p>Want to update repositories in parallel? <code>mr -j5 update</code> will run 5
+concurrent jobs!</p>
+
+<p>If you run <code>mr update</code> inside a repository, it'll only act on that
+repository. In general, any <code>mr</code> command runs recursively over any
+repository located somewhere in or under the current directory.</p>
+
+<p>You can also run <code>mr commit</code>, <code>mr push</code>, <code>mr status</code>, <code>mr diff</code>, and a lot
+of other commands. These work no matter which version control system is
+used for a repository. Of course, you can still use the native version
+control commands too.</p>
+
+<p>Oh, and you can abbreviate any command to any unambiguous abbreviation.
+<code>mr up</code>, <code>mr pu</code>, etc.</p>
+
+<p>Now, maybe you find that you always want to update one repository using
+<code>git pull --rebase</code>, instead of the default <code>git pull</code> that <code>mr update</code> runs.
+No problem: The <code>~/.mrconfig</code> file makes it easy to override the command
+run for any repository. It's like a <code>Makefile</code> for repositories.</p>
+
+<pre><code>[foo]
+checkout = git@github.com:joeyh/foo.git
+update = git pull --rebase
+</code></pre>
+
+<p>You can make up your own commands too:</p>
+
+<pre><code>[bar]
+# This repository has an upstream, which I've forked;
+# set up a remote on checkout.
+checkout =
+    git clone git@github.com:joeyh/bar.git
+    cd bar
+    git remote add upstream git@github.com:barbar/bar.git
+# make `mr zap` integrate from upstream
+zap =
+    git pull upstream
+    git merge upstream/master
+    git push origin master
+</code></pre>
+
+<p>You can even define commands globally, so <code>mr</code> can use them in all repositories.</p>
+
+<pre><code>[DEFAULT]
+# Teach mr how to `mr gc` in git repos.
+git_gc = git gc "$@"
+</code></pre>
+
+<p>This only scratches the surface of the ways you can use myrepos to automate
+and manage your repositories!</p>
+
+<p>Some more examples of things it can do include:</p>
+
+<ul>
+<li>Update a repository no more frequently than once every twelve hours.</li>
+<li>Run an arbitrary command before committing to a repository.</li>
+<li>Remember actions that failed due to a laptop being offline, so they
+can be retried when it comes back online.</li>
+<li>Combine several related repositories into a single logical repository,
+with its own top-level <code>.mrconfig</code> file that lists them and can be
+chain loaded from <code>~/.mrconfig</code>.</li>
+<li>Manage your whole home directory in version control.
+(See <a href="https://vcs-home.branchable.com/">VCS-Home</a>)</li>
+</ul>
+
+
+<h2>extensions</h2>
+
+<ul>
+<li><a href="https://github.com/wimleers/mr-drupal">drupal</a>: simple way to manage drupal websites</li>
+<li><a href="https://bitbucket.org/mforbes/mmfhg#rst-header-mr-un-freeze">freeze</a>: record and restore VCS revision details</li>
+<li><a href="https://github.com/skx/github2mr">github2mr</a>: add your github repos to myrepos</li>
+</ul>
+
+
+<h2>news</h2>
+
+<div  class="feedlink">
+
+<a class="feedbutton" type="application/rss+xml" rel="alternate" title="myrepos (RSS feed)" href="index.rss">RSS</a>
+
+
+<a class="feedbutton" type="application/atom+xml" rel="alternate" title="myrepos (Atom feed)" href="index.atom">Atom</a>
+
+</div>
+<div class="archivepage">
+
+<a href="./news/forum-fixed/">forum-fixed</a><br />
+
+<span class="archivepagedate">
+Posted <span class="relativedate" title="Thu, 23 Apr 2020 23:02:18 +0000">Thu Apr 23 23:02:18 2020</span>
+
+by <span class="author">
+
+pabs
+
+</span>
+
+</span>
+</div>
+<div class="archivepage">
+
+<a href="./news/version_1.20180726/">version 1.20180726</a><br />
+
+<span class="archivepagedate">
+Posted <span class="relativedate" title="Thu, 26 Jul 2018 06:15:25 +0000">Thu Jul 26 06:15:25 2018</span>
+
+</span>
+</div>
+<div class="archivepage">
+
+<a href="./news/version_1.20171231/">version 1.20171231</a><br />
+
+<span class="archivepagedate">
+Posted <span class="relativedate" title="Wed, 07 Feb 2018 09:06:24 +0000">Wed Feb  7 09:06:24 2018</span>
+
+</span>
+</div>
+<div class="archivepage">
+
+<a href="./news/version_1.20170129/">version 1.20170129</a><br />
+
+<span class="archivepagedate">
+Posted <span class="relativedate" title="Sun, 29 Jan 2017 18:15:47 +0000">Sun Jan 29 18:15:47 2017</span>
+
+</span>
+</div>
+
+
+
+<h2>related software</h2>
+
+<p>See <a href="./related/">related</a>.</p>
+
+</div>
+
+
+
+
+
+
+
+</div>
+
+<div id="footer" class="pagefooter" role="contentinfo">
+
+<div id="pageinfo">
+
+
+
+
+
+
+
+
+
+
+
+<div class="pagedate">
+Last edited <span class="relativedate" title="Mon, 28 Oct 2024 14:00:42 +0000">Mon Oct 28 14:00:42 2024</span>
+<!-- Created <span class="relativedate" title="Fri, 05 Jul 2013 17:27:51 +0000">Fri Jul  5 17:27:51 2013</span> -->
+</div>
+
+</div>
+
+
+<!-- from myrepos -->
+</div>
+
+</div>
+<script src="./ikiwiki/ikiwiki.js" type="text/javascript" charset="utf-8"></script>
+<script src="./ikiwiki/toggle.js" type="text/javascript" charset="utf-8"></script>
+<script src="./ikiwiki/ikiwiki.js" type="text/javascript" charset="utf-8"></script>
+<script src="./ikiwiki/relativedate.js" type="text/javascript" charset="utf-8"></script></body>
+</html>

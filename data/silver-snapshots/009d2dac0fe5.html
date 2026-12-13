@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hashcat - advanced password recovery</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8">
+<meta http-equiv="content-language" content="en">
+<meta http-equiv="Expires" content="0">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta http-equiv="Pragma" content="no-cache">
+<meta name="description" content="World's fastest and most advanced password recovery utility">
+<meta name="keywords" content="hashcat, OpenCL, CUDA, password, recovery, cracker, cracking, CPU, GPU, Intel, AMD, NVidia">
+<meta name="robots" content="index,follow">
+<link rel="stylesheet" type="text/css" href="/s/style-v2.css?v=25" media="screen">
+<link rel="stylesheet" type="text/css" href="/s/type.css?v=6" media="screen">
+<link rel="shortcut icon" type="image/x-icon" href="/favicon.ico">
+<link rel="alternate" type="application/rss+xml" title="hashcat announcements, RSS 2.0" href="/forum/syndication.php?fid=19">
+<link rel="alternate" type="application/atom+xml" title="hashcat announcements, Atom 1.0" href="/forum/syndication.php?fid=19&amp;type=atom1.0">
+<link rel="canonical" href="https://hashcat.net/hashcat/" />
+<link rel="me" href="https://infosec.exchange/@hashcat" />
+    <script>try{var t=localStorage.getItem("hashcat-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+    <script src="/s/theme.js?v=8" defer></script>
+<style>
+.algo-groups {column-count: 2; column-gap: 40px;}
+.content .section .algo-groups h3 {break-after: avoid; margin-top: 0; padding-top: 1em;}
+.content .section .algo-groups h3:first-child {padding-top: 0;}
+.algo-groups ul {list-style-position: inside; margin-top: 0;}
+.content .section p.algo-recipes b {margin-left: -5px;}
+</style>
+<style>#help .button {min-width: 100px; text-align: center;}</style>
+<style>
+.content .image.hashcat {container-type: inline-size}
+.content .image.hashcat pre.terminal
+{
+  margin: 0;
+  padding: 10px 12px;
+  background: #303841;
+  color: #d8dee9;
+  font-family: var(--font-mono);
+  font-size: min(14.5px, calc((100cqw - 26px) / 54.3));
+  font-variant-ligatures: none;
+  line-height: 1.25;
+  white-space: pre;
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid var(--rule);
+  box-shadow: var(--shadow);
+}
+</style>
+</head>
+<body>
+<div class="bdin">
+  <div class="header">
+    <h1><a href="/"><span>hashcat<i></i></span><br>
+     advanced password recovery</a></h1>
+    <hr>
+  </div>
+  <div class="sidebar_l">
+    <div class="navigation">
+      <h2>Navigation</h2>
+      <ul>
+        <li class="open"><a href="/hashcat/" title="Hashcat">hashcat</a></li>
+        <li><a href="/forum/" title="Forum">Forum</a></li>
+        <li><a href="/wiki/" title="Wiki">Wiki</a></li>
+        <li><a href="/cap2hashcat/" title="Converter">Converter</a></li>
+        <li><a href="/contact/" title="Contact">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="content">
+    <div class="section" id="download">
+      <h2>Download</h2>
+      <table border="1" width="720">
+      <tr>
+        <th width="320">Name</th>
+        <th width="100">Version</th>
+        <th width="100">Date</th>
+        <th width="100">Download</th>
+        <th width="100">Signature</th>
+      </tr>
+      <tr>
+        <td>hashcat binaries</td>
+        <td>v8.1.0</td>
+        <td>2026.11.30</td>
+        <td><a href="/files/hashcat-8.1.0.7z">Download</a></td>
+        <td><a href="/files/hashcat-8.1.0.7z.asc">PGP</a></td>
+      </tr>
+      <tr>
+        <td>hashcat sources</td>
+        <td>v8.1.0</td>
+        <td>2026.11.30</td>
+        <td><a href="/files/hashcat-8.1.0.tar.gz">Download</a></td>
+        <td><a href="/files/hashcat-8.1.0.tar.gz.asc">PGP</a></td>
+      </tr>
+    </table>
+  </div>
+
+  <span class="pgpkey">Signing key on PGP keyservers: RSA, 2048-bit. Key ID: 2048R/8A16544F. Fingerprint: A708 3322 9D04 0B41 99CC  0052 3C17 DA8B 8A16 544F</span>
+  <br>
+  <br>
+  Check out our <A HREF="https://github.com/hashcat/hashcat">GitHub Repository</A> for the latest development version
+  <div class="subsection">
+    <br>
+    <h3>GPU Driver requirements:</h3>
+    <ul>
+      <li>NVIDIA GPUs require the NVIDIA driver and the "NVIDIA CUDA Toolkit"</li>
+      <li>AMD GPUs on Linux require "ROCm"</li>
+      <li>AMD GPUs on Windows require "AMD Adrenalin Edition" and the "AMD HIP SDK"</li>
+      <li>Intel GPUs require the "Intel Graphics Compute Runtime", aka NEO</li>
+      <li>Intel and AMD CPUs require the "Intel CPU Runtime for OpenCL" or PoCL</li>
+      <li>Apple systems need nothing extra, macOS ships Metal and OpenCL</li>
+    </ul>
+    <p>Minimum versions and details: <a href="https://github.com/hashcat/hashcat/blob/master/docs/hashcat-requirements.md">hashcat requirements</a></p>
+  </div>
+  <div class="section" id="features">
+    <h2>Features</h2>
+    <ul class="features">
+      <li class="lite">World's fastest password cracker</li>
+      <li class="lite">World's first and only in-kernel rule engine, usable in every attack mode</li>
+      <li>Free and open source, under the MIT license</li>
+      <li>Multi-OS: Linux, Windows and macOS, and builds from source on BSD and Android</li>
+      <li>Multi-backend: CUDA, HIP, Metal and OpenCL</li>
+      <li>Multi-device: several devices, and mixed device types, in one system</li>
+      <li>Multi-hash: cracks large numbers of hashes at once</li>
+      <li><b><a href="#features-algos">Over 780 hash modes</a></b>, each written with performance in mind</li>
+      <li>Hash recipes: write a hash as <code>pbkdf2_sha256(md5(pass), salt, iter, 32)</code>, fully GPU accelerated</li>
+      <li>12 attack modes for password candidate generation</li>
+      <li>Non-Latin brute-force masks: Cyrillic, Greek, Arabic, Hebrew, Kana and emoji</li>
+      <li>Assimilation bridge: add a hash mode in C, Python or Rust, without writing a kernel</li>
+      <li>Brain: skips candidates an earlier session already tried</li>
+      <li>Distributed cracking networks, using an overlay</li>
+      <li>Reads candidates from a wordlist, from stdin, or from another program</li>
+      <li>Reads wordlists compressed with gzip, xz or zstd</li>
+      <li>Seekable wordlists</li>
+      <li>Markov chain keyspace ordering, so the likely candidates come first</li>
+      <li>Automatic performance tuning per device</li>
+      <li>Interactive pause, resume, rewind and advance</li>
+      <li>Named sessions, and restore after an interruption</li>
+      <li>Built-in benchmark</li>
+      <li class="last">Integrated thermal watchdog</li>
+    </ul>
+  </div>
+  <div class="section" id="screenshot">
+    <h2>Screenshot</h2>
+    <div class="image hashcat">
+      <pre class="terminal" aria-label="hashcat terminal output">$ ./hashcat -m 75000 hash.txt -a 4
+hashcat (v8.0.0) starting
+
+Assimilation Bridge
+===================
+* Units #01-#02: ypcb bcrypt, 760 cores @ 115 MHz x 2 boards
+  Board #01: Path:/dev/litepcie0, PCIe:1, ID:9091612394dd17, Sensors:Temp
+  Board #02: Path:/dev/litepcie1, PCIe:1, ID:aa814b0059a3de, Sensors:Temp
+
+OpenCL API (OpenCL 3.0 LINUX) - Platform #1 [Intel(R) Corporation]
+==================================================================
+* Device #01 -&gt; #02: Intel(R) Core(TM) i5-9600K CPU @ 3.70GHz, 6MCU
+
+Minimum password length supported by kernel: 0
+Maximum password length supported by kernel: 72
+Minimum salt length supported by kernel: 0
+Maximum salt length supported by kernel: 256
+
+pcfg: no ruleset named, running hashcat's own default-passwords
+pcfg: default-passwords.tar.xz, 152 files in one archive
+pcfg: loading 146 terminal lists
+pcfg: terminal lists loaded in 0s 076ms
+pcfg: grammar read in 0s 002ms, 23144 structures
+pcfg: suffix tables read from cache in 0s 010ms
+pcfg: 23144 structures, 146 terminal lists, 4 unusable dropped, 10 outside 0-72 bytes
+pcfg: host engine, every candidate is built here and copied over
+pcfg: CP.level read in 0s 293ms, 2482909 n-grams
+pcfg: rest of OMEN in 1s 403ms
+pcfg: OMEN escape carried, 15 levels over 1 model, 26386266585 guesses, 700 MiB of tables
+pcfg: OMEN tables loaded in 1s 697ms
+pcfg: building the level index
+pcfg: level index built in 0s 003ms, 57 levels
+
+Hashes: 1 digests; 1 unique digests, 1 unique salts
+Bitmaps: 15 bits, 32768 entries, 0x00007fff mask, 131072 bytes
+Rules: 1
+
+Optimizers applied:
+* Zero-Byte
+* Single-Hash
+* Single-Salt
+
+Temperature abort Watchdogs:
+* Candidate generator aborts at 90c
+* Bridge units #1-#2 abort at 80c
+
+Host memory allocated for this attack: 549 MB (29743 MB free)
+
+[s]tatus [p]ause [r]ewind [a]dvance [b]ypass [c]heckpoint [f]inish [q]uit =&gt;
+
+$2a$05$MBCzKhG1KhezLh.0LRa0Kuw12nLJtpHy6DIaU.JAnqJUDYspHC.Ou:hashcat
+
+Session..........: hashcat
+Status...........: Cracked
+Hash.Mode........: 75000 (bcrypt $2*$, Blowfish (Unix) [Bridged: FPGA])
+Hash.Target......: $2a$05$MBCzKhG1KhezLh.0LRa0Kuw12nLJtpHy6DIaU.JAnqJU...pHC.Ou
+Time.Started.....: Sat Oct 24 22:02:13 2026 (19 mins, 29 secs)
+Time.Estimated...: Sat Oct 24 22:21:42 2026 (0 secs)
+Kernel.Feature...: Pure Kernel (password length 0-72 bytes)
+Guess.Base.......: Feed (default-passwords (scale 1, host, OMEN))
+Guess.Queue......: 1/1 (100.00%)
+Speed.#*.........:   256.4 kH/s (218.70ms) @ Accel:38 Loops:32 (x2)
+Recovered........: 1/1 (100.00%) Digests (total), 1/1 (100.00%) Digests (new)
+Progress.........: 300034320/34935457766817424 (0.01%)
+Rejected.........: 0/300034320 (0.00%)
+Restore.Point....: 299976560/34935457766817424 (0.01%), Iterations:32
+Restore.Sub......: #01:0/0 #02:0/0
+Candidate.Engine.: Host Generator + PCIe
+Candidates.#02...: healich -&gt; hitlibe
+Hardware.Mon.#01.: Temp: #02:73c #01:60c
+
+Started: Sat Oct 24 22:02:10 2026
+Stopped: Sat Oct 24 22:21:42 2026</pre>
+    </div>
+  </div>
+  <div class="section" id="features-algos">
+    <h2>Algorithms</h2>
+    <p class="algo-recipes">
+      <b>Constructions of the raw hashes, with nesting, salts, utf16le or HMAC, run as hash recipes.</b><br>
+      For example <code>md5($salt.sha1($pass))</code> is hash-mode 4000, see the <a href="https://github.com/hashcat/hashcat/blob/master/docs/hashcat-hash-recipe.md">hash recipe guide</a>.
+    </p>
+    <div class="algo-groups">
+      <h3>Raw Hash</h3>
+      <ul>
+        <li>MD2</li>
+        <li>MD4</li>
+        <li>MD5</li>
+        <li>MD6 <sup>*</sup></li>
+        <li>SHA-0</li>
+        <li>SHA1</li>
+        <li>SHA2 <sup>*</sup></li>
+        <li>SHA3 <sup>*</sup></li>
+        <li>RIPEMD <sup>*</sup></li>
+        <li>RIPEMD (original)</li>
+        <li>BLAKE2b, BLAKE2s <sup>*</sup></li>
+        <li>BLAKE <sup>*</sup></li>
+        <li>GOST R 34.11-2012 (Streebog) <sup>*</sup></li>
+        <li>GOST R 34.11-94 (incl. CryptoPro)</li>
+        <li>Half MD5</li>
+        <li>Keccak <sup>*</sup></li>
+        <li>ShangMi 3 (SM3)</li>
+        <li>Whirlpool (incl. Whirlpool-0, Whirlpool-T)</li>
+        <li>Tiger, Tiger2 <sup>*</sup></li>
+        <li>TTH (Tiger Tree Hash, single leaf)</li>
+        <li>Snefru <sup>*</sup></li>
+        <li>Skein-512 <sup>*</sup></li>
+        <li>PANAMA</li>
+        <li>MDC-2</li>
+        <li>HAVAL (3, 4, 5 passes) <sup>*</sup></li>
+        <li>BMW <sup>*</sup></li>
+        <li>CubeHash <sup>*</sup></li>
+        <li>ECHO <sup>*</sup></li>
+        <li>Fugue <sup>*</sup></li>
+        <li>Groestl <sup>*</sup></li>
+        <li>Hamsi <sup>*</sup></li>
+        <li>JH <sup>*</sup></li>
+        <li>Luffa <sup>*</sup></li>
+        <li>Shabal <sup>*</sup></li>
+        <li>SHAvite-3 <sup>*</sup></li>
+        <li>SIMD <sup>*</sup></li>
+        <li>HAS-160</li>
+        <li>EDON-R <sup>*</sup></li>
+        <li>RadioGatun[32], RadioGatun[64]</li>
+      </ul>
+      <h3>Raw Hash salted and/or iterated</h3>
+      <ul>
+        <li>UUID v3 (MD5)</li>
+        <li>UUID v5 (SHA-1)</li>
+      </ul>
+      <h3>Raw Hash authenticated</h3>
+      <ul>
+        <li>SipHash</li>
+        <li>Fernet (key = SHA256($pass))</li>
+      </ul>
+      <h3>Raw Checksum and Non-Cryptographic Hash</h3>
+      <ul>
+        <li>CRC32</li>
+        <li>CRC32C</li>
+        <li>CRC64Jones</li>
+        <li>Java Object hashCode()</li>
+        <li>MurmurHash</li>
+        <li>xxHash64</li>
+        <li>xxHash32</li>
+        <li>Jenkins lookup8</li>
+      </ul>
+      <h3>Raw Cipher, Known-plaintext attack</h3>
+      <ul>
+        <li>RC4</li>
+        <li>3DES</li>
+        <li>DES (PT = $salt, key = $pass)</li>
+        <li>AES-ECB (PT = $salt, key = $pass)</li>
+        <li>ChaCha20</li>
+        <li>Linux Kernel Crypto API (2.4)</li>
+        <li>Skip32 (PT = $salt, key = $pass)</li>
+        <li>Hashids</li>
+      </ul>
+      <h3>Generic KDF</h3>
+      <ul>
+        <li>PBKDF1-SHA1</li>
+        <li>PBKDF2-HMAC (MD5, SHA1, SHA2) <sup>*</sup></li>
+        <li>Argon2</li>
+        <li>bcrypt</li>
+        <li>scrypt</li>
+        <li>phpass</li>
+        <li>yescrypt</li>
+        <li>gost-yescrypt</li>
+      </ul>
+      <h3>Network Protocol</h3>
+      <ul>
+        <li>TACACS+</li>
+        <li>DANE RFC7929/RFC8162 SHA2-256</li>
+        <li>SIP digest authentication (MD5)</li>
+        <li>IKE-PSK</li>
+        <li>SNMPv3</li>
+        <li>WPA/WPA2 (PMKID, EAPOL, PMK)</li>
+        <li>IPMI2 RAKP</li>
+        <li>CRAM-MD5</li>
+        <li>MS SNTP</li>
+        <li>JWT (JSON Web Token)</li>
+        <li>Kerberos 5</li>
+        <li>NetNTLMv1 / NetNTLMv1+ESS</li>
+        <li>NetNTLMv2</li>
+        <li>Amazon AWS Signature Version 4</li>
+        <li>iSCSI CHAP authentication, MD5(CHAP)</li>
+        <li>DNSSEC (NSEC3)</li>
+        <li>KNX IP Secure - Device Authentication Code</li>
+        <li>SASL DIGEST-MD5</li>
+        <li>POP3 APOP</li>
+        <li>Mikrotik RouterOS EC-SRP5</li>
+        <li>OSPFv2/RIPv2 MD5 authentication</li>
+      </ul>
+      <h3>Network Server</h3>
+      <ul>
+        <li>Radmin2</li>
+        <li>CRAM-MD5 Dovecot</li>
+        <li>SSHA-256/512(Base64), LDAP {SSHA256/512}</li>
+        <li>Radmin3</li>
+        <li>Dahua Authentication MD5</li>
+        <li>RedHat 389-DS LDAP (PBKDF2-HMAC-SHA256)</li>
+        <li>Besder Authentication MD5</li>
+        <li>FileZilla Server &gt;= 0.9.55</li>
+        <li>ColdFusion 10+</li>
+        <li>Apache $apr1$ MD5, md5apr1, MD5 (APR)</li>
+        <li>hMailServer</li>
+        <li>Netscape LDAP SHA/SSHA</li>
+        <li>SolarWinds Serv-U</li>
+        <li>mega.nz password-protected link</li>
+      </ul>
+      <h3>Database Server</h3>
+      <ul>
+        <li>MSSQL (2000, 2005, 2012, 2014, 2025)</li>
+        <li>MongoDB</li>
+        <li>PostgreSQL</li>
+        <li>Oracle</li>
+        <li>MySQL</li>
+        <li>Sybase ASE</li>
+        <li>OpenEdge Progress Encode</li>
+      </ul>
+      <h3>Operating System</h3>
+      <ul>
+        <li>RACF</li>
+        <li>AIX</li>
+        <li>LM</li>
+        <li>QNX /etc/shadow</li>
+        <li>DPAPI masterkey file (v1, v2)</li>
+        <li>GRUB 2</li>
+        <li>MS-AzureSync PBKDF2-HMAC-SHA256</li>
+        <li>AS/400</li>
+        <li>BSDi Crypt, Extended DES</li>
+        <li>NTLM</li>
+        <li>Samsung Android Password/PIN</li>
+        <li>Microsoft Online Account</li>
+        <li>Windows Hello PIN/Password</li>
+        <li>Windows Phone 8+ PIN/password</li>
+        <li>Cisco</li>
+        <li>Citrix NetScaler</li>
+        <li>Domain Cached Credentials (DCC, DCC2)</li>
+        <li>FortiGate (FortiOS)</li>
+        <li>ArubaOS</li>
+        <li>Juniper</li>
+        <li>Juniper/NetBSD sha1crypt</li>
+        <li>iPhone passcode (UID key + System Keybag)</li>
+        <li>macOS (10.4 - 10.8+)</li>
+        <li>bcrypt $2*$, Blowfish (Unix)</li>
+        <li>md5crypt, MD5 (Unix), Cisco-IOS $1$ (MD5)</li>
+        <li>descrypt, DES (Unix), Traditional DES</li>
+        <li>sha256crypt $5$, SHA256 (Unix)</li>
+        <li>sha512crypt $6$, SHA512 (Unix)</li>
+        <li>sm3crypt $sm3$, SM3 (Unix)</li>
+        <li>Huawei sha1(md5($pass).$salt)</li>
+        <li>MD5(Sun), SunMD5</li>
+        <li>gost12512crypt [$gost12512hash$] (Unix)</li>
+        <li>scryptcrypt, scrypt (Unix)</li>
+        <li>Huawei / H3C / HPE Comware $h$6$</li>
+      </ul>
+      <h3>Enterprise Application Software (EAS)</h3>
+      <ul>
+        <li>SAP CODVN</li>
+        <li>RSA Security Analytics / NetWitness (sha256)</li>
+        <li>Adobe AEM (SSPR, SHA2 with Salt) <sup>*</sup></li>
+        <li>PeopleSoft</li>
+        <li>NetIQ SSPR</li>
+        <li>SolarWinds Orion (v1, v2)</li>
+        <li>Lotus Notes/Domino (5, 6, 8)</li>
+        <li>Oracle Transportation Management (SHA256)</li>
+        <li>AuthMe sha256</li>
+        <li>Atlassian (PBKDF2-HMAC-SHA1)</li>
+      </ul>
+      <h3>Framework</h3>
+      <ul>
+        <li>Flask Session Cookie ($salt.$salt.$pass)</li>
+        <li>Web2py pbkdf2-sha512</li>
+        <li>Perl Mojolicious session cookie</li>
+        <li>Django</li>
+        <li>Apache Shiro 1 SHA-512</li>
+        <li>Ruby on Rails Restful-Authentication</li>
+        <li>Python Werkzeug</li>
+        <li>Python passlib</li>
+        <li>Symfony Legacy SHA256</li>
+      </ul>
+      <h3>Forums, CMS, E-Commerce</h3>
+      <ul>
+        <li>Episerver</li>
+        <li>WBB (Woltlab Burning Board)</li>
+        <li>PHPS</li>
+        <li>SMF (Simple Machines Forum) &gt; v1.1</li>
+        <li>MediaWiki B type</li>
+        <li>Redmine</li>
+        <li>Simpla CMS - md5($salt.$pass.md5($pass))</li>
+        <li>Umbraco HMAC-SHA1</li>
+        <li>Empire CMS (Admin password)</li>
+        <li>Joomla &lt; 2.5.18</li>
+        <li>OpenCart</li>
+        <li>PrestaShop</li>
+        <li>Tripcode</li>
+        <li>Drupal7</li>
+        <li>CubeCart (whirlpool($salt.$pass.$salt))</li>
+        <li>PunBB</li>
+        <li>MyBB 1.2+, IPB2+ (Invision Power Board)</li>
+        <li>vBulletin (&lt; 3.8.5, 3.8.5+)</li>
+        <li>osCommerce, xt:Commerce</li>
+        <li>Wordpress bcrypt(hmac-sha384($pass))</li>
+        <li>MODX Evolution (uncrypt)</li>
+      </ul>
+      <h3>Messaging and Chat Service</h3>
+      <ul>
+        <li>XMPP SCRAM PBKDF2-SHA1</li>
+        <li>Teamspeak 3 (channel hash)</li>
+        <li>Telegram</li>
+        <li>Skype</li>
+        <li>Anope IRC Services (enc_sha256)</li>
+      </ul>
+      <h3>Application Database</h3>
+      <ul>
+        <li>SQLCipher</li>
+        <li>XCA database password</li>
+      </ul>
+      <h3>Full-Disk Encryption (FDE)</h3>
+      <ul>
+        <li>VMware VMX (PBKDF2-HMAC-SHA1 + AES-256-CBC)</li>
+        <li>LUKS (v1, v2)</li>
+        <li>VeraCrypt</li>
+        <li>BestCrypt Volume Encryption (v3, v4)</li>
+        <li>FileVault 2</li>
+        <li>VirtualBox</li>
+        <li>DiskCryptor</li>
+        <li>BitLocker</li>
+        <li>Android FDE (&lt;= 4.3, Samsung DEK)</li>
+        <li>Apple File System (APFS)</li>
+        <li>TrueCrypt</li>
+        <li>Apple DMG</li>
+        <li>FreeBSD GELI</li>
+        <li>OpenBSD softraid FDE</li>
+      </ul>
+      <h3>File-Based Encryption (FBE)</h3>
+      <ul>
+        <li>AES Crypt (SHA256)</li>
+        <li>eCryptfs</li>
+        <li>Ansible Vault</li>
+        <li>Kremlin Encrypt 3.0 w/NewDES</li>
+        <li>AxCrypt (1, 2)</li>
+        <li>ENCsecurity Datavault</li>
+        <li>EncFS</li>
+        <li>OpenSSL enc</li>
+        <li>gocryptfs</li>
+        <li>Google fscrypt (Argon2id)</li>
+        <li>bcrypt file encryption (.bfe)</li>
+      </ul>
+      <h3>Archive</h3>
+      <ul>
+        <li>7-Zip</li>
+        <li>RAR3</li>
+        <li>RAR5</li>
+        <li>PKZIP</li>
+        <li>SecureZIP</li>
+        <li>Veeam VBK</li>
+        <li>WinZip</li>
+        <li>Android Backup</li>
+        <li>Stuffit5</li>
+        <li>iTunes backup (&lt; 10.0, 10.0+)</li>
+        <li>GPG</li>
+      </ul>
+      <h3>Document</h3>
+      <ul>
+        <li>PDF (1.1 - 1.7, Acrobat 2 - 11)</li>
+        <li>MS Office (97-2003, 2007 - 2016)</li>
+        <li>Open Document Format (1.1, 1.2)</li>
+        <li>Apple Secure Notes</li>
+        <li>Apple iWork</li>
+      </ul>
+      <h3>Password Manager</h3>
+      <ul>
+        <li>1Password</li>
+        <li>Password Safe (v2, v3)</li>
+        <li>LastPass + LastPass sniffed</li>
+        <li>KeePass (KDBX v2, v3, v4)</li>
+        <li>Bitwarden</li>
+        <li>Mozilla key3.db, key4.db</li>
+        <li>Apple Keychain</li>
+        <li>SecureCRT MasterPassphrase v2</li>
+        <li>Dashlane</li>
+        <li>KDE KWallet</li>
+      </ul>
+      <h3>Private Key</h3>
+      <ul>
+        <li>PKCS#8 Private Keys</li>
+        <li>JKS Java Key Store Private Keys (SHA1)</li>
+        <li>GPG</li>
+        <li>RSA/DSA/EC/OpenSSH Private Keys</li>
+        <li>PKCS#12 (.pfx, .p12)</li>
+        <li>PuTTY Private Key</li>
+      </ul>
+      <h3>Cryptocurrency Wallet</h3>
+      <ul>
+        <li>Terra Station Wallet (AES256-CBC(PBKDF2($pass)))</li>
+        <li>MetaMask Wallet</li>
+        <li>Bisq .wallet (scrypt)</li>
+        <li>BitShares v0.x - sha512(sha512_bin(pass))</li>
+        <li>Bitcoin WIF private key</li>
+        <li>Bitcoin raw private key</li>
+        <li>Bitcoin/Litecoin wallet.dat</li>
+        <li>Electrum Wallet</li>
+        <li>Blockchain, My Wallet</li>
+        <li>Dogechain.info Wallet</li>
+        <li>Stargazer Stellar Wallet XLM</li>
+        <li>Ethereum Wallet</li>
+        <li>MultiBit</li>
+        <li>Exodus Desktop Wallet (scrypt)</li>
+        <li>xchain-crypto Keystore</li>
+        <li>TronLink Wallet</li>
+        <li>BIP39 Passphrase</li>
+        <li>BIP39 Seed Recovery</li>
+        <li>Cardano Daedalus Wallet</li>
+        <li>Copay Wallet Backup</li>
+        <li>BitGo Wallet Key</li>
+        <li>Block.io Wallet Key</li>
+        <li>Cardano Eternl Wallet</li>
+        <li>Sollet Wallet</li>
+        <li>Bitcoin BIP38 Private Key</li>
+        <li>Tezos Presale Wallet</li>
+        <li>Monero Wallet</li>
+        <li>SubWallet / polkadot-js</li>
+        <li>Jaxx Liberty Wallet</li>
+        <li>Brave Wallet</li>
+        <li>Sparrow Wallet</li>
+        <li>Phantom Wallet</li>
+        <li>Lace Wallet</li>
+        <li>Cardano EMIP-003 Wallet</li>
+      </ul>
+      <h3>One-Time Password</h3>
+      <ul>
+        <li>TOTP (HMAC-SHA1)</li>
+      </ul>
+      <h3>RFID</h3>
+      <ul>
+        <li>iClass</li>
+        <li>MIFARE Ultralight C</li>
+        <li>OSDP Secure Channel</li>
+      </ul>
+    </div>
+    <p>
+      <sup>*</sup> every digest size hashcat supports for that hash, such as 224, 256, 384 and 512 bit
+    </p>
+  </div>
+  <div class="section" id="attack-modes">
+    <h2>Attack-Modes</h2>
+    <ul>
+      <li>Straight: every word of a wordlist</li>
+      <li>Combination: two words joined, one from each wordlist</li>
+      <li>Brute-force: every candidate a mask allows</li>
+      <li>PCFG: a trained grammar makes the candidates, most likely first</li>
+      <li>Table: tables say what each token may become</li>
+      <li>Generic: candidates come from a feed plugin</li>
+      <li>Association: guesses from each hash's own context, such as its account name</li>
+      <li>PRINCE: chains of wordlist words make the candidates</li>
+      <li>Hybrid: the mask says where the word goes</li>
+      <li>Token mask: each position draws a whole token, such as a Cyrillic letter or an emoji</li>
+      <li>... and others</li>
+    </ul>
+    <p>
+      All attack modes accept rules.
+    </p>
+  </div>
+  <div class="section" id="supported-runtimes">
+    <h2>Supported compute runtimes</h2>
+    <ul>
+      <li>AMD OpenCL</li>
+      <li>AMD HIP (ROCm on Linux, HIP SDK on Windows)</li>
+      <li>Apple OpenCL</li>
+      <li>Apple Metal</li>
+      <li>Intel OpenCL</li>
+      <li>Mesa rusticl OpenCL</li>
+      <li>NVidia OpenCL</li>
+      <li>NVidia CUDA</li>
+      <li>POCL OpenCL</li>
+    </ul>
+  </div>
+  <div class="section" id="supported-device-types">
+    <h2>Supported compute device types</h2>
+    <ul>
+      <li>GPU</li>
+      <li>CPU</li>
+      <li>APU</li>
+      <li>FPGA (specific hash-modes only, see the <a href="https://github.com/hashcat/hashcat/blob/master/docs/hashcat-fpga-setup.md">FPGA setup guide</a>)</li>
+    </ul>
+  </div>
+  <div class="section" id="help">
+    <h2>Help</h2>
+    <ul>
+      <li><a href="/wiki/doku.php?id=frequently_asked_questions" class="button">FAQ</a></li>
+      <li><a href="/forum/" class="button">Forum</a></li>
+      <li><a href="https://discord.gg/HFS523HGBT" class="button">Discord</a></li>
+      <li><a href="https://github.com/hashcat/hashcat" class="button">GitHub</a></li>
+      <li><a href="https://x.com/hashcat" class="button">X</a></li>
+      <li><a href="https://infosec.exchange/@hashcat" class="button" rel="me">Mastodon</a></li>
+    </ul>
+    <p>
+    A detailed description of all commandline parameters is available by using <tt>--help</tt>. The package also contains the documentation in its <tt>docs</tt> folder, and <tt>example0.sh</tt> and <tt>example0.cmd</tt> to try a first attack. If you encounter a Bug, report it in the Forums where Fixes and Beta versions are announced as well.<br><br>
+    If you still think you need help by a real human come to our <a href="https://discord.gg/HFS523HGBT">Discord</a>, or to #hashcat on <a href="https://libera.chat/">Libera.Chat</a> IRC.
+    </p>
+  </div>
+  <div class="section" id="download-older">
+    <h2>Download older version(s)</h2>
+    <p>
+       This is a list of older hashcat versions, it's not always bad to grab the <a href="#download">latest version</a>.
+    </p>
+    <table border="1" width="720">
+
+    <tr>
+      <th width="320">Name</th>
+      <th width="100">Version</th>
+      <th width="100">Date</th>
+      <th width="100">Download</th>
+      <th width="100">Signature</th>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v8.0.0</td>
+      <td>2026.10.25</td>
+      <td><a href="/files/hashcat-8.0.0.7z">Download</a></td>
+      <td><a href="/files/hashcat-8.0.0.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v8.0.0</td>
+      <td>2026.10.25</td>
+      <td><a href="/files/hashcat-8.0.0.tar.gz">Download</a></td>
+      <td><a href="/files/hashcat-8.0.0.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v7.1.2</td>
+      <td>2025.08.23</td>
+      <td><a href="/files/hashcat-7.1.2.7z">Download</a></td>
+      <td><a href="/files/hashcat-7.1.2.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v7.1.2</td>
+      <td>2025.08.23</td>
+      <td><a href="/files/hashcat-7.1.2.tar.gz">Download</a></td>
+      <td><a href="/files/hashcat-7.1.2.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v7.1.1</td>
+      <td>2025.08.18</td>
+      <td><a href="/files/hashcat-7.1.1.7z">Download</a></td>
+      <td><a href="/files/hashcat-7.1.1.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v7.1.1</td>
+      <td>2025.08.18</td>
+      <td><a href="/files/hashcat-7.1.1.tar.gz">Download</td>
+      <td><a href="/files/hashcat-7.1.1.tar.gz.asc">PGP</a></td>
+    </tr>    
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v7.1.0</td>
+      <td>2025.08.16</td>
+      <td><a href="/files/hashcat-7.1.0.7z">Download</a></td>
+      <td><a href="/files/hashcat-7.1.0.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v7.1.0</td>
+      <td>2025.08.16</td>
+      <td><a href="/files/hashcat-7.1.0.tar.gz">Download</td>
+      <td><a href="/files/hashcat-7.1.0.tar.gz.asc">PGP</a></td>
+    </tr>    
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v7.0.0</td>
+      <td>2025.08.01</td>
+      <td><a href="/files/hashcat-7.0.0.7z">Download</a></td>
+      <td><a href="/files/hashcat-7.0.0.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v7.0.0</td>
+      <td>2025.08.01</td>
+      <td><a href="/files/hashcat-7.0.0.tar.gz">Download</td>
+      <td><a href="/files/hashcat-7.0.0.tar.gz.asc">PGP</a></td>
+    </tr>    
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v6.2.6</td>
+      <td>2022.09.02</td>
+      <td><a href="/files/hashcat-6.2.6.7z">Download</a></td>
+      <td><a href="/files/hashcat-6.2.6.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v6.2.6</td>
+      <td>2022.09.02</td>
+      <td><a href="/files/hashcat-6.2.6.tar.gz">Download</td>
+      <td><a href="/files/hashcat-6.2.6.tar.gz.asc">PGP</a></td>
+    </tr>    
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v6.2.5</td>
+      <td>2021.11.21</td>
+      <td><a href="/files/hashcat-6.2.5.7z">Download</a></td>
+      <td><a href="/files/hashcat-6.2.5.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v6.2.5</td>
+      <td>2021.11.21</td>
+      <td><a href="/files/hashcat-6.2.5.tar.gz">Download</td>
+      <td><a href="/files/hashcat-6.2.5.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v6.2.4</td>
+      <td>2021.08.29</td>
+      <td><a href="/files/hashcat-6.2.4.7z">Download</a></td>
+      <td><a href="/files/hashcat-6.2.4.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v6.2.4</td>
+      <td>2021.08.29</td>
+      <td><a href="/files/hashcat-6.2.4.tar.gz">Download</td>
+      <td><a href="/files/hashcat-6.2.4.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v6.2.3</td>
+      <td>2021.07.16</td>
+      <td><a href="/files/hashcat-6.2.3.7z">Download</a></td>
+      <td><a href="/files/hashcat-6.2.3.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v6.2.3</td>
+      <td>2021.07.16</td>
+      <td><a href="/files/hashcat-6.2.3.tar.gz">Download</td>
+      <td><a href="/files/hashcat-6.2.3.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v6.2.2</td>
+      <td>2021.06.13</td>
+      <td><a href="/files/hashcat-6.2.2.7z">Download</a></td>
+      <td><a href="/files/hashcat-6.2.2.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v6.2.2</td>
+      <td>2021.06.13</td>
+      <td><a href="/files/hashcat-6.2.2.tar.gz">Download</td>
+      <td><a href="/files/hashcat-6.2.2.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v6.2.1</td>
+      <td>2021.05.15</td>
+      <td><a href="/files/hashcat-6.2.1.7z">Download</a></td>
+      <td><a href="/files/hashcat-6.2.1.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v6.2.1</td>
+      <td>2021.05.15</td>
+      <td><a href="/files/hashcat-6.2.1.tar.gz">Download</td>
+      <td><a href="/files/hashcat-6.2.1.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v6.2.0</td>
+      <td>2021.05.14</td>
+      <td><a href="/files/hashcat-6.2.0.7z">Download</a></td>
+      <td><a href="/files/hashcat-6.2.0.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v6.2.0</td>
+      <td>2021.05.14</td>
+      <td><a href="/files/hashcat-6.2.0.tar.gz">Download</td>
+      <td><a href="/files/hashcat-6.2.0.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v6.1.1</td>
+      <td>2020.07.29</td>
+      <td><a href="/files/hashcat-6.1.1.7z">Download</a></td>
+      <td><a href="/files/hashcat-6.1.1.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v6.1.1</td>
+      <td>2020.07.29</td>
+      <td><a href="/files/hashcat-6.1.1.tar.gz">Download</td>
+      <td><a href="/files/hashcat-6.1.1.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v6.1.0</td>
+      <td>2020.07.28</td>
+      <td><a href="/files/hashcat-6.1.0.7z">Download</a></td>
+      <td><a href="/files/hashcat-6.1.0.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v6.1.0</td>
+      <td>2020.07.28</td>
+      <td><a href="/files/hashcat-6.1.0.tar.gz">Download</td>
+      <td><a href="/files/hashcat-6.1.0.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v6.0.0</td>
+      <td>2020.06.16</td>
+      <td><a href="/files/hashcat-6.0.0.7z">Download</a></td>
+      <td><a href="/files/hashcat-6.0.0.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v6.0.0</td>
+      <td>2020.06.16</td>
+      <td><a href="/files/hashcat-6.0.0.tar.gz">Download</td>
+      <td><a href="/files/hashcat-6.0.0.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+  	  <td>hashcat binaries</td>
+  	  <td>v5.1.0</td>
+	  <td>2018.12.02</td>
+	  <td><a href="/files/hashcat-5.1.0.7z">Download</a></td>
+	  <td><a href="/files/hashcat-5.1.0.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+  	  <td>hashcat sources</td>
+	  <td>v5.1.0</td>
+	  <td>2018.12.02</td>
+	  <td><a href="/files/hashcat-5.1.0.tar.gz">Download</td>
+	  <td><a href="/files/hashcat-5.1.0.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v5.0.0</td>
+      <td>2018.10.28</td>
+      <td><a href="/files/hashcat-5.0.0.7z">Download</a></td>
+      <td><a href="/files/hashcat-5.0.0.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v5.0.0</td>
+      <td>2018.10.28</td>
+      <td><a href="/files/hashcat-5.0.0.tar.gz">Download</td>
+      <td><a href="/files/hashcat-5.0.0.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v4.2.1</td>
+      <td>2018.08.07</td>
+      <td><a href="/files/hashcat-4.2.1.7z">Download</a></td>
+      <td><a href="/files/hashcat-4.2.1.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v4.2.1</td>
+      <td>2018.08.07</td>
+      <td><a href="/files/hashcat-4.2.1.tar.gz">Download</td>
+      <td><a href="/files/hashcat-4.2.1.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v4.2.0</td>
+      <td>2018.08.02</td>
+      <td><a href="/files/hashcat-4.2.0.7z">Download</a></td>
+      <td><a href="/files/hashcat-4.2.0.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v4.2.0</td>
+      <td>2018.08.02</td>
+      <td><a href="/files/hashcat-4.2.0.tar.gz">Download</td>
+      <td><a href="/files/hashcat-4.2.0.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v4.1.0</td>
+      <td>2018.02.21</td>
+      <td><a href="/files/hashcat-4.1.0.7z">Download</a></td>
+      <td><a href="/files/hashcat-4.1.0.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v4.1.0</td>
+      <td>2018.02.21</td>
+      <td><a href="/files/hashcat-4.1.0.tar.gz">Download</td>
+      <td><a href="/files/hashcat-4.1.0.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v4.0.1</td>
+      <td>2017.11.07</td>
+      <td><a href="/files/hashcat-4.0.1.7z">Download</a></td>
+      <td><a href="/files/hashcat-4.0.1.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v4.0.1</td>
+      <td>2017.11.07</td>
+      <td><a href="/files/hashcat-4.0.1.tar.gz">Download</td>
+      <td><a href="/files/hashcat-4.0.1.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v4.0.0</td>
+      <td>2017.10.27</td>
+      <td><a href="/files/hashcat-4.0.0.7z">Download</a></td>
+      <td><a href="/files/hashcat-4.0.0.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v4.0.0</td>
+      <td>2017.10.27</td>
+      <td><a href="/files/hashcat-4.0.0.tar.gz">Download</td>
+      <td><a href="/files/hashcat-4.0.0.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v3.6.0</td>
+      <td>2017.06.09</td>
+      <td><a href="/files/hashcat-3.6.0.7z">Download</a></td>
+      <td><a href="/files/hashcat-3.6.0.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v3.6.0</td>
+      <td>2017.06.09</td>
+      <td><a href="/files/hashcat-3.6.0.tar.gz">Download</td>
+      <td><a href="/files/hashcat-3.6.0.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v3.5.0</td>
+      <td>2017.04.05</td>
+      <td><a href="/files/hashcat-3.5.0.7z">Download</a></td>
+      <td><a href="/files/hashcat-3.5.0.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v3.5.0</td>
+      <td>2017.04.05</td>
+      <td><a href="/files/hashcat-3.5.0.tar.gz">Download</td>
+      <td><a href="/files/hashcat-3.5.0.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v3.40</td>
+      <td>2017.03.03</td>
+      <td><a href="/files/hashcat-3.40.7z">Download</a></td>
+      <td><a href="/files/hashcat-3.40.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v3.40</td>
+      <td>2017.03.03</td>
+      <td><a href="/files/hashcat-3.40.tar.gz">Download</td>
+      <td><a href="/files/hashcat-3.40.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v3.30</td>
+      <td>2017.01.06</td>
+      <td><a href="/files/hashcat-3.30.7z">Download</a></td>
+      <td><a href="/files/hashcat-3.30.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v3.30</td>
+      <td>2017.01.06</td>
+      <td><a href="/files/hashcat-3.30.tar.gz">Download</td>
+      <td><a href="/files/hashcat-3.30.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v3.20</td>
+      <td>2016.12.02</td>
+      <td><a href="/files/hashcat-3.20.7z">Download</a></td>
+      <td><a href="/files/hashcat-3.20.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v3.20</td>
+      <td>2016.12.02</td>
+      <td><a href="/files/hashcat-3.20.tar.gz">Download</td>
+      <td><a href="/files/hashcat-3.20.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v3.10</td>
+      <td>2016.08.19</td>
+      <td><a href="/files/hashcat-3.10.7z">Download</a></td>
+      <td><a href="/files/hashcat-3.10.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v3.10</td>
+      <td>2016.08.19</td>
+      <td><a href="/files/hashcat-3.10.tar.gz">Download</td>
+      <td><a href="/files/hashcat-3.10.tar.gz.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat binaries</td>
+      <td>v3.00</td>
+      <td>2016.06.29</td>
+      <td><a href="/files/hashcat-3.00.7z">Download</a></td>
+      <td><a href="/files/hashcat-3.00.7z.asc">PGP</a></td>
+    </tr>
+    <tr>
+      <td>hashcat sources</td>
+      <td>v3.00</td>
+      <td>2016.06.29</td>
+      <td><a href="/files/hashcat-3.00.tar.gz">Download</td>
+      <td><a href="/files/hashcat-3.00.tar.gz.asc">PGP</a></td>
+    </tr>
+    </table>
+  </div>
+</div>
+</body>
+</html>

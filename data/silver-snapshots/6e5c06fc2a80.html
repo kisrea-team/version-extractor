@@ -1,0 +1,1194 @@
+<!doctype html>
+<html class="no-js" lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+    <meta property="og:description" content="Typeface is a wonderful font manager for macOS that helps you pick the perfect type for your designs. With a minimal interface and total focus on your fonts browsing your collection becomes a delightful experience. And new powerful font management features let you effortlessly organize even the largest libraries." />
+    <meta property="og:url" content="https://typefaceapp.com/" />
+    <meta property="og:title" content="Typeface - Your favorite font app for Mac" />
+    <meta property="og:image" content="https://typefaceapp.com/assets/img/share-image.jpg" />
+    <meta name="twitter:site" content="@typefaceapp" />
+    <meta name="twitter:card" content="summary_large_image">
+
+    <title>Typeface App - Font Manager for Mac</title>
+
+    <link rel="canonical" href="https://typefaceapp.com/" />
+
+    <link href="/_themes/typeface/css/typeface.css?v=1783934993" rel="stylesheet">
+
+    <link rel="shortcut icon" type="image/png" href="/_themes/typeface/img/favicon.png">
+    <link rel="apple-touch-icon" href="/_themes/typeface/img/apple-touch-icon.png">
+
+        <script src="https://unpkg.com/vue@3.0.7/dist/vue.global.prod.js"></script>
+    
+
+        <script>
+        const fastspringProductID = 'typeface-v3-pro';
+        const fastspringStorefront = 'bydefault.onfastspring.com/popup-bydefault';
+        const fastspringInvocation = /fsc:invoke:(session|complete)/g.exec(decodeURIComponent(document.location.search));
+        const fastspringIsReturning = fastspringInvocation && fastspringInvocation.length > 0 && ("session" === fastspringInvocation[1] || "complete" === fastspringInvocation[1])
+        // 
+        try {
+            if (!fastspringIsReturning) {
+                localStorage.removeItem('fscLatestSession-' + fastspringStorefront);
+                localStorage.removeItem('fscSerial-' + fastspringStorefront);
+            }
+        } catch (e) {}
+
+        // 
+        function onFSWebhookReceived(data) {
+
+            function trackError(message) {
+                //
+            }
+
+            try {
+                if (data.items == null) {
+                    console.error("Order error", "Could not find items", data);
+                    trackError("Empty items")
+                    return
+                }
+
+                const items = data.items.filter(function(item) { return item.product.startsWith(fastspringProductID); })
+
+                if (items.length === 0) {
+                    console.error("Order error", "Could not find product", fastspringProductID, data);
+                    trackError("Unknown items")
+                    return
+                }
+                if (items.length > 1) {
+                    console.error("Order error", "Unexpected multiple items", fastspringProductID, data);
+                    trackError("Multiple items")
+                    // continue, take first item
+                }
+
+                const item = items[0]
+                const productID = item.product
+
+                const fulfillmentID = productID + '_license_0';
+                const licenseURL = item.fulfillments[fulfillmentID][0].file;
+
+                const licenseButton = document.querySelector(".purchased .button--download-license");
+                if (licenseButton == null) {
+                    console.error("Order error", "Button not found", fastspringProductID, data);
+                    trackError("Button not found")
+                    return
+                }
+                licenseButton.href = licenseURL;
+
+                if (productID.includes('extension')) {
+                    document.body.classList.add('has-purchased--extension');
+                }
+                document.body.classList.add('has-purchased');
+                window.scrollTo(0,0);
+
+            } catch(error) {
+                console.error("Caught order error", error, data);
+                trackError(error.message)
+            }
+
+        }
+
+        // 
+    </script>
+    <script
+        id="fsc-api"
+        src="https://sbl.onfastspring.com/sbl/1.0.6/fastspring-builder.min.js"
+        type="text/javascript"
+        data-storefront="bydefault.onfastspring.com/popup-bydefault"
+        data-error-callback="onFSError"
+        data-popup-closed="onFSPopupClosed"
+        data-popup-webhook-received="onFSWebhookReceived"
+        data-continuous="true"
+        >
+    </script>
+        
+    
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Typeface",
+        "operatingSystem": "macOS 14+",
+        "applicationCategory": "DesignApplication",
+                "softwareVersion": "4.6.0",
+        "dateModified": "2026-11-27",
+        
+        "aggregateRating": {
+                        "@type": "AggregateRating",
+            "ratingValue": "4.6",
+            "ratingCount": "656"
+            
+        }
+    }
+    </script>
+
+</head>
+<body class="template--home page page--home" id="top">
+
+    <nav class="menu" id="main-menu">
+        <div class="menu__shell content-shell" id="vue-menu">
+            <div class="menu__head">
+            <a class="menu__item menu__item--home" href="/"><img src="/assets/img/logo.svg" width="116px" alt="Typeface"></a>
+            <button class="menu__toggle"><img src="/assets/img/icon-menu.svg" width="16" alt="menu"></button>
+            </div>
+            <a class="menu__item menu__item--store" href="/store">Store</a>
+            <a class="menu__item menu__item--learn" href="/help/articles">Learn</a>
+            <a class="menu__item menu__item--news" href="/news">News</a>
+            <a class="menu__item menu__item--support" href="/help">Support</a>
+            <a class="menu__item menu__item--button menu__item--download" href="https://dist.typefaceapp.com/latest">Download</a>
+        </div>
+    </nav>
+
+    <div class="page-content content-shell">
+
+        <div class="purchasing">
+
+<header class="header header--page header--home">
+    <div class="grid announcement">
+        <div class="announcement__inner">
+            <span class="tag tag--filled tag--space">New in 4.6</span>
+            Meta font props to inspect, search and sort:<br>
+            license, copyright, creation date, glyph count and file size 🕵️‍♀️<br>
+            <a href="/news#v4.6.0" class="read-more">Learn more</a>
+            <!-- <span class="tag tag--filled tag--space">New</span> Improved for macOS 26 Tahoe.<br>
+            Want to migrate from Suitcase Fusion or FontExplorer? 👩🏻‍💻<br>
+            <a href="/help/articles/font-library" class="read-more">Learn how to transfer your library</a> -->
+        </div>
+    </div>
+    
+    <h1 class="title">
+        <span class="title__main">Typeface</span>
+        <small class="title__tagline">Your favorite font app for Mac <img class="title__icon" src="/assets/img/icon-typeface.svg" alt="Typeface Fox Icon" /></small>
+    </h1>
+</header>
+
+<section class="section section--wide intro">
+
+    <div class="intro__screencast">
+        <div class="intro__screencast-screen">
+        <video class="intro__screencast-video" autoplay loop playsinline muted poster="/assets/img/screencast-screen.jpg">
+            <source type="video/mp4" src="/assets/img/videos/screencast-500.mp4" />
+            <source type="video/webm" src="/assets/img/videos/screencast-500.webm" />
+        </video>
+        </div>
+    </div>
+
+    <div class="section__inner">
+        <p class="intro__lead lead lead--attention">
+            Typeface is a wonderful font manager for macOS that helps you pick the perfect type for your designs. With a minimal interface and total focus on your fonts, browsing your collection becomes a delightful experience. And new powerful font management features let you effortlessly organize even the largest libraries.
+        </p>
+
+        <div class="intro__download">
+            <a href="https://dist.typefaceapp.com/latest" class="button button--trial">
+    <span>Free trial</span>
+    <svg class="icon icon--arrow-down" viewBox="0 0 12 13" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="1.414"><g fill="none" stroke="#c95bd1" stroke-width="2"><path d="M1.479 7.402l4.5 3.5 4.5-3.5M6.004 1.697v9.772"/></g></svg>
+</a>
+
+<a href="/store" class="button button--dim button--buy">
+    <span>Pricing</span>
+    <svg class="icon icon--arrow-right" viewBox="0 0 6 12" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="1.414"><path d="M1.032 10.023l3.5-4.5-3.5-4.5" fill="none" stroke="#c95bd1" stroke-width="2"/></svg>
+</a>
+
+<p class="dim">Requires <a href="/downloads">macOS 14 or later</a>  —  Also available on the <a href="https://apps.apple.com/app/id1062679359" class="mas-goal">Mac App Store</a> and <a href="https://go.setapp.com/stp220?refAppID=315" class="setapp-goal">Setapp</a>.</p>
+
+        </div>
+    </div>
+
+</section>
+
+<section class="section technical">
+
+    <div class="grid">
+
+    <div class="col col--horizontal">
+        <img src='/assets/img/tech-m1.png?v=1729421197' srcset='/assets/img/tech-m1.png?v=1729421197, /assets/img/tech-m1@2x.png?v=1729421197 2x' class='image' alt='Synced directories'  height='50' />
+        <h3>Native support<br>
+            for Apple Silicon</h3>
+    </div>
+    <div class="col col--horizontal">
+        <img src='/assets/img/tech-macos.png?v=1729421197' srcset='/assets/img/tech-macos.png?v=1729421197, /assets/img/tech-macos@2x.png?v=1729421197 2x' class='image' alt='Synced directories'  height='50' />
+        <h3>Compatible with<br>
+            macOS Golden Gate</h3>
+    </div>
+    <div class="col col--horizontal">
+        <img src='/assets/img/tech-command.png?v=1729421197' srcset='/assets/img/tech-command.png?v=1729421197, /assets/img/tech-command@2x.png?v=1729421197 2x' class='image' alt='Synced directories'  height='46' />
+        <h3>Exclusively<br>
+            designed for Mac</h3>
+    </div>
+
+    </div>
+
+</section>
+
+
+<section class="section focused">
+
+    <header class="header header--sep">
+        <h1>Intense focus on fonts</h1>
+        <p class="lead">
+            Seeing what your fonts look like is essential when you're exploring and designing typography. The flexible grid with customizable previews gives you a convenient overview of your library so you can easily determine which font conveys just the right emotion you're looking for.
+        </p>
+    </header>
+
+    <div class="feature">
+
+        <div class="feature__image feature__image--big feature__image--screen focused__window">
+            <img src='/assets/img/screen-overview.jpg?v=1729421197' srcset='/assets/img/screen-overview.jpg?v=1729421197, /assets/img/screen-overview@2x.jpg?v=1729421197 2x' class='image' alt='Fonts overview' width='637'  />
+            <div class="focused__grid-container">
+                <img src='/assets/img/screen-overview-grid.jpg?v=1729421197' srcset='/assets/img/screen-overview-grid.jpg?v=1729421197, /assets/img/screen-overview-grid@2x.jpg?v=1729421197 2x' class='image focused__grid' alt='Fonts overview' width='637'  />
+            </div>
+        </div>
+        <div class="col">
+            <h2>Get inspired</h2>
+            <p>Browse through your library without any distraction. Typeface lets you explore all your installed and imported fonts with live customization of preview text, size, colors and&nbsp;more.</p>
+        </div>
+
+    </div>
+
+    <div class="feature feature--reverse">
+
+        <div class="feature__image feature__image--big feature__image--screen focused__window">
+            <img src='/assets/img/screen-overview-list.jpg?v=1744888082' srcset='/assets/img/screen-overview-list.jpg?v=1744888082, /assets/img/screen-overview-list@2x.jpg?v=1744888082 2x' class='image' alt='Fonts list overview' width='637'  />
+            <div class="focused__list-container">
+                <img src='/assets/img/screen-overview-list-content.jpg?v=1744888082' srcset='/assets/img/screen-overview-list-content.jpg?v=1744888082, /assets/img/screen-overview-list-content@2x.jpg?v=1744888082 2x' class='image focused__list' alt='Fonts list overview' width='637'  />
+            </div>
+        </div>
+        <div class="col">
+            <span class="tag tag--new tag--large">New</span>
+            <h2>Manage with precision</h2>
+            <p>
+                With the detailed List view you can fully concentrate on technical font metadata.
+                Perfect for cleaning up your library or finding the exact font version you need.
+            </p>
+            <p><a href="/help/articles/list-view" class="read-more">Learn more</a></p>
+        </div>
+
+    </div>
+
+    <div class="feature">
+
+        <div class="feature__image feature__image--screen">
+            <video autoplay loop playsinline muted width="290" class="image">
+                <source type="video/mp4" src="/assets/img/videos/details-200.mp4" />
+                <source type="video/webm" src="/assets/img/videos/details-200.webm" />
+            </video>
+        </div>
+        <div class="col">
+            <h2>Thoughtful UI</h2>
+            <p>Typeface feels right at home on the Mac. Smooth animations guide you gently through your fonts and the elegant interface puts the focus on what matters.</p>
+        </div>
+
+    </div>
+</section>
+
+<section class="section section--wide section--alt details">
+    <div class="section__inner">
+
+    <header class="header header--sep">
+        <h1>Reveal every detail</h1>
+        <p class="lead">
+            View Unicode characters, inspect OpenType features, tweak variable fonts and study font info. Typeface lets you discover all the intricate details of your fonts.
+        </p>
+    </header>
+
+    <div class="feature feature--col">
+
+        <div class="feature__image feature__image--screen"><img src='/assets/img/details-body-text.jpg?v=1753697012' srcset='/assets/img/details-body-text.jpg?v=1753697012, /assets/img/details-body-text@2x.jpg?v=1753697012 2x' class='image' alt='Preview font body text layouts' width='350'  /></div>
+        <div class="col">
+            <h2>Body text layouts</h2>
+            <p>Find out how a font looks in a book, magazine or website article. You can preview one of the full body text layout presets and create your own custom templates.</p>
+            <a href="/help/articles/body-text" class="read-more">Learn more</a>
+        </div>
+
+    </div>
+
+    <div class="feature feature--col">
+
+        <div class="feature__image feature__image--screen"><img src='/assets/img/details-variables.jpg?v=1729421197' srcset='/assets/img/details-variables.jpg?v=1729421197, /assets/img/details-variables@2x.jpg?v=1729421197 2x' class='image' alt='Preview variable fonts' width='350'  /></div>
+        <div class="col">
+            <h2>Variable fonts</h2>
+            <p>Tweak variable fonts to perfection. Get live previews of your adjustments and easily copy CSS values.</p>
+        </div>
+
+    </div>
+
+    <div class="feature feature--col">
+
+        <div class="feature__image feature__image--screen"><img src='/assets/img/details-opentype.jpg?v=1753697012' srcset='/assets/img/details-opentype.jpg?v=1753697012, /assets/img/details-opentype@2x.jpg?v=1753697012 2x' class='image' alt='Preview font OpenType features' width='350'  /></div>
+        <div class="col">
+            <span class="tag tag--new tag--large"></span>
+            <h2>OpenType features</h2>
+            <p>Take a deep dive into your fonts by inspecting all OpenType font features. Discover ligatures, figure styles, character alternates, fractions, capitals and more.</p>
+        </div>
+
+    </div>
+
+    <div class="feature feature--col">
+
+        <div class="feature__image feature__image--screen"><img src='/assets/img/details-characters.jpg?v=1753697012' srcset='/assets/img/details-characters.jpg?v=1753697012, /assets/img/details-characters@2x.jpg?v=1753697012 2x' class='image' alt='Preview font Unicode characters' width='350'  /></div>
+        <div class="col">
+            <span class="tag tag--new tag--large">New</span>
+            <h2>Unicode characters</h2>
+            <p>Preview and search for every character a font supports and export them as vector. You can even compare characters between fonts to see the small — and big — differences.</p>
+        </div>
+
+    </div>
+
+    </div>
+
+</section>
+
+<section class="section organization">
+
+    <header class="header header--sep">
+        <h1>Powerful organization</h1>
+        <p class="lead">
+            Create tags for styles, projects, use-cases, time periods, brands or any categorization you like. Typeface makes it easy to structurize and manage large font libraries.
+        </p>
+    </header>
+
+    <div class="feature feature--reverse">
+
+        <div class="feature__image feature__image--big feature__image--screen"><img src='/assets/img/screen-sidebar.jpg?v=1729421197' srcset='/assets/img/screen-sidebar.jpg?v=1729421197, /assets/img/screen-sidebar@2x.jpg?v=1729421197 2x' class='image' alt='Font collections' width='370'  /></div>
+        <div class="col">
+            <h2>Tag, you're it</h2>
+            <p>Typeface offers a very flexible and easy to use tagging system that lets you keep even the largest font libraries under control. Nest tags, combine tags, invert tags and filter tags; spend less time searching, more designing.</p>
+            <p><a href="/help/articles/tags" class="read-more">Learn more about tagging</a></p>
+        </div>
+
+    </div>
+
+    <hr class="space" />
+
+    <div class="grid">
+
+    <div class="col">
+        <img src='/assets/img/feat-synced-directories.png?v=1729421197' srcset='/assets/img/feat-synced-directories.png?v=1729421197, /assets/img/feat-synced-directories@2x.png?v=1729421197 2x' class='image' alt='Synced directories'  height='150' />
+        <h3>Synced folders</h3>
+        <p>Imported locations are kept up-to-date automatically. Point Typeface to a folder on your Mac and newly downloaded fonts are added on refresh.</p>
+    </div>
+
+    <div class="col">
+        <img src='/assets/img/feat-filters.png?v=1729421197' srcset='/assets/img/feat-filters.png?v=1729421197, /assets/img/feat-filters@2x.png?v=1729421197 2x' class='image' alt='Filter fonts'  height='150' />
+        <h3>Filter fonts</h3>
+        <p>Find just the one font you need, whether you're looking for a bold serif, or rather fancy a slanted script. Typeface's font filters make searching easy.</p>
+    </div>
+
+    <div class="col">
+        <img src='/assets/img/feat-duplicates.png?v=1729421197' srcset='/assets/img/feat-duplicates.png?v=1729421197, /assets/img/feat-duplicates@2x.png?v=1729421197 2x' class='image' alt='Remove font duplicates'  height='150' />
+        <h3>Remove fonts</h3>
+        <p>Need to clean up your library a bit? You can move fonts to Trash right from within the app. With advanced filters and a duplicate finder you'll get your font collection squeaky clean in no time.</p>
+    </div>
+
+
+    <div class="col">
+        <img src='/assets/img/feat-smart-sidebar.png?v=1729421197' srcset='/assets/img/feat-smart-sidebar.png?v=1729421197, /assets/img/feat-smart-sidebar@2x.png?v=1729421197 2x' class='image' alt='Smart sidebar'  height='150' />
+        <h3>Smart sidebar</h3>
+        <p>Designed to get out of your way: swipe to collapse the sidebar and focus on font previews. While dragging it will automatically expand and highlight already attached tags.</p>
+    </div>
+
+    <div class="col">
+        <img src='/assets/img/feat-quick-tagging.png?v=1729421197' srcset='/assets/img/feat-quick-tagging.png?v=1729421197, /assets/img/feat-quick-tagging@2x.png?v=1729421197 2x' class='image' alt='Multi tagging fonts'  height='150' />
+        <h3>Multi tagging</h3>
+        <p>The new Multi Tagging panel allows you to attach multiple tags (to multiple fonts) at once, fully keyboard-controllable with fast fuzzy search. Neatly organising your fonts will be an absolute breeze.</p>
+    </div>
+
+    <div class="col">
+        <img src='/assets/img/feat-export-tags.png?v=1729421197' srcset='/assets/img/feat-export-tags.png?v=1729421197, /assets/img/feat-export-tags@2x.png?v=1729421197 2x' class='image' alt='Export tags'  height='150' />
+        <h3>Tag export</h3>
+        <p>Losing your tags is bad, m'kay. Typeface allows you to export & backup tags to an easily readable json format. So you'll always be able to recover your carefully organised library.</p>
+    </div>
+
+    <div class="col col--filler"></div>
+
+    </div>
+
+</section>
+
+<section class="section section--wide section--alt section--bottom-crop font-switch">
+
+    <div class="section__inner">
+
+    <header class="header">
+        <h1>Font Switch</h1>
+
+        <p class="lead">
+            Say goodbye to finicky font pickers: simply drag and drop from Typeface to change a font in your favorite design app. All automated so you don't have to struggle with font names and can be creative instead.
+        </p>
+
+        <a href="/help/articles/font-switch" class="read-more">Learn more</a>
+    </header>
+
+    <div class="font-switch__target-wrap">
+    <div class="font-switch__target">
+        <div class="font-switch__radar" style="--index: 0;"></div>
+        <div class="font-switch__radar" style="--index: 1;"></div>
+        <div class="font-switch__radar" style="--index: 2;"></div>
+        <div class="font-switch__radar" style="--index: 3;"></div>
+        <div class="font-switch__radar" style="--index: 4;"></div>
+        <img src='/assets/img/switch-target.png?v=1765799817' srcset='/assets/img/switch-target.png?v=1765799817, /assets/img/switch-target@2x.png?v=1765799817 2x' class='font-switch__icon' alt='Switch fonts' width='138'  />
+    </div>
+    </div>
+
+    </div>
+
+</section>
+
+<section class="section section--wide section--alt section--bottom-crop duplicates">
+
+    <div class="section__inner">
+
+    <header class="header">
+        <h1>Duplicate Magic</h1>
+
+        <p class="lead">
+            Become a cleanup wizard by making needless copies magically disappear. You can find and remove duplicate fonts from your library with just a snap of your fingers.<br>
+            Abracadabra.
+        </p>
+
+        <a href="/help/articles/finding-and-removing-duplicate-fonts" class="read-more">Learn more</a>
+    </header>
+
+    <div class="image section__image section__image--screen duplicates__image">
+    <img src='/assets/img/duplicates-screen.jpg?v=1729421197' srcset='/assets/img/duplicates-screen.jpg?v=1729421197, /assets/img/duplicates-screen@2x.jpg?v=1729421197 2x' class='duplicates__window' alt='Remove font duplicates' width='560'  />
+    <img src='/assets/img/duplicates-screen-check1.png?v=1729421197' srcset='/assets/img/duplicates-screen-check1.png?v=1729421197, /assets/img/duplicates-screen-check1@2x.png?v=1729421197 2x' class='duplicates__check' alt='' width='560'  />
+    <img src='/assets/img/duplicates-screen-check2.png?v=1729421197' srcset='/assets/img/duplicates-screen-check2.png?v=1729421197, /assets/img/duplicates-screen-check2@2x.png?v=1729421197 2x' class='duplicates__check' alt='' width='560'  />
+    <img src='/assets/img/duplicates-screen-check3.png?v=1729421197' srcset='/assets/img/duplicates-screen-check3.png?v=1729421197, /assets/img/duplicates-screen-check3@2x.png?v=1729421197 2x' class='duplicates__check' alt='' width='560'  />
+    <img src='/assets/img/duplicates-screen-check4.png?v=1729421197' srcset='/assets/img/duplicates-screen-check4.png?v=1729421197, /assets/img/duplicates-screen-check4@2x.png?v=1729421197 2x' class='duplicates__check' alt='' width='560'  />
+    <img src='/assets/img/duplicates-screen-check5.png?v=1729421197' srcset='/assets/img/duplicates-screen-check5.png?v=1729421197, /assets/img/duplicates-screen-check5@2x.png?v=1729421197 2x' class='duplicates__check' alt='' width='560'  />
+    </div>
+
+    </div>
+
+</section>
+
+<section class="section section--wide section--alt section--bottom-crop pairing section--new">
+
+    <div class="section__inner">
+
+    <header class="header">
+        <h1>Pairing Studio</h1>
+
+        <p class="lead">
+            Elevate your designs with font pairings that synergize.
+            Rapidly explore typeface combinations without constantly switching
+            between your design and your font&nbsp;manager.
+        </p>
+
+        <a href="/help/articles/pairing-fonts" class="read-more">Learn more</a>
+    </header>
+
+    <div class="image section__image section__image--screen pairing__image">
+    <img src='/assets/img/pairing-screen.jpg?v=1776263378' srcset='/assets/img/pairing-screen.jpg?v=1776263378, /assets/img/pairing-screen@2x.jpg?v=1776263378 2x' class='pairing__window' alt='Pair fonts' width='588'  />
+    <img src='/assets/img/pairing-candidate-1.png?v=1776263378' srcset='/assets/img/pairing-candidate-1.png?v=1776263378, /assets/img/pairing-candidate-1@2x.png?v=1776263378 2x' class='pairing__candidate' alt='' width='588'  />
+    <img src='/assets/img/pairing-candidate-2.png?v=1776263378' srcset='/assets/img/pairing-candidate-2.png?v=1776263378, /assets/img/pairing-candidate-2@2x.png?v=1776263378 2x' class='pairing__candidate' alt='' width='588'  />
+    <img src='/assets/img/pairing-candidate-3.png?v=1776263378' srcset='/assets/img/pairing-candidate-3.png?v=1776263378, /assets/img/pairing-candidate-3@2x.png?v=1776263378 2x' class='pairing__candidate' alt='' width='588'  />
+    <img src='/assets/img/pairing-candidate-4.png?v=1776263378' srcset='/assets/img/pairing-candidate-4.png?v=1776263378, /assets/img/pairing-candidate-4@2x.png?v=1776263378 2x' class='pairing__candidate' alt='' width='588'  />
+    </div>
+
+    </div>
+
+</section>
+
+<section class="section activation">
+
+    <header class="header">
+        <h1>Ready? set... Activate!</h1>
+        <p class="lead">
+            When you've found the font you need activation is just one click away. Temporary and auto activation help you keep fonts active only when necessary such that your Mac stays clean and fast.
+        </p>
+    </header>
+
+    <div class="image-container">
+        <video autoplay loop playsinline muted width="384" class="image section__image section__image--screen activation__video">
+            <source type='video/mp4' src='/assets/img/videos/activate-200.mp4' />
+            <source type='video/webm' src='/assets/img/videos/activate-200.webm' />
+        </video>
+    </div>
+
+    <div class="grid">
+
+    <div class="col">
+        <img src='/assets/img/feat-activation.png?v=1729421197' srcset='/assets/img/feat-activation.png?v=1729421197, /assets/img/feat-activation@2x.png?v=1729421197 2x' class='image' alt='Activate fonts'  height='150' />
+        <h3>Persistent activation</h3>
+        <p>Activate fonts whenever you need them. They're activated in-place, so no files are copied or moved. And they stay available until you deactivate them, even after restarting your Mac.</p>
+    </div>
+
+    <div class="col">
+        <img src='/assets/img/feat-temp-activation.png?v=1729421197' srcset='/assets/img/feat-temp-activation.png?v=1729421197, /assets/img/feat-temp-activation@2x.png?v=1729421197 2x' class='image' alt='Temporary font activation'  height='150' />
+        <h3>Temporary activation</h3>
+        <p>Automatically deactivate fonts when you close the app or shut down your Mac. Useful when you're trying out some fancy fonts and forget to manually deactivate them later.</p>
+    </div>
+
+    <div class="col">
+        <img src='/assets/img/feat-auto-activation.png?v=1729421197' srcset='/assets/img/feat-auto-activation.png?v=1729421197, /assets/img/feat-auto-activation@2x.png?v=1729421197 2x' class='image' alt='Font auto activation'  height='150' />
+        <h3>Auto activation</h3>
+        <p>Hands-free activation of fonts and you won’t even notice it. Typeface can activate missing fonts behind the scenes right when you open design documents.</p>
+    </div>
+
+    <div class="col col--filler"></div>
+
+    </div>
+
+</section>
+
+
+<section class="section section--wide section--alt section--bottom-crop workflow">
+
+    <div class="section__inner">
+    <header class="header">
+        <h1>Streamlined workflow</h1>
+
+        <p class="lead">
+            The persistent Quick Collection helps you improve your design workflow. While exploring fonts you can quickly mark (and eliminate) potential candidates for your design, without having to worry about losing your selection.
+        </p>
+
+        <a href="/help/articles/quick-collection" class="read-more">Learn more</a>
+    </header>
+    </div>
+
+    <div class="section__colored">
+    <div class="section__inner">
+    <div class="grid">
+        <div class="col col--center">
+            <img src='/assets/img/workflow-collect.png?v=1729421197' srcset='/assets/img/workflow-collect.png?v=1729421197, /assets/img/workflow-collect@2x.png?v=1729421197 2x' class='image' alt='Collect fonts'  height='150' />
+            <h2>Collect candidates</h2>
+            <p>Use the Quick Collection to mark interesting fonts.</p>
+        </div>
+
+        <div class="col col--center">
+            <img src='/assets/img/workflow-refine.png?v=1729421197' srcset='/assets/img/workflow-refine.png?v=1729421197, /assets/img/workflow-refine@2x.png?v=1729421197 2x' class='image' alt='Refine selection'  height='150' />
+            <h2>Refine selection</h2>
+            <p>Review candidates and remove the least favorable.</p>
+        </div>
+
+        <div class="col col--center">
+            <img src='/assets/img/workflow-tag.png?v=1729421197' srcset='/assets/img/workflow-tag.png?v=1729421197, /assets/img/workflow-tag@2x.png?v=1729421197 2x' class='image' alt='Manage fonts'  height='150' />
+            <h2>Store to tag</h2>
+            <p>Attach tags to organize and easily find fonts back later.</p>
+        </div>
+
+        <div class="col col--filler"></div>
+    </div>
+    </div>
+    </div>
+
+</section>
+
+<section class="section section--wide section--alt font-sync">
+
+    <div class="section__inner">
+
+    <header class="header">
+        <h1>Fonts in Sync</h1>
+
+        <p class="lead">
+            Typeface links to your imported folders and automatically discovers new fonts. This allows you to use any cloud service you like to sync your fonts across multiple Macs — whether that's Dropbox, Google Drive or just a shared network folder.
+        </p>
+
+        <a href="/help/tips/sync-font-library" class="read-more">Learn more</a>
+    </header>
+
+    <div class="font-sync__image">
+        <img src='/assets/img/sync-connection.png?v=1776263378' srcset='/assets/img/sync-connection.png?v=1776263378, /assets/img/sync-connection@2x.png?v=1776263378 2x' class='' alt='Sync fonts using cloud storage'   />
+    </div>
+
+    </div>
+
+</section>
+
+<section class="section section--wide section--alt section--bottom-crop dark-mode">
+    <div class="section__inner">
+
+    <canvas id="dark-mode-stars" class="dark-mode__background"></canvas>
+
+    <div class="feature dark-mode__content">
+
+        <div class="feature__image feature__image--screen feature__image--bottom-crop"><img src='/assets/img/screen-dark.jpg?v=1729421197' srcset='/assets/img/screen-dark.jpg?v=1729421197, /assets/img/screen-dark@2x.jpg?v=1729421197 2x' class='image' alt='I wear my sunglasses at night' width='437' height='544' /></div>
+        <div class="col col--inverted">
+            <h2>Typography by night</h2>
+            <p>Use the lovely night theme to comfortably preview your fonts in the dark. Of course you're free to use this theme during the day as well.</p>
+        </div>
+
+    </div>
+
+
+    </div>
+</section>
+
+<section class="section including">
+
+    <header class="header header--sep">
+        <h1>Making font management fun</h1>
+        <p class="lead">
+            From advanced OpenType filters to comparing fonts: every feature is carefully designed to make managing fonts easier and more enjoyable.
+        </p>
+    </header>
+
+    <div class="grid">
+    <div class="col">
+        <img src='/assets/img/feat-compare.png?v=1729421197' srcset='/assets/img/feat-compare.png?v=1729421197, /assets/img/feat-compare@2x.png?v=1729421197 2x' class='image' alt='Compare fonts'  height='150' />
+        <h3>Font compare</h3>
+        <p>Learn to distinguish Helvetica from Arial like a pro, with font overlays that show every little difference.</p>
+    </div>
+
+    <div class="col">
+        <img src='/assets/img/feat-opentype.png?v=1729421197' srcset='/assets/img/feat-opentype.png?v=1729421197, /assets/img/feat-opentype@2x.png?v=1729421197 2x' class='image' alt='Font activation'  height='150' />
+        <h3>OpenType features</h3>
+        <p>Toggle ligatures, swashes, figure styles, character alternates, fractions, capitals and more.</p>
+    </div>
+
+    <div class="col">
+        <img src='/assets/img/feat-google-fonts.png?v=1729421197' srcset='/assets/img/feat-google-fonts.png?v=1729421197, /assets/img/feat-google-fonts@2x.png?v=1729421197 2x' class='image' alt='Preview Google Fonts on Mac'  height='150' />
+        <h3>Google Fonts</h3>
+        <p>Expand your library with 5000+ free fonts from the Google Fonts catalog, including fancy variable fonts. All automatically synced to your Mac.</p>
+    </div>
+
+    <div class="col">
+        <img src='/assets/img/feat-tracking.png?v=1729421197' srcset='/assets/img/feat-tracking.png?v=1729421197, /assets/img/feat-tracking@2x.png?v=1729421197 2x' class='image' alt='Custom tracking'  height='150' />
+        <h3>Custom tracking</h3>
+        <p>Give your characters some room to<span class="wide-space"> breathe</span>&mdash; just hold down the Option key on your keyboard and pinch or use the tracking slider.</p>
+    </div>
+
+    <div class="col">
+        <img src='/assets/img/feat-appearance.png?v=1729421197' srcset='/assets/img/feat-appearance.png?v=1729421197, /assets/img/feat-appearance@2x.png?v=1729421197 2x' class='image' alt='Display Ligatures'  height='150' />
+        <h3>Outlines &amp; Metrics</h3>
+        <p>Show baselines, x-height and cap height. Preview outlines to closely inspect glyph curves and use font smoothing to improve legibility.</p>
+    </div>
+
+    <div class="col">
+        <img src='/assets/img/feat-auto-size.png?v=1729421197' srcset='/assets/img/feat-auto-size.png?v=1729421197, /assets/img/feat-auto-size@2x.png?v=1729421197 2x' class='image' alt='Auto size fonts'  height='150' />
+        <h3>Auto size</h3>
+        <p>Easily compare font appearance, by keeping previews all the same size.</p><p><a href="/help/articles/appearance" class="read-more">Learn more about appearance</a></p>
+    </div>
+
+    <div class="col">
+        <img src='/assets/img/feat-pdf.png?v=1729421197' srcset='/assets/img/feat-pdf.png?v=1729421197, /assets/img/feat-pdf@2x.png?v=1729421197 2x' class='image' alt='Export fonts to pdf'  height='150' />
+        <h3>Export to PDF</h3>
+        <p>Share a beautiful PDF of your hand-picked font collection with your client, boss and colleagues. Or print your favorite font to paper and hang it above your bed.</p>
+    </div>
+
+
+    <div class="col">
+        <img src='/assets/img/feat-system-fonts.png?v=1729421197' srcset='/assets/img/feat-system-fonts.png?v=1729421197, /assets/img/feat-system-fonts@2x.png?v=1729421197 2x' class='image' alt='Manage macOS system fonts'  height='150' />
+        <h3>System fonts</h3>
+        <p>Typeface automatically imports all activated fonts that are available on your Mac, including macOS system fonts.
+            But you can also hide system fonts from the app if you don't plan to use them.</p>
+    </div>
+
+
+    <div class="col">
+        <img src='/assets/img/feat-presets.png?v=1729421197' srcset='/assets/img/feat-presets.png?v=1729421197, /assets/img/feat-presets@2x.png?v=1729421197 2x' class='image' alt='Custom font previews'  height='150' />
+        <h3>Preview presets</h3>
+        <p>Lorem ipsum dolor sit amet. Choose one of the default presets or create some of your own to quickly access them later.</p>
+    </div>
+
+    <div class="col">
+        <img src='/assets/img/feat-dynamic-previews.png?v=1729421197' srcset='/assets/img/feat-dynamic-previews.png?v=1729421197, /assets/img/feat-dynamic-previews@2x.png?v=1729421197 2x' class='image' alt='Dynamic font previews'  height='150' />
+        <h3>Dynamic previews</h3>
+        <p>Preview fonts based on their language and character support. View symbols, emojis and foreign language characters at a glance.</p>
+    </div>
+
+    <div class="col">
+        <img src='/assets/img/feat-color-fonts.png?v=1729421197' srcset='/assets/img/feat-color-fonts.png?v=1729421197, /assets/img/feat-color-fonts@2x.png?v=1729421197 2x' class='image' alt='Preview color fonts'  height='150' />
+        <h3>Color fonts</h3>
+        <p>Behold your vibrant color fonts right in Typeface app. You can choose predefined color palettes of COLRv0 fonts in the Variables detail tab.</p>
+    </div>
+
+    <div class="col">
+        <img src='/assets/img/feat-missing.png?v=1729421197' srcset='/assets/img/feat-missing.png?v=1729421197, /assets/img/feat-missing@2x.png?v=1729421197 2x' class='image' alt='Missing glyphs'  height='150' />
+        <h3>Missing glyphs</h3>
+        <p>Only show the fonts that support the characters you need. Enable one of the many language filters or specify the required characters yourself.</p>
+        <p><a href="/help/tips/filter-fonts-by-language" class="read-more">Learn more</a></p>
+    </div>
+
+    <div class="col col--filler"></div>
+    <div class="col col--filler"></div>
+
+    </div>
+
+
+</section>
+
+
+<section class="section section--wide section--alt reviews">
+    <div class="section__inner">
+        <header class="header header--sep">
+            <h1>Loved by many</h1>
+            <p class="lead">Typeface app is used daily by award-winning studios, Fortune 500 companies, freelance designers and everyone in between. Download the free trial to&nbsp;give&nbsp;it&nbsp;a&nbsp;spin&nbsp;yourself.</p>
+        </header>
+
+                <div class="reviews__rating rating">
+            <div class="rating__stars">
+                <img src='/assets/img/rating-stars.png?v=1729421197' srcset='/assets/img/rating-stars.png?v=1729421197, /assets/img/rating-stars@2x.png?v=1729421197 2x' class='image' alt='Typeface app rating'  height='49' />
+            </div>
+            <div class="rating__source">
+                4.6 out of 5 - based on <span title="★★★★★ 522
+★★★★ 76
+★★★ 15
+★★ 11
+★ 32">656 reviews</span>
+            </div>
+        </div>
+
+        <div class="reviews__list">
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Perfect Font Management</span>                        Best application I have used for font management in my 20 years experience! Thank you!
+                    </div>
+                    <div class="review__author" title="United Kingdom - 2026-04-08">
+                                                Jnash10
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Love You Guys</span>                        Makes previewing fonts so much easier and better.
+                    </div>
+                    <div class="review__author" title="United States - 2026-01-28">
+                                                TowerKang
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Just what you need</span>                        Typeface works great and has a super clean interface. Sometimes all you need is a simple tool to get the job done vs. 1000's of menu options. This is it and at a stellar price too!
+                    </div>
+                    <div class="review__author" title="Canada - 2026-01-19">
+                                                L5005
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Very Helpful</span>                        How I wish for an app that would get rid of unnecessary system font overload but in any case this app is a slick font manager.
+                    </div>
+                    <div class="review__author" title="Canada - 2026-01-16">
+                                                Electroplated
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Mega Preis Leistung</span>                        Einwandfreie Software - geht und tut was es soll. Sie ist sexy und erstmal eine Umstellung aber wie gesagt Preis Leistung ist unschlagbar! Ich mag gerne Kauflizenzen die keine Abos brauchen. Klare Empfehlung Seit Version 2
+                    </div>
+                    <div class="review__author" title="Germany - 2026-01-13">
+                                                Basti1985
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">A designers essential</span>                        Incredibly well designed app which makes tracking typefaces super easy. Absolutely essential to managing huge collections as a designer. 10/10
+                    </div>
+                    <div class="review__author" title="Germany - 2025-09-02">
+                                                Zetryte
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                                                This third-party font manager for macOS has become a go-to choice for those seeking more power, flexibility, and smoother font management than Font Book can provide.
+                    </div>
+                    <div class="review__author" title="thesweetbits.com - 2025-08-01">
+                                                <a href="https://thesweetbits.com/tools/typeface-app-review/" rel="nofollow">TheSweetBits</a>
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Highly recommended!</span>                        This is the best font management application I've ever come across! On my iMac, I was still using an old version of FontExplorer X. But with the arrival of a new Mac Mini, I discovered I could no longer install this version. The only option was to upgrade to an expensive subscription version of Monotype. I didn't want to do that. Then I came across this Typeface app. I couldn't believe it! So beautiful, so simple. So intuitive. No missing styles. Perfect font activation. Just the fonts you need, when you need them. I should have known about Typeface long ago. Every Mac user should have it installed by default. I've been using it for about two months now. I can't live without it. Highly recommended.
+                    </div>
+                    <div class="review__author" title="Netherlands - 2025-09-01">
+                                                Hencque
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Einfach top – funktioniert bestens!</span>                        Typeface ist mein Ersatz für FontExplorer, der leider nicht mehr unterstütz wird. Mit Typeface kann ich meine Fonts bestens verwalten – bis jetzt hat alles einwandfrei funktioniert. Mir gefällt auch das Appledesign mit klarer Struktur und Bedienung.
+                    </div>
+                    <div class="review__author" title="Switzerland - 2025-08-04">
+                                                Röbi Geiter
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Handy Font Manager</span>                        I use Typeface for my graphic design business, and it works great - lots of sweet features, and able to manage thousands of fonts efficiently.
+                    </div>
+                    <div class="review__author" title="United States - 2025-07-31">
+                                                Hurm12
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Check'em out... then buy it!</span>                        This has been the best font library app I have found (and have checked out many). What makes it the best:- easy to use- works- developer is engaged and making improvements... and keeps getting better
+                    </div>
+                    <div class="review__author" title="United States - 2025-05-03">
+                                                iDenzo
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">APPLE should absolutely invest in this app</span>                        This app is the prefect companion to Pixelmator Pro (which apple just bought) and the Affinity Suite. It’s perfect. It’s robust. It is a must have for anyone who has many many many fonts (I have thousands )
+                    </div>
+                    <div class="review__author" title="United States - 2025-04-25">
+                                                Candlessss
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Superb</span>                        Easy to use, concise and well worth the money.
+                    </div>
+                    <div class="review__author" title="United Kingdom - 2025-04-25">
+                                                andysbowden
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Great app only getting better</span>                        The newest update provides a incredibly helpful list view that can help you sort fonts quickly. This app is also very fast on drawing the fonts. On my M1 I see nearly no lag whatsoever.
+                    </div>
+                    <div class="review__author" title="United States - 2025-04-23">
+                                                Abundant Grace
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Incredibly powerful, versatile and easy to use software.</span>                        I have been using font management software since it became a thing with Adobe Type Manager and Suitcase.  Having used modern tools and watched them devolve into the greedy monthly subscription model without adding any functionally and being unwieldy, I needed something better. Typeface is exactly how I would have spec’ed the software if I was designing it from scratch. Intuitive, simple while being robust. Thanks, guys. You crushed it.
+                    </div>
+                    <div class="review__author" title="United States - 2025-04-21">
+                                                SamToll
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Fantastic continued updates</span>                        Loving the continued updates and improvements. I’m a very light user of font tools, not a designer, more of a part-time font appreciator, but this tool is one of the best.
+                    </div>
+                    <div class="review__author" title="United States - 2025-04-18">
+                                                EdiPhone
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Amazing Font Manager</span>                        I got the standalone version a while ago and with each new update it gets really nice new additions. The dev is active and responds amazingly to support requests! Can really recommend it above all other major font managers out there right now
+                    </div>
+                    <div class="review__author" title="Germany - 2024-12-22">
+                                                Zuverlässiger Hörer
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">SchutzE</span>                        This app is a breath of fresh air. The interface is beautifully designed, native and incredibly intuitive. Finally, someone understands what designers actually need!
+                    </div>
+                    <div class="review__author" title="United States - 2024-12-13">
+                                                Angel Bartolli
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">very great typemanager!!!</span>                        I tried a lot over the years and this is so far the best.
+                    </div>
+                    <div class="review__author" title="Germany - 2024-09-29">
+                                                loubastinou
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Best app for font library management hands down!</span>                        I've tried a dozen or more apps to manage my large library of fonts on my Mac. They all sucked in one way or another. Most were bad because they were so slow to load and render fonts. If you have more than 1000 fonts, half the apps I tried just failed to open and display.This app is fast and slick. The UI is intuitive and easy to use. It's by far the best font app for MacOS I've ever used. It handles my tens of thousands of fonts easily, instantly activates fonts (including my designs apps automatically picking up the newly activated fonts without having to restart), and has nice organizational features. I love it.
+                    </div>
+                    <div class="review__author" title="United States - 2024-09-22">
+                                                blake10001
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Superb Font Management App</span>                        I’ve been designer for most of my life and always found Font management apps over the years to be atrocious. And I’m talking apps made by large software companies. In recent years the situation has improved a bit and I used one other solid app on Mac and FontBase on Windows.Unfortunately the app I was using was not compatible with Sequoia and was still a bit barebones even though it had really nice features.Well, all I can say is wheimbedund Typeface 3, I wasn’t 100% if it would cover all my scenarios even though it looked promising.Just wow. What a beautiful app and packed with everything you might need. Not only showing off the fonts in a beautiful way so you can actually see how it will look in designs and layouts but every feature I had before is there too, Google Fonts, Folder live updates and others.No brainer. Honestly the fastest purchase I’ve made to PRO version in a long time. If you are looking fast and awesome font manager for OSX, all I can say is, Typeface 3 is it.Here’s my suggestion to developer as a customer who almost didn’t buy it. You have a lot of screenshots showing app’s functionality in showing fonts and very little of other features that are in many cases more important to people than just viewing fonts. As a good faith comment definitely try to include a few of the screens showing off google font importing, custom font folder watch functionality and similar. I was specifically looking for those features yet I wasn’t certain the app could do it.Anyways, amazing job. Your attention to detail even to the smallest UI animations when showing fonts is awesome. Keep up the great work and updates to the app and you got a long term customer here.
+                    </div>
+                    <div class="review__author" title="United States - 2024-09-21">
+                                                Bozzified
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Richtig gute Schriftverwaltung</span>                        Schnell, übersichtlich. Leicht zu bedienen. Zusammenspiel mit Indesign klappt super. Inbetriebnahme: Fonts einfach in der gewünschten Verzeichnisstruktur ins Fenster der App schieben (Pro). Fertig. Die Fonts bleiben da, wo ich sie haben will.
+                    </div>
+                    <div class="review__author" title="Germany - 2024-09-06">
+                                                Tauentzien
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">almost perfect – always nice</span>                        it´s a pleasure to work with! practical, nice UI, helpful functions all the way. it works very smoothly – which is a new experience for me in terms of external font-managers!… the one thing missing for me: a link between Typeface collections and the systems FontBook collections (which regularly appear for helpful structured access in apps). – … but then Typeface has other ways of making the interaction w/ apps smooth – so this would only be a half star less than five. and Typeface is always improving and getting *even better* the overall package certainly is ★★★★★!
+                    </div>
+                    <div class="review__author" title="Germany - 2024-08-17">
+                                                lerone-b
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Like it & use it every day</span>                        Works fine with Adobe (& any other I use) products. Look & handling are great, too. I'm very satisfied!
+                    </div>
+                    <div class="review__author" title="Germany - 2024-07-30">
+                                                ralfdh
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Great font manager for Mac</span>                        I like everything about it, except thatthere isn't a plugin for Adobe products. Otherwise would get 5 stars.
+                    </div>
+                    <div class="review__author" title="Canada - 2024-07-24">
+                                                Design_Whippet
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Il miglior font manager</span>                        Ho provato diversi font manager (sono un graphic designer) e Typeface è il migliore sulla piazza. Facile, intuitivo, realmente utile, con un'interfaccia pulita e un'esperienza d'uso fantastica.
+                    </div>
+                    <div class="review__author" title="Italy - 2024-07-24">
+                                                Tunnino
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">very usefull!</span>                        essencial font manager for designers pro and typograph fans
+                    </div>
+                    <div class="review__author" title="Brazil - 2024-06-28">
+                                                Elzzmc
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Excellent app!</span>                        Best font manager I have used. Very happy I made the switch. Well designed and easy to use.
+                    </div>
+                    <div class="review__author" title="United Kingdom - 2024-06-11">
+                                                JDGTR7
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Great app, really matured in recent years; by a quality developer</span>                        It is too bad that the App Store is showing as its top two reviews a couple from four and five years ago, because this app has come a long way since then. I am writing this review as one who first purchased this app a little over six years ago, and I have been a happy user ever since. It behaved well and was well designed even then, but it has really matured along the way, and I have never looked elsewhere for another font manager. Rather than tell you all the features you can read about for yourself in the description, I will go in a different direction and tell you that the developer of this app is not a faceless corporation but a genuine, kind, and helpful person. Over the six years, I have had several occasions to send feedback or report a few issues, and our correspondence was a pleasure every time. It gives me a lot of confidence in the app: it is a quality app because there is a quality person behind it. I see in a few negative reviews that there is confusion about unlocking the pro features. Since the App Store has never had a good way to offer upgrade pricing for financing development of new features, this app has chosen a novel approach, but it is NOT a subscription and there is no auto-renewal. It is intended to be a paid app, but it does do some things for free in lieu of a demo. Then once you pay to unlock the “Pro” features, you will always have access to all of those pro features forever, as well as any more that come out in the next 12 months. If you never pay anything more again, you will still be able to download every update to keep the app running and keep the features you already paid for, as well as numerous other smaller refinements that are not considered as pro features. Just look at the version history, and you will see: this app is well maintained regardless of whether you choose to pay for new pro features in the future. This is not like subscription software where you are expected to pay forever even after the software development goes stagnant. Here, you pay once, use forever, and only pay more for new additional features if you feel the developer has earned it. That seems fair to me. And in my experience, this developer has definitely earned it.
+                    </div>
+                    <div class="review__author" title="United States - 2024-04-26">
+                                                garrettm30
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Simplicity is perfection</span>                        An app that efficiently manages fonts via an elegant, easy to use interface. Great work and it keeps getting better!
+                    </div>
+                    <div class="review__author" title="United States - 2024-04-23">
+                                                AllApps4Work
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Best Font Manager</span>                        The best font manager app, should be on windows too...
+                    </div>
+                    <div class="review__author" title="Brazil - 2024-04-03">
+                                                Mateuspollonio
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Intuitive</span>                        Out of all the font managers through history this is the most elegant.
+                    </div>
+                    <div class="review__author" title="United States - 2024-03-28">
+                                                elstinko
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">I <3 Typeface</span>                        My type manager for years now. I love every feature, beyond the awesome UI. So handy and intuitive. As a senior designer, Typeface is truly what I was looking for. Handles thousands of fonts effortlessly. Font selection   tagging by project is metal. Nice pricing. Five star support. Subscribed to Pro this year. I am never lookin back. Thank you.
+                    </div>
+                    <div class="review__author" title="France - 2023-11-02">
+                                                papa_wolf
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">I love this font management app</span>                        This app has made it so much easier to keep track of my fonts and group them using tags.Good job developers!
+                    </div>
+                    <div class="review__author" title="United States - 2024-03-01">
+                                                TopDogDesign
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Lovely</span>                        I've been using Typeface for a couple years, and I love it. It is beautiful, simple, but makes management of my insane library easy and fun. Thank you team!
+                    </div>
+                    <div class="review__author" title="United States - 2023-12-01">
+                                                nickwichman
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Alternativlos</span>                        Best Fontapp ever :-)
+                    </div>
+                    <div class="review__author" title="Germany - 2024-01-17">
+                                                ProfilAktisch
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Awesome</span>                        Love it!!!!
+                    </div>
+                    <div class="review__author" title="United States - 2024-03-12">
+                                                Jessijane885
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Fast, Foxy, Fabulous</span>                        Just my goto when I'm browsing fonts. Wonderfull app.
+                    </div>
+                    <div class="review__author" title="Netherlands - 2023-09-08">
+                                                mpk1981
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">all fonts visible in one place!</span>                        So nice to be able to compare fonts from so many different sources in one place. It's very helpful for keeping track of licensing as well. Saves so much brain space!
+                    </div>
+                    <div class="review__author" title="United States - 2023-07-28">
+                                                aogaby5
+                                            </div>
+                </div>
+                            <div class="review">
+                    <div class="review__content">
+                        <span class="review__title">Saved my font life!</span>                        I had been dithering around after Font Explorer X discontinued its app support, worried about how I was going to manage my 11K  fonts. Finally knuckled down and did the research and found Typeface and its good reviews. Installed it and was up and running in five minutes including pointing the app to my font folder and importing all my sets from FEX. Super easy. Interface is very much like Font Explorer X. If you are trying to find a new manager for your fonts I highly recommend Typeface.
+                    </div>
+                    <div class="review__author" title="United States - 2023-08-17">
+                                                FatFirefly
+                                            </div>
+                </div>
+            
+        </div>
+        
+        <a href="#" class="read-more read-more--expand">More reviews</a>
+    </div>
+</section>
+
+<section class="section get-app">
+
+    <div class="get-app__icon">
+        <div class="get-app__speech-bubble"><a href="/fox?vid=lick" class="get-app__fox-statement">sup?</a></div>
+        <img src="/assets/img/icon.png" class="image" alt="Faux Bold" srcset="/assets/img/icon.png 166w, /assets/img/icon@2x.png 332w" sizes="166px" width="166" />
+    </div>
+
+    <h2>Get Typeface</h2>
+
+    <a href="https://dist.typefaceapp.com/latest" class="button button--trial">
+    <span>Free trial</span>
+    <svg class="icon icon--arrow-down" viewBox="0 0 12 13" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="1.414"><g fill="none" stroke="#c95bd1" stroke-width="2"><path d="M1.479 7.402l4.5 3.5 4.5-3.5M6.004 1.697v9.772"/></g></svg>
+</a>
+
+<a href="/store" class="button button--dim button--buy">
+    <span>Pricing</span>
+    <svg class="icon icon--arrow-right" viewBox="0 0 6 12" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="1.414"><path d="M1.032 10.023l3.5-4.5-3.5-4.5" fill="none" stroke="#c95bd1" stroke-width="2"/></svg>
+</a>
+
+<p class="dim">Requires <a href="/downloads">macOS 14 or later</a>  —  Also available on the <a href="https://apps.apple.com/app/id1062679359" class="mas-goal">Mac App Store</a> and <a href="https://go.setapp.com/stp220?refAppID=315" class="setapp-goal">Setapp</a>.</p>
+
+</section>
+
+
+<section class="section section--wide bulk-license">
+    <img src='/assets/img/multi-license.png?v=1729421197' srcset='/assets/img/multi-license.png?v=1729421197, /assets/img/multi-license@2x.png?v=1729421197 2x' class='image bulk-license__image' alt='Font manager for teams and education'  height='140' />
+    <div class="bulk-license__teams">
+        <h3>Typeface for teams</h3>
+        <p>Need a flexible font manager for your office? Get up to 20% volume discount in the<br>
+            <a href="/store" class="read-more">Typeface&nbsp;Store</a></p>
+    </div>
+    <div class="bulk-license__education">
+        <h3>Typeface for education</h3>
+        <p>Teach all about the beautiful intricacies of typography in the classroom.<br>
+            <a href="mailto:hello@typefaceapp.com?subject=Typeface%20for%20education" class="read-more">Request&nbsp;a&nbsp;quote</a></p>
+    </div>
+</section>
+
+</div>
+
+
+<div class="purchased" style="display: none;">
+    <header class="header header--page">
+        <h1>Thanks for<br> your purchase</h1>
+        <p class="lead">
+            Follow the steps below to register the app.<br>
+            If you have any questions, please <a href="mailto:hello@typefaceapp.com">contact support</a>.
+        </p>
+    </header>
+
+    <section class="section purchased__steps">
+
+        <div class="purchased__step list-item show-if-purchased--pro">
+            <div class="list-item__image">
+                <img src="/assets/img/icon.png" class="image" alt="Download Typeface app" srcset="/assets/img/icon.png 160w, /assets/img/icon@2x.png 320w" sizes="160px" width="160" />
+            </div>
+            <div class="list-item__text">
+                <h2>1. Install the app</h2>
+                <p>Download the app, open the dmg and drag the Typeface icon to Applications. You can skip this step if Typeface (trial) is already installed on your Mac — there is no separate app needed for Typeface Pro.</p>
+                <a href="https://dist.typefaceapp.com/latest" class="button">
+                    <span>Download app</span>
+                    <svg class="icon icon--arrow-down" viewBox="0 0 12 13" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="1.414"><g fill="none" stroke="#c95bd1" stroke-width="2"><path d="M1.479 7.402l4.5 3.5 4.5-3.5M6.004 1.697v9.772"/></g></svg>
+                </a>
+            </div>
+        </div>
+
+        <div class="purchased__step list-item">
+            <div class="list-item__image">
+                <img src="/assets/img/icon-license.png" class="image" alt="Typeface license" srcset="/assets/img/icon-license.png 160w, /assets/img/icon-license@2x.png 320w" sizes="160px" width="160" />
+            </div>
+            <div class="list-item__text">
+                <div class="show-if-purchased--pro">
+                <h2>2. Register your license</h2>
+                <p>Download your personal license file and double click it to register the app. Typeface will automatically launch and unlock your purchase.</p>
+                </div>
+                
+                <div class="show-if-purchased--extension">
+                <h2>Register your new license</h2>
+                <p>Download your personal license file and double click it to register your Pro extension. This new license replaces your previous license and can be used to unlock the app from now on.</p>
+                </div>
+                
+                <a href="#" class="button button--download-license">
+                    <span>Download license</span>
+                    <svg class="icon icon--arrow-down" viewBox="0 0 12 13" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="1.414"><g fill="none" stroke="#c95bd1" stroke-width="2"><path d="M1.479 7.402l4.5 3.5 4.5-3.5M6.004 1.697v9.772"/></g></svg>
+                </a>
+            </div>
+        </div>
+        <footer>
+            <p class="lead">
+                Once registered you&#8217;re all done. Enjoy the app 🥳<br>
+                <span class="show-if-purchased--pro">New to Typeface? <a href="/help/articles">Learn how to get started</a></span>
+            </p>
+            
+            By downloading and using Typeface you agree to the <a href="/legal/privacy">Privacy Policy</a> and <a href="/legal/eula">EULA</a>.
+        </footer>
+    </section>
+</div>
+
+
+
+    </div>
+
+    <footer class="footer">
+        <div class="footer__shell content-shell">
+            <div class="footer__inner">
+                <nav class="footer__nav">
+                    <ul>
+                        <li><a href="/">Home</a></li>
+                        <li><a href="/store">Store</a></li>
+                        <li><a href="/help/articles">Learn</a></li>
+                        <li><a href="/news">News</a></li>
+                        <li><a href="/downloads">Downloads</a></li>
+                        <li><a href="/help">Support</a></li>
+                        <li><a href="/changelog">Release Notes</a></li>
+                        <li><a href="/about">About</a></li>
+                        <li><a href="/press">Press</a></li>
+                        <li><a rel="me" href="https://typo.social/@Typeface">Social</a></li>
+                    </ul>
+                </nav>
+                <p class="footer__small-print">
+                    Please read the <a href="/legal/privacy">Privacy Policy</a> and <a href="/legal/eula">EULA</a> carefully before downloading, purchasing and using Typeface app.<br>
+                    Apple, the Apple logo and iMac are trademarks of Apple Inc., registered in the U.S. and other countries. Mac App Store is a service mark of Apple Inc.
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/_themes/typeface/js/main.js?v=1776263378"></script>
+
+</body>
+</html>

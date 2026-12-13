@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The TrueTree Concept &#8211; The Mitten Mac</title>
+<meta name="description" content="The TrueTree Concept">
+<style>
+  :root{
+    --bg:#151515;
+    --term-bg:#0e0e0e;
+    --green:#3dd282;
+    --green-soft:#70D483;
+    --white:#FFFFFF;
+    --dim:#8a8a8a;
+    --grid-line:rgba(61,210,130,0.08);
+    --err:#ff6b6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    background:var(--bg);
+    color:var(--white);
+    font-family:"SF Mono","Menlo","Consolas","Courier New",monospace;
+    overflow-x:hidden;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    top:0;left:0;right:0;bottom:0;
+    background:repeating-linear-gradient(to bottom, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 2px, transparent 3px);
+    pointer-events:none;
+    z-index:5;
+  }
+  body::after{
+    content:"";
+    position:fixed;
+    top:0;left:0;right:0;bottom:0;
+    background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size:34px 34px;
+    pointer-events:none;
+    z-index:0;
+  }
+  canvas#matrix{ position:fixed; top:0;left:0;width:100%;height:100%; z-index:0; opacity:0.12; }
+
+  header{
+    position:relative; z-index:10;
+    display:flex; justify-content:space-between; align-items:center;
+    padding:24px 5%;
+    border-bottom:1px solid rgba(61,210,130,0.15);
+  }
+  header .brand{ display:flex; align-items:center; gap:10px; font-weight:600; letter-spacing:1px; color:var(--green-soft); }
+  header .brand img{ height:34px; width:auto; }
+  nav ul{ list-style:none; display:flex; gap:28px; }
+  nav a{ color:var(--white); text-decoration:none; font-size:14px; letter-spacing:0.5px; opacity:0.85; transition:color 0.2s ease, opacity 0.2s ease; }
+  nav a:hover{ color:var(--green); opacity:1; }
+  nav a.active{ color:var(--green); opacity:1; }
+  nav a::before{ content:"> "; color:var(--green); opacity:0; transition:opacity 0.2s ease; }
+  nav a:hover::before, nav a.active::before{ opacity:1; }
+
+  main.hero{
+    position:relative; z-index:10;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    padding:50px 20px 20px;
+  }
+
+  .prompt-line{ font-size:14px; color:var(--green); opacity:0.8; margin-bottom:18px; letter-spacing:1px; }
+
+  h1{ font-size:38px; font-weight:700; color:var(--green-soft); letter-spacing:1px; text-shadow:0 0 18px rgba(112,212,131,0.35); max-width:900px; }
+  .meta{ margin-top:14px; font-size:13px; font-weight:400; color:var(--dim); letter-spacing:0.5px; }
+  .meta .tag{ color:var(--green); }
+
+  .article-wrap{
+    position:relative; z-index:10;
+    display:flex; justify-content:center;
+    padding:10px 20px 70px;
+  }
+
+  .terminal{
+    width:100%;
+    max-width:860px;
+    background:rgba(14,14,14,0.92);
+    backdrop-filter:blur(2px);
+    border:1px solid rgba(61,210,130,0.25);
+    border-radius:10px;
+    box-shadow:0 0 40px rgba(61,210,130,0.15), 0 20px 60px rgba(0,0,0,0.5);
+    overflow:hidden;
+  }
+
+  .titlebar{
+    display:flex; align-items:center; gap:10px;
+    padding:12px 16px;
+    background:rgba(28,28,28,0.9);
+    border-bottom:1px solid rgba(61,210,130,0.15);
+  }
+  .dot{ width:12px;height:12px;border-radius:50%; }
+  .dot.red{ background:#ff5f56; }
+  .dot.yellow{ background:#ffbd2e; }
+  .dot.green{ background:#27c93f; }
+  .titlebar .title{ flex:1; text-align:center; font-size:12px; color:var(--dim); letter-spacing:0.5px; }
+
+  .term-body{
+    padding:36px 40px 46px;
+    font-size:15.5px;
+    line-height:1.75;
+    text-align:left;
+  }
+
+  .term-body .prompt-cmd{
+    color:var(--green); opacity:0.85; font-size:13px; letter-spacing:0.5px; margin-bottom:22px;
+  }
+
+  .term-body p{ color:#e6e6e6; margin:0 0 20px; }
+  .term-body p:last-child{ margin-bottom:0; }
+
+  .term-body h2{
+    color:var(--green-soft);
+    font-size:22px;
+    letter-spacing:0.5px;
+    margin:38px 0 18px;
+    padding-bottom:10px;
+    border-bottom:1px solid rgba(61,210,130,0.2);
+  }
+  .term-body h2:first-child{ margin-top:0; }
+  .term-body h2::before{ content:"## "; color:var(--green); opacity:0.6; }
+
+  .term-body code, .term-body .inline-code{
+    background:rgba(61,210,130,0.1);
+    color:var(--green-soft);
+    padding:2px 6px;
+    border-radius:4px;
+    font-size:14px;
+  }
+
+  a{ color:var(--green-soft); text-decoration:underline; text-decoration-color:rgba(112,212,131,0.4); }
+  a:hover{ color:var(--green); }
+
+  blockquote{
+    border-left:2px solid var(--green);
+    padding:2px 0 2px 18px;
+    margin:0 0 20px;
+    color:var(--dim);
+    font-style:italic;
+  }
+
+  .hash-block{
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(61,210,130,0.15);
+    border-radius:6px;
+    padding:14px 18px;
+    font-size:13.5px;
+    color:var(--dim);
+    overflow-x:auto;
+    margin:0 0 20px;
+  }
+
+  .img-figure{ margin:26px 0 30px; }
+  .img-placeholder{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    min-height:220px;
+    background:repeating-linear-gradient(45deg, rgba(61,210,130,0.06) 0px, rgba(61,210,130,0.06) 10px, transparent 10px, transparent 20px);
+    border:1px dashed rgba(61,210,130,0.4);
+    border-radius:8px;
+    color:var(--dim);
+    text-align:center;
+    padding:24px;
+  }
+  .img-placeholder .ph-icon{ font-size:28px; color:var(--green); opacity:0.7; }
+  .img-placeholder .ph-label{ font-size:12px; letter-spacing:0.5px; color:var(--green-soft); text-transform:uppercase; }
+  .img-placeholder .ph-desc{ font-size:13px; color:var(--dim); max-width:520px; }
+  figure.img-figure img{
+    display:block;
+    width:100%;
+    height:auto;
+    border-radius:8px;
+    border:1px solid rgba(61,210,130,0.25);
+    box-shadow:0 0 24px rgba(61,210,130,0.1);
+  }
+  figcaption{ margin-top:8px; font-size:12.5px; color:var(--dim); text-align:center; }
+
+  .back-link{ display:block; text-align:center; margin-top:36px; font-size:13px; }
+
+  footer{
+    position:relative; z-index:10;
+    text-align:center; padding:18px;
+    font-size:12px; color:rgba(255,255,255,0.4);
+    border-top:1px solid rgba(61,210,130,0.12);
+  }
+
+  @media (max-width:700px){
+    nav ul{ gap:16px; }
+    h1{ font-size:26px; }
+    .term-body{ padding:24px 20px 32px; font-size:15px; }
+    .term-body h2{ font-size:19px; }
+  }
+
+  .term-body h3{
+    color:var(--green-soft);
+    font-size:17px;
+    letter-spacing:0.3px;
+    margin:28px 0 14px;
+  }
+  .term-body h3::before{ content:"### "; color:var(--green); opacity:0.6; }
+  .term-body ol,.term-body ul{ color:#e6e6e6; margin:0 0 20px 24px; padding-left:18px; }
+  .term-body li{ margin:0 0 8px; padding-left:3px; }
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="site-header"></div>
+
+<main class="hero">
+  <div class="prompt-line">root@themittenmac:~/blog$ cat the-truetree-concept.md</div>
+  <h1>The TrueTree Concept</h1>
+  <div class="meta">Published <span class="tag">Feb 20 2020</span> by <span class="tag">jaron.bradley</span> &mdash; Threat Hunting</div>
+</main>
+
+<div class="article-wrap">
+  <div class="terminal">
+    <div class="titlebar">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+      <span class="title">root@themittenmac: ~/blog/the-truetree-concept</span>
+    </div>
+    <div class="term-body">
+      <div class="prompt-cmd">root@themittenmac:~/blog$ less the-truetree-concept.md</div>
+
+    <p>
+      <a href="https://themittenmac.com/tools">
+        Download TrueTree
+      </a><br>
+    </p>
+
+      <h2>The TrueTree Concept</h2>
+
+      <p><span style="font-weight: 400;">The process tree is incredibly important when it comes to threat hunting. It doesn’t matter what platform you’re on. Every action that occurs on the operating system can be tied back to the process that caused it. Based on the combined actions that this process performed, a determination can be made as to whether it’s malicious or benign (or somewhere in between). The process in question will have its own process ancestry that led to its creation. This ancestry is one of the most definitive ways to determine if a set of actions was indeed malicious.</span></p>
+
+      <p><span style="font-weight: 400;">On macOS, the process trees that get created are incredibly vague and unhelpful to threat hunting and incident response analysts. This is primarily due to the unique design of XPC, Apple’s own implementation of Inter-Process Communication. Nearly every built-in way to open an application results in the system sending a message to the launchd process which then opens the requested program. As a result, launchd tends to be the direct parent of 90% or more of processes on the system at a given time.</span></p>
+
+      <p><span style="font-weight: 400;">To get an idea of what I’m talking about, try the following…</span></p>
+
+      <ol><li>Open Finder.app, browse to the “Applications” folder, and double-click Google Chrome press enter</li><li>cmd+space, type in calculator.app, press enter</li><li>Open an application from your dock (I chose Calendar.app)</li><li>In the Safari.app address bar enter “x-man-page://whoami” and click “allow” which will open the man page for whoami inside of Terminal.app</li></ol>
+
+      <p><span style="font-weight: 400;">What we’ve done is open four different applications, each using a different open method. If you look at the “ps” output or Activity Monitor, you’ll find a process tree that looks like the following…</span></p>
+
+      <figure class="img-figure">
+        <img src="/images/the-truetree-concept/intro_tree_1.png" alt="">
+      </figure>
+
+      <p><span style="font-weight: 400;">As an analyst this tells us nothing. We might as well just get a list of process names and not even bother looking at process ids. What we want to see is something more like this…</span></p>
+
+      <figure class="img-figure">
+        <img src="/images/the-truetree-concept/intro_tree2-768x305.png" alt="">
+      </figure>
+
+      <p><span style="font-weight: 400;">If we were able to see the above tree, we would have a much better idea of what happened on the system. We would know exactly how the existence of the running applications came to be. For the most part, this is attainable by using the data provided within the output of the “launchctl procinfo &lt;pid&gt;” command. It’s just a matter of grabbing the right information.</span></p>
+
+      <h2>The Extra Pids</h2>
+
+      <h3>The Responsible Pid</h3>
+
+      <p><span style="font-weight: 400;">The first topic of discussion is the responsible pid. This is an actual pid name used inside of the launchctl procinfo data. Its value is often the same as its normal process id, but not always. If you want to follow along just pick any of the current running “MTLCompilerService” process pids. I have one running as pid 5846, so I’ll run the following command.</span></p>
+
+      <div class="hash-block">sudo launchctl procinfo 5846</div>
+
+      <figure class="img-figure">
+        <img src="/images/the-truetree-concept/responsible_pid.png" alt="">
+      </figure>
+
+      <p><span style="font-weight: 400;">In the above screenshot we see that the parent process id for this process is pid 1 (launchd). However, if we look lower we see that it holds a responsible pid of 1388. Not only that, but we also see the application path that’s running as this responsible pid. In my case I see that VMWare Fusion was responsible for this particular instance of MTLCompilerService. If you’re looking at “ps” output, you will not have access to this responsible pid. To my knowledge, the launchctl procinfo command is the only way to access it without writing your own tool. However, Apple does use this responsible pid when displaying parent child relationships inside of the Activity Monitor application.</span></p>
+
+      <figure class="img-figure">
+        <img src="/images/the-truetree-concept/activity_monitor_res_pid.png" alt="">
+      </figure>
+
+      <p><span style="font-weight: 400;">Notice that Apple doesn’t provide a way to view the ppid value inside of Activity Monitor, likely because it would only confuse most users if the hierarchy shows a parent with the responsible pid but the ppid points to another. As an analyst, it certainly helps to know both. </span></p>
+
+      <h3>The Path - Submitted By</h3>
+
+      <p><span style="font-weight: 400;">If you think documentation on the responsible pid was already scarce enough, let’s take it one step further by looking at the “submitted by pid.” I’ve made this name up because technically this isn’t a real pid, rather it’s a field inside the procinfo output that displays both a process name and a process id that requested another process to be opened. I have still yet to find any places where this pid is actually used by the macOS operating system, but that’s not really of concern. We just care that it exists and that we can use it to our advantage. The submitted by pid consistently tells us when one application was opened on behalf of another application. Apple DOES NOT use this pid inside of Activity Monitor, so it will allow us to build some useful process trees that we can’t see through any other built-in tool. Take a look at this launchctl procinfo output for my Google Chrome Browser process…</span></p>
+
+      <figure class="img-figure">
+        <img src="/images/the-truetree-concept/chrome_procinfo.png" alt="">
+      </figure>
+
+      <p><span style="font-weight: 400;">If I scroll far enough, I eventually hit the field called “path.” This field can hold two different items, both of which are valuable. The first item it might hold is a plist. We will look at that in the next section. The other item it might hold is a reference to a process in the format of “(submitted by &lt;name&gt;.&lt;pid&gt; ).” </span></p>
+
+      <figure class="img-figure">
+        <img src="/images/the-truetree-concept/submittedby_pid.png" alt="">
+      </figure>
+
+      <p><span style="font-weight: 400;">In my case, we see that Google Chrome was requested for creation by the loginwindow process (pid 195). LoginWindow is the process responsible for running through programs that were open when the user last shut down the computer and ensuring they start back up on boot. This tells me that my Google Chrome Browser was likely re-opened automatically by the operating system due to it being open when the computer was restarted. If the submitted by pid is still active then we can grab its parent process and continue up the tree to show its full heritage.</span></p>
+
+      <h3>The Path - Plist</h3>
+
+      <p><span style="font-weight: 400;">As mentioned in the previous section, a submitted by name/pid combo is not the only item that may be displayed in the path field. It’s also possible that this field may be displayed as a plist. The plist will be a launch daemon or launch agent responsible for a specified process being opened. For example, take a look at the procinfo output from the AirPlayXPCHelper service.</span></p>
+
+      <figure class="img-figure">
+        <img src="/images/the-truetree-concept/submitted_by_plist.png" alt="">
+      </figure>
+
+      <p><span style="font-weight: 400;">Here we can see that “/System/Library/LaunchDaemons/com.apple.AirPlayXPCHelper.plist” was responsible for kicking off this service. If you are newer to macOS security, launch daemons and agents are small xml files that tell launchd what executables to run at startup. They are probably the most widely used persistence mechanisms on macOS by both legitimate and malicious software. Running the “launchctl list” command is the easiest way to see what launch daemons have been loaded. However, the output of this command displays items by their labels rather than their file names. I find this incredibly annoying because if I’m looking for a malicious executable I don’t care about the label it’s using. I want to know what file its persistence is located in. The procinfo output is perfect for this since it tells us the responsible plist file.</span></p>
+
+      <p><span style="font-weight: 400;">Keep in mind that I am not saying plist files open processes. The launchd process goes through each launch daemon and agent that exists and runs the requested executables. However, for threat hunting purposes it would be very helpful to display these plists inside of a process tree sparing us from having to link the plist and process together manually.</span></p>
+
+      <h2>Forensic Items</h2>
+
+      <p><span style="font-weight: 400;">Within the procinfo output there are two notable process-based forensic items.</span></p>
+
+      <h3>Forensic Item 1 - Dead Submitted By Pid</h3>
+
+      <p><span style="font-weight: 400;">We’ve already discussed the importance of the submitted by pid, but it’s important to note that even if the submitted by pid has terminated, the information in the procinfo output will not be modified. This means we have a potential forensic item! Often the submitted by pid will be a long running service which makes life easy for us. However, it is possible that said pid could be short lived and has already terminated. If this occurred we can’t continue climbing the “true” process tree. We aren’t able to look up the details on a process that doesn’t exist. Still, in most situations this submitted by pid is more helpful than its standard ppid as it allows us to see the “true” parent even if that parent has terminated.</span></p>
+
+      <p><span style="font-weight: 400;">Take the “open” command, for example. The open command has been used in many different adware and malware campaigns. After successful social engineering the open command can be used to display a document to a user. This way the user ends up looking at a document while malicious code runs in the background. It makes an attack based on social engineering look much more convincing. When the open command is run, a child process is created under launchd. For example, here is the procinfo output of the Microsoft Excel process after I’ve used the open command to open an Excel document with “open myDocument.xlsx.” </span></p>
+
+      <figure class="img-figure">
+        <img src="/images/the-truetree-concept/submitted_by_open_001.png" alt="">
+      </figure>
+
+      <p><span style="font-weight: 400;">In the above image we see that Microsoft Excel is created by launchd. We also see that responsible pid matches the Excel pid which means there is no useful information to be gathered here. However, if we look for the submitted by pid in the output we see the following…</span></p>
+
+      <figure class="img-figure">
+        <img src="/images/the-truetree-concept/submitted_by_open_2.png" alt="">
+      </figure>
+
+      <p><span style="font-weight: 400;">The submitted by pid tells us that the open command (pid 34753) was called to open Excel, but when we look up more details about process 34753 we see that it has terminated and additional details cannot be found. Regardless, even if we can’t climb the tree, it’s better to know this Excel instance was created using “open” rather than seeing the parent as launchd. It’s fairly uncommon for a document to be opened this way versus something like Finder or Spotlight.</span></p>
+
+      <h3>Forensic Item 2 - Program</h3>
+
+      <p><span style="font-weight: 400;">This field is very basic. It holds the path to the program that was executed, but as you might have noticed in the output, there is already a field for this called “Program Path.”</span></p>
+
+      <figure class="img-figure">
+        <img src="/images/the-truetree-concept/program_path.png" alt="">
+      </figure>
+
+      <p><span style="font-weight: normal;">Further down we see…</span></p>
+
+      <figure class="img-figure">
+        <img src="/images/the-truetree-concept/program_path2.png" alt="">
+      </figure>
+
+      <p><span style="font-weight: 400;">The majority of the time these fields will match. I cannot tell you the exact difference between these two paths other than the fact that the lower image only exists if the program is managed by launchd.</span></p>
+
+      <p><span style="font-weight: 400;">So what is the forensic Item? It’s the fact that if this program performs an exec to create a new program the “program=” output will remain the same.</span></p>
+
+      <p><span style="font-weight: 400;">Exec’ing a process is a way of running an executable. This is commonly done after calling the fork() function which causes the process to clone itself with a new pid before the program that was exec’ed takes over. However, if the program author execs an executable without first calling fork, the new program will take over the current process image. The developer gives up control of the process that was once running and the new program will take over its pid. Yes, this can result in confusing process trees. If “program path” and “program” do not match, it likely means that the path held in “program” is no longer running and exec’ed the executable held in “program path,”</span></p>
+
+      <h2>TrueTree Tool</h2>
+
+      <p><span style="font-weight: 400;">If you find some of this confusing, just know that the TrueTree tool will handle all of the above work for you. What is TrueTree, you ask?  Check out <a href="https://themittenmac.com/truetree-in-action/">this follow up blog</a> post to see some use cases.</span></p>
+
+      <a class="back-link" href="/blog">&larr; back to blog</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  &copy; 2026 The Mitten Mac &mdash; Mac Incident Response &amp; Threat Hunting
+</footer>
+
+<script>
+  const canvas = document.getElementById('matrix');
+  const ctx = canvas.getContext('2d');
+
+  function resize(){
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const chars = "01ABCDEFXORSHA256KEYCHAINPLIST".split("");
+  const fontSize = 14;
+  let columns = Math.floor(canvas.width / fontSize);
+  let drops = Array(columns).fill(1);
+
+  function draw(){
+    ctx.fillStyle = "rgba(21,21,21,0.08)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "#3dd282";
+    ctx.font = fontSize + "px monospace";
+    for(let i=0;i<drops.length;i++){
+      const text = chars[Math.floor(Math.random()*chars.length)];
+      ctx.fillText(text, i*fontSize, drops[i]*fontSize);
+      if(drops[i]*fontSize > canvas.height && Math.random() > 0.975){ drops[i] = 0; }
+      drops[i]++;
+    }
+  }
+  setInterval(draw, 60);
+</script>
+
+<script defer src="/js/include-header.js"></script>
+</body>
+</html>

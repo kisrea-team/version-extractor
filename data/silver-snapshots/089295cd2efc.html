@@ -1,0 +1,443 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+<!-- header_content.php -->
+
+	    <script type="application/ld+json">
+    {
+      "@context" : "https://schema.org",
+      "@type" : "WebSite",
+      "name" : "Apps by Thomas Tempelmann",
+      "alternateName" : "Apps by TT",
+      "url" : "https://apps.tempel.org/"
+    }
+	</script>
+
+	<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+	<meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+	<meta name=viewport content="width=device-width, initial-scale=1">
+	<title>iBored</title>
+	<script type="text/javascript">
+		function sendEmail () {
+			self.location = 'mailto:tempelmann@gmail.com?subject=Apps%20page';
+		}
+	</script>
+	<link type="text/plain" rel="author" href="//apps.tempel.org/humans.txt">
+	<link rel="stylesheet" type="text/css" href="//apps.tempel.org/css/default.css?v=6">
+  	<script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/jquery/1.5/jquery.min.js"></script>
+  	<script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/jqueryui/1.8/jquery-ui.min.js"></script>
+  	
+  	<script type="text/javascript" >
+		$(document).ready(function(){
+			$(".toggle_container").hide();
+			$(".trigger").click(function(){
+				$(this).toggleClass("active").next().slideToggle("fast");
+			});
+			$('.hide-all').click(function() {
+				$('.toggle_container').hide();
+				$('.trigger').removeClass("active");
+			});
+			$('.show-all').click(function() {
+				$('.toggle_container').show();
+				$('.trigger').addClass("active");
+			});
+
+			// open any anchor section.
+						function openFromHash(hash) {
+				if (!hash) return;
+				var $target = $(hash);
+				if (!$target.length) return;
+				var $trigger = $target.hasClass('trigger')
+					? $target
+					: $target.closest('.toggle_container').prev('.trigger');
+				if ($trigger.length) {
+					$trigger
+						.addClass('active')
+						.next('.toggle_container')
+						.slideDown('fast');
+					$('html, body').animate({	// scroll to the trigger
+						scrollTop: $trigger.offset().top - 20
+					}, 400);
+				}
+			}
+			openFromHash(window.location.hash);	// Open section on initial page load
+			$('a[href^="#"]').click(function () { // Open section when clicking anchor links
+				openFromHash(this.hash);
+			});
+
+					});
+	</script>
+
+<!-- header_close.php -->
+</head>
+<body lang="en" onload="setup_copy_buttons_in_pre()">
+
+  	<script type="text/javascript" >
+  		// https://www.roboleary.net/2022/01/13/copy-code-to-clipboard-blog.html
+  		// needs to be in the body so that it runs only after the html is loaded(?)
+		const copyButtonLabel = " Copy ";
+		const installButtonLabel = " Install ";
+  		async function setup_copy_buttons_in_pre() {
+			let blocks = document.querySelectorAll("pre");
+			blocks.forEach((block) => {
+				// Add "Install" button if a filename is provided in the div before the code block
+				showInstallButton = true;
+				let filename = block.previousElementSibling?.attributes["value"];
+				if (filename && showInstallButton) {
+					let button2 = document.createElement("button");
+					button2.innerText = installButtonLabel;
+					block.insertBefore(button2, block.firstChild);
+					button2.addEventListener("click", async () => {
+						await installCode(block,button2,filename.value);
+					});
+				} else if (navigator.clipboard) {
+					// Add Copy button only if browser supports Clipboard API
+					let button = document.createElement("button");
+					button.innerText = copyButtonLabel;
+					block.insertBefore(button, block.firstChild); // insert at start so the text button is more obvious in case it's accidentally selected
+					button.addEventListener("click", async () => {
+						await copyCode(block,button);
+					});
+				}
+			});
+		}
+		async function copyCode(block,button) {
+			let code = block.querySelector("code");
+			let text;
+			if (code) {
+				text = code.innerText;
+			} else {
+				text = Array.from(block.childNodes)
+					.slice(1)
+					.filter(n => n.nodeType === Node.TEXT_NODE)
+					.map(n => n.textContent)
+					.join('');
+			}
+			await navigator.clipboard.writeText(text);
+			button.innerText = "Done";
+			setTimeout(()=> {
+				button.innerText = copyButtonLabel;
+			},700)
+		}
+		async function installCode(block,button,filename) {
+			let code = block.querySelector("code");
+			let text = code.innerText;
+			let encoded_script = encodeURIComponent(text);
+			window.open('fafapp://installmatchscript/1/'+encodeURIComponent(filename)+'/'+encoded_script,'_self');
+		}
+	</script>
+<div id="header">
+	<h1 class="pagetitle"><a href="//apps.tempel.org/">Apps</a></h1>
+	<h2 class="pagesubtitle">by Thomas Tempelmann</h2>
+	<ul translate="no" id="mainmenu">
+		<li><a href="//apps.tempel.org/" class="">Home</a></li>
+		<li class="hideOnMobile"><a href="//findanyfile.app/" class="">Find Any File</a></li>
+		<li class="hideOnMobile"><a href="//apps.tempel.org/PrefsEditor/" class="">Prefs Editor</a></li>
+		<li class="hideOnMobile"><a href="//apps.tempel.org/WhatsOpen/" class="">What's Open</a></li>
+	</ul>
+	<ul id="submenu">
+	</ul>
+</div>
+<div id="main_container">
+
+<div id="boxes">
+  <div class="keybox bg-w">
+    <img src="../images/ibored.png" alt="iBored icon" class="left" width="80" height="80">
+    <h1 class="boxtitle">iBored</h1>
+    <div class="clear"></div>
+    <h3>Key Features</h3>
+    <ul>
+      <li>Reads, edits and writes disk blocks</li>
+      <li>Works over a network (internet)</li>
+      <li>Runs on Mac, Windows and Linux</li>
+      <li>Has expandable template system for structural data</li>
+      <li>Knows about Partitions, HFS, UDF, ISO 9660 and more</li>
+      <li>Scriptable block scan (e.g. for search, replace)</li>
+    </ul>
+    <h3>Requirements</h3>
+    <ul>
+      <li>Mac OS X: 10.10 or later</li>
+      <li>Windows: Win7, Win10</li>
+      <li>Linux: 64-Bit version of GTK3</li>
+    </ul>
+    <h3>Download</h3>
+    <p>Current version: 1.2</p>
+    <p>
+    <a href="//apps.tempel.org/iBored/releasenotes.html">Release Notes</a>
+    <div class="button">
+      <a href="//files.tempel.org/iBored/iBored-Mac_1.2.1.zip">
+        <span>Download 
+        <br>macOS (18 MB)</span>
+      </a>
+    </div>
+    <div class="button">
+      <a href="//files.tempel.org/iBored/iBored-Windows_1.2.zip">
+        <span>Download 
+        <br>Windows (22 MB)</span>
+      </a>
+    </div>
+    <div class="button">
+      <a href="//files.tempel.org/iBored/iBored-Linux_1.2.zip">
+        <span>Download 
+        <br>Linux (30 MB)</span>
+      </a>
+    </div>
+    <a href="//files.tempel.org/iBored/">Other versions (including Betas, Mac PPC and Windows XP)</a>
+    <div class="keybox">
+      <h3>Links</h3>
+		<ul>
+		<li><a href="http://www.tempel.org/Tags/IBored/">My articles involving iBored</a></li>
+		<li><a href="javascript:sendEmail();">E-Mail Thomas Tempelmann</a></li>
+		<li><a href="http://tip.tempel.org/">Make a donation</a></li>
+		</ul>
+    </div>
+  </div>
+</div>
+
+<div id="main">
+
+<!--
+    <div class="right">
+      <div class="keybox bg-y">
+        <strong>Note to Windows users:</strong>
+        <ul>
+        <li>You may get an empty disks list. In that case, you need to quit iBored, right-click on its icon, and choose 
+        <i>Run as administrator</i> from the menu.</li>
+        </ul>
+      </div>
+      <div class="keybox bg-y">
+        <strong>Note to Linux users:</strong>
+        <p>You need to run iBored as root, e.g. with sudo if you want to see the disk devices.</p>
+      </div>
+    </div>
+-->
+
+    <h1>About iBored</h1>
+
+    <p>This is a <b><i>free</i></b> program for <b>Mac OS X</b>, <b>Windows</b> and <b>Linux</b>. It was formerly released under the name 
+    <a href="http://www.ipodlinux.org/wiki/Rohpod"><b>rohPod</b></a>.</p>
+    <p>It is basically a 
+    <a href="http://en.wikipedia.org/wiki/Hex_editor"><b>hex editor</b></a> for disk sectors, but can also be used to edit files, including disk images.</p>
+    <p>This program comes with hardly any documentation, and it doesn't explain what it does, either. If you have not used other tools to edit disk blocks or files on a binary level before, you may find it difficult to use.</p>
+    <p>
+    <b>Beware</b>: This tool lets you mess with your disk contents in a rather unsafe manner: You can easily write over any data on a disk, rendering the entire disk unusable. So you better know what you're doing, especially if you use any "write" operations. And keep backups of your data on other disks.</p>
+    <p>I wrote this tool mainly for my own use. However, I like to share it with those who know what it's good for.</p>
+    <p>If you need help with it, or even need improvements, and are willing to pay for my services, get in contact (see end of this document).</p>
+
+    <h2>Features</h2>
+    <ul>
+      <li>Can view disks in custom block sizes.</li>
+      <li>Deals gracefully with read errors: You can copy a partially-damaged disk to an image file (bad blocks will become zero-filled in the copy) in order to use recovery tools on the error-free copy then.</li>
+      <li>When modifying data, a "journal" file is written to your desktop that contains the previous data of the altered blocks, and it can be used to undo your changes.</li>
+      <li>Can view partitions and other subranges as containers with their own start, length and block size.</li>
+      <li>Can be re-launched with admin (root) rights to access non-removable disks (Mac OS X only).</li>
+      <li>Detects connected iPods, showing their firmware partition contents.</li>
+      <li>Can access disks remotely over a network connection.</li>
+      <li>Can save a range of blocks to a file and write a file back to disk.</li>
+      <li>Has a powerful template system to view and analyse disk structures.</li>
+      <li>Can edit MBR and GPT partition tables.</li>
+      <li>Can install a PC BIOS bootloader dealing with both MBR and GPT.</li>
+    </ul>
+    <h2>Limitations</h2>
+    <ul>
+      <li>Some operations are only implemented for Mac OS X, not Windows nor Linux.</li>
+      <li>Hardly any testing has been done on Linux and Windows, lately. If basic operations (read, modify, write) fail, let me know!</li>
+      <li>Templates are limited, and some operations may only work under certain conditions - I've often only implemented them as far as I needed them for a particular case.</li>
+    </ul>
+
+    <h2>Alternatives</h2>
+    <ul>
+    	<p>While iBored can also handle files (by dropping them onto iBored's Disk window), and even has templates for a few non-blocked formats such as PKZip, it's not really designed for that task.</p>
+    	<p>If you want to analyse files, I recommend you take a look at <a href="http://www.synalysis.net/">Synalyze It!</a> instead. It has templates for many file formats and users keep contributing to it.</p>
+    </ul>
+
+    <h2>Usage / A few hints:</h2>
+
+    <h3>Linux</h3>
+    <p>Be aware that you will not get to see any disks unless you launch this program with root permissions.</p>
+    <p>Compressed iBored images are currently not supported on Linux.</p>
+	<p>The visual layout is somewhat broken, sorry.</p>
+	
+	<h3>macOS</h3>
+	<p>To view disks, you may have to:<p>
+	<ul>
+	<li>Run as root (see File menu)</li>
+	<li>Disable SIP (mainly needed to see internal disks)</li>
+	<li>Give iBored "Full Disk Access" in the Security & Privacy settings (since macOS 10.14)</li>
+	</ul>
+	
+	<h3>Windows</h3>
+	<p>To launch iBored, right-click on its icon, then choose "Run as administrator", or you may not see any disks.</p>
+
+    <h3>Working with files</h3>
+    <p>By default, only disks are listed in the "Disks" window. To edit a file, simply drop it into the Disks window and it will appear like a disk in the list.</p>
+
+    <h3>Writing data</h3>
+    <p>Making modifications to data on a disk requires you to "enable writing" first. If you're editing a block in the hex viewer, you can enable writing via the menu. This will attempt to unmount the disk first. If that fails, e.g. due to open files on a disk's volume, writing won't be enabled.</p>
+    <p>If writing gets enabled successfully, a journal file will be written to your desktop folder whenever you save a modified block in the hex viewer.</p>
+    <p>However, if you're going to overwrite multiple blocks using 
+    <i>Write File to Blocks</i>, no journal will be written! Thus be careful where you write your data to as there's no simple undo available afterwards.</p>
+    <h3>Using the Journal</h3>
+    <p>As long as there is a journal file in your desktop folder, you can use the 
+    <i>Show Journal</i> command from the menu if a disk is selected in the 
+    <i>Disks</i> window (or if you have some other disk-specific window open). You can then select single or several entries from the journal and choose to view them or write them back to the disk in the place where they were saved from. Thus, after making modifications to a disk, you could 
+    <i>Select All</i> entries in the journal to undo all your changes.</p>
+    <p>After writing back blocks from the journal the journal will remove those blocks so that it's clear which blocks are still modified.</p>
+    <p>Note that the journal is only written if you modify blocks individually using the block editor or the Partition Map editor, but not if you perform multi-block modifications such as via the 
+    <i>Write File to Blocks</i> or <i>Erase Blocks</i> commands.</p>
+    <h3>Remote access (via network)</h3>
+    <p>To use this feature, iBored needs to be launched on both computers and at least one side has to be reachable via IP directly (i.e. if it's behind a router, port forwarding must be installed).</p>
+    <p>To connect the two computers, choose 
+    <i>Connect...</i> on both. The computer that is directly reachable should use the "Listen" mode, the other can then connect to it.</p>
+    <p>After both are connected, either side can use the menu command 
+    <i>Show Remote Disks</i> to view the other side's accessible disks. From there on, it functions like accessing local disks, mostly. A few differences exist:</p>
+    <p>The user whose disks are examined will be asked to confirm the following operations once:</p>
+    <ul class="ul1">
+      <li>View the list of his disks</li>
+      <li>Read a particular disk</li>
+      <li>Enable writing on a particular disk</li>
+    </ul>
+    <p>If the user does not confirm the operation, the request will fail on the other end, of course. Additionally, either side may terminate the connection at any time.</p>
+    <p>Modifications can only be done via the Block (hex) viewer. Multi-block write operations such as 
+    <i>Write File to Blocks</i> do not work via the network (yet). Reading a bunch of blocks over the network with the 
+    <i>Write Blocks to File</i> command works, though.</p>
+    <p>If a modification is done remotely, the journal will be written on the computer where the modification is performed. That way, the user still has it under control to undo all changes later again.</p>
+    <p>Both sides can view the same data. If the remote side makes a change, the windows on both sides will update to show the new data. However, if the local side makes a change, the remote sides' view will not automatically be updated (this is not by design but rather by lack of my effort to do this right).</p>
+    <p>This all means: if a user gives someone else access to his disk, he can make sure that the remote user can't read data from disks he doesn't want to be read, and he can also prevent the remote user from making modifications without his consent. Even if the remote user makes modifications, the local user still can undo these changes later again via the 
+    <i>Journal</i>. Hence, the user is pretty safe from having unrepairable harm done to his data. At least, that's how I've designed the remote access. (If you find any loopholes in this, let me know so that I can fix them ASAP.)</p>
+    <h3>Templates</h3>
+    <p>Some data is auto-detected when viewed in the hex editor - then the view switches from hex view to the template view. In template view, structured data appears interpreted. For example, a MBR (master boot record) of a typical Windows formatted disk will show the four partition entries with block numbers and other values.</p>
+    <p>Currently, the template view does not allow you to modify entries. You will have to note the offset and size of an entry and then switch back to the hex view to make modifications.</p>
+    <p>Sometimes there may be more than one potentially fitting template. Those that might fit have a little dot in front on them in the popup menu of the Templates view.</p>
+    <p>If you like to add more templates yourself, have a look at the file 
+    <i>templates.xml</i>, which is either next to the application, or, on Mac OS X, inside the package in 
+    <i>Contents/Resources</i>. The app should also have come with a 
+    <i>Templates Programming.rtf</i> file explaning a little of how it works.</p>
+    <h3>Specific commands from the menus</h3>
+    <p>
+    <b>Run As Root (Mac OS X only):</b> asks for an administration login &amp; password, then re-launches iBored with root permissions so that all disks, including the root volume, can be accessed.</p>
+    <p>
+    <b>View Structure:</b> Relies on 
+    <i>context</i> entries in the templates xml file to analyse the structure of a disk. Starting at the partition table, it shows a hierarchical view of the various containers (e.g. each partition with its volume and maybe even its directory). May work or not work for your kind of disk as the structures in the templates file are not complete yet for all file systems.</p>
+    <p>
+    <b>View Partitions:</b> Uses hard-coded routines (i.e. not the templates file) to list the partitions of a disk.</p>
+    <p>
+    <b>View Subrange:</b> Opens a new view for a range of a disk's blocks, with a user-defined block size.</p>
+    <p>
+    <b>Write Blocks to File:</b> Writes a subrange of blocks to a user-chosen file.</p>
+    <p>
+    <b>Write File to Blocks:</b> Writes a file to a range of blocks. The writing always starts with the first block of the file,
+i.e. you cannot currently choose to write only a subrange of a file that doesn't start at the beginning of the file. You can,
+however, choose only to write a certain number of blocks from the file to the disk.
+Since version 1.2, the data can be written in a compressed format (<a href="iBoredImg.html">technical documentation</a>).</p>
+    <p>
+    <b>Backup used Blocks:</b> Tries to write a compressed disk image from a disk or subrange view, where only blocks are written that are marked "in use" by the volume format. For instance, if applied to a FAT formatted disk, only the MBR, the FAT blocks, the root directory and any blocks marked used by the FAT are written. The written file uses the same format as a journal file, BTW. Note that this only works with a few formats, though, such as (currently) FAT16 and FAT32.</p>
+    <p>
+    <b>Fix Partition Size:</b> A function I once needed to fix overlapping partitions on Linux-formatted iPods. Only enabled if a partitions view shows red fields. May not fix it the way you expect, so better not use it unless you like to experiment (or have backups).</p>
+    <p>
+    <b>Check Volume Structure:</b> A function to repair a partially damaged FAT volume. It has some hard-coded values in it currently, making it useless for general use.</p>
+    <p>
+    <b>Update GPT Checksums:</b> After modifying a GPT entry manually, the checksums have to be updated with this command, or the changes will be reverted upon reboot from the backup GPT.</p>
+    <p>
+    <b>drutil output</b> (Mac OS X only): invoked the command line tool 
+    <i>drutil</i> which interprets a block's data.</p>
+    <p>
+    <b>Preferences</b> There are no preferences (persistent options) to set in this application (yet), hence the Preferences menu is always disabled.</p>
+    <h2>Version History</h2>
+    <dl class="history">
+      <dt>1.1, 17 Jan 09:</dt>
+      <dd>First release (after releases of versions 1.0.x in 2006 as "rohPod")</dd>
+      <dt>1.1.1, 3 July 09:</dt>
+      <dd>Improved hex copy/paste under Windows (thanks to Craig Peterson from scootersoftware.com)</dd>
+      <dd>Added various partition table modification functions.</dd>
+      <dt>1.1.2, 19 Feb 10:</dt>
+      <dd>Can enable writing on unmountable OSX volumes now.</dd>
+      <dd>Can copy blocks from disk to disk.</dd>
+      <dd>Fixed erroneous unmount warnings on OS X 10.6.</dd>
+      <dt>1.1.4, 23 May 10:</dt>
+      <dd>Scan operation (formerly "Bad block scan") can now report empty block ranges.</dd>
+      <dd>"View Structure" operation fixed so that it works properly now with "context" entries in Templates</dd>
+      <dd>Added a "summary" feature to Templates, which is now used to keep many structures closed, showing a summary of their contents instead.</dd>
+      <dd>Doesn't crash on PPC Macs any more (had to disable Templates for that, unfortunately).</dd>
+      <dd>Many other little improvements.</dd>
+      <dt>1.1.5, 10 Dec 10:</dt>
+      <dd>Scan operation expanded: Can now run a custom script on a range of blocks, forward and backward.</dd>
+      <dd>GPT support improved for manual Boot Camp installation (still a bit incomplete, though).</dd>
+      <dd>Scripting and Templates documentation included now.</dd>
+      <dt>1.1.6, 27 May 11:</dt>
+      <dd>Added Scripting chapter to this documentation.</dd>
+      <dd>Fixed "Scan..." operation for used blocks when working on subranges with non-physical block sizes.</dd>
+      <dd>Fixed a potential hard crash in "TemplateView.TemplateView.selectRange" when switching to Template view.</dd>
+      <dd>HFS+ catalog file is now using the correct nodeSize when opened from the Structure window.</dd>
+      <dt>1.1.7, 19 Jul 11:</dt>
+      <dd>Fixed Remote Disk access - no more internal error when trying to view the remote disks.</dd>
+      <dd>No more "$$" where one $ is enough as a lead-in for hex values.</dd>
+      <dt>1.1.8, 21 Jul 11:</dt>
+      <dd>Fixed Templates matching related potential crash and occasional misses.</dd>
+      <dt>1.1.9, 7 Dec 11:</dt>
+      <dd>Fixed a few crash issues around unusual disk block sizes and invalid MBR partitions.</dd>
+      <dt>1.1.10, 15 Jan 12:</dt>
+      <dd>Fixed an issue on OS X where it would abort with an error right at launch.</dd>
+      <dt>1.1.12, 31 May 13:</dt>
+		<dd>Now checks online for updates of iBored at launch.</dd>
+		<dd>The "Erase Blocks" command won't end with an error message or freeze any more when it's finished.</dd>
+		<dd>Adds access to A: drive on Windows (hold Shift down when choosing "Open File...")</dd>
+		<dd>Improves partition editing with new editor. Caution: Writes GUID partition map if more than 4 entries are added to MBR partition, which overwrites blocks 1-32 (The journal file will record the previous sector contents so that the change can be rolled back, though).</dd>
+		<dd>Extends templates support for .zip files.</dd>
+		<dd>Can now handle GUID disks with blocksize 4096.</dd>
+		<dd>Fix an issue with displaying Int64 values on 32 bit Windows.</dd>
+		<dd>If journal file can't be created, user gets choice to ignore it or to choose a new location for it.</dd>
+      <dt>1.1.13, 3 Jun 13:</dt>
+		<dd>Windows fix: Works again on XP (1.1.12 didn't see any drives).</dd>
+		<dd>Windows fix: No more "Runtime Error" in "REALstring.cpp".</dd>
+		<dd>Fixes an occasional display issue in the templates view.</dd>
+      <dt>1.1.14, 29 Aug 13:</dt>
+		<dd>New templates for sqlite database files.</dd>
+		<dd>Elements with a "link" attribute now offer a button for following the link.</dd>
+		<dd>Block Viewer window now has Back/Forward buttons for the history.</dd>
+      <dt>1.1.15, 11 Dec 13:</dt>
+		<dd>Fixed a crash that would occur on Windows when using templates with links in them.</dd>
+      <dt>1.1.16, 19 Dec 13:</dt>
+		<dd>Fixed a crash about "ThreadAccessingUI", occasionally occuring during block copy operations.</dd>
+      <dt>1.1.17, 27 Dec 13:</dt>
+		<dd>Fixed another crash about "ThreadAccessingUI" when writing a file to blocks on Windows.</dd>
+      <dt>1.1.18, 3 Jan 14:</dt>
+		<dd>Fixed an issue under Windows where certain connected drives would lead to an internal error ("read overflow").</dd>
+		<dd>Fixed more Windows related crashes around "ThreadAccessingUI".</dd>
+      <dt>1.1.19, 15 Sep 14:</dt>
+		<dd>Fixes "View Partitions" to handle APM schemes correctly even if there is no "ER" signature at block 0. This makes it work with TiVo disks.</dd>
+		<dd>Fixes "View Structure" to show entries for a few formerly missing cases (e.g. a FAT vol’s root dir).</dd>
+      <dt>1.1.20 (Linux only), 11 Jul 15:</dt>
+		<dd>Linux version can now handle drives larger than 2 TB.</dd>
+      <dt>1.2, 24 Jul 20:</dt>
+		<dd>Finally releasing it as a 64 bit app for macOS and Linux. Windows remains 32 bit for now.</dd>
+		<dd>Fix: Remote Connect works again.</dd>
+		<dd>Saved (uncompressed) block files now get the .dmg (formerly .dimg) extension.</dd>
+		<dd>Mac: There's a new "Suppress Mount" menu command - when checked, inserted disks won't get mounted automatically.</dd>
+		<dd>Fix: Handles 4K disk sectors better now.</dd>
+		<dd>Various fixes.</dd>
+      <dt>1.2.1, 1 Sep 20:</dt>
+		<dd>Update for Mac version only, fixing "Write Blocks to File" with compression (RLE, zip).</dd>
+
+    <h2>Acknowledgements</h2>
+    <p>This tool uses the "MacWindowMenu" and "MacOSLib" classes by Charles Yeomans.</p>
+    <p>It also uses an improved version of Brady Duga's HexEditCanvas.</p>
+    <h2>Questions, Feedback, Contact</h2>
+    <p>I am a freelancer, and I am always open to contract work offers in areas such as data rescue, data conversion, file systems and more that is not related to web design and programming, UI programming and so on - I'm more the low level kind of programmer.</p>
+    <p>Similarly, if you need custom features implemented in this app and are willing to pay for them, get in touch.</p>
+    <p>To contact me, write to tempelmann@gmail.com</p>
+    <p>The app's website is: <a href="http://apps.tempel.org/iBored/">http://apps.tempel.org/iBored/</a></p>
+    <p>And now, I hope you enjoy using iBored.</p>
+  </div>
+
+</div> <!-- end of id="main_container" -->
+
+<div id="footer"><small>Maintained by and &copy; 2005-2026 Thomas Tempelmann</small>
+ – <small><a href="/privacy-policy.html">Privacy Policy</a></small>
+ – <small>Contact via <a href="mailto:tempelmann@gmail.com?subject=iBored">Email</a></small>
+ – <small>Contact via <a rel="me" href="https://iosdev.space/@tempelorg">Mastodon</a></small>
+</div>
+
+</body>
+</html>

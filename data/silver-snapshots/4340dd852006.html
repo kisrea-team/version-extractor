@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<meta charset=UTF-8>
+<title>pngquant — lossy PNG compressor</title>
+<meta name="viewport" content="width=480">
+<script>
+document.documentElement.className += /Mac[ _]OS[ _]X/.test(navigator.userAgent) ? ' mac' : (/Windows[ _]NT/.test(navigator.userAgent) ? ' win' : '')
+</script>
+<style>
+    body {font: 0.95em/1.4 "Helvetica Neue", Arial, Helvetica, sans-serif;color:#222;background:#fff;
+    margin:0 auto; padding:2em 1em 1em; max-width:60em}
+    li {margin-bottom:0.25em}
+    h1, h2, h3, h4, h5, h6 {font-weight:normal;color:#111;}
+    h1 {font-size:3em;line-height:1;margin:0 0 0.5em;}
+    h2 {font-size:2em;margin-bottom:0.75em;}
+    h3 {font-size:1.2em;line-height:1.25;margin-bottom:1.25em;}
+    h5 {font-size:1em;font-weight:bold;margin-bottom:1.5em;}
+    h6 {font-size:1em;font-weight:bold;}
+
+    pre {margin:1.5em 0;padding:0.5em; white-space:pre-wrap; background:#ffc; border: 1px solid #dd8; display:table-cell}
+    pre, code {font:1em consolas, 'andale mono', 'lucida console', monospace, sans-serif;}
+    small {color:#888; font-weight: normal}
+    dt {margin:1em 0 0.5em;}
+    .minor {text-decoration: none}
+    .minor:hover, .focus {text-decoration: underline;}
+    #manual code.example {background:#f4f4f4; padding:2px 3px 1px 3px}
+    #manual dt code {background:#dfc; padding-right:4px}
+
+    pre code {background:none !important}
+    .logo {float:right; margin-left:2em; border:0;}
+    img {transition: background 0.25s ease-in-out;}
+    img:hover {background:#a4a;}
+    .changelog {padding:0 1px}
+    .nobr {white-space:nowrap}
+    .win li.win-only,
+    .mac li.mac-only {font-weight: bold;}
+    :target h2 {
+        transition: background 1s ease-in-out;
+        background: #eef;
+    }
+
+    .warning {color: #600;}
+    table {width:100%; margin: 1.5em 0 2em}
+    td { text-align: center;}
+    hr {border:none;border-top:1px solid #eee;}
+    td img {max-width: 100%; background: #eee url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAAAAAA6mKC9AAAAGElEQVR4AWP8xwABX6D0QAl8gjJ4BlYAAP2qF5G/BQUyAAAAAElFTkSuQmCC)}
+</style>
+<link rel=icon href=/favicon.ico>
+<link rel="feed alternate" type="application/atom+xml" href="https://github.com/kornelski/pngquant/commits/main.atom">
+<link rel="payment" href="https://flattr.com/submit/auto?url=https://pngquant.org&amp;user_id=pornel&amp;title=pngquant" type="text/html" />
+<a href="pngquant-logo.png"><img class="logo" src="pngquant-logo-small.png" alt="Quantized logo" title="11KB, down from 45KB"></a>
+<h1>pngquant</h1>
+
+<p><code>pngquant</code> is a command-line utility and <a href="/lib">a library</a> for lossy compression of PNG images.</p>
+
+<p>The conversion reduces file sizes significantly (often as much as 70%) and preserves <strong>full alpha transparency</strong>. Generated images are compatible with all web browsers and operating systems.
+</p>
+<section id="features">
+<h2>Features</h2>
+<ul>
+    <li>High-quality palette generation using a combination of vector quantization <a href="#algorithm">algorithms</a>.</li>
+    <li>Unique adaptive dithering algorithm that adds less noise to images than the standard Floyd-Steinberg.</li>
+    <li>Easy to integrate with shell scripts, GUIs and server-side software.</li>
+    <li>Fast mode for real-time processing/large numbers of images.</li>
+</ul>
+
+<table><tr>
+<td><img src="Ducati_side_shadow.png" width="288" height="163" alt="original"></td>
+<td><a href="vsphotoshop.html"><img src="Ducati_side_shadow-fs8.png" width="288" height="163" title="pngquant 199 -s1 Ducati_side_shadow.png + ImageOptim" alt="tiny png converted"></a></td></tr>
+<tr><td>Original PNG: <b>75,628</b> bytes</td>
+<td>pngquant: <b>19,996</b> bytes (<b>73%</b> smaller)</td></tr>
+</table>
+</section>
+
+<section id="download">
+<h2>Download</h2>
+<p>The latest stable version of <code>pngquant</code> CLI is <span id="version">3.0.3</span> (<a href="releases.html">old C releases</a>, <a href="https://lib.rs/crates/pngquant">Rust crate</a>). The latest stable version of <code>libimagequant</code> is 4.x and the <a href="https://lib.rs/crates/imagequant">Rust library</a> is <a href="https://crates.io/crates/imagequant">released directly to crates.io</a> (<a class=changelog href="https://raw.github.com/kornelski/pngquant/main/CHANGELOG">changelog</a>, <a rel=feed type="application/atom+xml" href="https://github.com/kornelski/pngquant/commits/main.atom">feed</a>).</p>
+
+<h3>GUI</h3>
+<ul>
+    <li class="mac-only"><a href="https://imageoptim.com/mac">ImageOptim</a> — macOS <abbr>GUI</abbr> for <code>pngquant</code> and other tools</li>
+    <li><a href="http://www.fnordware.com/superpng/">SuperPNG <strong>Photoshop plug-in</strong></a> — Mac and Windows. <a href="vsphotoshop.html">Comparison with "Save for Web"</a></li>
+    <li><a href="https://nukesaq88.github.io/Pngyu/">Pngyu</a> — macOS and Windows <abbr>GUI</abbr> with batch processing option</li>
+    <li><a href="/PNGoo.0.1.1.zip">PNGoo</a> — Windows <abbr>GUI</abbr> for batch conversion</li>
+    <li><a href="https://imageoptim.com/api">ImageOptim <abbr>API</abbr></a> — image compression web service that automatically uses <code>pngquant</code>.</li>
+</ul>
+
+<h3>Command-line</h3>
+<ul>
+    <li class="mac-only"><a href="/pngquant.tar.bz2">Binary for macOS</a> <small>(v3.0.3)</small> — you can run <code>brew install pngquant</code> too.</li>
+    <li class="win-only"><a href="/pngquant-windows.zip">Binary for Windows</a></li>
+    <li><a href="/pngquant-linux.tar.bz2">Binary for Linux</a> <small>(v3.0.3)</small></li>
+    <li><a href="https://packages.debian.org/bookworm/pngquant">Package for Debian</a></li>
+    <li><a href="https://pkgs.org/download/pngquant">Various Linux packages</a>, <a href="https://snapcraft.io/pngquant">Snap</a></li>
+    <li><a href="https://github.com/kornelski/pngquant">Latest source code</a> <small>(to <a href=install.html>build</a> on other platforms)</small></li>
+</ul>
+
+</section>
+<section id="source">
+<h3>Source code</h3>
+<p><a href="https://github.com/ImageOptim/libimagequant">The latest version</a> is <a href="rust.html">written in Rust</a>. There is also a previous version <a href="https://github.com/kornelski/pngquant/tree/2.x">written in C99</a>. Both are available under the <a href="https://raw.github.com/kornelski/pngquant/main/COPYRIGHT">GPL</a> or a <a href="https://supso.org/projects/pngquant">commercial license</a>. The <a href="https://github.com/kornelski/pngquant">project is hosted on GitHub</a>.</p>
+
+<pre><code>git clone --recursive https://github.com/kornelski/pngquant.git</code></pre>
+</section>
+<section id="authors">
+<h2>Authors</h2>
+
+<p><code>pngquant</code> is developed by <a href="https://kornel.ski/about">Kornel Lesiński</a> and <a href="https://github.com/kornelski/pngquant/graphs/contributors">contributors</a>. It has evolved from a project by <a href="http://www.gregroelofs.com/">Greg Roelofs</a> and <a href="http://www.acme.com/jef/">Jef Poskanzer</a>.</p>
+<p>Please <a href="https://github.com/kornelski/pngquant/issues">submit bug reports or feature requests</a> on GitHub.</p>
+<h3>Donate</h3>
+<p><a href="https://paypal.me/kornel">Donations are welcome via PayPal</a>. Thank you for your support!</p>
+</section>
+<section id="manual">
+<h2>Manual</h2>
+
+<ul>
+<li>batch conversion of multiple files: <code class=example>pngquant 256 *.png</code> (<a href="https://stackoverflow.com/a/9649214">recursive processing</a>)
+</li>
+<li>Unix-style stdin/stdout chaining: <code class=example>… | pngquant 16 | …</code>
+<li><a href="php.html">Running from PHP</a></li>
+</li>
+</ul><p>To further reduce file size use <a href="https://lib.rs/crates/oxipng">oxipng</a> or <a href="https://imageoptim.com">ImageOptim</a>.</p>
+
+<section id="options">
+<h3>Options</h3>
+<p>See <code class=example>pngquant -h</code> for full list of options.</p>
+<dl>
+<dt><code>--ext new.png</code></dt><dd>
+<dd>
+<p>Set custom extension for output filename. By default <code class=example>-or8.png</code> or <code class=example>-fs8.png</code> is used.</p></dd>
+
+<dt><code>--quality <var>min</var>-<var>max</var></code></dt>
+<dd><p>
+Instructs <code>pngquant</code> to use the least amount of colors required to meet or exceed the <var>max</var> quality. If conversion results in quality below the <var>min</var> quality the image won't be saved (if outputting to stdout, 24-bit original will be output) and <code>pngquant</code> will exit with status code 99.</p>
+<var>min</var> and <var>max</var> are numbers in range 0 (worst) to 100 (perfect), similar to <abbr>JPEG</abbr>.
+</p>
+<pre><code>pngquant --quality=65-80 image.png</code></pre>
+</dd>
+<dt><code>--speed N</code>, <code>-sN</code></dt><dd>
+
+<p>Speed/quality trade-off from 1 (brute-force) to 10 (fastest). The default is 3. Speed 10 has 5% lower quality, but is 8 times faster than the default.</p></dd>
+
+<dt><code>--version</code></dt><dd>
+
+<p>Print version information to stdout.</p></dd>
+
+<dt><code>-</code></dt><dd>
+
+<p>Read image from stdin and send result to stdout.</p></dd>
+
+<dt><code>--</code></dt><dd>
+
+<p>Stops processing of arguments. This allows use of file names that start with <code class=example>-</code>. If you're using <code>pngquant</code> in a script, it's advisable to put this before file names:</p>
+
+<pre><code>pngquant $OPTIONS -- "$FILE"</code></pre>
+</dd>
+</dl>
+</section>
+</section>
+<section id="algorithm">
+<h2>Algorithm</h2>
+<p><code>pngquant</code> uses modified version of Median Cut quantization algorithm and additional techniques to mitigate deficiencies of Median Cut.</p>
+<p>Instead of splitting boxes with largest volume or number of colors, boxes are selected to minimize variance from their median value.</p>
+<p>Histogram is built with addition of a basic perception model, which gives less weight to noisy areas of the image.</p>
+<p>To improve color further, histogram is adjusted in a process similar to gradient descent (Median Cut is repeated many times with more weight on poorly represented colors).</p>
+<p>Finally, colors are corrected using Voronoi iteration (K-means), which guarantees locally optimal palette.</p>
+<p><code>pngquant</code> works in premultiplied alpha color space to give less weight to transparent colors.</p>
+<p>When remapping, error diffusion is applied only to areas where several neighboring pixels quantize to the same value, and which are not edges. This avoids adding noise to areas which have high visual quality without dithering.</p>
+</section>
+<h2>See also</h2>
+<ul>
+    <li><a href="/lib"><code>libimagequant</code></a> — embeddable quantization library that powers <code>pngquant</code></li>
+    <li><a href="http://css-ig.net/png-tools-overview.html">Overview of <abbr>PNG</abbr> optimisation tools</a></li>
+    <li><a href="https://github.com/kornelski/mediancut-posterizer">Posterizer</a> — image quantizer for millions of colors</li>
+    <li><a href="https://kornel.ski/dssim">RGBA image comparison tool</a></li>
+</ul>

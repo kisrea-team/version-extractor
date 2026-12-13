@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Home - macFUSE</title>
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    </head>
+    <body>
+        <style>
+            @import url('/static/base.css') screen;
+        </style>
+        <div id="header">
+            <a href="/">
+                <h1>
+                    <span id="title"><span id="title-mac">mac</span>FUSE</span>
+                    <br>
+                    <span id="subtitle">File system integration made easy</span>
+                </h1>
+            </a>
+            <ul id="menu">
+                <li><a href="https://github.com/macfuse">Project on GitHub</a></li>
+                <li><a href="https://github.com/macfuse/macfuse/releases">Releases</a></li>
+                <li><a href="https://github.com/macfuse/macfuse/issues">Issues</a></li>
+                <li><a href="https://github.com/macfuse/macfuse/wiki">Wiki</a></li>
+                <li><a href="https://groups.google.com/forum/#!forum/osxfuse-group">Google Group</a></li>
+                <li id="sponsor">
+                    <a href="https://github.com/sponsors/macfuse">
+                        <svg aria-hidden="true" viewBox="0 0 16 16" data-view-component="true">
+                            <path d="m8 14.25.345.666a.75.75 0 0 1-.69 0l-.008-.004-.018-.01a7.152 7.152 0 0 1-.31-.17 22.055 22.055 0 0 1-3.434-2.414C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.045 5.231-3.885 6.818a22.066 22.066 0 0 1-3.744 2.584l-.018.01-.006.003h-.002ZM4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.58 20.58 0 0 0 8 13.393a20.58 20.58 0 0 0 3.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 0 1-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5Z"></path>
+                        </svg>
+                        Sponsor Project
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div id="content">
+            <style>
+    @import url('/static/sidebar.css') screen;
+
+    #header h1 {
+        width: 575px;
+        min-height: 200px;
+
+        margin-top: 50px;
+        margin-bottom: 50px;
+
+        background-image: url('/static/macfuse-home.png');
+        background-size: 200px;
+        background-position: left center;
+
+        padding-left: 250px;
+    }
+
+    #header h1 #title {
+        margin-top: 100px;
+    }
+
+    #header h1 #subtitle {
+        display: inline-block;
+    }
+
+    #sidebar .release a:first-child {
+        min-height: 60px;
+
+        padding-left: 85px;
+
+        background-image: url('/static/package.png');
+        background-repeat: no-repeat;
+        background-position: 10px center;
+    }
+</style>
+<script type="text/javascript">
+    function addDownloadCounter(package, response) {
+        $(function() {
+            if ($("#" + package + " a:first-child").length > 0) {
+                var count = response.data.download_count;
+                if (typeof count == "number" && count % 1 == 0) {
+                    count = count.toString();
+
+                    var expression = /(\d+)(\d{3})/;
+                    while (expression.test(count)) {
+                        count = count.replace(expression, "$1" + "," + "$2");
+                    }
+
+                    var span = '<span class="metadata">Downloaded ' + count + ' times</span>';
+                    $(span).appendTo("#" + package + " a:first-child");
+                }
+            }
+        });
+    }
+
+    function macfuseDownloadCounter(response) {
+        addDownloadCounter("macfuse", response);
+    }
+
+    function sshfsDownloadCounter(response) {
+        addDownloadCounter("sshfs", response);
+    }
+
+    function macfuseDeveloperDownloadCounter(response) {
+        addDownloadCounter("macfuse-developer", response);
+    }
+</script>
+<script type="text/javascript" src="https://api.github.com/repos/macfuse/macfuse/releases/assets/648403335?callback=macfuseDownloadCounter"></script>
+<script type="text/javascript" src="https://api.github.com/repos/libfuse/sshfs/releases/assets/315232944?callback=sshfsDownloadCounter"></script>
+
+<div>
+    <h2>What is macFUSE?</h2>
+<p>
+    macFUSE is a software package that adds support for FUSE file systems to macOS. FUSE file systems run in user space, which makes them easier to develop, safer to run, and more flexible than conventional file systems.
+</p>
+<h3>macFUSE is evolving beyond kernel extensions</h3>
+<p>
+    Thanks to the new FSKit backend in macFUSE, supported file systems can now run entirely in user space on macOS 26. That means no more rebooting into recovery mode to enable support for the macFUSE kernel extension. Installation is faster and setup becomes a seamless experience.
+</p>
+<h3>As an end user</h3>
+<p>
+    Installing the macFUSE package allows you to use third-party FUSE file system. Please note that FUSE file systems need to be installed separately.
+</p>
+<h3>As a developer</h3>
+<p>
+    You can use the provided APIs to build innovative, engaging file systems. The file system content can come from anywhere - local storage, network resources, memory, or a combination of sources.
+</p>
+<p>
+    Developing a file system using FUSE is easier, faster and safer than developing in-kernel file systems. Due to FUSE file systems running in user space, you can use the same programming tools, debuggers, and libraries you use when building standard macOS apps.
+</p>
+<p>
+    The FUSE API is available on many operating systems, including macOS, Linux, and Windows (via third party implementations). FUSE file systems are portable and can be reused across platforms with little or no modification. This allows you to build cross-platform file systems that provide a consistent user experience and shared codebase, regardless of the underlying operating system.
+<p>
+</p>
+    Third party language bindings or wrappers allow you to use programming languages such as Python, Java, C#, JavaScript, Go, Rust and many more to develop file systems.
+</p>
+<h2>How does it work?</h2>
+<p>
+    macFUSE intercepts file system operations and forwards them to a FUSE file system process, which then supplies the requested data or carries out the requested action. This process can be an app, a background service or any process running in user space.
+</p>
+<p>
+    macFUSE comes with multiple APIs, including <code>libfuse2</code> and <code>libfuse3</code>, the reference implementations of the Linux FUSE interface, making many existing FUSE file systems usable on macOS. <code>libfuse</code> includes optional extensions adding support for macOS-specific features.</li>
+</p>
+<p>
+    <code>macFUSE.framework</code> provides an object-oriented file system API for developing macOS file systems using programming languages such as Swift and Objective-C.</li>
+</p>
+<p>
+    The installer package includes the runtime components, tools, the FUSE libraries <code>libfuse2</code> and <code>libfuse3</code> and <code>macFUSE.framework</code>. The installer package does not include any FUSE file systems. They need to be installed separately.
+</p>
+<h2>Demo File Systems</h2>
+<p>
+    The <a href="https://github.com/macfuse/demo">demo</a> repository contains source code of several file systems for you to browse, compile, and build upon. Legacy, but unmaintained file systems can be found in the archived <a href="https://github.com/osxfuse/filesystems">filesystems</a> repository.
+</p>
+
+</div>
+<div id="sidebar">
+    <h2>Stable Releases</h2>
+    <ul class="bloblist">
+        <li class="release" id="macfuse">
+            <a href="https://github.com/macfuse/macfuse/releases/download/macfuse-5.5.0/macfuse-5.5.0.dmg">
+                macFUSE 5.5.0
+                
+                <span class="metadata">macOS 12 or later</span>
+                
+                <span class="metadata">Apple Silicon or Intel</span>
+                
+                <span class="metadata">Released on 17 Oct 2026</span>
+            </a>
+        </li>
+        <li class="release" id="sshfs">
+            <a href="https://github.com/libfuse/sshfs/releases/download/sshfs-3.7.5/sshfs-3.7.5.pkg">
+                SSHFS 3.7.5
+                
+                <span class="metadata">macOS 10.9 or later</span>
+                
+                <span class="metadata">Apple Silicon or Intel</span>
+                
+                <span class="metadata">Released on 11 Nov 2025</span>
+            </a>
+        </li>
+    </ul>
+    
+    <h2>
+        Recent Posts
+        <a class="archive" href="/archive.html">Archive</a></span>
+    </h2>
+    <ul class="bloblist">
+        
+        <li>
+            <a href="/2026/10/17/macfuse-5.5.0.html">
+                Announcing macFUSE 5.5.0
+                <span class="metadata">Posted on 17 Oct 2026</span>
+            </a>
+        </li>
+        
+        <li>
+            <a href="/2026/09/07/macfuse-5.4.0.html">
+                Announcing macFUSE 5.4.0
+                <span class="metadata">Posted on 07 Sep 2026</span>
+            </a>
+        </li>
+        
+        <li>
+            <a href="/2026/07/04/macfuse-5.3.3.html">
+                Announcing macFUSE 5.3.3
+                <span class="metadata">Posted on 04 Jul 2026</span>
+            </a>
+        </li>
+        
+        <li>
+            <a href="/2026/06/17/macfuse-5.3.2.html">
+                Announcing macFUSE 5.3.2
+                <span class="metadata">Posted on 17 Jun 2026</span>
+            </a>
+        </li>
+        
+        <li>
+            <a href="/2026/06/13/macfuse-5.3.1.html">
+                Announcing macFUSE 5.3.1
+                <span class="metadata">Posted on 13 Jun 2026</span>
+            </a>
+        </li>
+        
+        <li>
+            <a href="/2026/06/08/macfuse-5.3.0.html">
+                Announcing macFUSE 5.3.0
+                <span class="metadata">Posted on 08 Jun 2026</span>
+            </a>
+        </li>
+        
+        <li>
+            <a href="/2026/04/09/macfuse-5.2.0.html">
+                Announcing macFUSE 5.2.0
+                <span class="metadata">Posted on 09 Apr 2026</span>
+            </a>
+        </li>
+        
+        <li>
+            <a href="/2025/12/23/macfuse-5.1.3.html">
+                Announcing macFUSE 5.1.3
+                <span class="metadata">Posted on 23 Dec 2025</span>
+            </a>
+        </li>
+        
+    </ul>
+</div>
+
+        </div>
+        <div id="sponsors" class="footer">
+            <div>
+                <h2>Sponsors of the macFUSE project</h2>
+                <a href="http://www.editshare.com"><img src="/static/editshare_logo.png" alt="EditShare"></a>
+                <a href="https://projective.io"><img src="/static/projective_logo.png" alt="Projective"></a>
+                <a href="https://hedge.video"><img src="/static/hedge_logo.png" alt="Hedge"></a>
+            </div>
+        </div>
+        <div id="legal" class="footer">
+            <div>
+                <a href="https://raw.githubusercontent.com/macfuse/macfuse/release/macfuse/LICENSE.txt">macFUSE License</a>
+                <br>
+                &copy; 2011-2026 Benjamin Fleischer
+                <br>
+                Mac, macOS are trademarks of Apple Inc., registered in the U.S. and other countries. Other trademarks are the property of their respective owners.
+            </div>
+        </div>
+    </body>
+</html>

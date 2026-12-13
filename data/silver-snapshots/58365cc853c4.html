@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LFT &amp; WhoB — Layer Four Traceroute &mdash; The Prefix WhoIs Project</title>
+<meta name="description" content="Layer Four Traceroute: TCP, UDP, ICMP and adaptive probes that pass firewalls, expose ECMP forks, find the path MTU and name every network in the way. With WhoB, the one-line whois. Open source.">
+<meta name="author" content="VOSTROM">
+<meta name="copyright" content="VOSTROM Holdings">
+<meta name="theme-color" content="#08070d">
+<link rel="icon" href="/assets/logo/pwhois-favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/logo/pwhois-favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/logo/pwhois-favicon-180.png">
+<link rel="stylesheet" href="/assets/css/nightwire.css?v=20261129b">
+<link rel="preload" href="/assets/fonts/JetBrainsMono-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/NunitoSans-var2.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/js/lft.js?v=20261129b" defer></script></head>
+<body class="nw">
+<script>document.documentElement.className+=' js';</script>
+<a class="nw-skip" href="#main">Skip to content</a>
+<canvas id="nw-mesh" aria-hidden="true"></canvas>
+<div class="nw-veil" aria-hidden="true"></div>
+
+<!-- Live information rail. Rendered only when the service answered with a
+     complete, validated sample; the client removes it if that stops being true. -->
+<div class="nw-rail" id="nw-rail" data-live-block aria-label="Live service status" aria-live="off">
+  <div class="nw-rail-track" id="nw-rail-track">
+    <span>IPv4 cache refreshed <b>15 hr ago</b> &nbsp;&#9670;&nbsp; IPv6 cache refreshed <b>13 hr ago</b> &nbsp;&#9670;&nbsp; Prefixes in table <b>1,139,394</b> v4 &middot; <b>274,976</b> v6 &nbsp;&#9670;&nbsp; Peers <b>89</b> v4 &middot; <b>19</b> v6 &nbsp;&#9670;&nbsp; whois.pwhois.org:43 <span class="ok">answering</span> &nbsp;&#9670;&nbsp; </span><span aria-hidden="true">IPv4 cache refreshed <b>15 hr ago</b> &nbsp;&#9670;&nbsp; IPv6 cache refreshed <b>13 hr ago</b> &nbsp;&#9670;&nbsp; Prefixes in table <b>1,139,394</b> v4 &middot; <b>274,976</b> v6 &nbsp;&#9670;&nbsp; Peers <b>89</b> v4 &middot; <b>19</b> v6 &nbsp;&#9670;&nbsp; whois.pwhois.org:43 <span class="ok">answering</span> &nbsp;&#9670;&nbsp; </span>  </div>
+  <button type="button" class="nw-rail-pause" id="nw-rail-pause" aria-pressed="false" aria-label="Pause the status ticker" title="Pause">&#10074;&#10074;</button>
+</div>
+
+<header class="nw-head">
+  <div class="nw-wrap nw-bar">
+    <a class="nw-brand" href="/index.who" aria-label="Prefix WhoIs home">
+      <img src="/assets/logo/pwhois-mark-reverse.svg" alt="Prefix WhoIs" width="112" height="60">
+      <span class="nw-brand-sig">The Prefix<br>WhoIs Project</span>
+    </a>
+    <button class="nw-burger" id="nw-burger" aria-label="Menu" aria-expanded="false" aria-controls="nw-nav">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nw-nav" id="nw-nav" aria-label="Primary">
+              <a class="nw-link" href="/index.who">Home</a>
+              <a class="nw-link" href="/webquery.who">Lookup</a>
+              <div class="nw-dd">
+          <a class="nw-link" href="/maps/">Maps <i class="nw-caret"></i></a>
+          <div class="nw-menu">
+                        <a href="/maps/"><b>BGP maps</b><small>explore the routing table</small></a>
+                        <a href="/maps/export.who"><b>Make it yours</b><small>export, style and embed</small></a>
+                        <a href="/maps/credits.who"><b>Credits &amp; limits</b><small>data sources, licenses, limits</small></a>
+                      </div>
+        </div>
+              <div class="nw-dd active">
+          <a class="nw-link active" href="/lft/index.who">LFT &amp; WhoB <i class="nw-caret"></i></a>
+          <div class="nw-menu">
+                        <a href="/lft/index.who"><b>Overview</b><small>layer four traceroute, since 1998</small></a>
+                        <a href="/lft/engines.who"><b>Engines &amp; builder</b><small>pick a probe engine, build the command</small></a>
+                        <a href="/lft/firewalls.who"><b>Firewalls</b><small>getting through what blocks traceroute</small></a>
+                        <a href="/lft/watch.who"><b>Watch mode</b><small>live paths, candlesticks, change alerts</small></a>
+                        <a href="/lft/ecmp.who"><b>ECMP</b><small>every equal-cost path, enumerated</small></a>
+                        <a href="/lft/outputs.who"><b>Outputs</b><small>nine formats, from terminal to JSON</small></a>
+                        <a href="/whob.who"><b>WhoB</b><small>whois for the busy: annotate any text</small></a>
+                        <a href="/lft/examples.who"><b>Examples</b><small>real sessions, explained hop by hop</small></a>
+                        <a href="/lft/build.who"><b>Build &amp; install</b><small>sources, packages and the privilege model</small></a>
+                      </div>
+        </div>
+              <div class="nw-dd">
+          <a class="nw-link" href="/software.who">Software <i class="nw-caret"></i></a>
+          <div class="nw-menu">
+                        <a href="/software.who"><b>All software</b><small>overview</small></a>
+                        <a href="/server.who"><b>pWhoIs server</b><small>pwhoisd + pwhois-updatedb</small></a>
+                        <a href="/lft/index.who"><b>LFT &amp; WhoB</b><small>traceroute and whois for engineers</small></a>
+                        <a href="/maps/"><b>Network Maps</b><small>bgp-based network maps</small></a>
+                        <a href="/mcp.who"><b>MCP for AI assistants</b><small>connect your AI agents</small></a>
+                        <a href="/milter.who"><b>Milter</b><small>Postfix / Sendmail enrichment</small></a>
+                        <a href="/rspamd.who"><b>Plug-in for Rspamd</b><small>the milter, inside Rspamd</small></a>
+                        <a href="/libs.who"><b>Libraries</b><small>C and PHP</small></a>
+                      </div>
+        </div>
+              <div class="nw-dd">
+          <a class="nw-link" href="/support.who">Docs <i class="nw-caret"></i></a>
+          <div class="nw-menu">
+                        <a href="/support.who"><b>Documentation &amp; support</b><small>start here</small></a>
+                        <a href="/usage.who"><b>Server installation</b><small>requirements and install</small></a>
+                        <a href="/running.who"><b>Operations guide</b><small>running pwhoisd</small></a>
+                        <a href="/faq.who"><b>FAQ</b><small>output and behavior</small></a>
+                        <a href="/integrations.who"><b>Integrations</b><small>use pwhois from your tools</small></a>
+                        <a href="/maps/export.who"><b>Network Mapping</b><small>use and export bgp maps</small></a>
+                        <a href="/mcp.who"><b>MCP for AI assistants</b><small>connect your AI agents</small></a>
+                        <a href="/lft/lft-manpage.html"><b>LFT manual</b></a>
+                        <a href="/lft/whob-manpage.html"><b>WhoB manual</b></a>
+                        <a href="/license.who"><b>Open source license</b></a>
+                      </div>
+        </div>
+              <a class="nw-link" href="/stats.who">Stats</a>
+              <a class="nw-link" href="/mcp.who">MCP</a>
+              <a class="nw-link" href="/aboutus.who">About</a>
+              <a class="nw-cta" href="/contact.who">Contact</a>
+          </nav>
+  </div>
+</header>
+
+<main id="main" class="nw-main">
+<div class="lft-sub"><div class="nw-wrap lft-sub-in"><nav class="lft-tabs" aria-label="LFT section"><a href="/lft/index.who" class="on" aria-current="page">Overview</a><a href="/lft/engines.who">Engines &amp; builder</a><a href="/lft/firewalls.who">Firewalls</a><a href="/lft/watch.who">Watch mode</a><a href="/lft/ecmp.who">ECMP</a><a href="/lft/outputs.who">Outputs</a><a href="/whob.who">WhoB</a><a href="/lft/examples.who">Examples</a><a href="/lft/build.who">Build &amp; install</a></nav><a class="lft-dl-btn" href="/lft/index.who#download">Download 4.03 &darr;</a></div></div><section class="nw-hero" style="padding-bottom:36px">
+  <div class="nw-wrap nw-grid g5545" style="gap:36px;align-items:center">
+    <div>
+      <div class="nw-eyebrow">layer four traceroute &middot; since 1998</div>
+      <h1>Traceroute for <b>modern networks.</b></h1>
+      <p class="nw-lead">TCP, UDP, ICMP and adaptive probes that pass firewalls, expose ECMP forks, find the path MTU and
+        name every network in the way. IPv4 and IPv6. Open source, with <b>WhoB</b> — the one-line whois — in every tarball.</p>
+      <div class="nw-btnrow">
+        <a class="nw-btn solid" href="#download">Download LFT 4.03</a>
+        <a class="nw-btn ghost" href="/lft/lft-manpage.html">Read the manual</a>
+        <a class="nw-btn ghost" href="/lft/engines.who">Build a command</a>
+      </div>
+    </div>
+    <div class="nw-term lft-type " data-lines="[[&quot;c&quot;,&quot;[host]$ lft -S -E eggs.gnu.org:587&quot;],[&quot;&quot;,&quot;&quot;],[&quot;h&quot;,&quot;TTL LFT trace to eggs.gnu.org (209.51.188.92):587/tcp&quot;],[&quot;&quot;,&quot; 1  192.0.2.1 0/1/1 ±0ms&quot;],[&quot;w&quot;,&quot;**  [neglected] no reply packets received from TTLs 2 through 4&quot;],[&quot;&quot;,&quot; 5  nyiix-px.jfk01.twdx.net (198.32.160.208) 2/2/2 ±0ms&quot;],[&quot;&quot;,&quot; 6  bbr02-ae-4-901.bos01.twdx.net (198.160.63.126) 7/7/7 ±0ms&quot;],[&quot;&quot;,&quot; 7  dcr03-hu-0-8-0-0.bsn04.twdx.net (198.160.62.201) 7/7/7 ±0ms&quot;],[&quot;w&quot;,&quot;**  [firewall] the next gateway may statefully inspect packets&quot;],[&quot;&quot;,&quot; 8  mass-ix.fsf.org (206.53.143.61) 7/7/7 ±0ms&quot;],[&quot;v&quot;,&quot; 9  [target open] eggs.gnu.org (209.51.188.92):587 7.4ms&quot;]]"><div class="nw-term-top"><i class="a"></i><i></i><i></i><span>lft -S -E eggs.gnu.org:587</span></div><pre><span class="c">[host]$ lft -S -E eggs.gnu.org:587</span>
+
+<span class="k">TTL LFT trace to eggs.gnu.org (209.51.188.92):587/tcp</span>
+ 1  192.0.2.1 0/1/1 ±0ms
+<span class="w">**  [neglected] no reply packets received from TTLs 2 through 4</span>
+ 5  nyiix-px.jfk01.twdx.net (198.32.160.208) 2/2/2 ±0ms
+ 6  bbr02-ae-4-901.bos01.twdx.net (198.160.63.126) 7/7/7 ±0ms
+ 7  dcr03-hu-0-8-0-0.bsn04.twdx.net (198.160.62.201) 7/7/7 ±0ms
+<span class="w">**  [firewall] the next gateway may statefully inspect packets</span>
+ 8  mass-ix.fsf.org (206.53.143.61) 7/7/7 ±0ms
+<span class="v"> 9  [target open] eggs.gnu.org (209.51.188.92):587 7.4ms</span>
+</pre></div>  </div>
+</section>
+
+<section class="nw-sec tight">
+  <div class="nw-wrap">
+    <div class="nw-eyebrow">trace the protocol path, not just the network path</div>
+    <div class="nw-grid g3" style="margin-top:22px">
+      <div class="nw-panel hover rv"><span class="nw-id">ENGINES</span><h3>Send what the firewall expects</h3>
+        <p>Default TCP SYN to port 443 — the one packet every border admits. Or <code>-F</code> FIN probes, <code>-E</code> adaptive, <code>-u</code> UDP, <code>-p</code> ICMP, <code>-P</code> RFC 1393. One probe method per trace, chosen by flag.</p>
+        <a class="nw-tag hi" href="/lft/engines.who" style="margin-top:14px;display:inline-block">Engines &amp; builder &rarr;</a></div>
+      <div class="nw-panel hover rv"><span class="nw-id">FIREWALLS</span><h3>Read what's in the way</h3>
+        <p>Adaptive mode cycles FIN, SYN-ACK and SYN and labels what it meets: a stateful inspector, a flag-based filter, a broken stack. The trace ends with a verdict — <code>[target open]</code>, <code>[target closed]</code>, <code>[target filtered]</code>.</p>
+        <a class="nw-tag hi" href="/lft/firewalls.who" style="margin-top:14px;display:inline-block">Getting through &rarr;</a></div>
+      <div class="nw-panel hover rv"><span class="nw-id">NAMES</span><h3>Every hop, attributed</h3>
+        <p><code>-A</code> names the origin AS of every router straight from the live routing table via Prefix WhoIs (or RIPE RIS, Cymru, RADB); <code>-N</code> adds the network name. ASNs from the global routing table, not the paperwork.</p>
+        <a class="nw-tag hi" href="/lft/examples.who" style="margin-top:14px;display:inline-block">See examples &rarr;</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="nw-sec" style="background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="nw-wrap">
+    <div class="nw-eyebrow">new in 4.03</div>
+    <h2 style="margin-top:16px">What's new in LFT 4</h2>
+    <p class="nw-lead">IPv6 end to end, ECMP enumeration, nine output formats, a live watch mode with a path-change detector, WhoB annotation of any text, and a hardened privilege model. 4.03 is a maintenance release: RIPE RIS (<code>-r</code>) lookups attribute ASNs to the right hops again, whois failures say what failed instead of &ldquo;No reply&rdquo; and time out cleanly, the capture loop no longer hangs on silent hops (illumos), and LFT builds and runs on NetBSD and SmartOS. Full detail in the <a href="/lft/changelog.html">changelog</a>.</p>
+    <div class="nw-grid g3" style="margin-top:26px">
+      <div class="nw-panel rv"><span class="nw-id">IPv6</span><h3>End to end</h3><p>The same default TCP method over IPv6; family matched to the target, forced with <code>-4</code>/<code>-6</code>; reverse DNS, whois and PMTUD via ICMPv6 Packet Too Big all resolve v6 hops.</p></div>
+      <div class="nw-panel rv"><span class="nw-id">--ecmp</span><h3>Where one hop becomes three</h3><p>Varies the source port per probe and sends more probes per hop so every load-balanced member appears — drawn as a diamond in every diagram.</p>
+        <a class="nw-tag hi" href="/lft/ecmp.who" style="margin-top:12px;display:inline-block">ECMP &rarr;</a></div>
+      <div class="nw-panel rv"><span class="nw-id">OUTPUTS</span><h3>Same trace, nine renderings</h3><p>Text, <code>-o</code> ASCII, <code>-x</code> XML, <code>-g</code> GraphViz, <code>--svg</code>, <code>--mermaid</code>, <code>--json</code>, <code>--geojson</code>, <code>--kml</code>. Keys never vanish; enums only grow.</p>
+        <a class="nw-tag hi" href="/lft/outputs.who" style="margin-top:12px;display:inline-block">Outputs &rarr;</a></div>
+      <div class="nw-panel rv"><span class="nw-id">--watch</span><h3>Learn the path, then watch for changes</h3><p>Continuous monitoring with per-hop loss, RTT, jitter and ownership — and a path-change detector that tells a reroute from a flap and an ECMP shift.</p>
+        <a class="nw-tag hi" href="/lft/watch.who" style="margin-top:12px;display:inline-block">Watch mode &rarr;</a></div>
+      <div class="nw-panel rv"><span class="nw-id">WHOB --annotate</span><h3>Tag every address in anything</h3><p>Pipe any text through <code>whob -e</code> and every IPv4 or IPv6 address comes back followed by <code>[ASn Org-Name]</code>. Pick fields with <code>-F</code>.</p>
+        <a class="nw-tag hi" href="/whob.who" style="margin-top:12px;display:inline-block">WhoB &rarr;</a></div>
+      <div class="nw-panel rv"><span class="nw-id">HARDENED</span><h3>Built defensively</h3><p>Bounds-checked parsers throughout, least-privilege operation, and a clear security model documented for auditors and packagers.</p>
+        <a class="nw-tag hi" href="/lft/build.who#security" style="margin-top:12px;display:inline-block">Security model &rarr;</a></div>
+    </div>
+    <figure class="tcap-fig" style="margin-top:30px">
+      <figcaption><span class="nw-id">--watch</span> Watch mode, 43 cycles into a live session: candlesticks per hop, enrichment from Prefix WhoIs, and a path change caught as it happened. <a class="nw-tag hi" href="/lft/watch.who">See watch mode &rarr;</a></figcaption>
+      <div class="tcap"><pre><i class="c4">┌──┤</i><i class="x75 b"> Layer Four Traceroute (LFT) </i><i class="c4">├───────────┤</i><i class="x75 b"> End-to-End RTT 7–17ms, 9 hops to tcp://eggs.gnu.org:587 </i><i class="c4">├────────────────────────────┤</i><i class="x75 b"> Candlestick </i><i class="c4">├──┐</i>
+│                                                                                                                                                    <i class="c4">│</i>
+│<i class="d">       </i><i class="c6">┌───</i><i class="x147"> SOURCE </i><i class="c6">────┐</i>    <i class="c6">┌──</i><i class="x147"> HOP 1 </i><i class="c6">──┐</i>    <i class="c6">┌───</i><i class="x147"> HOP 2 </i><i class="c6">───┐</i>    <i class="c6">┌</i><i class="x147"> HOP 3 </i><i class="c6">┐</i>    <i class="c6">┌──</i><i class="x147"> HOP 4 </i><i class="c6">───┐</i>    <i class="c6">┌──</i><i class="x147"> HOP 5 </i><i class="c6">───┐</i>    <i class="c6">┌──</i><i class="x147"> HOP 6 </i><i class="c6">───┐</i>    <i class="c6">┌──</i><i class="x147"> HOP 7 </i><i class="c6">───┐</i>   <i class="c4">│</i>
+│<i class="d">       </i>                     <i class="c2">   1ms max   </i>    <i class="c2">    2ms max    </i>    <i class="d"> ░░░░░░░ </i>    <i class="c2">   1ms max    </i>    <i class="c2">   7ms max    </i>    <i class="c2">   8ms max    </i>    <i class="d">   7ms max    </i>   <i class="c4">│</i>
+│<i class="d">17ms ┤ </i>                                                         <i class="d"> ░░░░░░░ </i>                                                                           <i class="c4">│</i>
+│<i class="d">     │ </i>                                                         <i class="d"> ░░░░░░░ </i>                                                                           <i class="c4">│</i>
+│<i class="d">12ms ┤ </i>                                                         <i class="d"> ░░░░░░░ </i>                                                                           <i class="c4">│</i>
+│<i class="d">     │ </i>                                                         <i class="d"> ░░░░░░░ </i>                                                                           <i class="c4">│</i>
+│<i class="d"> 8ms ┤ </i>                                                         <i class="d"> ░░░░░░░ </i>                      <i class="b"> ─────┬────── </i>    <i class="c2"> ████████████ </i>    <i class="d"> ████████████ </i>   <i class="c4">│</i>
+│<i class="d">     │ </i>                                                         <i class="d"> ░░░░░░░ </i>                      <i class="d">      │       </i>    <i class="b"> ─────┴────── </i>    <i class="d"> ─────┴────── </i>   <i class="c4">│</i>
+│<i class="d"> 3ms ┤ </i>                     <i class="b"> ─────┬───── </i>    <i class="b"> ──────┬────── </i>    <i class="d"> ░░░░░░░ </i>    <i class="b"> ─────┬────── </i>    <i class="c2"> ████████████ </i>                                       <i class="c4">│</i>
+│<i class="d">     │ </i>                     <i class="c2"> ███████████ </i>    <i class="c2"> █████████████ </i>    <i class="d"> ░░░░░░░ </i>    <i class="c2"> ████████████ </i>                                                         <i class="c4">│</i>
+│<i class="d">       </i>                     <i class="c2">   0ms min   </i>    <i class="c2">    0ms min    </i>    <i class="d"> ░░░░░░░ </i>    <i class="c2">   1ms min    </i>    <i class="c2">   2ms min    </i>    <i class="c2">   6ms min    </i>    <i class="d">   7ms min    </i>   <i class="c4">│</i>
+│       <i class="c6">└───</i><i class="x147"> SOURCE </i><i class="c6">────┘</i>    <i class="c6">└──</i><i class="x147"> HOP 1 </i><i class="c6">──┘</i>    <i class="c6">└───</i><i class="x147"> HOP 2 </i><i class="c6">───┘</i>    <i class="c6">└</i><i class="x147"> HOP 3 </i><i class="c6">┘</i>    <i class="c6">└──</i><i class="x147"> HOP 4 </i><i class="c6">───┘</i>    <i class="c6">└──</i><i class="x147"> HOP 5 </i><i class="c6">───┘</i>    <i class="c6">└──</i><i class="x147"> HOP 6 </i><i class="c6">───┘</i>    <i class="c6">└──</i><i class="x147"> HOP 7 </i><i class="c6">───┘</i>   <i class="c4">│</i>
+│       <i class="b">104.248.55.1:522…</i> -&gt; 198.211.111.7 -&gt; 143.244.192.144 -&gt; <i class="d"> cloaked </i> -&gt; 143.244.225.21 -&gt; 198.32.160.208 -&gt; 198.160.63.126 -&gt; 198.160.62.201   <i class="c4">│</i>
+│                            <i class="c2">   0/0/1ms   </i>    <i class="c2">    0/0/2ms    </i>    <i class="d">  TTL 3  </i>    <i class="c2">   1/1/1ms    </i>    <i class="c2">   2/2/7ms    </i>    <i class="c2">   6/7/8ms    </i>    <i class="c2">   7/7/7ms    </i>   <i class="c4">│</i>
+│                                                                                                                                                    <i class="c4">│</i>
+│<i class="d">       </i><i class="c6">┌──</i><i class="x147"> HOP 8 </i><i class="c6">──┐</i>    <i class="c6">┌──</i><i class="x147"> HOP 9 </i><i class="c6">──┐</i>    <i class="c6">┌</i><i class="x147"> HOP 10-11 </i><i class="c6">┐</i>                                                                                              <i class="c4">│</i>
+│<i class="d">          7ms max   </i>    <i class="d">  17ms max   </i>    <i class="d"> ░░░░░░░░░░░ </i>                                                                                              <i class="c4">│</i>
+│<i class="d">17ms ┤ </i>                 <i class="d"> ─────┬───── </i>    <i class="d"> ░░░░░░░░░░░ </i>                                                                                              <i class="c4">│</i>
+│<i class="d">     │ </i>                 <i class="d">      │      </i>    <i class="d"> ░░░░░░░░░░░ </i>                                                                                              <i class="c4">│</i>
+│<i class="d">12ms ┤ </i>                 <i class="d">      │      </i>    <i class="d"> ░░░░░░░░░░░ </i>                                                                                              <i class="c4">│</i>
+│<i class="d">     │ </i>                 <i class="d"> ███████████ </i>    <i class="d"> ░░░░░░░░░░░ </i>                                                                                              <i class="c4">│</i>
+│<i class="d"> 8ms ┤  ███████████ </i>    <i class="d"> ─────┴───── </i>    <i class="d"> ░░░░░░░░░░░ </i>                                                                                              <i class="c4">│</i>
+│<i class="d">     │  ─────┴───── </i>                     <i class="d"> ░░░░░░░░░░░ </i>                                                                                              <i class="c4">│</i>
+│<i class="d"> 3ms ┤ </i>                                  <i class="d"> ░░░░░░░░░░░ </i>                                                                                              <i class="c4">│</i>
+├────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
+│<i class="x195"> HOP  HOST</i>                             <i class="x195">LOSS%  MIN     AVG     MAX     JIT   ASN       NETNAME           ORGNAME             </i>                        <i class="c4">│</i>
+│                                                                                                                                <i class="d">1m ──────── current </i><i class="c4">│</i>
+│<i class="c6">   1  </i><i class="c2">198.211.111.7</i>                    <i class="c2 b">0%     </i><i class="d">0.3     </i><i class="c2">0       </i><i class="d">1.4     </i><i class="c2">1     </i><i class="c6">AS14061   </i><i class="d">DIGITALOCEAN-198  </i><i class="c6">DigitalOcean, LLC     </i>  <i class="c2">▂▂▂▂</i><i class="c3">▃</i><i class="c2">▂▂▂▃▂▂▂▂▂▃</i><i class="x208">▄</i><i class="c2">▂▃▂▂</i><i class="c4">│</i>
+│<i class="c6">   2  </i><i class="c2">143.244.192.144</i>                  <i class="c2 b">0%     </i><i class="d">0.3     </i><i class="c2">0       </i><i class="d">2.3     </i><i class="c2">2     </i><i class="c6">-         </i><i class="d">-</i>                 <i class="c6">-</i>                       <i class="c2">▂▂▂▂▂▂</i><i class="c3">▂</i><i class="c2">▂▂▂▁▂▂▁▂▂▂▂▂▂</i><i class="c4">│</i>
+│<i class="c6">   3  </i><i class="c1 b">*</i>                                <i class="c1 b">100%   </i><i class="d">0.0     </i><i class="c2">0       </i><i class="d">0.0     </i><i class="c2">0     </i><i class="c6">-         </i><i class="d">-</i>                 <i class="c6">-</i>                       <i class="c1 b">▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪</i><i class="c4">│</i>
+│<i class="c6">   4  </i><i class="c3 b">ae5.iar2.us-ewr1.as14061.net     5%     </i><i class="d">0.6     </i><i class="c2">1       </i><i class="d">1.4     </i><i class="c2">1     </i><i class="c6">-         </i><i class="d">-</i>                 <i class="c6">-</i>                       <i class="c3">▆</i><i class="c2">▅▅▃▅▄▄▄▄▄▄▄▅▃▄▄▄▄▄▄</i><i class="c4">│</i>
+│<i class="c6">   5  </i><i class="c2">nyiix-px.jfk01.twdx.net          </i><i class="c2 b">0%     </i><i class="d">1.6     </i><i class="c2">2       </i><i class="d">6.6     </i><i class="c2">5     </i><i class="c6">-         </i><i class="d">-</i>                 <i class="c6">-</i>                       <i class="c2">▃▃▃▃▃▃▃▂▂▃▃</i><i class="c3">▄</i><i class="c2">▂▂▃▃▂▃▃▃</i><i class="c4">│</i>
+│<i class="c6">   6  </i><i class="c1 b">bbr02-ae-4-901.bos01.twdx.net    </i><i class="c1">23%    </i><i class="d">6.3     </i><i class="c2">7       </i><i class="d">8.1     </i><i class="c2">2     </i><i class="c6">AS27552   </i><i class="d">TWDX-NETBLK-ARIN  </i><i class="c6">TowardEX Technologie  </i>  <i class="c1 b">▪</i><i class="c2">▆</i><i class="c1 b">▪</i><i class="c2">▇</i><i class="c1 b">▪</i><i class="c2">▇</i><i class="c1 b">▪</i><i class="c2">▆▆▆</i><i class="c1 b">▪</i><i class="c2">▆</i><i class="c1 b">▪</i><i class="c2">▇▆▇▆▆▆▆</i><i class="c4">│</i>
+│<i class="c6">   7  </i><i class="c1 b">dcr03-hu-0-8-0-0.bsn04.twdx.net  65%    </i><i class="d">6.6     </i><i class="c2">7       </i><i class="d">7.5     </i><i class="c2">1     </i><i class="c6">AS27552   </i><i class="d">TWDX-NETBLK-ARIN  </i><i class="c6">TowardEX Technologie  </i>  <i class="c1 b">▪</i><i class="c2">▇</i><i class="c1 b">▪</i><i class="c2">▇</i><i class="c1 b">▪</i><i class="c2">▇</i><i class="c1 b">▪</i><i class="c2">▇</i><i class="c1 b">▪▪▪</i><i class="c2">▇</i><i class="c1 b">▪▪▪▪▪▪</i><i class="c2">▇</i><i class="c1 b">▪</i><i class="c4">│</i>
+│<i class="c6">   8  </i><i class="c1 b">mass-ix.fsf.org</i>                  <i class="c1 b">81%    </i><i class="d">6.3     </i><i class="c2">7       </i><i class="d">7.5     </i><i class="c2">1     </i><i class="c6">-         </i><i class="d">-</i>                 <i class="c6">-</i>                       <i class="c1 b">▪▪▪▪▪▪▪▪▪▪▪</i><i class="c2">█</i><i class="c1 b">▪▪▪▪▪▪▪▪</i><i class="c4">│</i>
+│<i class="c6">   9  </i><i class="c1 b">eggs.gnu.org</i>                     <i class="c1 b">88%    </i><i class="d">6.5     </i><i class="c2">9       </i><i class="d">17.2    </i><i class="c3">11    </i><i class="c6">AS22989   </i><i class="d">HURRICANE-5       </i><i class="c6">Hurricane Electric L  </i>  <i class="c1 b">▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪▪</i><i class="c4">│</i>
+│                                                     <i class="c1 b"> *** PATH CHANGE DETECTED at 19:09:53 *** </i>                                                     <i class="c4">│</i>
+│                                                                                                                                                    <i class="c4">│</i>
+<i class="c4">│</i>  ⋮                                                                                                                                                 <i class="c4">│</i>
+└──┤ <i class="b">⠦</i><i class="c2 b">  ↓241 </i><i class="x75 b">  ↑479 </i><i class="c6 b">  ⬡ 9</i><i class="c2 b">  ✔</i> <i class="c4">├────────────────────┤</i> <i class="x75 b">Idle  ~5s  Cycle 43/∞  tcp://eggs.gnu.org:587</i> <i class="c4">├──────────────────────────────────────────────────┘</i>
+</pre></div>
+    </figure>
+  </div>
+</section>
+
+<section class="nw-sec">
+  <div class="nw-wrap nw-grid g12" style="gap:44px;align-items:start">
+    <div>
+      <div class="nw-eyebrow">whob</div>
+      <h2 style="margin-top:16px">Enrich every IP address in your output.</h2>
+      <p class="nw-lead" style="font-size:16.5px">Pipe anything through <code>whob -e</code> and each IPv4 or IPv6 address comes back tagged with the AS that announces it. Or ask about one address and get the routing-table answer in one line.</p>
+      <div class="nw-btnrow"><a class="nw-btn ghost" href="/whob.who">All about WhoB</a></div>
+    </div>
+    <div class="nw-term lft-type " data-lines="[[&quot;c&quot;,&quot;$ echo \&quot;2001:4860:4860::8888 and [2606:4700:4700::1111]:53\&quot; | whob -e&quot;],[&quot;v&quot;,&quot;2001:4860:4860::8888 [AS15169 Google LLC] and [2606:4700:4700::1111]:53 [AS13335 Cloudflare, Inc.]&quot;],[&quot;&quot;,&quot;&quot;],[&quot;c&quot;,&quot;$ whob -gnp 4.2.2.1&quot;],[&quot;v&quot;,&quot;4.2.2.1 | origin-as 3356 (4.0.0.0/9) | as-path 8220 1299 3356 | LVLT-ORG-4-8 | Level 3 Parent, LLC&quot;],[&quot;&quot;,&quot;&quot;],[&quot;c&quot;,&quot;$ whob me&quot;],[&quot;v&quot;,&quot;203.0.113.7&quot;]]"><div class="nw-term-top"><i class="a"></i><i></i><i></i><span>whob</span></div><pre><span class="c">$ echo &quot;2001:4860:4860::8888 and [2606:4700:4700::1111]:53&quot; | whob -e</span>
+<span class="v">2001:4860:4860::8888 [AS15169 Google LLC] and [2606:4700:4700::1111]:53 [AS13335 Cloudflare, Inc.]</span>
+
+<span class="c">$ whob -gnp 4.2.2.1</span>
+<span class="v">4.2.2.1 | origin-as 3356 (4.0.0.0/9) | as-path 8220 1299 3356 | LVLT-ORG-4-8 | Level 3 Parent, LLC</span>
+
+<span class="c">$ whob me</span>
+<span class="v">203.0.113.7</span>
+</pre></div>  </div>
+</section>
+
+<section class="nw-sec" style="padding-top:0">
+  <div class="nw-wrap nw-grid g21" style="gap:40px;align-items:start">
+    <div>
+      <h2>Download</h2>
+      <div class="lft-dl" id="download"><form method="post" action="/dl/index.who" class="lft-dl-main"><input type="hidden" name="file" value="lft-4.03.tar.gz"><button type="submit" name="submit" value="download" class="nw-btn solid lft-dl-big">Download LFT 4.03 &mdash; source (.tar.gz)</button><div class="lft-dl-meta">511 KB &middot; released September 2026 &middot; includes whob</div><div class="lft-sums"><div><span>MD5</span><code>1086ab1f970c92a367978deaa4bca745</code><button type="button" class="lft-copy" data-copy="1086ab1f970c92a367978deaa4bca745">copy</button></div><div><span>SHA-256</span><code>d84aff0c2baf57a5c5b21fb3b228eed0ac0e12e5a676b3b3be13e34770b91d17</code><button type="button" class="lft-copy" data-copy="d84aff0c2baf57a5c5b21fb3b228eed0ac0e12e5a676b3b3be13e34770b91d17">copy</button></div></div><div class="lft-dl-note">Verify before you build: <code>shasum -a 256 lft-4.03.tar.gz</code></div><div class="lft-dl-note">Direct link for scripts and packagers: <a href="/get/lft-4.03.tar.gz"><code>https://pwhois.org/get/lft-4.03.tar.gz</code></a> &middot; <a href="/lft/changelog.html">release notes</a></div><div class="lft-dl-note">Source only. Build with <code>./configure &amp;&amp; make</code> (<a href="/lft/build.who">Build &amp; install &rarr;</a>), or install the package: <code>brew install lft</code> (Homebrew) &middot; <code>pkg install lft</code> (FreeBSD) &middot; <code>pkgin install lft</code> (pkgsrc) &middot; <code>port install lft</code> (MacPorts).</div></form><form method="post" action="/dl/index.who" class="lft-dl-optin"><input type="hidden" name="file" value="lft-4.03.tar.gz"><div class="nw-fg lft-dl-mail" data-fg="email"><label for="lft-dl-email"><span>Release announcements <em>(optional)</em></span></label><input id="lft-dl-email" class="nw-in" type="email" name="email" placeholder="you@example.net" autocomplete="email" spellcheck="false" maxlength="254"><div class="nw-fmsg" aria-live="polite"></div></div><button type="submit" name="submit" value="download" class="nw-btn ghost">Subscribe &amp; download</button><div class="lft-dl-note">A few emails a year, only when a release ships. <a href="/privacy.who">Privacy notice</a>.</div></form></div>    </div>
+    <div class="nw-prose">
+      <h2>Credits and thanks</h2>
+      <p>We thank the following contributors who coded, tested or debugged LFT (not intentionally ordered):</p>
+      <ul class="nw-credits">
+        <li><b>Victor Oppleman</b><span>project maintainer, contributor</span></li>
+        <li><b>Eugene Antsilevitch</b><span>contributor</span></li>
+        <li><b>Sergey Kondryukov</b><span>contributor</span></li>
+        <li><b>Zachary Kanner</b><span>contributor</span></li>
+        <li><b>Lane Davis</b><span>contributor</span></li>
+        <li><b>Robb Ballard</b><span>package maintainer</span></li>
+        <li><b>Florin Andrei</b><span>package maintainer</span></li>
+        <li><b>Jim McKim</b><span>Solaris port contributor</span></li>
+        <li><b>Nils McCarthy</b><span>FFT's original author</span></li>
+      </ul>
+      <h3>Authors' note</h3>
+      <p>To those who would ask "who did that first?" with regard to utilizing TCP for traceroute, the answer is "we don't know." LFT was first released to the public in 1998 under the name FFT, and that was the first we had heard of.</p>
+      <h3>Reporting bugs</h3>
+      <p>Send bug reports through the <a href="/contact.who?contact=support">contact form</a> (choose Technical Support) and include level-2 verbose output: <code>lft -VV &lt;target&gt;</code>.</p>
+      <p>LFT and WhoB are released under our <a href="/license.who">open source license</a>.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="nw-foot">
+  <div class="nw-wrap">
+    <div class="nw-fgrid">
+      <div>
+        <img src="/assets/logo/pwhois-mark-reverse.svg" alt="Prefix WhoIs" width="104" height="56">
+        <p class="nw-fblurb">Routing information from the Internet's global table, answerable on port 43.
+          Open source software on donated infrastructure since 2005, with Layer Four Traceroute (LFT) available since 1998.</p>
+                <p class="nw-fstatus" data-live-block>
+          <i class="nw-dot"></i> whois.pwhois.org &middot; Server version 2.2.2.3-fix          &middot; cache rebuilt <span data-live="v4ago">15 hr ago</span>
+        </p>
+              </div>
+      <div>
+        <h4>Service</h4>
+        <a href="/webquery.who">Web lookup</a>
+        <a href="/maps/">Network Maps</a>
+        <a href="/contact.who?contact=request">Request a higher query limit</a>
+        <a href="/aboutus.who#host">Host a mirror</a>
+        <a href="/stats.who">Live statistics</a>
+      </div>
+      <div>
+        <h4>Software</h4>
+        <a href="/lft/index.who">LFT &amp; WhoB</a>
+        <a href="/server.who">pWhoIs server</a>
+        <a href="/milter.who">Milter</a>
+        <a href="/libs.who">Libraries</a>
+      </div>
+      <div>
+        <h4>Documentation</h4>
+        <a href="/support.who">Overview</a>
+        <a href="/usage.who">Installation</a>
+        <a href="/running.who">Operations</a>
+        <a href="/faq.who">FAQ</a>
+        <a href="/lft/lft-manpage.html">LFT manual</a>
+        <a href="/lft/whob-manpage.html">WhoB manual</a>
+        <a href="/license.who">License</a>
+      </div>
+    </div>
+    <div class="nw-fbot">
+      <span>&copy; <a href="/terms.who">The Prefix WhoIs Project</a> &middot; <a href="/privacy.who">Privacy notice</a> &middot; <a href="/terms.who">Terms of use</a></span>
+      <span>Operated by <a href="https://vostrom.com/">VOSTROM</a></span>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/js/nw.js?v=20261129b" defer></script>
+<!-- Site analytics (first-party, same host) -->
+<script>
+  var _paq = _paq || [];
+  _paq.push(['trackPageView']);
+  _paq.push(['enableLinkTracking']);
+  (function() {
+    var u = "/";
+    _paq.push(["setTrackerUrl", u + "analytics.php"]);
+    _paq.push(["setSiteId", 4]);
+    var d = document, g = d.createElement("script"), s = d.getElementsByTagName("script")[0];
+    g.defer = true; g.async = true; g.src = u + "analytics.php"; s.parentNode.insertBefore(g, s);
+  })();
+</script>
+</body>
+</html>

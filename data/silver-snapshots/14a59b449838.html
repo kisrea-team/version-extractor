@@ -1,0 +1,1005 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>agent-manager: terminal multiplexer for AI coding agents on tmux</title>
+<meta name="description" content="A terminal multiplexer for AI coding agents. Run Claude Code, Codex, OpenCode, Gemini CLI and ten more in parallel on tmux, with live status and diff review.">
+<link rel="icon" href="/icon-tile.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-tile.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="/icon-tile-180.png">
+<link rel="stylesheet" href="/style.css?v=4c446e26d4">
+<link rel="canonical" href="https://agent-manager.dev/">
+<meta property="og:title" content="agent-manager: terminal multiplexer for AI coding agents on tmux">
+<meta property="og:description" content="The fastest developer workflow for every AI coding agent. Spawn one in a sentence, answer a blocked one without attaching, review its diff without leaving the list.">
+<meta property="og:image" content="https://agent-manager.dev/assets/og.png?v=1e93e54e25">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The agent-manager session list: coding agents grouped by project, each marked working, waiting or finished, beside a live preview of one session.">
+<meta property="og:url" content="https://agent-manager.dev/">
+<meta property="og:site_name" content="agent-manager">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="agent-manager: terminal multiplexer for AI coding agents on tmux">
+<meta name="twitter:image" content="https://agent-manager.dev/assets/og.png?v=1e93e54e25">
+<meta name="twitter:image:alt" content="The agent-manager session list: coding agents grouped by project, each marked working, waiting or finished, beside a live preview of one session.">
+<script type="application/ld+json" data-generated="build.py">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://agent-manager.dev/#organization","name":"agent-manager","url":"https://agent-manager.dev","logo":"https://agent-manager.dev/brand/mark.svg","description":"The fastest developer workflow for every AI coding agent.","founder":{"@type":"Person","@id":"https://agent-manager.dev/#founder","name":"Yoan Wai","url":"https://github.com/YoanWai","sameAs":["https://github.com/YoanWai","https://x.com/yoanwaidev"]},"address":{"@type":"PostalAddress","addressCountry":"IL"},"contactPoint":[{"@type":"ContactPoint","contactType":"technical support","email":"contact@agent-manager.dev","url":"https://github.com/wainmann/agent-manager/issues","availableLanguage":["English"]}],"sameAs":["https://github.com/wainmann/agent-manager","https://www.producthunt.com/products/agent-manager","https://x.com/yoanwaidev","https://news.ycombinator.com/item?id=49107749","https://trendshift.io/repositories/89312","https://www.libhunt.com/posts/1527533-agent-manager-a-tmux-tui-for-running-claude-code-codex-and-opencode","https://tools.uniget.dev/tools/agent-manager/"]},{"@type":"WebSite","@id":"https://agent-manager.dev/#website","name":"agent-manager","url":"https://agent-manager.dev","description":"The fastest developer workflow for every AI coding agent.","inLanguage":"en","publisher":{"@id":"https://agent-manager.dev/#organization"},"potentialAction":{"@type":"SearchAction","target":"https://agent-manager.dev/api/search?q={search_term_string}","query-input":"required name=search_term_string"}},{"@type":"SoftwareApplication","@id":"https://agent-manager.dev/#software","name":"agent-manager","alternateName":"Agent Manager","url":"https://agent-manager.dev","description":"agent-manager is a terminal multiplexer for AI coding agents, a Go terminal UI on top of tmux that runs every AI coding agent side by side. See live status, send instant prompts, spawn isolated git worktrees, let agents delegate through MCP, open managed terminals, and review full-file diffs without leaving the list.","applicationCategory":"DeveloperApplication","applicationSubCategory":"Terminal user interface","operatingSystem":"macOS, Linux, Windows","softwareRequirements":"tmux 3.1 or newer, or psmux 3.4 or newer on native Windows","downloadUrl":"https://agent-manager.dev/docs/install/","installUrl":"https://agent-manager.dev/docs/install/","softwareHelp":"https://agent-manager.dev/docs/","license":"https://www.apache.org/licenses/LICENSE-2.0","isBasedOn":{"@id":"https://agent-manager.dev/#source"},"isAccessibleForFree":true,"sameAs":["https://github.com/wainmann/agent-manager","https://formulae.brew.sh/formula/agent-manager","https://aur.archlinux.org/packages/agent-manager-bin","https://github.com/YoanWai/scoop-bucket","https://pkg.go.dev/github.com/YoanWai/agent-manager","https://github.com/wainmann/agent-manager/releases"],"screenshot":"https://agent-manager.dev/assets/screenshot-sessions.png","keywords":"tmux, TUI, Claude Code, Codex, OpenCode, Grok Build, Gemini CLI, Antigravity CLI, Pi, Command Code, Hermes Agent, Muse Code, Oh My Pi, Cursor CLI, Kiro CLI, GitHub Copilot CLI, coding agents, MCP, git worktrees","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"},"author":{"@id":"https://agent-manager.dev/#organization"},"publisher":{"@id":"https://agent-manager.dev/#organization"},"featureList":["rename","review","review_comment","list_sessions","create_session","read_session","send_session","message_status","wait_for_session","revive_session","kill_session","archive_session","move_session","archive_self","kill_self","task","reserve_files","release_files","list_reservations","list_groups","create_group","delete_group","list_terminals","create_terminal","send_terminal","read_terminal","close_terminal","report_issue"]},{"@type":"SoftwareSourceCode","@id":"https://agent-manager.dev/#source","name":"agent-manager","codeRepository":"https://github.com/wainmann/agent-manager","programmingLanguage":"Go","license":"https://www.apache.org/licenses/LICENSE-2.0","author":{"@id":"https://agent-manager.dev/#organization"}},{"@type":"Service","@id":"https://agent-manager.dev/#service","name":"agent-manager","url":"https://agent-manager.dev","description":"The fastest developer workflow for every AI coding agent.","provider":{"@id":"https://agent-manager.dev/#organization"},"serviceType":"Developer tool","termsOfService":"https://www.apache.org/licenses/LICENSE-2.0","offers":{"@type":"Offer","name":"Free and open source","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock","url":"https://agent-manager.dev/pricing.md","eligibleRegion":{"@type":"Place","name":"Worldwide"}}},{"@type":"FAQPage","@id":"https://agent-manager.dev/#faq","name":"agent-manager questions","isPartOf":{"@id":"https://agent-manager.dev/#website"},"mainEntity":[{"@type":"Question","name":"What is agent-manager?","acceptedAnswer":{"@type":"Answer","text":"agent-manager is a terminal UI written in Go that runs every AI coding agent as a live tmux session. Each row in its list is a real tmux session running a real coding CLI, coloured by what that CLI's pane is doing, so a fleet of agents is read, answered and reviewed from one screen."}},{"@type":"Question","name":"Is agent-manager a terminal multiplexer for AI coding agents?","acceptedAnswer":{"@type":"Answer","text":"It is built on one. tmux does the multiplexing, and every agent runs in its own tmux session on a private server named agentmgr. agent-manager is the layer on top. It lists those sessions in one tree, colours each row by what its agent is doing, and lets you answer, review, kill and revive them from that one screen. Because tmux stays underneath, the sessions keep running when you close it."}},{"@type":"Question","name":"How do I run multiple Claude Code sessions at once?","acceptedAnswer":{"@type":"Answer","text":"Open agent-manager, press space on a group row, and press tab until the bar shows Claude Code. Type the task and press enter, and that session is running. The bar clears and stays open, so the next task starts the next session. ctrl+t in the same bar gives a session its own git worktree, so two agents never edit the same checkout. Each session is a real tmux session, so it keeps working after you quit the manager."}},{"@type":"Question","name":"Which coding CLIs does agent-manager support?","acceptedAnswer":{"@type":"Answer","text":"Fourteen, as of v0.50.0: Claude Code, OpenCode, Codex, Grok Build, Gemini CLI, Antigravity CLI, Pi, Command Code, Hermes Agent, Muse Code, Oh My Pi, Cursor CLI, Kiro CLI and GitHub Copilot CLI. Each one's launch command, resume and fork commands, MCP registration and status rules are built into the binary, so an upgrade brings the current version of all of them. Hermes, Antigravity, Oh My Pi, Cursor CLI, Kiro CLI and GitHub Copilot CLI have no fork. A CLI outside that list is a feature request, and the CLIs row in Settings opens one prefilled."}},{"@type":"Question","name":"Can each session run on its own model?","acceptedAnswer":{"@type":"Answer","text":"Yes, since v0.40.0. The new-session form has model and effort rows, plus a profile row for a CLI that has profiles, and quick prompt mode picks the same with ctrl+l, ctrl+x and ctrl+y. agent-manager spawn takes --model, --effort and --profile. The lists are read live from each CLI, so a model the CLI ships tomorrow shows up without an agent-manager update. Each CLI keeps your last picks, and the choice is saved on the session, so restart, revive and fork run on it. Since v0.44.0 Antigravity CLI lists models through agy models, with an effort level on each model that has one. Since v0.45.0 the new-session model list stays closed until you type, press left or right, press ctrl+o, or click that row a second time."}},{"@type":"Question","name":"Does the first launch ask me to set anything up?","acceptedAnswer":{"@type":"Answer","text":"Yes, since v0.45.0. A first run with no stored version opens a setup that picks the agents, the layout, the density and the theme, walks the main keys, and can import conversations the CLIs already saved. Settings has a first-run setup row that walks through it again."}},{"@type":"Question","name":"Can a session launch with its own environment variables?","acceptedAnswer":{"@type":"Answer","text":"Yes, since v0.45.0. agent-manager env keeps named profiles. A session or a group picks one, and a session with none set inherits the nearest group's, then the calling session's. Settings lists the names and the keys, never the values. SSH sessions do not take a profile."}},{"@type":"Question","name":"Can I copy settings to another machine?","acceptedAnswer":{"@type":"Answer","text":"Yes, since v0.45.0. agent-manager export writes settings, saved prompts, groups and SSH connections as one JSON file, and agent-manager import merges them by key and by name. Sessions, environment profiles and SSH keys stay where they are. The file can hold tokens, so treat it as a secret."}},{"@type":"Question","name":"What does agent-manager cost?","acceptedAnswer":{"@type":"Answer","text":"Nothing. It is free and open source under the Apache-2.0 licence, with no account, no licence key and no paid tier. The coding CLIs it runs are billed by their own vendors."}},{"@type":"Question","name":"What licence is agent-manager under?","acceptedAnswer":{"@type":"Answer","text":"Apache-2.0, since v0.19.0 on 4 August 2026. Releases up to v0.18.0 shipped under MIT, which is why write-ups from July 2026 list MIT. The LICENSE and NOTICE files, GitHub's licence detection and the Homebrew and AUR packages all say Apache-2.0."}},{"@type":"Question","name":"Does agent-manager support the mouse?","acceptedAnswer":{"@type":"Answer","text":"Yes, since v0.38.0. The wheel moves the cursor, a click focuses a session (a double click in the full-screen layout), a row drags by its handle to reorder it or move it into another group, and the menu at the end of every row opens its actions. The divider between the list and the preview drags. In a focused pane a drag selects and copies text, and a click on a link opens it. Since v0.47.0 that click opens a web link in the browser and shows a file link in the file manager, and a click on the preview opens a link only when its text is the address. Since v0.43.0 Settings, Review, Messages and the keys at the bottom take clicks too, and a click runs when the button comes back up. Settings has a mouse toggle that hands native selection back to the terminal."}},{"@type":"Question","name":"Can agent-manager run agents on another machine?","acceptedAnswer":{"@type":"Answer","text":"Yes, since v0.43.0. C adds an SSH connection to another Linux or macOS machine that runs agent-manager, and its groups, sessions and terminals show up in this list. You can attach, prompt, start, kill, revive or archive an agent there. It needs an SSH key that never asks for a password, and a host you have connected to once by hand. Rename, move, fork and review are not available on a session there yet."}},{"@type":"Question","name":"Which platforms does agent-manager run on?","acceptedAnswer":{"@type":"Answer","text":"macOS and Linux on both amd64 and arm64. Windows runs natively on psmux 3.4 or newer with PowerShell 7.3 or newer, and it still runs inside WSL2. macOS, Linux and WSL2 need tmux 3.1 or newer and git."}},{"@type":"Question","name":"How do I install agent-manager?","acceptedAnswer":{"@type":"Answer","text":"brew install agent-manager on macOS or Linux, from homebrew-core. On Windows, scoop bucket add yoanwai https://github.com/YoanWai/scoop-bucket, then scoop install yoanwai/agent-manager, which also installs psmux. There is also a Homebrew cask for the prebuilt binary, an install script you download from the release and read before it runs, an AUR package, mise, go install, and prebuilt binaries for every release."}},{"@type":"Question","name":"Can an agent drive agent-manager?","acceptedAnswer":{"@type":"Answer","text":"Yes. The binary carries an MCP server that registers into every MCP-capable session it starts, so an agent can spawn other agents, message them, wait on them, claim shared tasks, reserve files and drive terminals on the developer's own machine."}},{"@type":"Question","name":"Does agent-manager replace Claude Code, Codex or OpenCode?","acceptedAnswer":{"@type":"Answer","text":"No. It starts the CLIs you already installed, with their login, config, MCP servers and features unchanged. It reads each pane the way a human would, or Claude Code hook events, and colours the row by what that CLI is doing."}},{"@type":"Question","name":"How does agent-manager compare to herdr and plain tmux?","acceptedAnswer":{"@type":"Answer","text":"agent-manager is a Go TUI on tmux, so sessions stay alive if you quit it and you answer or review from the list. herdr replaces tmux with its own runtime. Plain tmux keeps sessions alive but cannot tell which agent is blocked. The feature table is at https://agent-manager.dev/compare/."}},{"@type":"Question","name":"How is agent-manager different from a Claude Code tmux session picker?","acceptedAnswer":{"@type":"Answer","text":"A picker such as tmux-claude-hatch or claude-tmux lists the Claude Code sessions in tmux and jumps to one. agent-manager runs fourteen coding CLIs, answers a session without attaching, revives a dead one on its own conversation, and reviews its diff with line comments that go back to the agent. The pickers are lighter, and they find Claude sessions you started by hand. The comparison, lazyclaude and ccmux included, is at https://agent-manager.dev/compare/#claude-code-tmux."}},{"@type":"Question","name":"Can I run several coding agents at once?","acceptedAnswer":{"@type":"Answer","text":"Yes. That is what it is for. Each agent is its own tmux session in one list, grouped by project, with live status so you can see which is working, which is waiting on you, and which has finished."}},{"@type":"Question","name":"Does agent-manager send my code or prompts to a cloud service?","acceptedAnswer":{"@type":"Answer","text":"No. It is a local binary. Sessions run on your machine as tmux sessions. Nothing about your sessions, prompts, code or repositories is sent anywhere. The coding CLIs you start talk to their own vendors; agent-manager does not proxy them."}}]},{"@type":"HowTo","@id":"https://agent-manager.dev/#install","name":"Install agent-manager","description":"Install the agent-manager terminal UI on macOS, Linux, or Windows. macOS, Linux and WSL2 need tmux 3.1 or newer and git. Native Windows needs psmux 3.4 or newer, PowerShell 7.3 or newer, and git.","url":"https://agent-manager.dev/docs/install/","totalTime":"PT2M","estimatedCost":{"@type":"MonetaryAmount","currency":"USD","value":"0"},"supply":[{"@type":"HowToSupply","name":"tmux 3.1 or newer, or psmux 3.4 or newer on native Windows"},{"@type":"HowToSupply","name":"git"}],"step":[{"@type":"HowToStep","position":1,"name":"Homebrew","text":"Run: brew install agent-manager","url":"https://agent-manager.dev/docs/install/#homebrew"},{"@type":"HowToStep","position":2,"name":"Homebrew cask","text":"Run: brew install --cask yoanwai/tap/agent-manager","url":"https://agent-manager.dev/docs/install/#cask"},{"@type":"HowToStep","position":3,"name":"Install script","text":"Run: curl -fsSL -o install.sh https://github.com/wainmann/agent-manager/releases/latest/download/install.sh && sh install.sh","url":"https://agent-manager.dev/docs/install/#script"},{"@type":"HowToStep","position":4,"name":"AUR","text":"Run: yay -S agent-manager-bin","url":"https://agent-manager.dev/docs/install/#aur"},{"@type":"HowToStep","position":5,"name":"mise","text":"Run: mise use -g github:wainmann/agent-manager","url":"https://agent-manager.dev/docs/install/#mise"},{"@type":"HowToStep","position":6,"name":"go install","text":"Run: go install github.com/YoanWai/agent-manager@latest","url":"https://agent-manager.dev/docs/install/#go"},{"@type":"HowToStep","position":7,"name":"Scoop","text":"Run: scoop bucket add yoanwai https://github.com/YoanWai/scoop-bucket\nscoop install yoanwai/agent-manager","url":"https://agent-manager.dev/docs/install/#scoop"},{"@type":"HowToStep","position":8,"name":"Windows","text":"Run: irm https://github.com/wainmann/agent-manager/releases/latest/download/install.ps1 -OutFile install.ps1\nif ($?) {\n  Get-Content .\\install.ps1\n  Unblock-File .\\install.ps1\n  powershell -NoProfile -ExecutionPolicy Bypass -File .\\install.ps1\n}","url":"https://agent-manager.dev/docs/install/#windows"}],"about":{"@id":"https://agent-manager.dev/#software"}},{"@type":"ItemList","@id":"https://agent-manager.dev/#supported-agents","name":"Coding CLIs agent-manager manages with built-in status detection","numberOfItems":14,"itemListOrder":"https://schema.org/ItemListUnordered","itemListElement":[{"@type":"ListItem","position":1,"name":"Claude Code","item":{"@type":"SoftwareApplication","name":"Claude Code","applicationCategory":"DeveloperApplication","description":"Claude Code hook events, with pane rules as the fallback"}},{"@type":"ListItem","position":2,"name":"Codex","item":{"@type":"SoftwareApplication","name":"Codex","applicationCategory":"DeveloperApplication","description":"Pane rules over the status row and the bottom-pane dialogs"}},{"@type":"ListItem","position":3,"name":"OpenCode","item":{"@type":"SoftwareApplication","name":"OpenCode","applicationCategory":"DeveloperApplication","description":"Pane rules over the spinner row and the gutter composer"}},{"@type":"ListItem","position":4,"name":"Grok Build","item":{"@type":"SoftwareApplication","name":"Grok Build","applicationCategory":"DeveloperApplication","description":"Pane rules over the braille spinner and the approval dialogs"}},{"@type":"ListItem","position":5,"name":"Gemini CLI","item":{"@type":"SoftwareApplication","name":"Gemini CLI","applicationCategory":"DeveloperApplication","description":"Pane rules over the loading line and the bordered approval box"}},{"@type":"ListItem","position":6,"name":"Antigravity CLI","item":{"@type":"SoftwareApplication","name":"Antigravity CLI","applicationCategory":"DeveloperApplication","description":"Pane rules over the braille spinner, the esc to cancel footer and the navigate hint its dialogs draw"}},{"@type":"ListItem","position":7,"name":"Pi","item":{"@type":"SoftwareApplication","name":"Pi","applicationCategory":"DeveloperApplication","description":"Pane rules anchored on the composer rules and the spinner"}},{"@type":"ListItem","position":8,"name":"Command Code","item":{"@type":"SoftwareApplication","name":"Command Code","applicationCategory":"DeveloperApplication","description":"Pane rules over the composer placeholder, recap blocks, and the busy footer"}},{"@type":"ListItem","position":9,"name":"Hermes Agent","item":{"@type":"SoftwareApplication","name":"Hermes Agent","applicationCategory":"DeveloperApplication","description":"Pane rules over the REPL prompt markers"}},{"@type":"ListItem","position":10,"name":"Muse Code","item":{"@type":"SoftwareApplication","name":"Muse Code","applicationCategory":"DeveloperApplication","description":"Pane rules over the interrupt hint, the trust prompt and the resume picker"}},{"@type":"ListItem","position":11,"name":"Oh My Pi","item":{"@type":"SoftwareApplication","name":"Oh My Pi","applicationCategory":"DeveloperApplication","description":"Pane rules over the status band, its spinner and timer, and the approval dialogs"}},{"@type":"ListItem","position":12,"name":"Cursor CLI","item":{"@type":"SoftwareApplication","name":"Cursor CLI","applicationCategory":"DeveloperApplication","description":"Pane rules over the braille spinner, the ctrl+c to stop hint and the approval dialogs"}},{"@type":"ListItem","position":13,"name":"Kiro CLI","item":{"@type":"SoftwareApplication","name":"Kiro CLI","applicationCategory":"DeveloperApplication","description":"Pane rules over the Kiro is working row, the trust gate, the tool approval dialog and the session pickers"}},{"@type":"ListItem","position":14,"name":"GitHub Copilot CLI","item":{"@type":"SoftwareApplication","name":"GitHub Copilot CLI","applicationCategory":"DeveloperApplication","description":"Pane rules over the working row and the folder trust and approval prompts"}}]}]}</script>
+</head>
+<body>
+<canvas class="fleet" id="fleet" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="agent-manager, home"><img src="/brand/wordmark-dark.svg" alt="agent-manager" width="152" height="24"></a>
+    <nav class="nav">
+      <a href="#features" class="hide-xs">Features</a>
+      <a href="/docs/">Docs</a>
+      <a href="/compare/">Compare</a>
+      <a href="/docs/install/">Install</a>
+      <a class="gh" href="https://github.com/wainmann/agent-manager" aria-label="agent-manager on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+      <a class="gh" href="https://discord.gg/ecS88An7pF" aria-label="Agent Manager Community on Discord" title="Discord"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.545 2.907a13.2 13.2 0 0 0-3.257-1.011.05.05 0 0 0-.052.025c-.141.25-.297.577-.406.833a12.2 12.2 0 0 0-3.658 0 8 8 0 0 0-.412-.833.05.05 0 0 0-.052-.025c-1.125.194-2.22.534-3.257 1.011a.04.04 0 0 0-.021.018C.356 6.024-.213 9.047.066 12.032q.003.022.021.037a13.3 13.3 0 0 0 3.995 2.02.05.05 0 0 0 .056-.019q.463-.63.818-1.329a.05.05 0 0 0-.01-.059l-.018-.011a9 9 0 0 1-1.248-.595.05.05 0 0 1-.02-.066l.015-.019q.127-.095.248-.195a.05.05 0 0 1 .051-.007c2.619 1.196 5.454 1.196 8.041 0a.05.05 0 0 1 .053.007q.121.1.248.195a.05.05 0 0 1-.004.085 8 8 0 0 1-1.249.594.05.05 0 0 0-.03.03.05.05 0 0 0 .003.041c.24.465.515.909.817 1.329a.05.05 0 0 0 .056.019 13.2 13.2 0 0 0 4.001-2.02.05.05 0 0 0 .021-.037c.334-3.451-.559-6.449-2.366-9.106a.03.03 0 0 0-.02-.019m-8.198 7.307c-.789 0-1.438-.724-1.438-1.612s.637-1.613 1.438-1.613c.807 0 1.45.73 1.438 1.613 0 .888-.637 1.612-1.438 1.612m5.316 0c-.788 0-1.438-.724-1.438-1.612s.637-1.613 1.438-1.613c.807 0 1.451.73 1.438 1.613 0 .888-.631 1.612-1.438 1.612"/></svg></a>
+      <a class="gh" href="https://github.com/sponsors/YoanWai" aria-label="Sponsor agent-manager on GitHub" title="Sponsor"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.655 14.916v-.001h-.002l-.006-.003-.018-.01a22 22 0 0 1-3.744-2.584C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.044 5.231-3.886 6.818a22 22 0 0 1-3.433 2.414 7 7 0 0 1-.31.17l-.018.01-.008.004a.75.75 0 0 1-.69 0Z"/></svg></a>
+    </nav>
+  </div>
+</header>
+
+<main data-entrances>
+
+<!-- ══ hero ══════════════════════════════════════════════════════ -->
+<section class="hero" data-enter="boot">
+  <div class="wrap hero-split">
+    <div class="hero-copy">
+      <p class="kicker rv">Go · tmux · <b>Apache-2.0</b> · macOS, Linux, and Windows</p>
+      <h1 class="rv" style="animation-delay:.06s">The <span class="type" style="--n:7"><span class="hl">fastest</span></span> developer workflow for every AI coding agent.</h1>
+      <p class="lede rv" style="animation-delay:.14s">
+        <strong>agent-manager</strong> is a terminal multiplexer for AI coding agents. It is a Go terminal UI on top of tmux that runs every coding agent side by side.
+        Everything is one keypress: spawn one in a sentence, answer a blocked one
+        without attaching, review its diff without leaving the list. Each session runs your own
+        installed CLI as-is: your login, your config, your MCP servers, every feature it ships.
+      </p>
+      <div class="cta rv" style="animation-delay:.22s">
+        <a class="btn btn-primary" href="/docs/install/">Install</a>
+        <a class="btn" href="/compare/">How it compares</a>
+      </div>
+      <div class="copyline rv" style="animation-delay:.3s">
+        <span class="sigil">$</span>
+        <code id="cmd">brew install agent-manager</code>
+        <button class="copybtn" data-copy="#cmd">COPY</button>
+      </div>
+      <p class="download-stat rv" style="animation-delay:.34s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg><strong data-download-count>10k+</strong> <span>downloads</span></p>
+      <script type="module" src="/assets/downloads.js"></script>
+    </div>
+
+    <div class="hero-visual">
+      <span class="hero-badges rv" style="animation-delay:.21s">
+        <a class="hero-badge" href="https://trendshift.io/repositories/89312?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-89312" target="_blank" rel="noopener noreferrer">
+          <img src="https://trendshift.io/api/badge/trendshift/repositories/89312/daily?language=Go" alt="wainmann/agent-manager on Trendshift" width="250" height="55" loading="lazy">
+        </a>
+        <a class="hero-badge" href="https://peerlist.io/yoanwai/project/agent-manager" target="_blank" rel="noopener noreferrer">
+          <img src="/assets/peerlist-launch-laurel.webp?v=de8773c302" alt="Live on Peerlist Launchpad" width="220" height="60" loading="lazy">
+        </a>
+      </span>
+      <figure class="screen hero-shot rv" style="animation-delay:.24s">
+        <div class="screen-bar"><span class="fig">Fig. 1</span><span class="label">space · three agents, three CLIs</span></div>
+        <video muted loop playsinline preload="none" data-autoplay width="1920" height="1080"
+               data-poster="/assets/demo-poster.jpg?v=b5e797cf67" data-markdown-src="/assets/demo.gif?v=b2416e2668"
+               aria-label="Demo film: one list holds agents on every CLI, the quick prompt bar spawns three agents one by one on Claude Code, Codex and Gemini CLI with tab picking the CLI, a session's diff is reviewed and a line comment sent back, and agents spawn and message other agents across CLIs and machines.">
+          <source data-src="https://media.agent-manager.dev/demo.mp4" type="video/mp4">
+        </video>
+        <figcaption>
+          Three agents on three CLIs, one sentence each, tab to pick the CLI. Then review a diff and send notes back, without leaving the list.
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ══ coverage ══════════════════════════════════════════════════ -->
+<section class="signals" data-enter="feed" aria-labelledby="signals-title">
+  <div class="wrap">
+    <div class="signals-head">
+      <div>
+        <p class="signal-label">Seen in the wild</p>
+        <h2 id="signals-title">The launch escaped the launch post.</h2>
+      </div>
+      <a class="signals-all" href="/coverage/">All coverage&nbsp;→</a>
+    </div>
+    <div class="signal-grid rv">
+      <a class="signal" href="https://news.ycombinator.com/item?id=49107749" target="_blank" rel="noopener">
+        <span class="signal-kind c-working">community</span>
+        <strong>Hacker News</strong>
+        <span>Show HN launch discussion</span>
+      </a>
+      <a class="signal" href="https://tldr.tech/dev/2026-07-31" target="_blank" rel="noopener">
+        <span class="signal-kind c-finished">newsletter</span>
+        <strong>TLDR Dev</strong>
+        <span>Launches &amp; Tools</span>
+      </a>
+      <a class="signal" href="https://daily.dev/posts/github---yoanwai-agent-manager-terminal-ui-to-manage-ai-coding-agent-sessions-claude-code-opencod-mikayess2" target="_blank" rel="noopener">
+        <span class="signal-kind c-working">syndication</span>
+        <strong>daily.dev</strong>
+        <span>Hacker News pickup and discussion</span>
+      </a>
+      <a class="signal" href="https://www.producthunt.com/products/agent-manager" target="_blank" rel="noopener">
+        <span class="signal-kind c-waiting">launch</span>
+        <strong>Product Hunt</strong>
+        <span>Featured launch, August 2026</span>
+      </a>
+      <a class="signal" href="https://peerlist.io/yoanwai/project/agent-manager" target="_blank" rel="noopener">
+        <span class="signal-kind c-waiting">launch</span>
+        <strong>Peerlist Launchpad</strong>
+        <span>Live on week 35, August 2026</span>
+      </a>
+      <a class="signal" href="https://trendshift.io/repositories/89312" target="_blank" rel="noopener">
+        <span class="signal-kind c-working">trending</span>
+        <strong>Trendshift</strong>
+        <span>Reached the daily trending list</span>
+      </a>
+      <a class="signal" href="https://www.claudeworkshop.com/research/agent-manager-puts-ai-agents-in-tmux" target="_blank" rel="noopener" style="grid-column:1/-1">
+        <span class="signal-kind c-finished">field note</span>
+        <strong>Claude Workshop</strong>
+        <span>Reviewing agents where they run</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ space ═════════════════════════════════════════════════════ -->
+<section class="beat" data-enter="spawn" id="features">
+  <div class="wrap beat-grid">
+    <div class="beat-rail"><span class="key">space</span></div>
+    <div class="beat-body">
+      <h2>Every task gets its own agent, seconds apart.</h2>
+      <p class="beat-lede">
+        <strong>A sentence is the whole ceremony.</strong> Hit
+        <span class="kbd w">space</span> on a group row, type the task, press enter: that agent is
+        already running, with your prompt embedded and the group's directory set. No form, no
+        <code>cd</code>, no naming. The bar clears and stays open, so the next task goes to the
+        next agent immediately, in a different project if you want. On a session row the same key
+        answers an agent that is already working. When the work needs its own branch,
+        <span class="kbd">ctrl+t</span> in the same bar spawns the agent into a fresh git worktree.
+      </p>
+
+      <div class="grid">
+        <div class="cell lead-cell">
+          <h3><span class="kbd w">space</span> One sentence, one agent</h3>
+          <p>Type what it should do, press enter, repeat. They go out as fast as you can describe
+             them, each already working, across as many projects as you keep open, and you never
+             left the list to start them.</p>
+        </div>
+        <div class="cell">
+          <h3><span class="kbd t">tab</span> A different tool and model per spawn</h3>
+          <p>Cycle claude, opencode, codex, grok, gemini, agy, pi, cmd, hermes, muse or omp
+             without leaving the bar. <span class="kbd">ctrl+l</span>,
+             <span class="kbd">ctrl+x</span> and <span class="kbd">ctrl+y</span> pick its model,
+             reasoning effort and profile, read live from the CLI. The target row shows what the
+             next enter will start, and each CLI remembers your last picks.</p>
+        </div>
+        <div class="cell">
+          <h3><span class="kbd">space</span> Answer in place</h3>
+          <p>On a session row the same key sends your reply into that agent's pane as a user
+             message, so a blocked agent never costs you an attach.</p>
+        </div>
+        <div class="cell">
+          <h3><span class="kbd g">auto</span> They name themselves</h3>
+          <p>A session starts as <code>claude-a1b2</code> and renames itself once the agent knows
+             what the work is, so a screen of them still reads as a list of features.</p>
+        </div>
+        <div class="cell span-all">
+          <h3><span class="kbd p">mcp</span> Agents spawn agents</h3>
+          <p>An agent can work the same list you do: spawn a session on its own task, read another
+             one's screen, message it, and wait on one before taking its next step. Repo work takes
+             a worktree each, and sessions sharing a checkout declare the files they are about to
+             edit, so an overlap surfaces before either commits.
+             <a href="/docs/mcp/">The tools they call</a>.</p>
+        </div>
+      </div>
+
+      <p class="beat-note">
+        Six states, and for Claude Code they arrive from its own hook events rather than from
+        guessing at the pane. <a href="/docs/status/">How detection works</a>.
+      </p>
+
+      <div class="legend rv">
+        <div><b class="c-working">working</b><span>Mid-turn. Editing, running tests, thinking.</span></div>
+        <div><b class="c-waiting">waiting</b><span>Blocked on you. A permission prompt or a question.</span></div>
+        <div><b class="c-finished">finished</b><span>Turn complete, nothing pending.</span></div>
+        <div><b class="c-errored">errored</b><span>The agent reported a failure.</span></div>
+        <div><b class="c-idle">idle</b><span>Alive at a prompt with nothing to do.</span></div>
+        <div><b class="c-dead">dead</b><span>Session ended. The row and its history stay.</span></div>
+      </div>
+
+      <figure class="screen rv">
+        <div class="screen-bar"><span class="fig">Fig. 2</span><span class="label">space · answer in place</span></div>
+        <video muted loop playsinline preload="none" data-autoplay width="1500" height="820"
+               data-poster="/assets/demo-space-poster.jpg?v=6f4881ffb8" data-markdown-src="/assets/demo-space.gif?v=edd77ccfd1"
+               aria-label="Animated demo: space opens quick prompt mode on a finished Claude Code session, and the question goes straight into its pane, which turns from finished to working and starts answering.">
+          <source data-src="https://media.agent-manager.dev/demo-space.mp4" type="video/mp4">
+        </video>
+        <figcaption>
+          The reply lands in the agent's pane as a user message, and on a group the same bar spawns. No attach, no tab switch.
+        </figcaption>
+      </figure>
+
+      <figure class="screen rv">
+        <div class="screen-bar"><span class="fig">Fig. 3</span><span class="label">the session list</span></div>
+        <img src="/assets/screenshot-sessions.webp?v=d801915d0e" width="1500" height="820" loading="lazy"
+             alt="The sessions view: twenty-odd agent sessions grouped under backend, its api subgroup, frontend and infra, each with a colour-coded live status, a real Claude Code transcript in the preview on the right, and machine gauges at the bottom left.">
+        <figcaption>
+          A folded group keeps its per-status counts, so a collapsed subtree still says whether
+          anything under it needs you.
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ══ g ═════════════════════════════════════════════════════════ -->
+<section class="beat" data-enter="unfold">
+  <div class="wrap beat-grid">
+    <div class="beat-rail"><span class="key">g</span></div>
+    <div class="beat-body">
+      <h2>However many you run, it still reads as a list of projects.</h2>
+      <p class="beat-lede">
+        <strong>Groups are paths, not folders.</strong> <code>backend/api/auth</code> nests as deep
+        as the work does, sessions live at any node, and everything you arrange stays arranged
+        across restarts. Fold what you are not looking at, archive what is finished, and the
+        fleet stops looking like a wall of processes.
+      </p>
+
+      <div class="grid">
+        <div class="cell lead-cell">
+          <h3><span class="kbd">↵</span> Fold, and still know</h3>
+          <p>A folded group keeps a count per status on its row, so a collapsed subtree still says
+             whether anything under it is blocked on you. <span class="kbd">F</span> folds or
+             unfolds the whole tree at once.</p>
+        </div>
+        <div class="cell">
+          <h3><span class="kbd t">g</span> Nest as deep as you want</h3>
+          <p>Make a subgroup inline while spawning, give it a default path, and every agent started
+             there lands in the right directory.</p>
+        </div>
+        <div class="cell">
+          <h3><span class="kbd">K</span> <span class="kbd">J</span> Order that sticks</h3>
+          <p>Reorder sessions among their siblings or whole groups among theirs.
+             <span class="kbd">m</span> moves a session elsewhere, and the arrangement survives a
+             restart.</p>
+        </div>
+        <div class="cell">
+          <h3><span class="kbd p">a</span> Archive the finished ones</h3>
+          <p>Park a session, or a group and its entire subtree, out of the view. Archive ends the
+             process and keeps the last preview; <span class="kbd">u</span> resumes it, and
+             <span class="kbd">t</span> shows what is parked.
+             <a href="/docs/sessions/">Groups in full</a>.</p>
+        </div>
+      </div>
+
+      <p class="beat-note">
+        The arrows walk the same tree sideways: <span class="kbd">→</span> steps into the row under
+        the cursor, focusing the session or opening the group, and <span class="kbd">←</span> steps
+        back out, closing the group or leaving a focused agent from the head of its prompt. The pair
+        is in beta, and Settings has a row that turns it off.
+      </p>
+
+      <p class="beat-note">
+        The shells you keep next to the agents live here too: <span class="kbd">T</span> opens a
+        terminal under the selected agent, or in the selected group, for builds, Git, and one-off
+        commands. A nested shell is named after the session it hangs under.
+      </p>
+
+      <figure class="screen rv" style="margin-top:1.75rem">
+        <div class="screen-bar"><span class="fig">Fig. 4</span><span class="label">g · fold, reorder, archive</span></div>
+        <img src="/assets/demo-groups.gif?v=e5bc98889f" width="1500" height="820" loading="lazy"
+             alt="Animated demo: a group folds down to one row keeping its per-status counts, the whole tree folds and unfolds at once, a session moves down and back among its siblings, a nested group is created, then a session is archived and found again in the archived view.">
+        <figcaption>
+          A folded subtree still says whether anything under it is blocked on you.
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ══ mouse ═════════════════════════════════════════════════════ -->
+<section class="beat" data-enter="drop" id="mouse">
+  <div class="wrap beat-grid">
+    <div class="beat-rail"><span class="key">click</span></div>
+    <div class="beat-body">
+      <h2>The mouse works across the whole manager.</h2>
+      <p class="beat-lede">
+        <strong>Every row, pane and seam answers to it.</strong> The wheel moves the cursor, a click
+        focuses a session, and a click on its row or the mouse back button brings you back. Drag a
+        row by its <code>⠿</code> handle to reorder it or move it into another group, and the
+        <code>[…]</code> at the end of every row opens its actions. The divider between the list
+        and the preview drags, and a click on <code>messages</code> in the key legend opens
+        them.
+      </p>
+
+      <div class="grid">
+        <div class="cell lead-cell">
+          <h3>Click to focus, drag to move</h3>
+          <p>One click focuses a session, the same as <span class="kbd">→</span>, and a double
+             click folds a group. The <code>⠿</code> handle drags a row into place, and
+             <code>[…]</code> or a right click lists everything the row can do.</p>
+        </div>
+        <div class="cell">
+          <h3>Drag to copy, click to open</h3>
+          <p>In a focused pane a drag selects text and copies it, and a click on a link opens it in
+             your browser. An agent that tracks the mouse itself still gets a plain click.</p>
+        </div>
+        <div class="cell">
+          <h3>The wheel stays inside</h3>
+          <p>The manager claims mouse reporting, so a wheel notch moves the cursor, scrolls the
+             diff, or walks a focused pane's scrollback, and never scrolls the manager away.</p>
+        </div>
+        <div class="cell">
+          <h3>Yours to turn off</h3>
+          <p>Settings has a mouse row, on by default. Off hands the terminal back its native
+             selection over the list and the preview. <a href="/docs/keys/">Every key and click</a>.</p>
+        </div>
+      </div>
+
+      <figure class="screen rv" style="margin-top:1.75rem">
+        <div class="screen-bar"><span class="fig">Fig. 5</span><span class="label">mouse · focus, drag, row actions</span></div>
+        <video muted loop playsinline preload="none" data-autoplay width="1920" height="1080"
+               data-poster="/assets/mouse-demo-poster.jpg?v=676f1204d4" data-markdown-src="/assets/demo-mouse.gif"
+               aria-label="Animated demo: the wheel moves the cursor, a click focuses a session, a click on its row comes back, the ⠿ handle drags a row within its group and into another one, and […] opens the row's actions.">
+          <source data-src="https://media.agent-manager.dev/mouse-demo.mp4" type="video/mp4">
+        </video>
+        <figcaption>
+          Three real Claude Code sessions, driven by the mouse alone.
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ══ ctrl+r ════════════════════════════════════════════════════ -->
+<section class="beat" data-enter="diff">
+  <div class="wrap beat-grid">
+    <div class="beat-rail"><span class="key">ctrl+r</span></div>
+    <div class="beat-body">
+      <h2>Review mode, one key from the list.</h2>
+      <p class="beat-lede">
+        <strong>The manager becomes a reviewer.</strong> <span class="kbd">ctrl+r</span> takes the
+        whole screen for the selected session's repo: changed files with +/- counts on the
+        left, the entire file on the right, syntax highlighted with the changed lines tinted, and
+        its own keymap while you are in there. It refreshes as the agent keeps editing, and
+        <span class="kbd">esc</span> puts you back on the row you came from.
+      </p>
+      <p class="beat-note">
+        A session's directory is often an umbrella folder holding a dozen repos, so the agent
+        settles it rather than you: through the MCP tools it declares the repo or worktree it
+        moved into and the branch its work merges into, both validated against git, and review
+        opens there. Nothing declared? Dirty working trees rank first, then the most recent
+        commit. <a href="/docs/review/#which-repo">How it resolves</a>.
+      </p>
+
+      <figure class="screen rv">
+        <div class="screen-bar"><span class="fig">Fig. 6</span><span class="label">ctrl+r · review mode</span></div>
+        <img src="/assets/demo-diff.gif?v=e5b21ea78f" width="1500" height="820" loading="lazy"
+             alt="Animated demo of the review screen: a changed Go file scrolled side by side, the layout switched to unified, the next file opened, then a line comment sent back to the agent, which starts working on it.">
+      </figure>
+
+      <div class="grid">
+        <div class="cell">
+          <h3><span class="kbd t">auto</span> It targets itself</h3>
+          <p>The agent's declared repo and merge base win over the ranking; worktrees are found
+             wherever they live on disk.</p>
+        </div>
+        <div class="cell">
+          <h3><span class="kbd">r</span> <span class="kbd">b</span> <span class="kbd">B</span> Or you take over</h3>
+          <p>Pick the repo, the branch from its worktrees, or the target the diff compares against.
+             Your pick wins for as long as the manager runs.</p>
+        </div>
+        <div class="cell">
+          <h3><span class="kbd">s</span> Four scopes</h3>
+          <p>Uncommitted, versus the merge target, the last commit, or staged, so the same screen
+             works before and after a commit.</p>
+        </div>
+        <div class="cell">
+          <h3><span class="kbd">u</span> Split or unified</h3>
+          <p>Toggle the layout in place, cursor held on the same source line.
+             <span class="kbd">n</span> jumps to the next change.</p>
+        </div>
+      </div>
+
+      <p class="beat-note">
+        Then the part the others on the <a href="/compare/">comparison</a> only do in a browser:
+      </p>
+
+      <div class="callout rv">
+        <strong>Comment a line, and the agent gets your notes.</strong>
+        <span class="kbd g">c</span> writes a note on the line under the cursor and they stay on
+        the review screen until you send them. <span class="kbd g">C</span> flattens every note
+        into one review prompt and delivers it into that agent's pane, so it starts on your
+        feedback while you watch the diff update. <a href="/docs/review/#comments">The review
+        loop</a>.
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ══ v ═════════════════════════════════════════════════════════ -->
+<section class="beat" data-enter="revive">
+  <div class="wrap beat-grid">
+    <div class="beat-rail"><span class="key">v</span></div>
+    <div class="beat-body">
+      <h2>Kill it for the RAM. Revive the same conversation.</h2>
+      <p class="beat-lede">
+        The process and the record are separate things, so ending one never costs you the other.
+      </p>
+
+      <div class="grid">
+        <div class="cell">
+          <h3><span class="kbd">x</span> Kill, keep the row</h3>
+          <p>The tmux session ends and the RAM comes back. The row stays, marked dead, name and
+             conversation id intact.</p>
+        </div>
+        <div class="cell">
+          <h3><span class="kbd g">v</span> Revive, same thread</h3>
+          <p>Relaunches on <em>that exact conversation</em> through the tool's own resume command,
+             not a fresh one.</p>
+        </div>
+        <div class="cell">
+          <h3><span class="kbd">↑</span> The row remembers</h3>
+          <p>A killed session still shows the snapshot of its pane from when it had one, so the
+             row says what the agent was doing when it stopped.
+             <a href="/docs/sessions/">How sessions keep their history</a>.</p>
+        </div>
+        <div class="cell">
+          <h3><span class="kbd w">f</span> Fork the thread</h3>
+          <p>A named sibling continues the same conversation, so one copy explores an idea while
+             the original keeps working. Each fork is a full session of its own, review included.</p>
+        </div>
+      </div>
+
+      <figure class="screen rv" style="margin-top:1.75rem">
+        <div class="screen-bar"><span class="fig">Fig. 7</span><span class="label">x then v · same conversation</span></div>
+        <img src="/assets/demo-revive.gif?v=0a1fec35ea" width="1500" height="820" loading="lazy"
+             alt="Animated demo: x on a group ends every session under it and the rows stay, marked dead with their snapshots intact, then v and one confirm relaunch the whole subtree, each session back on the conversation it was holding.">
+        <figcaption>
+          The process and the record are separate things, so the RAM comes back and the thread does not.
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ══ tab ═══════════════════════════════════════════════════════ -->
+<section class="beat" data-enter="cycle">
+  <div class="wrap beat-grid">
+    <div class="beat-rail"><span class="key">tab</span></div>
+    <div class="beat-body">
+      <h2>The agents it knows.</h2>
+      <p class="beat-lede">
+        Every spawn is the tool you already installed, launched with the config, login, and
+        subscription it already has. <span class="kbd t">tab</span> cycles the tool the next
+        spawn will use, and the <code>n</code> form or <span class="kbd">ctrl+l</span>,
+        <span class="kbd">ctrl+x</span> and <span class="kbd">ctrl+y</span> in the bar pick the
+        model, effort and profile that tool lists. Live status ships for these:
+      </p>
+
+      <div class="toolrow">
+        <span>Claude Code</span><span>OpenCode</span><span>Codex</span>
+        <span>Grok Build</span><span>Gemini CLI</span><span>Antigravity CLI</span><span>Pi</span><span>Command Code</span><span>Hermes Agent</span><span>Muse Code</span><span>Oh My Pi</span><span>Cursor CLI</span><span>Kiro CLI</span>
+      </div>
+
+      <p class="beat-note">
+        Each profile lives in the binary, rules included, so a release that fixes a CLI's new
+        screen reaches everyone on the next update. Settings picks which ones the pickers offer,
+        and a CLI outside the list is one prefilled request away.
+        <a href="/docs/agents/">The thirteen, and how a new one gets in</a>.
+      </p>
+
+      <p class="beat-note">
+        The manager registers its own MCP server into every MCP-capable session it spawns, so the agent can
+        drive the workspace: spawn a teammate, send it a message, wait until it is done, and open
+        a terminal the user can watch. <a href="/docs/mcp/">How registration works</a>.
+      </p>
+
+      <ul class="bullets two">
+        <li><span class="kbd t">create_session</span><span>Starts another agent on a named task, in its own worktree if the work needs one.</span></li>
+        <li><span class="kbd t">send_session</span><span>Queues a message for another agent, delivered once it is at rest.</span></li>
+        <li><span class="kbd t">create_terminal</span><span>Opens a shell under the caller for work the user should see.</span></li>
+        <li><span class="kbd t">review</span><span>Declares the repo, merge base and diff scope so review opens in the right place.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- faq:generated -->
+<section class="beat" id="faq" aria-labelledby="faq-title">
+  <div class="wrap beat-grid">
+    <div class="beat-rail"><span class="key">?</span></div>
+    <div class="beat-body">
+      <h2 id="faq-title">Questions</h2>
+      <dl class="faq">
+        <div><dt>What is agent-manager?</dt><dd>agent-manager is a terminal UI written in Go that runs every AI coding agent as a live tmux session. Each row in its list is a real tmux session running a real coding CLI, coloured by what that CLI&#x27;s pane is doing, so a fleet of agents is read, answered and reviewed from one screen.</dd></div>
+        <div><dt>Is agent-manager a terminal multiplexer for AI coding agents?</dt><dd>It is built on one. tmux does the multiplexing, and every agent runs in its own tmux session on a private server named agentmgr. agent-manager is the layer on top. It lists those sessions in one tree, colours each row by what its agent is doing, and lets you answer, review, kill and revive them from that one screen. Because tmux stays underneath, the sessions keep running when you close it.</dd></div>
+        <div><dt>How do I run multiple Claude Code sessions at once?</dt><dd>Open agent-manager, press space on a group row, and press tab until the bar shows Claude Code. Type the task and press enter, and that session is running. The bar clears and stays open, so the next task starts the next session. ctrl+t in the same bar gives a session its own git worktree, so two agents never edit the same checkout. Each session is a real tmux session, so it keeps working after you quit the manager.</dd></div>
+        <div><dt>Which coding CLIs does agent-manager support?</dt><dd>Fourteen, as of v0.50.0: Claude Code, OpenCode, Codex, Grok Build, Gemini CLI, Antigravity CLI, Pi, Command Code, Hermes Agent, Muse Code, Oh My Pi, Cursor CLI, Kiro CLI and GitHub Copilot CLI. Each one&#x27;s launch command, resume and fork commands, MCP registration and status rules are built into the binary, so an upgrade brings the current version of all of them. Hermes, Antigravity, Oh My Pi, Cursor CLI, Kiro CLI and GitHub Copilot CLI have no fork. A CLI outside that list is a feature request, and the CLIs row in Settings opens one prefilled.</dd></div>
+        <div><dt>Can each session run on its own model?</dt><dd>Yes, since v0.40.0. The new-session form has model and effort rows, plus a profile row for a CLI that has profiles, and quick prompt mode picks the same with ctrl+l, ctrl+x and ctrl+y. agent-manager spawn takes --model, --effort and --profile. The lists are read live from each CLI, so a model the CLI ships tomorrow shows up without an agent-manager update. Each CLI keeps your last picks, and the choice is saved on the session, so restart, revive and fork run on it. Since v0.44.0 Antigravity CLI lists models through agy models, with an effort level on each model that has one. Since v0.45.0 the new-session model list stays closed until you type, press left or right, press ctrl+o, or click that row a second time.</dd></div>
+        <div><dt>Does the first launch ask me to set anything up?</dt><dd>Yes, since v0.45.0. A first run with no stored version opens a setup that picks the agents, the layout, the density and the theme, walks the main keys, and can import conversations the CLIs already saved. Settings has a first-run setup row that walks through it again.</dd></div>
+        <div><dt>Can a session launch with its own environment variables?</dt><dd>Yes, since v0.45.0. agent-manager env keeps named profiles. A session or a group picks one, and a session with none set inherits the nearest group&#x27;s, then the calling session&#x27;s. Settings lists the names and the keys, never the values. SSH sessions do not take a profile.</dd></div>
+        <div><dt>Can I copy settings to another machine?</dt><dd>Yes, since v0.45.0. agent-manager export writes settings, saved prompts, groups and SSH connections as one JSON file, and agent-manager import merges them by key and by name. Sessions, environment profiles and SSH keys stay where they are. The file can hold tokens, so treat it as a secret.</dd></div>
+        <div><dt>What does agent-manager cost?</dt><dd>Nothing. It is free and open source under the Apache-2.0 licence, with no account, no licence key and no paid tier. The coding CLIs it runs are billed by their own vendors.</dd></div>
+        <div><dt>What licence is agent-manager under?</dt><dd>Apache-2.0, since v0.19.0 on 4 August 2026. Releases up to v0.18.0 shipped under MIT, which is why write-ups from July 2026 list MIT. The LICENSE and NOTICE files, GitHub&#x27;s licence detection and the Homebrew and AUR packages all say Apache-2.0.</dd></div>
+        <div><dt>Does agent-manager support the mouse?</dt><dd>Yes, since v0.38.0. The wheel moves the cursor, a click focuses a session (a double click in the full-screen layout), a row drags by its handle to reorder it or move it into another group, and the menu at the end of every row opens its actions. The divider between the list and the preview drags. In a focused pane a drag selects and copies text, and a click on a link opens it. Since v0.47.0 that click opens a web link in the browser and shows a file link in the file manager, and a click on the preview opens a link only when its text is the address. Since v0.43.0 Settings, Review, Messages and the keys at the bottom take clicks too, and a click runs when the button comes back up. Settings has a mouse toggle that hands native selection back to the terminal.</dd></div>
+        <div><dt>Can agent-manager run agents on another machine?</dt><dd>Yes, since v0.43.0. C adds an SSH connection to another Linux or macOS machine that runs agent-manager, and its groups, sessions and terminals show up in this list. You can attach, prompt, start, kill, revive or archive an agent there. It needs an SSH key that never asks for a password, and a host you have connected to once by hand. Rename, move, fork and review are not available on a session there yet.</dd></div>
+        <div><dt>Which platforms does agent-manager run on?</dt><dd>macOS and Linux on both amd64 and arm64. Windows runs natively on psmux 3.4 or newer with PowerShell 7.3 or newer, and it still runs inside WSL2. macOS, Linux and WSL2 need tmux 3.1 or newer and git.</dd></div>
+        <div><dt>How do I install agent-manager?</dt><dd>brew install agent-manager on macOS or Linux, from homebrew-core. On Windows, scoop bucket add yoanwai https://github.com/YoanWai/scoop-bucket, then scoop install yoanwai/agent-manager, which also installs psmux. There is also a Homebrew cask for the prebuilt binary, an install script you download from the release and read before it runs, an AUR package, mise, go install, and prebuilt binaries for every release.</dd></div>
+        <div><dt>Can an agent drive agent-manager?</dt><dd>Yes. The binary carries an MCP server that registers into every MCP-capable session it starts, so an agent can spawn other agents, message them, wait on them, claim shared tasks, reserve files and drive terminals on the developer&#x27;s own machine.</dd></div>
+        <div><dt>Does agent-manager replace Claude Code, Codex or OpenCode?</dt><dd>No. It starts the CLIs you already installed, with their login, config, MCP servers and features unchanged. It reads each pane the way a human would, or Claude Code hook events, and colours the row by what that CLI is doing.</dd></div>
+        <div><dt>How does agent-manager compare to herdr and plain tmux?</dt><dd>agent-manager is a Go TUI on tmux, so sessions stay alive if you quit it and you answer or review from the list. herdr replaces tmux with its own runtime. Plain tmux keeps sessions alive but cannot tell which agent is blocked. The feature table is at https://agent-manager.dev/compare/.</dd></div>
+        <div><dt>How is agent-manager different from a Claude Code tmux session picker?</dt><dd>A picker such as tmux-claude-hatch or claude-tmux lists the Claude Code sessions in tmux and jumps to one. agent-manager runs fourteen coding CLIs, answers a session without attaching, revives a dead one on its own conversation, and reviews its diff with line comments that go back to the agent. The pickers are lighter, and they find Claude sessions you started by hand. The comparison, lazyclaude and ccmux included, is at https://agent-manager.dev/compare/#claude-code-tmux.</dd></div>
+        <div><dt>Can I run several coding agents at once?</dt><dd>Yes. That is what it is for. Each agent is its own tmux session in one list, grouped by project, with live status so you can see which is working, which is waiting on you, and which has finished.</dd></div>
+        <div><dt>Does agent-manager send my code or prompts to a cloud service?</dt><dd>No. It is a local binary. Sessions run on your machine as tmux sessions. Nothing about your sessions, prompts, code or repositories is sent anywhere. The coding CLIs you start talk to their own vendors; agent-manager does not proxy them.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+<!-- /faq:generated -->
+
+<hr class="rule">
+
+<!-- ══ q ═════════════════════════════════════════════════════════ -->
+<section class="beat">
+  <div class="wrap beat-grid">
+    <div class="beat-rail"><span class="key">q</span></div>
+    <div class="beat-body">
+      <h2>Quit. They keep working.</h2>
+      <p class="beat-lede">
+        Sessions live on a private tmux server named <code>agentmgr</code>, so they never mix with
+        the tmux you run yourself and a <code>kill-server</code> on your own socket leaves them
+        alone. Close the manager, close the laptop: they are still there when you come back.
+      </p>
+
+      <div class="callout rv">
+        <strong>Not here yet:</strong> cost tracking. If that is what you came for, the
+        <a href="/compare/">comparison</a> says which project does it.
+      </div>
+
+      <div class="cta">
+        <a class="btn btn-primary" href="/docs/install/">Install it</a>
+        <a class="btn" href="/docs/">Read the docs</a>
+        <a class="btn" href="https://github.com/wainmann/agent-manager">Source&nbsp;↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- supporters:generated -->
+<hr class="rule">
+
+<section class="supporters" aria-labelledby="supporters-title">
+  <div class="wrap">
+    <h2 id="supporters-title">Sponsored by</h2>
+    <ul class="supporters-list">
+      <li>
+        <a class="supporter-logo" href="https://www.jetbrains.com/community/opensource/" aria-label="JetBrains"><img src="/assets/sponsor-jetbrains.svg?v=268a411532" alt="JetBrains" width="298" height="64" loading="lazy"></a>
+      </li>
+      <li>
+        <a class="supporter-logo" href="https://sentry.io" aria-label="Sentry"><img src="/assets/sponsor-sentry.svg?v=04366044b4" alt="Sentry" width="600" height="133" loading="lazy"></a>
+      </li>
+      <li>
+        <a class="supporter-logo" href="https://signpath.io" aria-label="SignPath"><img src="/assets/sponsor-signpath.svg?v=cb49ea8134" alt="SignPath" width="620" height="125" loading="lazy"></a>
+      </li>
+    </ul>
+  </div>
+</section>
+<!-- /supporters:generated -->
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>agent-manager · Apache-2.0</span>
+    <span class="spacer"></span>
+    <a href="#features">Features</a>
+    <a href="/docs/">Docs</a>
+    <a href="/compare/">Compare</a>
+    <a href="/writing/">Writing</a>
+    <a href="/coverage/">Coverage</a>
+    <a href="/docs/install/">Install</a>
+    <a href="/roadmap/">Roadmap</a>
+    <a href="/about/">About</a>
+    <a href="/contact/">Contact</a>
+    <a href="/privacy/">Privacy</a>
+    <a class="gh" href="https://github.com/wainmann/agent-manager" aria-label="agent-manager on GitHub" title="GitHub"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" fill-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a>
+    <a class="gh" href="https://discord.gg/ecS88An7pF" aria-label="Agent Manager Community on Discord" title="Discord"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13.545 2.907a13.2 13.2 0 0 0-3.257-1.011.05.05 0 0 0-.052.025c-.141.25-.297.577-.406.833a12.2 12.2 0 0 0-3.658 0 8 8 0 0 0-.412-.833.05.05 0 0 0-.052-.025c-1.125.194-2.22.534-3.257 1.011a.04.04 0 0 0-.021.018C.356 6.024-.213 9.047.066 12.032q.003.022.021.037a13.3 13.3 0 0 0 3.995 2.02.05.05 0 0 0 .056-.019q.463-.63.818-1.329a.05.05 0 0 0-.01-.059l-.018-.011a9 9 0 0 1-1.248-.595.05.05 0 0 1-.02-.066l.015-.019q.127-.095.248-.195a.05.05 0 0 1 .051-.007c2.619 1.196 5.454 1.196 8.041 0a.05.05 0 0 1 .053.007q.121.1.248.195a.05.05 0 0 1-.004.085 8 8 0 0 1-1.249.594.05.05 0 0 0-.03.03.05.05 0 0 0 .003.041c.24.465.515.909.817 1.329a.05.05 0 0 0 .056.019 13.2 13.2 0 0 0 4.001-2.02.05.05 0 0 0 .021-.037c.334-3.451-.559-6.449-2.366-9.106a.03.03 0 0 0-.02-.019m-8.198 7.307c-.789 0-1.438-.724-1.438-1.612s.637-1.613 1.438-1.613c.807 0 1.45.73 1.438 1.613 0 .888-.637 1.612-1.438 1.612m5.316 0c-.788 0-1.438-.724-1.438-1.612s.637-1.613 1.438-1.613c.807 0 1.451.73 1.438 1.613 0 .888-.631 1.612-1.438 1.612"/></svg></a>
+    <a class="gh" href="https://github.com/sponsors/YoanWai" aria-label="Sponsor agent-manager on GitHub" title="Sponsor"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M7.655 14.916v-.001h-.002l-.006-.003-.018-.01a22 22 0 0 1-3.744-2.584C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.044 5.231-3.886 6.818a22 22 0 0 1-3.433 2.414 7 7 0 0 1-.31.17l-.018.01-.008.004a.75.75 0 0 1-.69 0Z"/></svg></a>
+    <span class="footer-badges"><a class="footer-ph" href="https://peerlist.io/yoanwai/project/agent-manager" target="_blank" rel="noopener noreferrer"><img src="https://peerlist.io/api/v1/projects/embed/PRJHLKLOOER7EER9D1L6RPED7N8M8J?showUpvote=false&amp;theme=dark" alt="Live on Peerlist Launchpad" width="163" height="48" loading="lazy"></a>
+    <a class="footer-ph" href="https://www.producthunt.com/products/agent-manager?utm_source=badge-review&amp;utm_medium=badge" target="_blank" rel="noopener noreferrer"><img src="/assets/producthunt-review.svg?v=ba7df682fb" alt="Review agent-manager on Product Hunt" width="200" height="43" loading="lazy"></a></span>
+  </div>
+</footer>
+
+<script src="/video-autoplay.js"></script>
+<script>
+document.querySelectorAll('.copybtn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var text = document.querySelector(btn.dataset.copy).textContent.trim();
+    navigator.clipboard.writeText(text).then(function () {
+      var was = btn.textContent;
+      btn.textContent = 'COPIED';
+      btn.classList.add('ok');
+      setTimeout(function () { btn.textContent = was; btn.classList.remove('ok'); }, 1400);
+    });
+  });
+});
+
+document.querySelectorAll('.cb-copy').forEach(function (button) {
+  button.addEventListener('click', function () {
+    var code = button.closest('.codeblock').querySelector('pre').textContent.trim();
+    navigator.clipboard.writeText(code).then(function () {
+      button.textContent = 'COPIED';
+      setTimeout(function () { button.textContent = 'COPY'; }, 1400);
+    });
+  });
+});
+</script>
+<script>
+(function () {
+  var host = document.modelContext || navigator.modelContext;
+  if (!host || typeof host.registerTool !== 'function') return;
+  function json(path) {
+    return fetch(path, { headers: { accept: 'application/json' } }).then(function (r) { return r.json(); });
+  }
+  function text(value) { return { content: [{ type: 'text', text: JSON.stringify(value) }] }; }
+  host.registerTool({
+    name: 'search_agent_manager_docs',
+    description: 'Search agent-manager.dev documentation and return matching pages with the line each one matched on.',
+    inputSchema: { type: 'object', properties: { query: { type: 'string', description: 'What to search for.' } }, required: ['query'] },
+    async execute(args) { return text(await json('/api/search?q=' + encodeURIComponent(args.query))); }
+  });
+  host.registerTool({
+    name: 'read_agent_manager_page',
+    description: 'Read one page of agent-manager.dev as Markdown. Slug comes from search_agent_manager_docs.',
+    inputSchema: { type: 'object', properties: { slug: { type: 'string', description: 'Page slug, e.g. install.' } }, required: ['slug'] },
+    async execute(args) { return text(await json('/api/docs/' + args.slug)); }
+  });
+  host.registerTool({
+    name: 'list_agent_manager_clis',
+    description: 'List the coding CLIs agent-manager manages with built-in status detection.',
+    inputSchema: { type: 'object', properties: {} },
+    async execute() { return text(await json('/api/agents')); }
+  });
+})();
+</script>
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+
+  var groups = '.grid,.signal-grid,.toolrow,.bullets,.faq';
+  var staggered = '.signals-head>*,.beat-body>h2,.beat-lede,.beat-note,.cell,.signal,.toolrow>span,.bullets>li,.faq>div';
+  document.querySelectorAll('.signal-grid.rv').forEach(function (grid) { grid.classList.remove('rv'); });
+  document.querySelectorAll(staggered).forEach(function (element) {
+    var group = element.closest(groups);
+    var index = group ? Array.prototype.findIndex.call(group.children, function (child) {
+      return child.contains(element);
+    }) : 0;
+    element.classList.add('rv');
+    element.style.setProperty('--i', Math.min(index, 8));
+  });
+
+  document.querySelectorAll('.toolrow>span').forEach(function (chip, index) {
+    chip.style.setProperty('--d', -((index * 2.37) % 9).toFixed(2) + 's');
+  });
+
+  if (!('IntersectionObserver' in window)) {
+    document.querySelectorAll('.rv').forEach(function (element) { element.classList.add('in'); });
+    document.querySelectorAll('.beat').forEach(function (beat) { beat.classList.add('lit'); });
+    return;
+  }
+  var reveal = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('in');
+      reveal.unobserve(entry.target);
+    });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  document.querySelectorAll('.rv').forEach(function (element) { reveal.observe(element); });
+
+  var press = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('lit');
+      press.unobserve(entry.target);
+    });
+  }, { rootMargin: '0px 0px -35% 0px' });
+  document.querySelectorAll('.beat').forEach(function (beat) { press.observe(beat); });
+
+  document.querySelectorAll('.cell').forEach(function (cell) {
+    cell.addEventListener('pointermove', function (event) {
+      var box = cell.getBoundingClientRect();
+      cell.style.setProperty('--mx', (event.clientX - box.left) + 'px');
+      cell.style.setProperty('--my', (event.clientY - box.top) + 'px');
+    });
+  });
+})();
+</script>
+<script>
+(function () {
+  var canvas = document.getElementById('fleet');
+  var context = canvas && canvas.getContext && canvas.getContext('2d');
+  if (!context) return;
+
+  var CELL = 24, FRAME_MS = 33, POINTER_RADIUS = 160, RIPPLE_RADIUS = 72, RIPPLE_BAND = 32, TAIL = 90;
+  var DOT = '152,160,172', ACCENT = '108,182,164', ACCENT2 = '109,170,186';
+  var TEXT = 'main h1,main h2,main p,main dl,main .cta,main .copyline,main .bullets,main .toolrow,main .hero-badges';
+  var stillness = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  var width = 0, height = 0, columns = 0, rows = 0, offsetX = 0, offsetY = 0;
+  var dots = document.createElement('canvas');
+  var sparks = [], ripples = [], textRects = [];
+  var pointer = { x: -1e4, y: -1e4 };
+  var scrollFade = 1, lastTick = 0, frameId = 0, measurePending = false;
+
+  function between(low, high) { return low + Math.random() * (high - low); }
+  function cellX(column) { return offsetX + column * CELL + CELL / 2; }
+  function cellY(row) { return offsetY + row * CELL + CELL / 2; }
+  var nextSpark = between(4000, 9000);
+
+  function layout() {
+    var ratio = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    columns = Math.floor(width / CELL);
+    rows = Math.floor(height / CELL);
+    offsetX = (width - columns * CELL) / 2;
+    offsetY = (height - rows * CELL) / 2;
+    [canvas, dots].forEach(function (surface) {
+      surface.width = Math.round(width * ratio);
+      surface.height = Math.round(height * ratio);
+    });
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    var dotContext = dots.getContext('2d');
+    dotContext.setTransform(ratio, 0, 0, ratio, 0, 0);
+    dotContext.fillStyle = 'rgba(' + DOT + ',.16)';
+    for (var column = 0; column < columns; column++) {
+      for (var row = 0; row < rows; row++) dotContext.fillRect(cellX(column) - .6, cellY(row) - .6, 1.2, 1.2);
+    }
+    sparks = [];
+    ripples = [];
+  }
+
+  function measureText() {
+    measurePending = false;
+    textRects = [];
+    document.querySelectorAll(TEXT).forEach(function (element) {
+      var box = element.getBoundingClientRect();
+      if (box.bottom < -CELL || box.top > height + CELL || !box.width) return;
+      textRects.push({ left: box.left - 8, right: box.right + 8, top: box.top - 6, bottom: box.bottom + 6 });
+    });
+  }
+
+  function behindText(x, y) {
+    return textRects.some(function (box) { return x > box.left && x < box.right && y > box.top && y < box.bottom; });
+  }
+
+  function launch(column, row) {
+    if (sparks.length) return;
+    var toColumn = Math.round(column + between(-14, 14));
+    var toRow = Math.round(row + between(-8, 8));
+    if (toColumn < 0 || toRow < 0 || toColumn >= columns || toRow >= rows) return;
+    var horizontalFirst = Math.random() < .5;
+    var corner = horizontalFirst ? [cellX(toColumn), cellY(row)] : [cellX(column), cellY(toRow)];
+    var path = [[cellX(column), cellY(row)], corner, [cellX(toColumn), cellY(toRow)]];
+    var length = Math.abs(corner[0] - path[0][0]) + Math.abs(corner[1] - path[0][1]) +
+      Math.abs(path[2][0] - corner[0]) + Math.abs(path[2][1] - corner[1]);
+    if (length < CELL * 4) return;
+    sparks.push({
+      path: path, length: length, travelled: 0,
+      column: toColumn, row: toRow, rgb: Math.random() < .7 ? ACCENT : ACCENT2
+    });
+  }
+
+  function launchAnywhere() {
+    launch(Math.floor(Math.random() * columns), Math.floor(Math.random() * rows));
+  }
+
+  function step(elapsed) {
+    ripples.forEach(function (ripple) { ripple.age += elapsed; });
+    ripples = ripples.filter(function (ripple) { return ripple.age < ripple.span; });
+    sparks.forEach(function (spark) {
+      spark.travelled += elapsed * .12;
+      if (spark.travelled < spark.length) return;
+      ripples.push({ x: cellX(spark.column), y: cellY(spark.row), age: 0, span: 1800, rgb: spark.rgb });
+    });
+    sparks = sparks.filter(function (spark) { return spark.travelled < spark.length; });
+    nextSpark -= elapsed;
+    if (!sparks.length && nextSpark <= 0) {
+      launchAnywhere();
+      nextSpark = between(4000, 9000);
+    }
+  }
+
+  function pointOnPath(spark, distance) {
+    var path = spark.path;
+    var legs = [[path[0], path[1]], [path[1], path[2]]];
+    for (var index = 0; index < legs.length; index++) {
+      var from = legs[index][0], to = legs[index][1];
+      var leg = Math.abs(to[0] - from[0]) + Math.abs(to[1] - from[1]);
+      if (distance <= leg || index === legs.length - 1) {
+        var share = leg ? Math.min(distance / leg, 1) : 0;
+        return [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share];
+      }
+      distance -= leg;
+    }
+  }
+
+  function lift(x, y) {
+    var strongest = 0, rgb = ACCENT;
+    var fromPointer = Math.hypot(x - pointer.x, y - pointer.y);
+    if (fromPointer < POINTER_RADIUS) strongest = Math.pow(1 - fromPointer / POINTER_RADIUS, 2) * .55;
+    ripples.forEach(function (ripple) {
+      var progress = ripple.age / ripple.span;
+      var ring = Math.abs(Math.hypot(x - ripple.x, y - ripple.y) - progress * RIPPLE_RADIUS);
+      if (ring >= RIPPLE_BAND) return;
+      var strength = (1 - ring / RIPPLE_BAND) * (1 - progress) * .2;
+      if (strength > strongest) { strongest = strength; rgb = ripple.rgb; }
+    });
+    return { strength: strongest, rgb: rgb };
+  }
+
+  function drawLitDots() {
+    var areas = ripples.map(function (ripple) { return [ripple.x, ripple.y, RIPPLE_RADIUS + RIPPLE_BAND]; });
+    areas.push([pointer.x, pointer.y, POINTER_RADIUS]);
+    var seen = {};
+    areas.forEach(function (area) {
+      var reach = Math.ceil(area[2] / CELL);
+      var centerColumn = Math.round((area[0] - offsetX - CELL / 2) / CELL);
+      var centerRow = Math.round((area[1] - offsetY - CELL / 2) / CELL);
+      for (var column = Math.max(0, centerColumn - reach); column <= Math.min(columns - 1, centerColumn + reach); column++) {
+        for (var row = Math.max(0, centerRow - reach); row <= Math.min(rows - 1, centerRow + reach); row++) {
+          var key = column * 1000 + row;
+          if (seen[key]) continue;
+          seen[key] = true;
+          var x = cellX(column), y = cellY(row);
+          var light = lift(x, y);
+          if (light.strength < .02) continue;
+          var alpha = light.strength * scrollFade * (behindText(x, y) ? .25 : 1);
+          context.fillStyle = 'rgba(' + light.rgb + ',' + alpha.toFixed(3) + ')';
+          context.fillRect(x - 1, y - 1, 2, 2);
+        }
+      }
+    });
+  }
+
+  function drawSparks() {
+    context.lineWidth = 1;
+    sparks.forEach(function (spark) {
+      var head = pointOnPath(spark, spark.travelled);
+      var tailStart = Math.max(0, spark.travelled - TAIL);
+      var strength = scrollFade * (behindText(head[0], head[1]) ? .2 : 1);
+      var cornerAt = Math.abs(spark.path[1][0] - spark.path[0][0]) + Math.abs(spark.path[1][1] - spark.path[0][1]);
+      var tail = pointOnPath(spark, tailStart);
+      var gradient = context.createLinearGradient(tail[0], tail[1], head[0], head[1]);
+      gradient.addColorStop(0, 'rgba(' + spark.rgb + ',0)');
+      gradient.addColorStop(1, 'rgba(' + spark.rgb + ',' + (.12 * strength).toFixed(3) + ')');
+      context.strokeStyle = gradient;
+      context.beginPath();
+      context.moveTo(tail[0], tail[1]);
+      if (tailStart < cornerAt && spark.travelled > cornerAt) context.lineTo(spark.path[1][0], spark.path[1][1]);
+      context.lineTo(head[0], head[1]);
+      context.stroke();
+      context.fillStyle = 'rgba(' + spark.rgb + ',' + (.25 * strength).toFixed(3) + ')';
+      context.fillRect(head[0] - 1.5, head[1] - 1.5, 3, 3);
+    });
+  }
+
+  function draw() {
+    context.clearRect(0, 0, width, height);
+    context.globalAlpha = .55 + .45 * scrollFade;
+    context.drawImage(dots, 0, 0, width, height);
+    context.globalAlpha = 1;
+    drawLitDots();
+    drawSparks();
+  }
+
+  function tick(now) {
+    frameId = requestAnimationFrame(tick);
+    var elapsed = now - lastTick;
+    if (elapsed < FRAME_MS) return;
+    lastTick = now;
+    step(Math.min(elapsed, 100));
+    draw();
+  }
+
+  function play() {
+    if (frameId || stillness.matches || document.hidden) return;
+    lastTick = performance.now();
+    frameId = requestAnimationFrame(tick);
+  }
+
+  function pause() {
+    cancelAnimationFrame(frameId);
+    frameId = 0;
+  }
+
+  function settle() {
+    pause();
+    if (stillness.matches) {
+      sparks = [];
+      ripples = [];
+      draw();
+    } else {
+      play();
+    }
+  }
+
+  layout();
+  measureText();
+  draw();
+  canvas.classList.add('on');
+  settle();
+
+  var resizeTimer = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      layout();
+      measureText();
+      draw();
+    }, 150);
+  });
+  window.addEventListener('scroll', function () {
+    scrollFade = 1 - Math.min(window.scrollY / window.innerHeight, 1) * .55;
+    if (measurePending) return;
+    measurePending = true;
+    requestAnimationFrame(function () {
+      measureText();
+      if (!frameId) draw();
+    });
+  }, { passive: true });
+  window.addEventListener('pointermove', function (event) {
+    pointer.x = event.clientX;
+    pointer.y = event.clientY;
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', function () { pointer.x = pointer.y = -1e4; });
+  window.addEventListener('pointerdown', function (event) {
+    if (stillness.matches) return;
+    if (event.target.closest('a,button,input,video,img,figure,p,h1,h2,h3,dt,dd,li,code,.cell,.signal,.legend,.toolrow')) return;
+    var column = Math.round((event.clientX - offsetX - CELL / 2) / CELL);
+    var row = Math.round((event.clientY - offsetY - CELL / 2) / CELL);
+    ripples.push({ x: cellX(column), y: cellY(row), age: 0, span: 1800, rgb: ACCENT });
+    launch(column, row);
+  });
+  document.addEventListener('visibilitychange', settle);
+  stillness.addEventListener('change', settle);
+  if (document.fonts) document.fonts.ready.then(function () { measureText(); draw(); });
+})();
+</script>
+<script>addEventListener("load",function(){var s=document.createElement("script");s.type="module";s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon","{\"version\":\"2024.11.0\",\"token\":\"712cece94b044ea79223445aea22aecc\",\"r\":1,\"spa\":2}");document.body.appendChild(s)});</script><script>(function(){
+if(navigator.doNotTrack==="1"||navigator.globalPrivacyControl)return;
+function send(event,props){window.posthog&&window.posthog.capture(event,props,{transport:"sendBeacon"})}
+document.addEventListener("click",function(e){
+var t=e.target instanceof Element?e.target:null;if(!t)return;
+var copy=t.closest(".copybtn,.cb-copy");
+if(copy){var code=copy.dataset.copy?document.querySelector(copy.dataset.copy):copy.closest(".codeblock").querySelector("code");
+send("copy_command",{command:code?code.textContent.trim().slice(0,80):""});return}
+var link=t.closest("a[href]");
+if(link&&link.host&&link.host!==location.host)send("outbound_click",{host:link.host,href:link.href});
+},true);
+addEventListener("load",function(){
+var s=document.createElement("script");s.src="/relay/static/array.js";
+s.onload=function(){window.posthog.init("phc_o6ZuVH4R9cQ4P6kpDYnimoMNMcZkRPaH22yqhZbig3q9",{api_host:location.origin+"/relay",ui_host:"https://eu.posthog.com",
+cookieless_mode:"always",person_profiles:"identified_only",respect_dnt:true,capture_pageview:true,capture_pageleave:true,
+autocapture:false,disable_session_recording:true,disable_surveys:true,disable_web_experiments:true,
+disable_external_dependency_loading:true,advanced_disable_flags:true,capture_dead_clicks:false,
+capture_performance:false,capture_exceptions:false})};
+document.head.appendChild(s)});
+})();</script><script defer src="/assets/sentry.js" data-release="9c431697-001c-437a-828b-b1bab8cb5c74"></script></body>
+</html>

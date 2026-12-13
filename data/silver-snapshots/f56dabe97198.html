@@ -1,0 +1,193 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+   "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<TITLE>JTE</TITLE>
+<link rel="stylesheet" type="text/css" href="../../style.css">
+</head>
+
+<div class="menu">
+<h2>Steve</h2>
+
+<menu>
+<li><a href="../../#Me">Me!</a></li>
+<li><a href="http://www.einval.com/">einval.com</a></li>
+<li><a href="http://blog.einval.com/">Blog</a></li>
+<li><a href="../../#Newstuff">Stuff I do</a></li>
+<li>- <a href="../../software/">Software</a></li>
+<li>-- <a href="../../software/#Debian">Debian</a></li>
+<li>--- <a href="../../software/jigdo/">Jigdo</a></li>
+<li>--- <a href="../../software/JTE/">Jigit/JTE</a></li>
+<li>--- <a href="http://bugs.debian.org/cgi-bin/pkgreport.cgi?maint=93sam@debian.org">My Debian bugs</a></li>
+<li>--- <a href="../../DebianCD/">Debian media</a></li>
+<li>--- <a href="../../DebianT/">Debian T-shirts</a></li>
+<li>- <a href="../../rpg/">RPG</a></li>
+<li>- <a href="../../talks/">Talks and Papers</a></li>
+<li>- <a href="../../docs/">Documentation</a></li>
+<li><a href="http://www.einval.com/gallery/">- Photos</a></li>
+<li><a href="../../#Friends">People</a></li>
+<li><a href="../../#Links">Random links and silly stuff</a></li>
+</menu>
+
+<br>
+<div class="sig">
+<a href="mailto:steve@einval.com">Steve McIntyre &lt;steve@einval.com&gt;</a>
+<br><em><a href="http://www.pinkfloyd.com/">"Can't keep my eyes from the circling sky,
+<br>
+Tongue-tied & twisted,
+<br>
+Just an earth-bound misfit, I..."</a>
+</em>
+
+<p>
+<a href="http://validator.w3.org/check/referer"><img border="0"
+    src="../../images/valid-html401.png"
+    alt="Valid HTML 4.01!" height="31" width="88"></a>
+<a href="http://jigsaw.w3.org/css-validator/check/referer/">
+<img style="border:0;width:88px;height:31px"
+       src="../../images/valid-css.gif" alt="Valid
+       CSS!"></a>
+</p>
+</div>
+<div class="date">Last updated January 2025</div>
+</div>
+<div class="content">
+
+<h1>jigdo - Jigsaw Download</h1>
+
+<p>
+<a href="#news">News</a> |
+<a href="#intro">Introduction</a> |
+<a href="#history">History</a> |
+<a href="#download">Download</a>
+</p>
+
+<a name="news"></a>
+<IMG src="../../images/line.gif" width="100%" alt="----------------------------------------------------------------------">
+<h2>News</h2>
+
+<ul>
+<li><strong>3rd August 2023</strong> Jigdo 0.8.2 released.
+<li><strong>7th October 2023</strong> Debian "trixie" jigdo files
+  switched to format v2
+</ul>
+
+<a name="intro"></a>
+<IMG src="../../images/line.gif" width="100%" alt="----------------------------------------------------------------------">
+<h2>Introduction</h2>
+
+<p>Jigsaw Download (for short "jigdo"), is a tool designed to ease the
+distribution of very large files over the internet, for example CD or
+DVD images. Its aim is to make downloading the images as easy for
+users as a click on a direct download link in a browser, while
+avoiding all the problems that server administrators have with hosting
+such large files.</p>
+
+<p>Jigdo was originally designed by Richard Atterer, and he wrote the
+first version of the jigdo code. His original website talking about it
+is <a href="http://web.archive.org/web/20230227215619/http://atterer.org/jigdo">no
+longer online</a>, as he passed future maintenance of the code over to
+me. His description
+of <a href="http://web.archive.org/web/20230227215619/http://atterer.org/jigdo#how">how
+jigdo works</a> might be interesting - it's a very clever design!</p>
+
+<a name="history"></a>
+<IMG src="../../images/line.gif" width="100%" alt="----------------------------------------------------------------------">
+<h2>History</h2>
+
+<p>Richard's version of jigdo was designed around using the
+128-bit <strong>MD5</strong> checksum algorithm. The v1.x format of
+the jigdo and template file depends heavily on MD5 to track data
+internally, both for the individual file matches and for the full
+image itself. Versions of jigdo prior to <strong>0.8.0</strong> only
+support the MD5-based v1.x format of jigdo file. That covers all ISO
+images released by Debian and other users from ~2004 through to
+late 2023.</p>
+
+<p>MD5 is a handy algorithm for checksumming - it's well understood
+(first designed
+in <a href="https://en.wikipedia.org/wiki/MD5">1991</a>) and fast,
+generating a 128-bit checksum. However, over the years lots of
+researchers have worked on finding weaknesses in the algorithm and
+computers have grown massively faster. Due to those combined
+effects, <strong>MD5 is no longer considered a secure
+checksum</strong>. In cases where security matters, it is time to move
+on to new algorithms. Lots of software around the world is being
+updated in this way, and jigdo is no different.</p>
+
+<p>Since taking over maintenance of jigdo, I've extended the code and
+added a new format (v2) in jigdo version <strong>0.8.0</strong>. This
+new format uses the <strong>SHA256</strong> algorithm internally for
+all its checksums. SHA256 is a newer algorithm than MD5, and
+considered by experts to be much stronger. It's part of
+the <a href="https://en.wikipedia.org/wiki/SHA-2">SHA-2</a> family of
+Secure Hash Algorithms, generating a 256-bit checksum.
+
+<p>Richard did a good job with the design of jigdo - it tracks
+versioning of the format of both the jigdo and template files. The
+core design also includes support for multiple different types of data
+"descriptor" internally, so I didn't have to reinvent
+anything. Yay! <strong>However</strong>, he couldn't include a time
+machine in jigdo! Older versions of the tools will recognise a newer
+version of the format and fail gracefully, which is the best they can
+do. New versions of the tools can create both formats, but end users
+may need to <a href="#download">download</a> new tools to work with v2
+format jigdo files when they start turning up.</p>
+
+<p><b>Debian switched to producing SHA256-based jigdo v2 format files
+in late 2023 for images of Debian 13 ("trixie") and later. We will
+continue to use the MD5-based jigdo v1 format for point releases of
+older versions until they reach end-of-life.</b></p>
+
+<p>I talk about "tools" plural here, as there are several pieces of
+software that know how to generate or work with jigdo files:</p>
+
+<ul>
+<li>Jigdo itself, (obviously!) - the initial implementation</li>
+<li><a href="../JTE">jigit and libjte</a> - my own simpler
+  re-implementation of a subset of jigdo's features
+<li><a href="https://wiki.debian.org/genisoimage">genisoimage</a> (now
+  deprecated) - included support for generating jigdo files alongside
+  ISO images. I do <strong>not</strong> plan to update genisoimage to
+  support the v2 format.
+<li><a href="https://www.gnu.org/software/xorriso/">xorriso</a> is a
+       much newer tool for generating ISO images (and much more!),
+       that uses libjte to add support for generating jigdo files
+       too. v2 support is coming very soon.
+</ul>
+
+<a name="download"></a>
+<IMG src="../../images/line.gif" width="100%" alt="----------------------------------------------------------------------">
+<h2>Downloads</h2>
+
+<p>The new home for the jigdo <strong>source code</strong> is
+at <a href="https://git.einval.com/cgi-bin/gitweb.cgi?p=jigdo.git;a=summary">git.einval.com</a>. This
+is the best place to track development versions. Current development
+is on the "upstream" branch.</p>
+
+<p>If you're a Linux user, then Jigdo is available for normal package
+installation in Debian, Ubuntu and various other Linux distributions
+too. That's normally the best way to get things. In case that's not an
+option for you, (e.g. you need a newer version), then it should be
+easy to build from source - see below.</p>
+
+<p>In the <a href="download/">download area</a>, you will find various
+things:
+
+<ul>
+<li>Source tarballs and zip files
+<li>Binaries for Windows
+</ul>
+
+<p>All the files there are signed with my <a href="../../pgp/">PGP
+key</a> - see the corresponding .sig files for the signatures.</p>
+
+<p>If you need help (building jigdo, or finding jigdo binaries for
+other platforms, etc.), please ask!</p>
+
+<IMG src="../../images/line.gif" width="100%" alt="----------------------------------------------------------------------">
+<p>Steve McIntyre &lt;steve@einval.com&gt;</p>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<!--
+  Sæga — saega.app landing page (promoted from Webapps/Saega-remake).
+  Bärande idé: "Bevisa, inte påstå." Nordisk precision (KB/NB-Whisper) före integritet.
+  Ren arkitektur: extern styles.css + app.js + i18n.js.
+  Kör lokalt: öppna index.html. Deploy: `firebase deploy --only hosting`.
+-->
+<html lang="sv" class="no-js">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sæga: Diktering och möten på svenska, gratis på Mac</title>
+  <meta name="description" content="Gratis tal till text på Mac: svenska, norska, danska och tio språk till. Diktera i alla appar, möten utan bot, filer till text. Ljudet stannar på Macen.">
+  <meta name="color-scheme" content="light dark">
+  <!-- Search engine site verification (Google Search Console) -->
+  <meta name="google-site-verification" content="TVynQVLv9Xbkz5f7q0xySIyP8a6k3tpOFGyruTNWKjA">
+  <meta property="og:title" content="Sæga: Diktera och spela in möten på svenska, gratis">
+  <meta property="og:description" content="Diktera i alla appar och spela in möten utan mötesbot, med svensktränade talmodeller. Du och de andra var för sig. Ljudet stannar på din Mac.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:url" content="https://saega.app/">
+  <meta property="og:image" content="https://saega.app/assets/og-image.png?v=8">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Sæga: Diktera och spela in möten på svenska, gratis">
+  <meta name="twitter:description" content="Diktera i alla appar och spela in möten utan mötesbot, med svensktränade talmodeller. Du och de andra var för sig. Ljudet stannar på din Mac.">
+  <meta name="twitter:image" content="https://saega.app/assets/og-image.png?v=8">
+  <meta name="twitter:site" content="@psaltaren">
+  <link rel="canonical" href="https://saega.app/">
+  <link rel="alternate" hreflang="sv" href="https://saega.app/">
+  <link rel="alternate" hreflang="no" href="https://saega.app/no">
+  <link rel="alternate" hreflang="en" href="https://saega.app/en">
+  <link rel="alternate" hreflang="da" href="https://saega.app/da">
+  <link rel="alternate" hreflang="x-default" href="https://saega.app/">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+
+  <!-- Structured data — SoftwareApplication / Organization / Person / FAQPage (AIO: rich snippets + LLM citation) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": "https://saega.app/#app",
+    "name": "Sæga",
+    "alternateName": [
+      "Saega",
+      "Säga"
+    ],
+    "description": "Dictation and meeting transcription for macOS, built for Swedish. Hold a key and talk to type in any app, with the words showing live in the notch while you speak, and record meetings without a meeting bot: you and the others are written apart while you talk, in Teams, Zoom, Meet or any other call app. Audio and video files become text too. Speech recognition runs on the Mac and the audio never leaves it; dictation, meetings and file transcription are free. Swedish, including dialects, is served by Pianissimo from Klang (the Swedish default) and KB-Whisper medium and large from Kungliga biblioteket, the National Library of Sweden (KBLab measured 47% fewer errors on average than whisper-large-v3 across three Swedish test sets). Norwegian (bokmål and nynorsk) and Danish by Pianissimo from Klang, with NB-Whisper from Nasjonalbiblioteket as a Norwegian choice, and English plus nine more European languages by Parakeet Ultra: 13 languages in all. With Pianissimo and Parakeet Ultra the words appear as you speak, and a personal dictionary makes names and terms come out right. Custom modes: describe in a sentence how the text should read, and Sæga writes the mode and uses it in the apps you pick. Home shows how much time your voice saves. Everything that runs on the Mac is free: every speech model, transcription of audio and video files, meeting recording, the dictionary, voice commands, history export, auto-mode and on-device cleanup with Apple Intelligence on macOS 26 (beta), plus one custom mode and 40 cloud AI texts a month. Pro is a one-time purchase for what goes through the cloud: custom modes for every app, 1,000 AI texts a month, the Email, AI Prompt and Rewrite modes, session summaries and translated subtitles.",
+    "applicationCategory": "ProductivityApplication",
+    "applicationSubCategory": "Dictation and transcription",
+    "operatingSystem": "macOS 14.0+",
+    "processorRequirements": "Apple silicon (M1 or later) required; Intel Macs are not supported",
+    "featureList": [
+      "Dictation into any app: hold a key, talk, and the text lands where you type",
+      "Live words in the notch while you talk (Macs with a notch, with Pianissimo or Parakeet Ultra)",
+      "Meetings without a meeting bot: nothing joins the call; you and the others are written apart while you talk, in Teams, Zoom, Meet and any other call app",
+      "Speech recognition on the Mac: the audio never leaves it",
+      "Pianissimo from Klang: Swedish speech model and the Swedish default, words appear as you speak",
+      "KB-Whisper medium and large from Kungliga biblioteket (National Library of Sweden): Swedish, including dialects",
+      "Pianissimo from Klang for Norwegian: the Norwegian default, writes bokmål or nynorsk",
+      "NB-Whisper from Nasjonalbiblioteket (National Library of Norway): Norwegian",
+      "Parakeet Ultra: English and nine more European languages, words appear as you speak",
+      "13 languages, every one with a speech model trained for it",
+      "Personal dictionary so names and terms come out right, with spelling fixes and text shortcuts",
+      "Cleanup mode: filler-free, punctuated, paragraph-aware",
+      "Cleanup on the Mac with Apple Intelligence on macOS 26 (beta), free and unlimited",
+      "Raw mode: the exact transcript, 100% local, free and unlimited",
+      "Email mode: leads with the ask, picks up the recipient's name, matches the sign-off to the tone",
+      "AI Prompt mode: structured prompts for Claude, ChatGPT and Gemini",
+      "Translate between English and Swedish, keeping technical loanwords (deploy, API, commit) and cultural words (fika, lagom)",
+      "Rewrite (⌥⇧ Space): edit selected text by voice in any app, keeping markdown, code blocks and list structure",
+      "Custom modes: describe in a sentence how the text should read; Sæga writes the mode, shows it on your own dictation and uses it in the apps you pick. One is free, Pro gives a mode for every app",
+      "Auto-mode: picks the output mode per app",
+      "Voice commands: say a phrase on its own and Sæga takes a note, sets a reminder, controls music or opens the apps, folders, links or Shortcuts you picked, entirely on your Mac",
+      "Session mode: collect several dictations together, then save them or summarize them",
+      "Encrypted history with Markdown and CSV export",
+      "Transcribe audio and video files on the Mac: the text with times, saved as text, Markdown or .srt and .vtt subtitles",
+      "Translated subtitles (Pro): into twelve languages (English, Swedish, Norwegian, Danish, Finnish, Dutch, French, German, Italian, Polish, Portuguese and Spanish), from any language Sæga transcribes",
+      "Record meetings on the Mac (macOS 14.4 or later): your microphone and the Mac's sound on separate tracks, so the transcript knows who said what; live text while you talk, exact times and speakers afterwards, export with speaker names",
+      "Meeting notes: summary, decisions, action items and open questions, each linked to its moment in the transcript; written in the cloud from the text and counted as one AI text",
+      "Speaker names: name a voice once and Sæga recognises it in the next meeting (macOS 15 or later); voiceprints are encrypted and stay on the Mac",
+      "Search across every transcript, and a calendar view of recorded meetings",
+      "Note templates (One-on-One, Customer Call, Stand-up or your own), your own notes kept word for word, and a follow-up email drafted from the notes",
+      "Meeting title and attendees from your calendar, when you turn it on",
+      "Undo last dictation (⌃⌥Z): reverts the paste and restores the clipboard within 10 seconds",
+      "Time saved: Home and Activity show how much time your voice saves, week by week and day by day",
+      "Record with a single key: tap to start and stop, or hold to talk"
+    ],
+    "offers": [
+      {
+        "@type": "Offer",
+        "name": "Sæga Free",
+        "price": "0",
+        "priceCurrency": "USD",
+        "description": "Unlimited dictation on the Mac, transcription of audio and video files with subtitles, meeting recording with live text, reading selected text aloud in the Mac's voice, free selection in transcripts, every speech model, live text, the dictionary, text shortcuts and voice commands with no cap, encrypted history with export, auto-mode, free on-device cleanup with Apple Intelligence on macOS 26 (beta), one custom mode, AI on 10 meetings a month (notes, questions and the follow-up email; meetings under five minutes don't count), and 40 cloud AI texts a month (cleanups, translations, custom modes and cloud meeting notes together).",
+        "category": "Free"
+      },
+      {
+        "@type": "Offer",
+        "name": "Sæga Pro",
+        "price": "29",
+        "priceCurrency": "USD",
+        "url": "https://saega.app/buy",
+        "description": "One-time purchase, no subscription: AI on every meeting, custom modes for every app, 1,000 AI texts a month, Email, AI Prompt and Rewrite, session summaries and translated subtitles. 3 Macs and every update to version 1. Cloud features are included for as long as version 1 is supported, at least one year from purchase. 30-day money-back guarantee.",
+        "category": "One-time purchase"
+      }
+    ],
+    "softwareVersion": "1.9.8",
+    "screenshot": ["https://saega.app/assets/hero-film-5.jpg", "https://saega.app/assets/hero-moten-6.jpg"],
+    "image": "https://saega.app/assets/og-image.png",
+    "author": {
+      "@id": "https://saega.app/#fredrik"
+    },
+    "publisher": {
+      "@id": "https://saega.app/#org"
+    },
+    "url": "https://saega.app",
+    "downloadUrl": "https://storage.googleapis.com/saega-downloads/Saega-1.9.8.dmg",
+    "inLanguage": [
+      "sv",
+      "no",
+      "da",
+      "en",
+      "de",
+      "fr",
+      "es",
+      "it",
+      "pt",
+      "nl",
+      "pl",
+      "uk",
+      "ru"
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": "https://saega.app/#website",
+    "name": "Sæga",
+    "alternateName": "Saega",
+    "url": "https://saega.app",
+    "inLanguage": ["sv", "en", "no"],
+    "description": "Diktering och mötestranskribering för Mac, byggd för svenska. Gratis på din Mac.",
+    "publisher": { "@id": "https://saega.app/#org" },
+    "about": { "@id": "https://saega.app/#app" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": "https://saega.app/#org",
+    "name": "Sæga",
+    "url": "https://saega.app",
+    "logo": "https://saega.app/apple-touch-icon.png",
+    "description": "Dictation and meeting transcription for Mac, built for Swedish. Speech recognition runs on the Mac and is free; Pro is a one-time purchase for the AI in the cloud.",
+    "sameAs": [
+      "https://apps.apple.com/app/id6833358601",
+      "https://formulae.brew.sh/cask/saega",
+      "https://alternativeto.net/software/saega/about/",
+      "https://x.com/psaltaren"
+    ],
+    "founder": { "@id": "https://saega.app/#fredrik" }
+  }
+  </script>
+  <!-- AIO: canonical Person entity. Append Mastodon / LinkedIn / GitHub / Product Hunt URLs to sameAs as those profiles go live — strengthens LLM citation. -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": "https://saega.app/#fredrik",
+    "name": "Fredrik Carlsson",
+    "url": "https://saega.app",
+    "sameAs": [
+      "https://www.linkedin.com/in/fredrikcarlsson-ai",
+      "https://x.com/psaltaren"
+    ]
+  }
+  </script>
+  <!-- Generated from the visible FAQ above, not authored separately: the schema
+       was in English while the page reads Swedish, and carried a question the page
+       never asks. Structured data has to match what a visitor actually sees. -->
+  <script type="application/ld+json" id="faq-schema">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Lämnar mitt tal eller min text Macen?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ljudet lämnar aldrig din Mac: inspelning och transkribering sker på den. Texten stannar också på din Mac i Raw-läget och när Sæga städar den på Macen med Apple Intelligence. Den lämnar Macen bara när du använder ett läge som skrivs i molnet: städning i molnet, översättning, Email, AI Prompt, Rewrite eller ett eget läge, när du översätter undertexter, när du ber om anteckningar från ett möte och när Sæga läser upp på ett annat språk. Då skickas bara texten, via Sægas server till Claude från Anthropic. Sægas server sparar den inte, och Anthropic tränar inte sina modeller på den. Läser Sæga upp med din egen ElevenLabs-röst skickas texten som läses upp till ElevenLabs, med din egen nyckel. När du skapar ett eget läge skickas också din beskrivning och de dikteringar du provar läget på. En ny installation skickar ingenting förrän du själv väljer ett sådant läge, och med Lokalt läge på skickas ingen text alls."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Funkar Sæga utan internet?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja. Diktering och transkribering fungerar helt utan nät, och så gör ordlistan och historiken. På macOS 26 med Apple Intelligence städar Sæga också texten utan internet, gratis och utan tak (beta). Det som skrivs i molnet behöver nät: städning i molnet, översättning, Email, AI Prompt, Rewrite, egna lägen och mötesanteckningar."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Spårar Sæga mig?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Nej. Appen har ingen analys, ingen telemetri och inget konto. Den hör av sig på två sätt: en gång om dagen frågar den om det finns en ny version, och med Pro kontrollerar den licensen ungefär en gång om dagen. När du använder AI-texter räknar Sægas server hur många du har använt, men sparar inte vad de innehåller. Kraschrapporter skickas bara om du slår på dem och innehåller aldrig din text. Hemsidan räknar besök anonymt, utan kakor, och mer detaljerad statistik förs bara om du godkänner det."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Fungerar det med Teams, Zoom och Meet?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja. Sæga spelar in det din Mac spelar upp och det du säger i mikrofonen, så det fungerar med alla samtalsappar, även i webbläsaren. När Teams, Zoom, Slack, Webex, FaceTime eller ett möte i webbläsaren (till exempel Meet) börjar använda mikrofonen frågar Sæga om mötet ska spelas in. Säger du nej händer ingenting. Ingen mötesbot ansluter till samtalet. Kräver macOS 14.4 eller senare."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Vad kostar det att spela in möten?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Inspelningen och texten är gratis, utan tak, eftersom de görs på din Mac. AI på möten (anteckningar, frågor och uppföljningsmejl, på din Mac eller i molnet) är gratis för 10 möten i månaden, och möten under fem minuter räknas inte. Med Pro gäller det alla möten. Anteckningar och mejl i molnet kostar också en AI-text var: 40 i månaden med Free, 1 000 med Pro."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Vad skickas till molnet från ett möte?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ljudet aldrig. Skrivs anteckningarna på din Mac skickas ingen text. Väljer du molnet, eller ber om ett uppföljningsmejl, skickas texten: transkriptet, det du själv antecknat och talarnas namn, och mötets titel och deltagarnas namn om du låtit Sæga läsa kalendern. Sæga frågar innan något skickas. I Lokalt läge skickas ingen text, och anteckningarna skrivs på din Mac."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Hur vet Sæga vem som pratar?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Din mikrofon blir ”Du” och Macens ljud blir ”Andra”, i två spår som aldrig blandas. På macOS 15 eller senare delar Sæga dessutom upp de andra i Talare 1, 2, 3 och så vidare, och du ger dem namn med ett klick. Sitter ni i samma rum hör Sæga alla genom din mikrofon, och då blir alla ”Du”."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Ser Sæga min skärm när den spelar in ett möte?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Nej. För möten ber Sæga bara om macOS-behörigheten att spela in systemljud, inte om skärminspelning, så appen hör Macens ljud men kan aldrig se skärmen. Din mikrofon och Macens ljud blir text på din Mac, och ljudet och inspelningarna stannar där. Sæga spelar inte in utan att du bett om det: när ett samtal börjar frågar den först. Ber du om anteckningar skickas bara texten till molnet, och med Lokalt läge på skickas ingen text."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Sparar Sæga rösterna i mina möten?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Bara om du ber om det. När du ger en talare ett namn kan du välja att Sæga ska känna igen rösten i senare möten, och det ska du bara göra om personen sagt ja. Då sparas ett röstavtryck, inte ljud, krypterat och bara på din Mac. Det skickas aldrig någonstans, glöms efter ett år utan möten och kan tas bort när som helst i inställningarna. Att känna igen röster kräver macOS 15 eller senare."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Måste jag säga till att jag spelar in?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja, säg det till de andra innan du börjar. Sæga påminner om det första gången du spelar in. Spara bara en röst för igenkänning om personen sagt ja."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Kan jag transkribera ljud- och videofiler?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja. Dra in en fil, till exempel en podd, en intervju eller en video, så får du texten med tider, gratis och på din Mac. Sæga läser bland annat mp3, m4a, wav, mp4 och mov. Texten kan sparas som text, Markdown eller undertexter (.srt och .vtt), och med Pro kan undertexterna översättas till tolv språk: engelska, svenska, norska, danska, finska, nederländska, franska, tyska, italienska, polska, portugisiska och spanska."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Vad kostar Sæga?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Diktering, transkribering och mötesinspelning på din Mac är gratis, utan tak och utan tidsgräns, och AI på möten ingår för 10 möten i månaden. Pro kostar 29 USD (cirka 299 kr) en gång, utan prenumeration, och ger AI på alla möten, egna lägen för alla appar, 1 000 AI-texter i månaden, Email, AI Prompt, Rewrite, sammanfattning av sessioner och översatta undertexter. En licens gäller tre Macar, alla uppdateringar i version 1 ingår och du har 30 dagars pengarna-tillbaka. Pro-lägena provar du gratis de första 14 dagarna, med gratisnivåns 40 AI-texter."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Varför är Sæga gratis?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "För att det mesta inte kostar mig något. Talmodellerna, ordlistan, röstkommandona, mötesinspelningen och historiken körs på din Mac, så de är gratis. På macOS 26 med Apple Intelligence städar Sæga också texten på din Mac, gratis och utan tak (beta). Gratis ger dessutom ett eget läge och 40 AI-texter i molnet i månaden. Det som kostar pengar är AI:n i molnet, och det är det Pro betalar för: egna lägen för alla appar, 1 000 AI-texter i månaden, Email, AI Prompt, Rewrite, sammanfattning av sessioner och översatta undertexter. Den som köpte Pro före 12 oktober 2026 har inget tak på AI-texterna."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Vad händer när mina AI-texter tar slut?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Har du macOS 26 med Apple Intelligence fortsätter Sæga att städa texten på din Mac, gratis och utan tak (beta). Ett eget läge blir då vanlig städning tills AI-texterna är tillbaka. Utan Apple Intelligence, och för översättning, Email och AI Prompt, klistras dikteringen in som du sa den. AI-texterna kommer tillbaka nästa månad: 40 på gratisnivån och 1 000 med Pro."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Jag köpte Pro tidigare. Gäller taket på 1 000 AI-texter mig?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Nej, inte om du köpte Pro före 12 oktober 2026. Då har dina AI-texter inget tak. Taket på 1 000 i månaden gäller licenser köpta från 12 oktober 2026. När de är slut fortsätter Sæga att städa på din Mac med Apple Intelligence, och AI-texterna kommer tillbaka nästa månad."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Kan jag få pengarna tillbaka?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja. Inom 30 dagar från köpet får du pengarna tillbaka, utan frågor. Hur du gör står på saega.app/refund."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Hur flyttar jag Pro till en ny Mac?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "En licens gäller tre Macar samtidigt, så på en ny Mac räcker det oftast att aktivera med licensnyckeln från köpmejlet. Är alla tre upptagna: högerklicka på Sæga i menyraden på den gamla Macen, välj License… och sedan Remove from this Mac. Har du inte kvar den gamla Macen, mejla support@saega.app så frigör vi platsen."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Hur får jag nya versioner?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sæga letar efter en ny version en gång om dagen. När det finns en visar Hem vad den nya versionen ger, Uppdateringar i sidomenyn får ett märke och du installerar den med ett klick. Inget installeras utan att du väljer det. Alla uppdateringar i version 1 ingår, både gratis och med Pro."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Vad händer när version 2 kommer?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Version 1 fortsätter fungera. Allt som körs på din Mac fungerar för alltid. Pro-funktionerna i molnet ingår så länge version 1 stöds, minst ett år från ditt köp. Version 2 blir ett eget köp, och du väljer själv om du vill uppgradera."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Vad händer om jag avinstallerar Sæga?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Appen försvinner när du tömmer papperskorgen. Talmodeller, ordlista och historik ligger kvar i din användarmapp tills du tar bort dem, och saega.app/docs/avinstallera-saega visar hur. Historiken låg aldrig i molnet. Har du Pro, välj Remove from this Mac i licensfönstret först, så frigörs en av dina tre platser. Vill du tillbaka laddar du ner Sæga igen och aktiverar med licensnyckeln från köpmejlet."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Vad är nytt i senaste versionen?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Sæga 1.9.8 (9 december 2026) lägger till tips under provperioden, berättar efter en diktering när provperioden är slut och visar ett uppgraderingsfönster i taget. Möten och Inställningar följer nu Sægas språk. Versionen före, 1.9.7, rättade nynorskan, långa möten och ”Använd moln-AI den här gången”."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Vad är ett eget läge?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ett läge är sättet Sæga skriver din diktering på. Ett eget läge gör du själv: du beskriver med en mening hur det ska låta, till exempel ”korta svar i Slack, inga hälsningar”. Sæga skriver reglerna, visar resultatet på din egen text och använder läget i de appar du väljer. Ett eget läge ingår gratis. Med Pro kan du ha ett läge för varje app."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Räknas ett eget läge som en AI-text?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja. Ett eget läge skrivs av AI:n i molnet, så varje diktering i det räknas som en AI-text, precis som städning och översättning i molnet. På gratisnivån delar de på 40 i månaden, med Pro på 1 000. Att skapa ett läge räknas inte. Att prova det på en diktering kan räknas som en AI-text."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Hur får jag tal till text på Mac?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Macen har en inbyggd diktering som du slår på under Systeminställningar > Tangentbord. Sæga är ett gratis alternativ byggt för svenska: tryck Option + Space i vilken app som helst, prata, och texten hamnar där markören står. Talmodellerna är tränade för svenska och körs på din Mac, så ljudet lämnar den aldrig. Samma app spelar också in möten och gör ljud- och videofiler till text."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Vad är skillnaden mot vanlig diktering?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "De flesta appar kör generisk Whisper, tränad mest på engelska, som delar svenska sammansatta ord. Sæga använder talmodeller byggda för svenska och norska: Pianissimo från Klang AI, förval för svenska och för norska på bokmål eller nynorska, som har texten klar i samma ögonblick du slutar tala, och KB-Whisper från Kungliga bibliotekets AI-lab, med i genomsnitt 47 % färre fel än generisk Whisper enligt KBLabs egen mätning (Interspeech 2025)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Kan jag se orden medan jag pratar, och spela in med en enda tangent?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja. På en Mac med notch visar Sæga orden i notchen medan du pratar, med Pianissimo (svenska) och Parakeet Ultra (engelska och fler språk). Och inspelningen kan ligga på en enda tangent, till exempel högra Option: tryck för att starta och igen för att stoppa, eller håll den nere medan du pratar."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Vad gör Email-läget speciellt?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Email-läget skriver färdiga mejl, inte bara städad diktering. Det leder med frågan i första meningen, plockar upp mottagarens namn (”hej erik” → ”Hej Erik,”) och väljer avslutning efter ton: Tack, Best, Mvh, Cheers eller Hilsen. Email är en Pro-funktion."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Kan Sæga göra saker åt mig, inte bara skriva?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja. Säg en fras för sig själv, med en paus runt, så gör Sæga den i stället för att skriva ut den: ”anteckna köp mjölk”, ”påminn mig att ringa tandläkaren i morgon klockan 9”, ”pausa musiken”, ”stäng Slack”, ”fråga ChatGPT …”. Frasen måste vara hela det du säger, så vanliga meningar skrivs ut som vanligt. Alla fraser finns på saega.app/rostkommandon."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Funkar röstkommandona på norska och engelska?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja, fraserna finns på svenska, norska och engelska, och påminnelser också: ”påminn mig”, ”minn meg på” och ”remind me” förstår tider på sitt eget språk."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Hur snabbt får jag texten?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Direkt efter att du slutat prata. På testmaskinen kom 28 sekunders tal tillbaka på under en femtedels sekund med den snabba svenska modellen, och på drygt en och en halv sekund med den mest träffsäkra. Den snabba modellen finns än så länge inte på norska. Allt körs på din Mac, så ingen väntan beror på nätet."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Vilken Mac behöver jag?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "En Mac med Apple Silicon (M1 eller senare) och macOS 14 eller senare. Intel-baserade Macar stöds inte. Att spela in möten kräver macOS 14.4 eller senare, att känna igen vem som talar i ett möte kräver macOS 15, och städning på din Mac kräver macOS 26 med Apple Intelligence påslaget. Allt annat fungerar från macOS 14."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Vilka språk stöds?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Tretton: svenska, norska (ny modell, bokmål och nynorska), engelska, tyska, franska, spanska, italienska, portugisiska, nederländska, polska, ukrainska, ryska och danska. Pianissimo tar svenskan, norskan och danskan, KB-Whisper och NB-Whisper finns som val för svenska och norska, och Parakeet Ultra tar resten. Modellerna kan fler språk än så, men vi listar bara dem vi är bra på: hellre tretton som håller än tjugofem en modell råkar acceptera."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <script>document.documentElement.className = 'js';</script>
+  <!-- English has its own static page at /en. An old ?lang=en link, or a visitor who picked
+       English before, goes there before this page paints. ?lang=sv and ?lang=no stay here. -->
+  <script>try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||(!q&&localStorage.getItem('saega-lang')==='en'))location.replace('/en'+location.hash);}catch(e){}</script>
+  <!-- Analytics: assets/consent.js (PostHog, cookieless, nothing stored on the device). The inline saegaTrack queues events until it loads. -->
+  <script>window.saegaQ=window.saegaQ||[];function saegaTrack(){saegaQ.push(arguments);}</script>
+  <script src="assets/consent.js" defer></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,600;0,700;1,400&family=Geist:wght@400;500;600;700&family=Ubuntu+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="i18n.js" defer></script>
+  <script src="assets/mark.js?v=2" defer></script>
+  <script src="/assets/film-page.js" defer></script>
+  <script src="app.js?v=3" defer></script>
+  <script src="assets/mark-watch.js?v=1" defer></script>
+  <script src="assets/modes-film.js" defer></script>
+  <script src="/assets/site.js" defer></script>
+</head>
+<body>
+  <!-- chrome:skip --><a class="skip-link" href="#top" data-i18n="skipLink">Hoppa till innehållet</a><!-- /chrome:skip -->
+
+  <!-- ============ HEADER ============ -->
+  <!-- chrome:header -->
+  <header class="site-header">
+    <a href="/" class="brand" aria-label="Sæga, startsidan">
+      <img src="/assets/saega-logo.png" alt="" class="brand-logo" width="30" height="30">
+      <span class="brand-word">Sæga</span>
+    </a>
+    <nav class="header-nav" aria-label="Huvudmeny">
+      <a href="/moten" data-i18n="footerLinkMeet">Möten</a>
+      <a href="/iphone">iPhone</a>
+      <a href="/pricing" data-i18n="footerLinkPricing">Pris</a>
+    </nav>
+    <div class="header-right">
+      <button class="theme-toggle" type="button" aria-label="Växla tema"><svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.9" y1="4.9" x2="7" y2="7"/><line x1="17" y1="17" x2="19.1" y2="19.1"/><line x1="4.9" y1="19.1" x2="7" y2="17"/><line x1="17" y1="7" x2="19.1" y2="4.9"/></svg></button>
+      <div class="lang-toggle lang-toggle--pill" role="group" aria-label="Språk"><button type="button" data-lang="sv" lang="sv" class="active">SV</button><button type="button" data-lang="no" lang="no">NO</button><button type="button" data-lang="en" lang="en">EN</button></div>
+      <details class="lang-menu"><summary aria-label="Språk"><span data-i18n="langCode">SV</span></summary><div class="lang-toggle" role="group" aria-label="Språk"><button type="button" data-lang="sv" lang="sv" class="active">Svenska</button><button type="button" data-lang="no" lang="no">Norsk</button><button type="button" data-lang="en" lang="en">English</button></div></details>
+      <a href="/download" class="btn btn-primary btn-sm" data-cta="download" data-loc="header"><span class="dl-label" data-i18n="navDownload">Ladda ner</span><span class="handoff-label" data-i18n="navHandoff">Skicka till Mac</span></a>
+    </div>
+  </header>
+  <!-- /chrome:header -->
+
+  <main id="top" tabindex="-1">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <!-- The current release, written by scripts/release.py from shared/release.json; never edit by hand. -->
+      <p class="hero-badge" data-i18n-html="heroBadge"><!-- release:badge --><a href="/changelog">Nytt i 1.9.6: norska med Pianissimo <span aria-hidden="true">→</span></a><!-- /release:badge --></p>
+      <h1 class="hero-title" data-i18n-html="heroTagline"><span class="hero-slogan">Du säger. Sæga skriver.</span> <span class="hero-sub"><em>Diktera</em> och <em>spela in möten</em> på svenska. Gratis på din Mac och iPhone.</span></h1>
+      <!-- One CTA only. Every competitor has exactly one here; a second button
+           splits attention in the one moment it is undivided. Buy lives in #pricing.
+           Under 680 px this drops to secondary and the send-to-Mac button below
+           takes the lead — see .hero-mac-note. -->
+      <div class="hero-actions">
+        <a href="/download" class="btn btn-primary" data-i18n="heroCta" data-cta="download" data-loc="hero">Ladda ner för Mac</a>
+        <!-- The iPhone app (Swedish, Norwegian, Danish and English speech from 1.4). -->
+        <!-- Apple's own badge (toolbox.marketingtools.apple.com, black, sv-se and en-us), as its guidelines ask. The
+             Norwegian page shows it too since iOS 1.4 (2026-12-07), with the English badge. -->
+        <a href="/go/appstore?ct=home-hero" class="appstore-badge btn-iphone" data-cta="appstore" data-loc="hero" aria-label="Hämta Sæga i App Store" data-i18n-aria="iphoneCta">
+          <img class="badge-sv" src="assets/badges/app-store-sv.svg" width="144" height="48" alt="">
+          <img class="badge-en" src="assets/badges/app-store-en.svg" width="144" height="48" alt="">
+        </a>
+      </div>
+      <!-- The page about the iPhone and iPad app, under the badge (shown on the Norwegian page too since iOS 1.4). -->
+      <!-- Three everyday promises right under the button: they build trust before anything else is read
+         (Fredrik, 2026-10-23). Each leads to its proof (2026-10-26): the apps row, the "På din Mac" card turned
+         to what stays on the Mac and what goes to the cloud, and the prices. The 47 % lives on the Swedish card's back. -->
+      <p class="hero-proof">
+        <a class="proof-item" href="#appar" data-i18n="proofApps">Fungerar i alla appar</a>
+        <a class="proof-item" href="#privacy" data-flip="privacy" data-i18n="proofLocal">Ljudet stannar på din Mac</a>
+        <a class="proof-item" href="#pricing" data-i18n="proofFree">Gratis, utan konto</a>
+      </p>
+      <!-- More than half of all visits are from a phone, and none of them can install
+           a Mac app. Telling them to "open this page on your Mac" left the doing to
+           them; the button hands the link over. navigator.share opens the OS sheet,
+           where iPhone offers AirDrop straight to the visitor's own Mac — a better
+           handover than email, and one where the address never passes anybody. The
+           whole row is hidden on desktop and revealed under 680 px by CSS, where it
+           also takes over as the primary button: a DMG fetched on a phone lands in
+           Files and never opens, so the loud button pointed at the dead end. -->
+      <div class="hero-mac-note">
+        <p class="mono" data-i18n="heroMacNote">Mac-appen installerar du på datorn. Skicka länken dit, så finns den när du sätter dig.</p>
+        <button type="button" class="btn btn-primary" id="send-to-mac" data-i18n="shareCta">Skicka länken till min Mac</button>
+        <p class="mono share-status" id="share-status" hidden aria-live="polite"></p>
+      </div>
+      <!-- Two chapters in one frame, because the title has two verbs: dictation (hero film 5) and a meeting
+           (hero-moten-6, 2026-12-08: a real take of Sæga 1.9.7 (main 176af147) in Swedish, the same made-up meeting and
+           AI voices as hero-moten-6, run through the app's meeting chain from files and drawn by the app's own view;
+           19.6 s live and the after-pass; saega-showtime/take-hero-moten-6, storyboard.md there). They play one after the other by
+           themselves: a click in the hero reaches about 1 in 12 visitors (hero_sound, GA4, 90 days to
+           2026-10-23), so a switch would have hidden meetings from nearly everyone. The tabs only jump,
+           and taking one over stops the advance (app.js heroChapters). The meeting cut has no sound
+           version; "Ljud på" belongs to the dictation film with Fredrik's own voice.
+           The poster is a <picture> under each video, not the video's poster attribute: a hidden
+           <video poster> still downloads its poster, so two layouts would cost two posters, and
+           <picture> fetches only the one that matches. New file names rather than ?v=, since
+           Firebase caches mp4 for 7 days. -->
+      <div class="hero-ch" id="hero-ch">
+        <!-- The living mark (assets/mark.js, the app's design/mark spec): it listens with the film that plays,
+             your voice in dictation, you and the others in a meeting, from the clips' own sound (hero-mark.json). -->
+        <div class="hero-ch-head">
+          <canvas class="hero-mark" width="112" height="112" aria-hidden="true"></canvas>
+          <div class="hero-ch-tabs" role="tablist" aria-label="Det Sæga gör" data-i18n-aria="heroChAria">
+            <button type="button" class="hero-ch-tab is-active" role="tab" id="hero-ch-tab-0" aria-controls="hero-ch-0" aria-selected="true"><span data-i18n="heroChDictate">Diktera</span><span class="hero-ch-bar" aria-hidden="true"><i></i></span></button>
+            <button type="button" class="hero-ch-tab" role="tab" id="hero-ch-tab-1" aria-controls="hero-ch-1" aria-selected="false" tabindex="-1"><span data-i18n="heroChMeet">Spela in möten</span><span class="hero-ch-bar" aria-hidden="true"><i></i></span></button>
+          </div>
+        </div>
+        <!-- Over the dictation film: both ways to start (the app makes every new user pick one, and
+             check-sync holds both keys here). Over the meeting: its headline, cued to the clip, since the
+             zoomed cut crops the film's own away (a laptop only; the square phone cut keeps it). -->
+        <div class="hero-ch-caps">
+          <p class="hero-steps" data-i18n-html="heroSteps"><span class="way">Håll ned <kbd>fn</kbd> och prata</span><span class="way-or">eller</span><span class="way">tryck <kbd>⌥ Space</kbd>, prata, tryck igen</span></p>
+          <p class="hero-ch-cap" id="hero-ch-cap" aria-hidden="true"></p>
+        </div>
+        <div class="hero-ch-stage">
+          <!-- Hero film 5 (2026-11-11): a new take of Sæga 1.5.2's notch hearing the first two sentences of the same line,
+               in a 3:2 frame with the chat window in view from the first word (film 4 spent 14 s on an empty page);
+               built in ~/Movies/saega-hero-5 (SiteDictTight, SiteDictSquare/En). Film 4 (2026-10-26) was: the social film v2's dictation. Fredrik's AI voice clone says a long line
+               ("Kan vi ta veckomötet med sjuksköterskorna på torsdag istället? …"), the notch is a real take of
+               Sæga 1.3.1 hearing exactly that audio (saega-showtime/take-hero-131/notch-102138, Pianissimo, live
+               text identical to the file pass), and the text lands in a neutral chat window (an illustration),
+               sent on the beat. No headlines in the picture; they stand above the frame as text, cued to the clip.
+               The square cut keeps the film's own headlines, since phones show no captions. Built in
+               ~/Movies/saega-social-v2 (SiteDictWide/SiteDictSquare). -->
+          <figure class="hero-film is-active" id="hero-ch-0" role="tabpanel" aria-labelledby="hero-ch-tab-0"
+                  data-cues='[[0.2,"heroCapDict","Orden syns i notchen medan du pratar."],[6.9,"heroCapPaste","Släpp, så hamnar texten där du skriver."]]'>
+            <picture class="hero-film-poster">
+              <source srcset="assets/hero-film-5-sq.jpg" data-srcset-en="assets/hero-film-5-en-sq.jpg" media="(max-width: 699px)" width="720" height="720">
+              <img src="assets/hero-film-5.jpg" width="1080" height="720" fetchpriority="high" alt="Sæga i notchen skriver orden medan de sägs, ovanför ett chattfönster till Anna." data-i18n-alt="heroFilmPosterAlt">
+            </picture>
+            <video data-src="assets/hero-film-5.mp4" data-src-sm="assets/hero-film-5-sq.mp4"
+                   data-sound="assets/hero-film-5-ljud.mp4" data-sound-sm="assets/hero-film-5-ljud-sq.mp4"
+                   data-src-sm-en="assets/hero-film-5-en-sq.mp4" data-sound-sm-en="assets/hero-film-5-ljud-en-sq.mp4"
+                   muted loop playsinline preload="none"
+                   aria-label="Kort film: en lång replik skrivs i notchen medan den sägs, och när tangenten släpps landar texten i ett chattmeddelande som skickas." data-i18n-aria="heroFilmAria"></video>
+            <!-- Hidden until app.js wires it: without JS there is no film to put sound on. -->
+            <button type="button" class="hero-film-sound" aria-pressed="false" hidden
+                    aria-label="Filmen med ljud" data-i18n-aria="heroSoundAria">
+              <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+              <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+              <span class="hero-film-sound-txt">Ljud p&aring;</span>
+            </button>
+          </figure>
+          <!-- Meeting (2026-10-26): a real take in the Sæga 1.3.1 test build (saega-showtime/film-13/takes/104913), a
+               made-up five-line meeting fed as You (Fredrik's voice clone) and Others (AI voices), the live view
+               cropped to the meeting pane. "Ljud på" plays the same 20.7 s with the meeting's own two tracks. The
+               square cut keeps the social film's headline, chip and listening mark (SiteMeetSquare). -->
+          <figure class="hero-film" id="hero-ch-1" role="tabpanel" aria-labelledby="hero-ch-tab-1" data-wait="1" data-track="hero_meet_sound"
+                  data-cues='[[0,"heroCapMeet1","Du och de andra, isär."],[19.6,"heroCapMeet2","Efteråt: vem som sa vad, med tider."]]'>
+            <picture class="hero-film-poster">
+              <source srcset="assets/hero-moten-6-sq.jpg" media="(max-width: 699px)" width="720" height="720">
+              <img src="assets/hero-moten-6.jpg" width="1080" height="720" loading="lazy" alt="Ett möte i Sæga: dina repliker och de andras, var för sig och med tider." data-i18n-alt="heroMeetPosterAlt">
+            </picture>
+            <video data-src="assets/hero-moten-6.mp4" data-src-sm="assets/hero-moten-6-sq.mp4"
+                   data-sound="assets/hero-moten-6-ljud.mp4" data-sound-sm="assets/hero-moten-6-ljud-sq.mp4"
+                   muted loop playsinline preload="none"
+                   aria-label="Kort film: ett påhittat möte skrivs medan det pågår, du och de andra var för sig, och efteråt delas det upp i talare med tider." data-i18n-aria="heroMeetAria"></video>
+            <button type="button" class="hero-film-sound" aria-pressed="false" hidden
+                    aria-label="Filmen med ljud" data-i18n-aria="heroSoundAria">
+              <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+              <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+              <span class="hero-film-sound-txt">Ljud p&aring;</span>
+            </button>
+          </figure>
+        </div>
+      </div>
+      <!-- The mail window and the meeting's headlines are drawn; the notch and the app's text are not. -->
+      <p class="hero-film-note mono" data-i18n="heroChNote">&Auml;kta inspelningar av S&aelig;ga. R&ouml;sterna &auml;r AI-genererade, och m&ouml;tet &auml;r p&aring;hittat.</p>
+
+    </section>
+
+    <!-- ============ APPS ============
+         Where the text lands, right under the hero (2026-12-08): three of four visitors never pass the
+         hero (PostHog section_view, 60 days), so the quickest answer to "does it work where I write?"
+         sits where the few who scroll see it first. It was the last row of the overview. The hero's
+         "Fungerar i alla appar" leads here. -->
+    <section class="section apps-band" id="appar-band" aria-label="Fungerar i alla appar" data-i18n-aria="proofApps">
+      <div class="apps-row" id="appar">
+        <p class="ov-apps-label mono" data-i18n="proofApps">Fungerar i alla appar</p>
+        <div class="marquee" role="img" aria-label="Mail, Slack, Word, Google Docs, Claude, ChatGPT, Cursor, Terminal, Jira, Notion, Outlook, Teams, Obsidian, VS Code, Linear, Figma, Safari, Discord och alla andra">
+          <div class="marquee-track" id="marquee-track"><!-- tiles drawn twice by app.js renderApps --></div>
+        </div>
+        <p class="apps-tail mono" data-i18n="appsMore">och alla andra</p>
+      </div>
+    </section>
+
+    <!-- ============ OVERVIEW ============
+         All of Sæga on one screen, instead of one section per feature (2026-10-23: the page was 11
+         screens and 2 of 62 visitors reached 90 % of it, GA4 scroll). The six answer what a visitor
+         needs to choose: what it does (dictate, meetings, files), why the text comes out right
+         (Swedish), how it cleans up what you say (the modes below) and why it can be trusted
+         (on your Mac). Every picture is from the app; the details live on the linked pages.
+         The statistics sit behind the dictation card: a button turns it over (a button, not hover,
+         which a phone does not have; a cross-fade under Reduce Motion). -->
+    <section class="section overview" id="oversikt">
+      <p class="eyebrow" data-i18n="ovLabel">Allt i Sæga</p>
+      <h2 class="section-title" data-i18n="ovTitle">Allt du säger, och allt i mötet, i text.</h2>
+      <p class="ov-hint mono"><span aria-hidden="true">&#8635;</span> <span data-i18n="ovHint">Klicka på ett kort för att läsa mer, och igen för att vända tillbaka.</span></p>
+      <!-- Six cards, a picture and a few words each; a click or a tap turns a card to its details and the
+           app's own example. Click, not hover: a phone has no hover, and hover in a grid turns cards as the
+           pointer passes. The front carries the message alone, since what sits behind a click is seen by
+           few (hero_sound: 8 %). The pictures are drawn for Sæga (2026-10-23): the voice bars of the notch
+           and the pill, the notch itself, and the app's own colours for You (nordic) and Others (rust).
+           On a phone the cards are one row you swipe, the next one peeking in. -->
+      <div class="ov-grid" id="ov-grid">
+        <article class="ov-card ov-flip ov-a-dict">
+          <div class="ov-face ov-front">
+            <h3 class="ov-name" data-i18n="ovDictN">Diktera</h3>
+            <svg class="pg" viewBox="0 0 240 140" aria-hidden="true">
+              <path class="pg-notch" d="M62 8h116v16a14 14 0 0 1-14 14H76a14 14 0 0 1-14-14z"/>
+              <rect class="pg-live" x="76" y="22" width="44" height="4" rx="2"/>
+              <rect class="pg-acc pg-bar" style="--i:0" x="132" y="20.0" width="5" height="6" rx="2.5"/><rect class="pg-acc pg-bar" style="--i:1" x="140" y="17.5" width="5" height="11" rx="2.5"/><rect class="pg-acc pg-bar" style="--i:2" x="148" y="19.0" width="5" height="8" rx="2.5"/><rect class="pg-acc pg-bar" style="--i:3" x="156" y="16.5" width="5" height="13" rx="2.5"/>
+              <rect class="pg-win" x="58" y="52" width="164" height="76" rx="12"/>
+              <rect class="pg-line pg-l1" x="74" y="70" width="104" height="6" rx="3"/>
+              <rect class="pg-line pg-l2" x="74" y="85" width="124" height="6" rx="3"/>
+              <rect class="pg-line pg-l3" x="74" y="100" width="72" height="6" rx="3"/>
+              <rect class="pg-caret" x="152" y="97" width="2.5" height="12" rx="1.2"/>
+              <rect class="pg-key" x="14" y="84" width="38" height="38" rx="8"/>
+              <text class="pg-keytext" x="33" y="108" text-anchor="middle">fn</text>
+            </svg>
+            <p class="ov-value" data-i18n="ovDictV">Prata, så hamnar texten där du skriver. I alla appar.</p>
+            <button type="button" class="ov-more" aria-expanded="false" aria-controls="ov-back-dict"><span class="ov-more-txt mono" data-i18n="ovMore">Mer</span><span class="ov-more-ico" aria-hidden="true">&#8635;</span></button>
+          </div>
+          <div class="ov-face ov-back" id="ov-back-dict" hidden>
+            <h3 class="ov-name" data-i18n="ovDictN">Diktera</h3>
+            <p class="ov-value ov-value--back" data-i18n="ovDictV">Prata, så hamnar texten där du skriver. I alla appar.</p>
+            <p class="ov-desc" data-i18n-html="ovDictD">Håll ned <kbd>fn</kbd> och prata, i Mail, Slack, Teams, Notion och alla andra appar. Orden syns i notchen medan du pratar.</p>
+            <p class="ov-sub mono" data-i18n="statsTitle">Se vad rösten sparar dig.</p>
+            <figure class="ov-shot ov-shot--stats">
+              <picture>
+                <source srcset="assets/stats-week-dark-sm.webp" media="(prefers-color-scheme: dark)" width="910" height="505">
+                <img src="assets/stats-week-light-sm.webp" width="910" height="505" decoding="async" alt="Sægas diagram över sparad tid per vecka, med ett snitt på 56 minuter och den här veckan som högsta stapeln." data-i18n-alt="statsWeekAlt">
+              </picture>
+              <figcaption class="mono" data-i18n="statsSample">Appens Activity-sida, med exempeldata.</figcaption>
+            </figure>
+            <p class="ov-links"><a href="/statistik" data-i18n="statsMore">Så räknas tiden</a></p>
+          </div>
+          <button type="button" class="ov-more ov-more--back" aria-expanded="true" aria-controls="ov-back-dict" aria-label="Tillbaka" data-i18n-aria="ovTurnBack"><span class="ov-more-ico" aria-hidden="true">&#8635;</span></button>
+        </article>
+        <article class="ov-card ov-flip ov-a-meet">
+          <div class="ov-face ov-front">
+            <h3 class="ov-name" data-i18n="ovMeetN">Spela in möten</h3>
+            <svg class="pg" viewBox="0 0 240 140" aria-hidden="true">
+              <rect class="pg-you-s" x="16" y="14" width="14" height="24" rx="7"/>
+              <path class="pg-you-s" d="M10 30a13 13 0 0 0 26 0M23 43v7"/>
+              <rect class="pg-you pg-bar" style="--i:0" x="48" y="28.0" width="5" height="8" rx="2.5"/><rect class="pg-you pg-bar" style="--i:1" x="57" y="24.0" width="5" height="16" rx="2.5"/><rect class="pg-you pg-bar" style="--i:2" x="66" y="26.5" width="5" height="11" rx="2.5"/><rect class="pg-you pg-bar" style="--i:3" x="75" y="22.0" width="5" height="20" rx="2.5"/><rect class="pg-you pg-bar" style="--i:4" x="84" y="27.5" width="5" height="9" rx="2.5"/>
+              <text class="pg-lab pg-lab--you" x="104" y="22">You</text>
+              <rect class="pg-you pg-line pg-l1" x="104" y="29" width="118" height="6" rx="3"/>
+              <rect class="pg-you pg-line pg-l2" x="104" y="42" width="84" height="6" rx="3"/>
+              <path class="pg-sep" d="M10 70h220"/>
+              <path class="pg-oth-s" d="M12 94h7l10-8v28l-10-8h-7z"/>
+              <path class="pg-oth-s" d="M34 93a10 10 0 0 1 0 14"/>
+              <rect class="pg-oth pg-bar" style="--i:0" x="48" y="94.0" width="5" height="12" rx="2.5"/><rect class="pg-oth pg-bar" style="--i:1" x="57" y="96.5" width="5" height="7" rx="2.5"/><rect class="pg-oth pg-bar" style="--i:2" x="66" y="91.0" width="5" height="18" rx="2.5"/><rect class="pg-oth pg-bar" style="--i:3" x="75" y="95.0" width="5" height="10" rx="2.5"/><rect class="pg-oth pg-bar" style="--i:4" x="84" y="92.5" width="5" height="15" rx="2.5"/>
+              <text class="pg-lab pg-lab--oth" x="104" y="90">Others</text>
+              <rect class="pg-oth pg-line pg-l3" x="104" y="97" width="104" height="6" rx="3"/>
+              <rect class="pg-oth pg-line pg-l4" x="104" y="110" width="118" height="6" rx="3"/>
+            </svg>
+            <p class="ov-value" data-i18n="ovMeetV">Spela in på din Mac, utan mötesbot. Du får hela mötet i text.</p>
+            <button type="button" class="ov-more" aria-expanded="false" aria-controls="ov-back-meet"><span class="ov-more-txt mono" data-i18n="ovMore">Mer</span><span class="ov-more-ico" aria-hidden="true">&#8635;</span></button>
+          </div>
+          <div class="ov-face ov-back" id="ov-back-meet" hidden>
+            <h3 class="ov-name" data-i18n="ovMeetN">Spela in möten</h3>
+            <p class="ov-value ov-value--back" data-i18n="ovMeetV">Spela in på din Mac, utan mötesbot. Du får hela mötet i text.</p>
+            <p class="ov-desc" data-i18n="ovMeetD">Din mikrofon är du, Macens ljud är de andra, och de skrivs var för sig. Anteckningar och uppföljningsmejl när du ber om det.</p>
+            <!-- Verbatim rows from the app (assets/moten-live.webp, test build, made-up meeting with AI voices). -->
+            <div class="ov-tx ov-live" lang="sv">
+              <p style="--r:0"><span class="t mono">0:01</span><span class="who who--others">Others</span><span class="say"><span class="w" style="--w:0">Hej</span> <span class="w" style="--w:1">allihop,</span> <span class="w" style="--w:2">ska</span> <span class="w" style="--w:3">vi</span> <span class="w" style="--w:4">köra?</span></span></p>
+              <p style="--r:1"><span class="t mono">0:04</span><span class="who who--others"></span><span class="say"><span class="w" style="--w:0">Jag</span> <span class="w" style="--w:1">vill</span> <span class="w" style="--w:2">gå</span> <span class="w" style="--w:3">igenom</span> <span class="w" style="--w:4">tre</span> <span class="w" style="--w:5">saker</span> <span class="w" style="--w:6">idag:</span> <span class="w" style="--w:7">lanseringsdatumet,</span> <span class="w" style="--w:8">budgeten</span> <span class="w" style="--w:9">och</span> <span class="w" style="--w:10">supporten.</span></span></p>
+              <p style="--r:2"><span class="t mono">0:10</span><span class="who who--you">You</span><span class="say"><span class="w" style="--w:0">Kör,</span> <span class="w" style="--w:1">vi</span> <span class="w" style="--w:2">tar</span> <span class="w" style="--w:3">datumet</span> <span class="w" style="--w:4">först.</span></span></p>
+            <p class="ov-rec mono"><span class="dot" aria-hidden="true"></span>Recording · 0:40</p>
+          </div>
+            <p class="ov-links"><a href="/moten" data-i18n="meetLink" data-cta="meetings" data-loc="overview">Så funkar möten</a><a href="/anteckningar-pa-macen" data-i18n="meetNotesLink" data-cta="meeting-notes" data-loc="overview">Anteckningar på din Mac</a></p>
+          </div>
+          <button type="button" class="ov-more ov-more--back" aria-expanded="true" aria-controls="ov-back-meet" aria-label="Tillbaka" data-i18n-aria="ovTurnBack"><span class="ov-more-ico" aria-hidden="true">&#8635;</span></button>
+        </article>
+        <article class="ov-card ov-flip ov-a-file">
+          <div class="ov-face ov-front">
+            <h3 class="ov-name" data-i18n="ovFileN">Transkribera filer</h3>
+            <svg class="pg" viewBox="0 0 240 140" aria-hidden="true">
+              <path class="pg-ink-s" d="M20 14h42l16 16v92a5 5 0 0 1-5 5H20a5 5 0 0 1-5-5V19a5 5 0 0 1 5-5z"/>
+              <path class="pg-ink-s" d="M62 14v16h16"/>
+              <rect class="pg-acc pg-bar" style="--i:0" x="26" y="77.0" width="5" height="10" rx="2.5"/><rect class="pg-acc pg-bar" style="--i:1" x="35" y="71.0" width="5" height="22" rx="2.5"/><rect class="pg-acc pg-bar" style="--i:2" x="44" y="75.0" width="5" height="14" rx="2.5"/><rect class="pg-acc pg-bar" style="--i:3" x="53" y="68.0" width="5" height="28" rx="2.5"/><rect class="pg-acc pg-bar" style="--i:4" x="62" y="76.0" width="5" height="12" rx="2.5"/>
+              <path class="pg-arrow" d="M94 70h28m-9-8 9 8-9 8"/>
+              <text class="pg-time" x="138" y="35">0:00</text><rect class="pg-line pg-l1" x="166" y="29" width="60" height="6" rx="3"/>
+              <text class="pg-time" x="138" y="55">0:08</text><rect class="pg-line pg-l2" x="166" y="49" width="48" height="6" rx="3"/>
+              <text class="pg-time" x="138" y="75">0:20</text><rect class="pg-line pg-l3" x="166" y="69" width="56" height="6" rx="3"/>
+              <g class="pg-chips"><rect x="138" y="98" width="26" height="18" rx="5"/><rect x="168" y="98" width="24" height="18" rx="5"/><rect x="196" y="98" width="26" height="18" rx="5"/>
+              <text x="151" y="111" text-anchor="middle">txt</text><text x="180" y="111" text-anchor="middle">md</text><text x="209" y="111" text-anchor="middle">srt</text></g>
+            </svg>
+            <p class="ov-value" data-i18n="ovFileV">Dra in en podd eller video. En timme blir text på några minuter.</p>
+            <button type="button" class="ov-more" aria-expanded="false" aria-controls="ov-back-file"><span class="ov-more-txt mono" data-i18n="ovMore">Mer</span><span class="ov-more-ico" aria-hidden="true">&#8635;</span></button>
+          </div>
+          <div class="ov-face ov-back" id="ov-back-file" hidden>
+            <h3 class="ov-name" data-i18n="ovFileN">Transkribera filer</h3>
+            <p class="ov-value ov-value--back" data-i18n="ovFileV">Dra in en podd eller video. En timme blir text på några minuter.</p>
+            <p class="ov-desc" data-i18n="ovFileD">Text med tider, gratis och på din Mac. Spara som text, Markdown eller undertexter.</p>
+            <!-- Verbatim from the app (assets/file-transcript.webp, take 223150, made-up podcast). "En timme på några minuter":
+                 the 90-minute meeting probe, two tracks through the same pipeline with Pianissimo, took 782 s in all
+                 on an M-series Mac (NIGHT-1.3.1.md), so one track of an hour stays within a few minutes. -->
+            <div class="ov-tx ov-tx--file ov-live" lang="sv">
+            <p class="ov-tx-file mono"><span class="file-dot" aria-hidden="true"></span>Byggpodden avsnitt 13.mp3</p>
+            <p style="--r:1"><span class="t mono">0:00</span><span>Välkommen till Byggpodden. Jag heter Malin och idag pratar vi om hur digitala verktyg förändrar byggbranschen.</span></p>
+            <p style="--r:2"><span class="t mono">0:20</span><span>Idag fotar man en avvikelse med telefonen och den syns direkt hos projektledaren.</span></p>
+          </div>
+            <p class="ov-links"><a href="/docs/transkribera-filer" data-i18n="ovFileLink">Så transkriberar du en fil</a></p>
+          </div>
+          <button type="button" class="ov-more ov-more--back" aria-expanded="true" aria-controls="ov-back-file" aria-label="Tillbaka" data-i18n-aria="ovTurnBack"><span class="ov-more-ico" aria-hidden="true">&#8635;</span></button>
+        </article>
+        <article class="ov-card ov-flip ov-a-clean">
+          <div class="ov-face ov-front">
+            <h3 class="ov-name" data-i18n="ovCleanN">Prata fritt</h3>
+            <svg class="pg" viewBox="0 0 240 140" aria-hidden="true">
+              <path class="pg-bubble" d="M18 20h86a12 12 0 0 1 12 12v50a12 12 0 0 1-12 12H48l-16 14v-14H18a12 12 0 0 1-12-12V32a12 12 0 0 1 12-12z"/>
+              <rect class="pg-line" x="18" y="36" width="16" height="6" rx="3"/><rect class="pg-line" x="38" y="36" width="34" height="6" rx="3"/><rect class="pg-line" x="76" y="36" width="20" height="6" rx="3"/>
+              <rect class="pg-line" x="18" y="52" width="40" height="6" rx="3"/><rect class="pg-line" x="62" y="52" width="34" height="6" rx="3"/>
+              <rect class="pg-line" x="18" y="68" width="22" height="6" rx="3"/><rect class="pg-line" x="44" y="68" width="40" height="6" rx="3"/>
+              <path class="pg-strike pg-s1" d="M15 39h22"/><path class="pg-strike pg-s2" d="M73 39h26"/><path class="pg-strike pg-s3" d="M59 55h40"/><path class="pg-strike pg-s4" d="M15 71h28"/>
+              <path class="pg-arrow" d="M124 60h22m-8-8 8 8-8 8"/>
+              <path class="pg-bubble pg-bubble--clean" d="M160 34h62a12 12 0 0 1 12 12v30a12 12 0 0 1-12 12h-14v12l-14-12h-34a12 12 0 0 1-12-12V46a12 12 0 0 1 12-12z"/>
+              <rect class="pg-line pg-l1" x="162" y="50" width="62" height="6" rx="3"/><rect class="pg-line pg-l2" x="162" y="66" width="44" height="6" rx="3"/>
+              <circle class="pg-ok-f" cx="222" cy="34" r="10"/><path class="pg-check" d="M217 34l3.5 3.5L227 31"/>
+            </svg>
+            <p class="ov-value" data-i18n="ovCleanV">Eh, omtag och ändringar försvinner. Kvar blir det du menade.</p>
+            <button type="button" class="ov-more" aria-expanded="false" aria-controls="ov-back-clean"><span class="ov-more-txt mono" data-i18n="ovMore">Mer</span><span class="ov-more-ico" aria-hidden="true">&#8635;</span></button>
+          </div>
+          <div class="ov-face ov-back" id="ov-back-clean" hidden>
+            <h3 class="ov-name" data-i18n="ovCleanN">Prata fritt</h3>
+            <!-- Verbatim, take T5 (2026-10-12): Alva read it, the app's transcript (Pianissimo), and what
+                 Cleanup pasted (plans/saega-evidens/startsida-tagningar-2026-10-12). The struck words are the ones
+                 the pasted text does not have. The wave is that take's own sound (t5-stad.wav, 44 bars of its
+                 loudness). The two cards are a reusable component: the app's design/before-after spec. -->
+            <div class="ov-pair ov-live sg">
+              <div class="sg-card sg-said">
+                <p class="sg-head mono"><span class="sg-dot" aria-hidden="true"></span><span data-i18n="baSaid">Du säger</span>
+                <svg class="sg-wave" viewBox="0 0 280 28" preserveAspectRatio="none" aria-hidden="true"><rect x="0.0" y="1.3" width="3" height="25.3" rx="1.5"/><rect x="6.4" y="8.7" width="3" height="10.6" rx="1.5"/><rect x="12.8" y="1.7" width="3" height="24.7" rx="1.5"/><rect x="19.2" y="3.3" width="3" height="21.4" rx="1.5"/><rect x="25.6" y="7.5" width="3" height="12.9" rx="1.5"/><rect x="32.0" y="3.0" width="3" height="22.0" rx="1.5"/><rect x="38.4" y="2.2" width="3" height="23.6" rx="1.5"/><rect x="44.8" y="1.9" width="3" height="24.2" rx="1.5"/><rect x="51.2" y="2.2" width="3" height="23.7" rx="1.5"/><rect x="57.6" y="2.2" width="3" height="23.6" rx="1.5"/><rect x="64.0" y="1.8" width="3" height="24.5" rx="1.5"/><rect x="70.4" y="3.6" width="3" height="20.9" rx="1.5"/><rect x="76.8" y="8.1" width="3" height="11.8" rx="1.5"/><rect x="83.2" y="2.2" width="3" height="23.5" rx="1.5"/><rect x="89.6" y="2.0" width="3" height="24.0" rx="1.5"/><rect x="96.0" y="2.6" width="3" height="22.8" rx="1.5"/><rect x="102.4" y="4.9" width="3" height="18.1" rx="1.5"/><rect x="108.8" y="1.0" width="3" height="26.0" rx="1.5"/><rect x="115.2" y="1.8" width="3" height="24.5" rx="1.5"/><rect x="121.6" y="1.6" width="3" height="24.9" rx="1.5"/><rect x="128.0" y="2.0" width="3" height="24.0" rx="1.5"/><rect x="134.4" y="2.6" width="3" height="22.9" rx="1.5"/><rect x="140.8" y="7.1" width="3" height="13.8" rx="1.5"/><rect x="147.2" y="3.6" width="3" height="20.9" rx="1.5"/><rect x="153.6" y="3.3" width="3" height="21.4" rx="1.5"/><rect x="160.0" y="1.7" width="3" height="24.7" rx="1.5"/><rect x="166.4" y="2.2" width="3" height="23.7" rx="1.5"/><rect x="172.8" y="2.8" width="3" height="22.3" rx="1.5"/><rect x="179.2" y="4.8" width="3" height="18.5" rx="1.5"/><rect x="185.6" y="2.1" width="3" height="23.8" rx="1.5"/><rect x="192.0" y="1.6" width="3" height="24.8" rx="1.5"/><rect x="198.4" y="1.4" width="3" height="25.2" rx="1.5"/><rect x="204.8" y="3.2" width="3" height="21.5" rx="1.5"/><rect x="211.2" y="11.6" width="3" height="4.9" rx="1.5"/><rect x="217.6" y="2.3" width="3" height="23.3" rx="1.5"/><rect x="224.0" y="12.5" width="3" height="3" rx="1.5"/><rect x="230.4" y="12.5" width="3" height="3" rx="1.5"/><rect x="236.8" y="1.7" width="3" height="24.7" rx="1.5"/><rect x="243.2" y="2.2" width="3" height="23.5" rx="1.5"/><rect x="249.6" y="2.2" width="3" height="23.5" rx="1.5"/><rect x="256.0" y="1.3" width="3" height="25.3" rx="1.5"/><rect x="262.4" y="2.8" width="3" height="22.5" rx="1.5"/><rect x="268.8" y="1.8" width="3" height="24.4" rx="1.5"/><rect x="275.2" y="2.8" width="3" height="22.3" rx="1.5"/></svg></p>
+                <p class="ov-said" lang="sv"><s style="--s:0">Ä, alltså,</s> kan vi flytta möte till <s style="--s:1">onsdag? Nej, vänta.</s> Torsdag <s style="--s:2">menar jag,</s> klockan tre <s style="--s:3">kanske,</s> och ta med <s style="--s:4">typ</s> siffrorna från förra kvartalet.</p>
+              </div>
+              <div class="sg-card sg-got">
+                <p class="sg-head mono"><span class="sg-dot sg-dot--on" aria-hidden="true"></span><span data-i18n="baGot">Det som hamnar</span><svg class="sg-ok" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></p>
+                <p class="ov-got" lang="sv">Kan vi flytta mötet till torsdag klockan tre och ta med siffrorna från förra kvartalet?</p>
+              </div>
+            </div>
+            <p class="ov-links"><a href="#tour" data-i18n="ovModeLink">Se alla lägen</a></p>
+          </div>
+          <button type="button" class="ov-more ov-more--back" aria-expanded="true" aria-controls="ov-back-clean" aria-label="Tillbaka" data-i18n-aria="ovTurnBack"><span class="ov-more-ico" aria-hidden="true">&#8635;</span></button>
+        </article>
+        <article class="ov-card ov-flip ov-a-swe">
+          <div class="ov-face ov-front">
+            <h3 class="ov-name" data-i18n="ovSweN">Byggd för svenska</h3>
+            <svg class="pg" viewBox="0 0 240 140" aria-hidden="true">
+              <rect class="pg-word pg-w1" x="24" y="22" width="62" height="34" rx="9"/><text class="pg-wtext" x="55" y="45" text-anchor="middle">sjuk</text>
+              <rect class="pg-word pg-w2" x="96" y="22" width="120" height="34" rx="9"/><text class="pg-wtext" x="156" y="45" text-anchor="middle">sköterska</text>
+              <path class="pg-arrow pg-arrow--down" d="M120 66v20m-8-8 8 8 8-8"/>
+              <rect class="pg-word pg-word--ok" x="40" y="96" width="160" height="34" rx="9"/><text class="pg-wtext pg-wtext--ok" x="120" y="119" text-anchor="middle">sjuksköterska</text>
+            </svg>
+            <p class="ov-value" data-i18n="ovSweV">Svenska ord hålls ihop, och dina namn blir rätt.</p>
+            <button type="button" class="ov-more" aria-expanded="false" aria-controls="ov-back-swe"><span class="ov-more-txt mono" data-i18n="ovMore">Mer</span><span class="ov-more-ico" aria-hidden="true">&#8635;</span></button>
+          </div>
+          <div class="ov-face ov-back" id="ov-back-swe" hidden>
+            <h3 class="ov-name" data-i18n="ovSweN">Byggd för svenska</h3>
+            <p class="ov-value ov-value--back" data-i18n="ovSweV">Svenska ord hålls ihop, och dina namn blir rätt.</p>
+            <p class="ov-desc" data-i18n-html="ovSweD">Sæga håller ihop svenska ord som hör ihop, och lär sig namnen du använder. <a href="/docs/lagg-till-ord-i-ordboken">Så lägger du till ord</a></p>
+            <!-- Two real entries cropped from the app's dictionary (dictionary-crop-*.webp). -->
+            <figure class="ov-shot ov-shot--dict">
+            <picture>
+              <source srcset="assets/ov-dict-dark.webp" media="(prefers-color-scheme: dark)" width="450" height="180">
+              <img src="assets/ov-dict-light.webp" width="450" height="180" loading="lazy" decoding="async" alt="Två ord i Sægas ordlista: Saega blir Sæga, och Sales force blir Salesforce." data-i18n-alt="ovDictShotAlt">
+            </picture>
+          </figure>
+            <p class="ov-foot mono" data-i18n-html="ovSweFoot">KBLab mätte 47 % färre ordfel på svenska med KB-Whisper, en av Sægas modeller. <a href="/blog/kb-whisper-svenska">Mätningen</a></p>
+          </div>
+          <button type="button" class="ov-more ov-more--back" aria-expanded="true" aria-controls="ov-back-swe" aria-label="Tillbaka" data-i18n-aria="ovTurnBack"><span class="ov-more-ico" aria-hidden="true">&#8635;</span></button>
+        </article>
+        <article class="ov-card ov-flip ov-a-mac" id="privacy">
+          <div class="ov-face ov-front">
+            <h3 class="ov-name" data-i18n="ovMacN">På din Mac</h3>
+            <svg class="pg" viewBox="0 0 240 140" aria-hidden="true">
+              <rect class="pg-ink-s" x="52" y="26" width="120" height="78" rx="8"/>
+              <path class="pg-ink-s" d="M36 110h152l-10 12H46z"/>
+              <rect class="pg-ok pg-bar pg-bar" style="--i:0" x="80" y="60.0" width="5" height="10" rx="2.5"/><rect class="pg-ok pg-bar pg-bar" style="--i:1" x="89" y="55.0" width="5" height="20" rx="2.5"/><rect class="pg-ok pg-bar pg-bar" style="--i:2" x="98" y="58.0" width="5" height="14" rx="2.5"/><rect class="pg-ok pg-bar pg-bar" style="--i:3" x="107" y="52.0" width="5" height="26" rx="2.5"/><rect class="pg-ok pg-bar pg-bar" style="--i:4" x="116" y="57.0" width="5" height="16" rx="2.5"/><rect class="pg-ok pg-bar pg-bar" style="--i:5" x="125" y="54.0" width="5" height="22" rx="2.5"/><rect class="pg-ok pg-bar pg-bar" style="--i:6" x="134" y="59.0" width="5" height="12" rx="2.5"/>
+              <path class="pg-loop" d="M64 40h96v50H64z"/>
+              <path class="pg-cloud" d="M196 46a12 12 0 0 1 2-24 16 16 0 0 1 30 4 10 10 0 0 1-2 20z"/>
+              <path class="pg-dash" d="M172 52c10 0 16-2 22-6"/>
+            </svg>
+            <p class="ov-value" data-i18n="ovMacV">Ljudet stannar på din Mac. Gratis, utan konto.</p>
+            <button type="button" class="ov-more" aria-expanded="false" aria-controls="ov-back-mac"><span class="ov-more-txt mono" data-i18n="ovMore">Mer</span><span class="ov-more-ico" aria-hidden="true">&#8635;</span></button>
+          </div>
+          <div class="ov-face ov-back" id="ov-back-mac" hidden>
+            <h3 class="ov-name" data-i18n="ovMacN">På din Mac</h3>
+            <p class="ov-value ov-value--back" data-i18n="ovMacV">Ljudet stannar på din Mac. Gratis, utan konto.</p>
+            <p class="ov-desc" data-i18n="ovMacD">Inte en sekund ljud lämnar den, i något läge. Text går till molnet bara när du ber om en AI-text.</p>
+            <ul class="ov-where ov-live">
+            <li style="--r:0"><span data-i18n="ovWhereDict">Diktering och live-text</span><span class="ov-tag ov-tag--local mono" data-i18n="ovTagMac">på din Mac</span></li>
+            <li style="--r:1"><span data-i18n="ovWhereMeet">Möten och filer</span><span class="ov-tag ov-tag--local mono" data-i18n="ovTagMac">på din Mac</span></li>
+            <li style="--r:2"><span data-i18n="ovWhereAi">AI-texter: städning, mejl, anteckningar</span><span class="ov-tag mono" data-i18n="ovTagCloud">i molnet, när du ber om det</span></li>
+          </ul>
+            <p class="ov-links"><a href="/privacy" data-i18n="ovMacLink">Integritet</a></p>
+          </div>
+          <button type="button" class="ov-more ov-more--back" aria-expanded="true" aria-controls="ov-back-mac" aria-label="Tillbaka" data-i18n-aria="ovTurnBack"><span class="ov-more-ico" aria-hidden="true">&#8635;</span></button>
+        </article>
+      </div>
+      <!-- Phone only: where you are in the row of cards. -->
+      <div class="ov-dots" id="ov-dots" aria-hidden="true"></div>
+    </section>
+
+    <!-- ============ FILM ============
+         "Så fungerar Sæga" (2026-11-04): the explainer film from saega-showtime, played in a <dialog> with the
+         living mark as its play button (assets/film-page.js). /en gets the English film through build-en.py's
+         EN_ASSETS; ?lang=no shows the Swedish one (no Norwegian film yet). The film page has chapters and the
+         narration as text. Nothing is fetched before a click. -->
+    <section class="section film-band" id="film" aria-labelledby="film-band-title">
+      <div class="film-band-text">
+        <p class="eyebrow" data-i18n="filmBandLabel">Film</p>
+        <h2 class="section-title" id="film-band-title" data-i18n="filmBandTitle">Så fungerar Sæga, på två minuter</h2>
+        <p class="film-band-desc" data-i18n="filmBandDesc">Vart tar ljudet vägen när du pratar? Ingenstans. Filmen går igenom diktering, talmodellerna, möten och vad som går till molnet.</p>
+        <p class="film-band-link"><a href="/sa-fungerar-det" data-film-link data-i18n="filmBandLink">Kapitel och text</a></p>
+      </div>
+      <button type="button" class="film-band-play" data-film-open data-src="/assets/sa-fungerar-det-1.mp4" data-poster="/assets/sa-fungerar-det-1.jpg" data-vtt="/assets/sa-fungerar-det-1.sv.vtt" data-levels="/assets/mark-sa-fungerar-det-1.json" aria-label="Spela filmen Så fungerar Sæga, 1 minut och 50 sekunder" data-i18n-aria="filmBandAria">
+        <img src="/assets/sa-fungerar-det-1.jpg" width="1280" height="720" alt="" loading="lazy">
+        <span class="film-play-ui">
+          <canvas class="film-mark" width="96" height="96" aria-hidden="true"></canvas>
+          <span class="film-play-label" data-i18n="filmBandPlay">Spela · 1:50</span>
+        </span>
+      </button>
+      <dialog class="film-dialog" id="film-dialog" aria-labelledby="film-dialog-title">
+        <div class="film-dialog-bar">
+          <p class="film-dialog-title" id="film-dialog-title" data-i18n="filmDialogTitle">Så fungerar Sæga</p>
+          <form method="dialog"><button class="film-dialog-close" aria-label="Stäng" data-i18n-aria="filmClose">&times;</button></form>
+        </div>
+        <video controls playsinline preload="none" width="1920" height="1080"></video>
+        <div class="film-dialog-foot">
+          <canvas class="film-voice" width="36" height="36" aria-hidden="true"></canvas>
+          <a href="/sa-fungerar-det" data-i18n="filmBandLink">Kapitel och text</a>
+        </div>
+      </dialog>
+    </section>
+
+    <!-- ============ SITUATIONS (dark stage) ============
+         One stage for what used to be four sections (modes, tour, commands, stats): the visitor
+         picks a situation, not a feature. Same mechanics as before (app.js featureStage: tabs,
+         auto-advance, pause, swipe), five tabs; meetings moved to their own band (#moten) in 1.3. Every panel is real: verbatim pairs from the
+         app, its own toast, and the modes loop. The id stays #tour so tour_slide stays
+         comparable in analytics. -->
+    <section class="section stage" id="tour">
+      <p class="eyebrow" data-i18n="tourLabel">Så använder du Sæga</p>
+      <h2 class="section-title" data-i18n="tourTitle">Ett mejl låter inte som ett Slack-svar. Det vet Sæga.</h2>
+      <p class="fs-lead" data-i18n="fsLead">Sæga känner av vilken app du är i och skriver därefter. Välj en situation, eller luta dig tillbaka.</p>
+
+      <div class="fs" id="fs">
+        <ol class="fs-list" role="tablist" aria-label="Situationer" data-i18n-aria="fsListAria" aria-orientation="vertical">
+          <li role="presentation">
+            <button type="button" class="fs-item is-active" role="tab" id="fs-tab-0" aria-controls="fs-panel-0" aria-selected="true" tabindex="0" data-ms="7000">
+              <span class="fs-num">1</span>
+              <span class="fs-text">
+                <span class="fs-title"><span data-i18n="sitMail">Mejl</span><span class="pro">Pro</span></span>
+                <span class="fs-desc" data-i18n="sitMailD">Säg vad du vill ha sagt. Sæga skriver mejlet, med hälsning och avslutning.</span>
+              </span>
+              <span class="fs-bar" aria-hidden="true"><i></i></span>
+            </button>
+          </li>
+          <li role="presentation">
+            <button type="button" class="fs-item" role="tab" id="fs-tab-1" aria-controls="fs-panel-1" aria-selected="false" tabindex="-1" data-ms="7000">
+              <span class="fs-num">2</span>
+              <span class="fs-text">
+                <span class="fs-title"><span data-i18n="sitChat">Chatt</span></span>
+                <span class="fs-desc" data-i18n="sitChatD">Korta svar i Slack och Teams, utan att låta som ett mejl.</span>
+              </span>
+              <span class="fs-bar" aria-hidden="true"><i></i></span>
+            </button>
+          </li>
+          <li role="presentation">
+            <button type="button" class="fs-item" role="tab" id="fs-tab-2" aria-controls="fs-panel-2" aria-selected="false" tabindex="-1" data-ms="7000">
+              <span class="fs-num">3</span>
+              <span class="fs-text">
+                <span class="fs-title"><span data-i18n="sitAi">AI och kod</span><span class="pro">Pro</span></span>
+                <span class="fs-desc" data-i18n="sitAiD">Prata med ChatGPT, Claude och Cursor. En lös tanke blir en tydlig prompt.</span>
+              </span>
+              <span class="fs-bar" aria-hidden="true"><i></i></span>
+            </button>
+          </li>
+          <li role="presentation">
+            <button type="button" class="fs-item" role="tab" id="fs-tab-3" aria-controls="fs-panel-3" aria-selected="false" tabindex="-1" data-ms="7000">
+              <span class="fs-num">4</span>
+              <span class="fs-text">
+                <span class="fs-title"><span data-i18n="sitCmd">Påminnelser och anteckningar</span></span>
+                <span class="fs-desc" data-i18n="sitCmdD">”Påminn mig att ringa tandläkaren i morgon klockan nio.” Klart, utan att öppna någon app.</span>
+              </span>
+              <span class="fs-bar" aria-hidden="true"><i></i></span>
+            </button>
+          </li>
+          <li role="presentation">
+            <button type="button" class="fs-item" role="tab" id="fs-tab-4" aria-controls="fs-panel-4" aria-selected="false" tabindex="-1" data-ms="10000">
+              <span class="fs-num">5</span>
+              <span class="fs-text">
+                <span class="fs-title"><span data-i18n="sitOwn">Ditt eget sätt</span></span>
+                <span class="fs-desc" data-i18n="sitOwnD">Beskriv med en mening hur det ska låta. Sæga skriver så i de appar du väljer. Ett eget läge ingår gratis.</span>
+              </span>
+              <span class="fs-bar" aria-hidden="true"><i></i></span>
+            </button>
+          </li>
+        </ol>
+        <div class="fs-stage">
+          <div class="fs-frame" id="fs-frame">
+            <!-- Tabs 1-3 are verbatim pairs from the app (takes T11, T13, T12, 2026-10-12): the phrase
+                 read aloud by the macOS voice Alva, the app's own transcript, and what the mode
+                 pasted into TextEdit. Shown as text, not as window screenshots, so they read on a
+                 phone; the screenshots and audio are the evidence in
+                 plans/saega-evidens/startsida-tagningar-2026-10-12/. The real thing keeps its
+                 language: the pairs stay Swedish on the Norwegian page too. -->
+            <div class="fs-panel fs-panel--pair is-active" role="tabpanel" id="fs-panel-0" aria-labelledby="fs-tab-0">
+              <div class="pair">
+                <p class="pair-label mono" data-i18n="pairSaid">Du sa</p>
+                <p class="pair-said" lang="sv">Okej, hej Erik. Jag hinner inte till mötet på torsdag tyvärr. Det krockar med en kundgrej. Kan vi ta det på fredag förmiddag istället? Och jag skickar siffrorna innan dess, alltså senast torsdag kväll.</p>
+                <p class="pair-label mono" data-i18n="pairModeMail">Sæga skrev, i läget Email</p>
+                <div class="pair-got" lang="sv"><p>Hej Erik,</p><p>Jag hinner tyvärr inte till mötet på torsdag – det krockar med en kundgrej. Kan vi ta det på fredag förmiddag istället?</p><p>Jag skickar siffrorna senast torsdag kväll.</p><p>Tack,</p></div>
+              </div>
+            </div>
+            <div class="fs-panel fs-panel--pair" role="tabpanel" id="fs-panel-1" aria-labelledby="fs-tab-1">
+              <div class="pair">
+                <p class="pair-label mono" data-i18n="pairSaid">Du sa</p>
+                <p class="pair-said" lang="sv">Ja, men absolut. Alltså jag kan kolla på dig efter lunch typ och så återkommer jag till dig innan tre eller ja, senast tre i alla fall.</p>
+                <p class="pair-label mono" data-i18n="pairModeChat">Sæga skrev, i läget Chattsvar</p>
+                <div class="pair-got" lang="sv"><p>Absolut! Jag kan kolla på det efter lunch och återkommer till dig innan tre.</p></div>
+              </div>
+            </div>
+            <div class="fs-panel fs-panel--pair" role="tabpanel" id="fs-panel-2" aria-labelledby="fs-tab-2">
+              <div class="pair">
+                <p class="pair-label mono" data-i18n="pairSaid">Du sa</p>
+                <p class="pair-said" lang="sv">Kan du göra ett litet program åt mig i vad som passar bäst som tittar på filen jag laddade upp och räknar hur många som bor i varje stad och sortera så att ja, största staden kommer först.</p>
+                <p class="pair-label mono" data-i18n="pairModeAi">Sæga skrev, i läget AI Prompt</p>
+                <div class="pair-got" lang="sv"><p>Gör ett litet program som tittar på filen jag laddade upp och räknar hur många som bor i varje stad. Sortera så att största staden kommer först.</p></div>
+              </div>
+            </div>
+            <!-- Take T14 (2026-10-12): the phrase read aloud by Alva, the app's own transcript, and the
+                 voice action it fired. The picture is Sæga's own toast, captured as its own window,
+                 so none of the Reminders lists show. Its words are the app's (English UI). -->
+            <div class="fs-panel fs-panel--pair" role="tabpanel" id="fs-panel-3" aria-labelledby="fs-tab-3">
+              <div class="pair">
+                <p class="pair-label mono" data-i18n="pairSaid">Du sa</p>
+                <p class="pair-said" lang="sv">Påminn mig att ringa tandläkaren imorgon klockan nio.</p>
+                <p class="pair-label mono" data-i18n="pairModeRemind">Sæga lade in den i Påminnelser</p>
+                <img class="pair-toast" src="assets/reminder-toast.webp" width="321" height="83" loading="lazy" decoding="async" alt="Sægas besked: Reminder set, tomorrow, Tue Oct 13 at 09:00. Ringa tandläkaren. Knapparna Undo och Show." data-i18n-alt="remindToastAlt">
+              </div>
+            </div>
+            <!-- The modes loop: 9 s cut from the app's own screen recording (build-modes-loop.sh),
+                 cropped to the app's card so the film's English headlines never show. Its video
+                 is driven by assets/modes-film.js, which plays it only while this panel is the
+                 active one, so the stage leaves it alone (data-self). -->
+            <div class="fs-panel fs-panel--modes" role="tabpanel" id="fs-panel-4" aria-labelledby="fs-tab-4">
+              <figure class="modes-film" id="modes-film">
+                <div class="modes-frame">
+                  <picture>
+                    <source data-v="dark-sm" srcset="assets/modes-loop-dark-3-sm.webp" media="(max-width: 699px) and (prefers-color-scheme: dark)" width="768" height="400">
+                    <source data-v="light-sm" srcset="assets/modes-loop-light-3-sm.webp" media="(max-width: 699px)" width="768" height="400">
+                    <source data-v="dark" srcset="assets/modes-loop-dark-3.webp" media="(min-width: 700px) and (prefers-color-scheme: dark)" width="960" height="440">
+                    <img src="assets/modes-loop-light-3.webp" width="960" height="440" loading="lazy" decoding="async"
+                         alt="Sæga: beskrivningen ”gör om det jag säger till en kort punktlista utan inledning” har blivit läget Punktlista." data-i18n-alt="modesPosterAlt">
+                  </picture>
+                  <video data-self data-src="assets/modes-loop-light-3.mp4" data-src-sm="assets/modes-loop-light-3-sm.mp4"
+                         data-src-dark="assets/modes-loop-dark-3.mp4" data-src-dark-sm="assets/modes-loop-dark-3-sm.mp4"
+                         data-steps="2.95,6.62,8.77" muted loop playsinline preload="none" disablepictureinpicture
+                         aria-hidden="true" tabindex="-1"></video>
+                </div>
+              </figure>
+              <ol class="modes-steps">
+                <li><span class="n">1</span><span data-i18n="modesStep1">Beskriv det med en mening</span></li>
+                <li><span class="n">2</span><span data-i18n="modesStep2">Se det på dina egna ord</span></li>
+                <li><span class="n">3</span><span data-i18n="modesStep3">Välj apparna</span></li>
+              </ol>
+            </div>
+          </div>
+          <p class="fs-caption" id="fs-caption" aria-hidden="true"></p>
+          <div class="fs-controls">
+            <span class="fs-real mono" data-i18n="fsReal">Ordagrant ur appen</span>
+            <button type="button" class="fs-play" id="fs-play" aria-label="Pausa" data-i18n-aria="fsPause"><span class="fs-play-ico" aria-hidden="true"></span></button>
+            <span class="fs-count mono" id="fs-count">1 / 5</span>
+          </div>
+        </div>
+      </div>
+      <p class="stage-foot" data-i18n-html="stageFoot"><a href="/rostkommandon">Alla röstkommandon, och hur du gör egna</a></p>
+    </section>
+
+
+    <!-- ============ TRUST ============
+         What used to be a quarter of the phone page is one block: the Swedish example everyone
+         understands without a number, the dictionary in a sentence, privacy in a sentence, the
+         47 % as a footnote linking to the method, the two testimonials verbatim (never
+         translated), and Fredrik in his own words with his own photo. -->
+    <section class="section trust" id="trust">
+      <p class="eyebrow" data-i18n="quotesLabel">De som använder Sæga</p>
+      <div class="trust-quotes">
+        <figure class="quote">
+          <blockquote data-i18n="quoteText">Den hänger med utan problem när jag växlar mellan olika program och appar – och den förstår faktiskt vad jag säger, trots min värmländska 😊.</blockquote>
+          <figcaption><span class="quote-avatar" aria-hidden="true">H</span><span><strong>Henrik</strong><br><span data-i18n="quoteRole">Support Manager</span></span></figcaption>
+        </figure>
+        <!-- In Andreas's own words in every language, like Henrik's. -->
+        <figure class="quote">
+          <blockquote lang="sv">Otroligt smidigt när jag vibe-codar – det blir så enkelt att bara sitta och snacka och få output direkt in i Claude.</blockquote>
+          <figcaption><span class="quote-avatar" aria-hidden="true">A</span><span><strong>Andreas</strong><br><span data-i18n="andreasRole">Utvecklare</span></span></figcaption>
+        </figure>
+        <!-- Four more from users (sent to Fredrik, 2026-10-26), verbatim; the first lost its line about meeting
+             transcription with the user's ok, since meetings shipped in 1.3. Shown with each person's real role until they say yes to
+             their name. A made-up name is never put on a real quote: scripts/check-sync.py fails on any name marked as a
+             placeholder, so the deploy gate stops it. -->
+        <figure class="quote">
+          <blockquote lang="en">Saega has become my go-to productivity tool. It has helped me in preparing scripts for presentations, gathering notes or becoming my real time translation assistant. Its best feature is how easy it is to use, just a press of a button!</blockquote>
+          <figcaption><span class="quote-avatar" aria-hidden="true">D</span><span><strong>Diego L.</strong><br>Partner Success Manager</span></figcaption>
+        </figure>
+        <figure class="quote">
+          <blockquote lang="sv">Funkar super när jag översätter mellan svenska och engelska.</blockquote>
+          <figcaption><span class="quote-avatar" aria-hidden="true">P</span><span><strong>Projektledare</strong></span></figcaption>
+        </figure>
+        <figure class="quote">
+          <blockquote lang="sv">Jag gillar tanken om lokal diktering så testade, än så länge gillar jag det jag ser.</blockquote>
+          <figcaption><span class="quote-avatar" aria-hidden="true">S</span><span><strong>Säljare</strong></span></figcaption>
+        </figure>
+        <figure class="quote">
+          <blockquote lang="sv">Snabb och enkel, kommer fortsätta använda</blockquote>
+          <figcaption><span class="quote-avatar" aria-hidden="true">S</span><span><strong>Supportmedarbetare</strong></span></figcaption>
+        </figure>
+      </div>
+      <!-- Fredrik's own words, in Swedish in every language until he approves a Norwegian and an
+           English version himself (his words are not translated like copy). "Över en timme" is his
+           own Activity: 1 h 15 min in the partial week from 7 October (2026-10-12). Swap in a full
+           week's real figure later only if it is higher; never a number his statistics don't show. -->
+      <figure class="maker">
+        <picture><source srcset="assets/fredrik.webp" type="image/webp"><img src="assets/fredrik.jpg" width="256" height="256" loading="lazy" decoding="async" alt="Fredrik Carlsson" class="maker-photo"></picture>
+        <figcaption>
+          <p class="maker-text" lang="sv">Sæga började som irritation. Apple Diktering delade svenska ord som hör ihop, ”veckomöte” blev ”vecko möte”, varje gång, och tjänsterna som klarade svenska kostade runt 150 kronor i månaden och ville ha mitt ljud på sin server. Så jag byggde appen jag själv saknade, och jag använder den varje dag. En vanlig vecka sparar den mig över en timme.</p>
+          <p class="maker-name">Fredrik Carlsson<span data-i18n="makerRole">, Göteborg</span> · <a href="/about" data-i18n="makerMore">Läs hela historien</a></p>
+        </figcaption>
+      </figure>
+    </section>
+
+
+    <!-- ============ PRICING ============ -->
+    <section class="section band" id="pricing">
+      <p class="eyebrow" data-i18n="priceLabel">Pris</p>
+      <h2 class="section-title" data-i18n="priceTitle">Det mesta är gratis. Resten köper du en gång.</h2>
+      <p class="section-desc" data-i18n="priceDesc">Allt som körs på din Mac är gratis, utan tak, och AI ingår för 10 möten i månaden. Pro ger AI på alla möten och mer AI i molnet, och den betalar du för en gång.</p>
+      <div class="price-grid">
+        <!-- These were one middot-separated sentence each, built by JS. Nobody reads a
+             price card, they scan it — and a run-on line has to be read. One line per
+             claim, checked, and written into the markup so crawlers see it too; app.js
+             rebuilds the items from the same i18n string on a language switch. -->
+        <div class="price-card">
+          <div class="price-head"><span class="price-name" data-i18n="priceFreeName">Gratis</span><span class="price-num" data-i18n="priceFreePrice">0 kr</span></div>
+          <ul class="price-list" data-i18n-list="priceFreeList">
+            <li>Obegränsad diktering, helt på din Mac</li>
+            <li>Spela in möten och transkribera ljud- och videofiler, utan tak</li>
+            <li>AI på 10 möten i månaden</li>
+            <li>40 AI-texter i månaden att prova med</li>
+            <li>Alla talmodeller och live-texten</li>
+            <li>Läs upp markerad text med Macens röst</li>
+            <li>Ordlista och textgenvägar, utan tak</li>
+            <li>Röstkommandon, även dina egna, utan tak</li>
+            <li>Historik, export och auto-läge</li>
+            <li>1 eget läge</li>
+            <li>Städning på din Mac, gratis (beta, macOS 26 med Apple Intelligence)</li>
+          </ul>
+          <button type="button" class="price-list-more" data-i18n="priceFreeMore" aria-expanded="false">Visa allt som ingår</button>
+          <a href="/download" class="btn btn-ghost full" data-i18n="priceCta" data-cta="download" data-loc="pricing">Ladda ner gratis</a>
+        </div>
+        <div class="price-card featured">
+          <div class="price-head"><span class="price-name" data-i18n="priceProName">Pro</span><span class="price-num" data-i18n="priceProPrice">29 USD</span><span class="price-sub mono" data-i18n="priceProSub">cirka 299 kr &middot; eng&aring;ngsk&ouml;p, ingen prenumeration</span></div>
+          <ul class="price-list" data-i18n-list="priceProList">
+            <li>AI på alla möten</li>
+            <li>Egna lägen för alla appar</li>
+            <li>1 000 AI-texter i månaden</li>
+            <li>Email, AI Prompt och Rewrite</li>
+            <li>Sammanfattning av sessioner</li>
+            <li>Översatta undertexter</li>
+            <li>3 Macar</li>
+            <li>Alla uppdateringar i version 1</li>
+          </ul>
+          <p class="price-fine" data-i18n="priceProFine">Alla uppdateringar i version 1 ingår, utan tidsgräns. Molnfunktionerna ingår så länge version 1 stöds, minst ett år från köpet.</p>
+          <a href="/buy" class="btn btn-primary full" data-i18n="priceProCta" data-cta="buy" data-loc="pricing">K&ouml;p Pro</a>
+        </div>
+      </div>
+      <p class="price-guarantee mono" data-i18n="priceGuarantee">Pro-lägena gratis i 14 dagar · inget kort · 30 dagars pengarna-tillbaka</p>
+      <!-- Honest signals we have and never showed. "Why does Pro cost", "coming next" and the
+           named comparisons live on /pricing and /jamfor, one link away. -->
+      <p class="price-signals" data-i18n-html="priceSignals"><span>Signerad och kontrollerad av Apple</span><span><a href="/changelog">Uppdateras ofta</a></span><span><a href="/docs/installera-med-homebrew">Finns i Homebrew</a></span></p>
+      <p class="price-more-links"><a class="btn btn-ghost" href="/pricing" data-i18n="priceMoreLink">Allt om pris</a> <a class="btn btn-ghost" href="/jamfor" data-i18n="priceCmpLink">Jämför med andra appar</a></p>
+    </section>
+
+
+    <!-- ============ FAQ ============ -->
+    <section class="section" id="faq">
+      <p class="eyebrow" data-i18n="faqLabel">Vanliga frågor</p>
+      <h2 class="section-title" data-i18n="faqTitle">Frågor & svar</h2>
+      <!-- Written into the source on purpose: app.js used to build this list client-side,
+           so any crawler that does not execute JavaScript saw an empty FAQ. Google renders
+           JS; GPTBot, ClaudeBot and PerplexityBot generally do not. This Swedish markup is
+           what those crawlers get; app.js swaps in the NO/EN translations from i18n.js when
+           the language changes. i18n.sv.faq must stay identical to this — scripts/check-sync.py
+           fails the build if they drift. -->
+      <div class="faq" id="faq-list">
+        <div class="faq-group">
+          <h3 class="faq-group-title">Integritet</h3>
+          <details>
+            <summary>Lämnar mitt tal eller min text Macen?</summary>
+            <p>Ljudet lämnar aldrig din Mac: inspelning och transkribering sker på den. Texten stannar också på din Mac i Raw-läget och när Sæga städar den på Macen med Apple Intelligence. Den lämnar Macen bara när du använder ett läge som skrivs i molnet: städning i molnet, översättning, Email, AI Prompt, Rewrite eller ett eget läge, när du översätter undertexter, när du ber om anteckningar från ett möte och när Sæga läser upp på ett annat språk. Då skickas bara texten, via Sægas server till Claude från Anthropic. Sægas server sparar den inte, och Anthropic tränar inte sina modeller på den. Läser Sæga upp med din egen ElevenLabs-röst skickas texten som läses upp till ElevenLabs, med din egen nyckel. När du skapar ett eget läge skickas också din beskrivning och de dikteringar du provar läget på. En ny installation skickar ingenting förrän du själv väljer ett sådant läge, och med Lokalt läge på skickas ingen text alls.</p>
+          </details>
+          <details>
+            <summary>Funkar Sæga utan internet?</summary>
+            <p>Ja. Diktering och transkribering fungerar helt utan nät, och så gör ordlistan och historiken. På macOS 26 med Apple Intelligence städar Sæga också texten utan internet, gratis och utan tak (beta). Det som skrivs i molnet behöver nät: städning i molnet, översättning, Email, AI Prompt, Rewrite, egna lägen och mötesanteckningar.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Spårar Sæga mig?</summary>
+            <p>Nej. Appen har ingen analys, ingen telemetri och inget konto. Den hör av sig på två sätt: en gång om dagen frågar den om det finns en ny version, och med Pro kontrollerar den licensen ungefär en gång om dagen. När du använder AI-texter räknar Sægas server hur många du har använt, men sparar inte vad de innehåller. Kraschrapporter skickas bara om du slår på dem och innehåller aldrig din text. Hemsidan räknar besök anonymt, utan kakor, och mer detaljerad statistik förs bara om du godkänner det.</p>
+          </details>
+        </div>
+        <div class="faq-group">
+          <h3 class="faq-group-title">Möten och filer</h3>
+          <details>
+            <summary>Fungerar det med Teams, Zoom och Meet?</summary>
+            <p>Ja. Sæga spelar in det din Mac spelar upp och det du säger i mikrofonen, så det fungerar med alla samtalsappar, även i webbläsaren. När Teams, Zoom, Slack, Webex, FaceTime eller ett möte i webbläsaren (till exempel Meet) börjar använda mikrofonen frågar Sæga om mötet ska spelas in. Säger du nej händer ingenting. Ingen mötesbot ansluter till samtalet. Kräver macOS 14.4 eller senare.</p>
+          </details>
+          <details>
+            <summary>Vad kostar det att spela in möten?</summary>
+            <p>Inspelningen och texten är gratis, utan tak, eftersom de görs på din Mac. AI på möten (anteckningar, frågor och uppföljningsmejl, på din Mac eller i molnet) är gratis för 10 möten i månaden, och möten under fem minuter räknas inte. Med Pro gäller det alla möten. Anteckningar och mejl i molnet kostar också en AI-text var: 40 i månaden med Free, 1 000 med Pro.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Vad skickas till molnet från ett möte?</summary>
+            <p>Ljudet aldrig. Skrivs anteckningarna på din Mac skickas ingen text. Väljer du molnet, eller ber om ett uppföljningsmejl, skickas texten: transkriptet, det du själv antecknat och talarnas namn, och mötets titel och deltagarnas namn om du låtit Sæga läsa kalendern. Sæga frågar innan något skickas. I Lokalt läge skickas ingen text, och anteckningarna skrivs på din Mac.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Hur vet Sæga vem som pratar?</summary>
+            <p>Din mikrofon blir ”Du” och Macens ljud blir ”Andra”, i två spår som aldrig blandas. På macOS 15 eller senare delar Sæga dessutom upp de andra i Talare 1, 2, 3 och så vidare, och du ger dem namn med ett klick. Sitter ni i samma rum hör Sæga alla genom din mikrofon, och då blir alla ”Du”.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Ser Sæga min skärm när den spelar in ett möte?</summary>
+            <p>Nej. För möten ber Sæga bara om macOS-behörigheten att spela in systemljud, inte om skärminspelning, så appen hör Macens ljud men kan aldrig se skärmen. Din mikrofon och Macens ljud blir text på din Mac, och ljudet och inspelningarna stannar där. Sæga spelar inte in utan att du bett om det: när ett samtal börjar frågar den först. Ber du om anteckningar skickas bara texten till molnet, och med Lokalt läge på skickas ingen text.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Sparar Sæga rösterna i mina möten?</summary>
+            <p>Bara om du ber om det. När du ger en talare ett namn kan du välja att Sæga ska känna igen rösten i senare möten, och det ska du bara göra om personen sagt ja. Då sparas ett röstavtryck, inte ljud, krypterat och bara på din Mac. Det skickas aldrig någonstans, glöms efter ett år utan möten och kan tas bort när som helst i inställningarna. Att känna igen röster kräver macOS 15 eller senare.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Måste jag säga till att jag spelar in?</summary>
+            <p>Ja, säg det till de andra innan du börjar. Sæga påminner om det första gången du spelar in. Spara bara en röst för igenkänning om personen sagt ja.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Kan jag transkribera ljud- och videofiler?</summary>
+            <p>Ja. Dra in en fil, till exempel en podd, en intervju eller en video, så får du texten med tider, gratis och på din Mac. Sæga läser bland annat mp3, m4a, wav, mp4 och mov. Texten kan sparas som text, Markdown eller undertexter (.srt och .vtt), och med Pro kan undertexterna översättas till tolv språk: engelska, svenska, norska, danska, finska, nederländska, franska, tyska, italienska, polska, portugisiska och spanska.</p>
+          </details>
+        </div>
+        <div class="faq-group">
+          <h3 class="faq-group-title">Pris och licens</h3>
+          <details>
+            <summary>Vad kostar Sæga?</summary>
+            <p>Diktering, transkribering och mötesinspelning på din Mac är gratis, utan tak och utan tidsgräns, och AI på möten ingår för 10 möten i månaden. Pro kostar 29 USD (cirka 299 kr) en gång, utan prenumeration, och ger AI på alla möten, egna lägen för alla appar, 1 000 AI-texter i månaden, Email, AI Prompt, Rewrite, sammanfattning av sessioner och översatta undertexter. En licens gäller tre Macar, alla uppdateringar i version 1 ingår och du har 30 dagars pengarna-tillbaka. Pro-lägena provar du gratis de första 14 dagarna, med gratisnivåns 40 AI-texter.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Varför är Sæga gratis?</summary>
+            <p>För att det mesta inte kostar mig något. Talmodellerna, ordlistan, röstkommandona, mötesinspelningen och historiken körs på din Mac, så de är gratis. På macOS 26 med Apple Intelligence städar Sæga också texten på din Mac, gratis och utan tak (beta). Gratis ger dessutom ett eget läge och 40 AI-texter i molnet i månaden. Det som kostar pengar är AI:n i molnet, och det är det Pro betalar för: egna lägen för alla appar, 1 000 AI-texter i månaden, Email, AI Prompt, Rewrite, sammanfattning av sessioner och översatta undertexter. Den som köpte Pro före 12 oktober 2026 har inget tak på AI-texterna.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Vad händer när mina AI-texter tar slut?</summary>
+            <p>Har du macOS 26 med Apple Intelligence fortsätter Sæga att städa texten på din Mac, gratis och utan tak (beta). Ett eget läge blir då vanlig städning tills AI-texterna är tillbaka. Utan Apple Intelligence, och för översättning, Email och AI Prompt, klistras dikteringen in som du sa den. AI-texterna kommer tillbaka nästa månad: 40 på gratisnivån och 1 000 med Pro.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Jag köpte Pro tidigare. Gäller taket på 1 000 AI-texter mig?</summary>
+            <p>Nej, inte om du köpte Pro före 12 oktober 2026. Då har dina AI-texter inget tak. Taket på 1 000 i månaden gäller licenser köpta från 12 oktober 2026. När de är slut fortsätter Sæga att städa på din Mac med Apple Intelligence, och AI-texterna kommer tillbaka nästa månad.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Kan jag få pengarna tillbaka?</summary>
+            <p>Ja. Inom 30 dagar från köpet får du pengarna tillbaka, utan frågor. Hur du gör står på saega.app/refund.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Hur flyttar jag Pro till en ny Mac?</summary>
+            <p>En licens gäller tre Macar samtidigt, så på en ny Mac räcker det oftast att aktivera med licensnyckeln från köpmejlet. Är alla tre upptagna: högerklicka på Sæga i menyraden på den gamla Macen, välj License… och sedan Remove from this Mac. Har du inte kvar den gamla Macen, mejla support@saega.app så frigör vi platsen.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Hur får jag nya versioner?</summary>
+            <p>Sæga letar efter en ny version en gång om dagen. När det finns en visar Hem vad den nya versionen ger, Uppdateringar i sidomenyn får ett märke och du installerar den med ett klick. Inget installeras utan att du väljer det. Alla uppdateringar i version 1 ingår, både gratis och med Pro.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Vad händer när version 2 kommer?</summary>
+            <p>Version 1 fortsätter fungera. Allt som körs på din Mac fungerar för alltid. Pro-funktionerna i molnet ingår så länge version 1 stöds, minst ett år från ditt köp. Version 2 blir ett eget köp, och du väljer själv om du vill uppgradera.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Vad händer om jag avinstallerar Sæga?</summary>
+            <p>Appen försvinner när du tömmer papperskorgen. Talmodeller, ordlista och historik ligger kvar i din användarmapp tills du tar bort dem, och saega.app/docs/avinstallera-saega visar hur. Historiken låg aldrig i molnet. Har du Pro, välj Remove from this Mac i licensfönstret först, så frigörs en av dina tre platser. Vill du tillbaka laddar du ner Sæga igen och aktiverar med licensnyckeln från köpmejlet.</p>
+          </details>
+        </div>
+        <div class="faq-group">
+          <h3 class="faq-group-title">Funktioner</h3>
+          <details>
+            <summary>Vad är nytt i senaste versionen?</summary>
+            <p>Sæga 1.9.8 (9 december 2026) lägger till tips under provperioden, berättar efter en diktering när provperioden är slut och visar ett uppgraderingsfönster i taget. Möten och Inställningar följer nu Sægas språk. Versionen före, 1.9.7, rättade nynorskan, långa möten och ”Använd moln-AI den här gången”.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Vad är ett eget läge?</summary>
+            <p>Ett läge är sättet Sæga skriver din diktering på. Ett eget läge gör du själv: du beskriver med en mening hur det ska låta, till exempel ”korta svar i Slack, inga hälsningar”. Sæga skriver reglerna, visar resultatet på din egen text och använder läget i de appar du väljer. Ett eget läge ingår gratis. Med Pro kan du ha ett läge för varje app.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Räknas ett eget läge som en AI-text?</summary>
+            <p>Ja. Ett eget läge skrivs av AI:n i molnet, så varje diktering i det räknas som en AI-text, precis som städning och översättning i molnet. På gratisnivån delar de på 40 i månaden, med Pro på 1 000. Att skapa ett läge räknas inte. Att prova det på en diktering kan räknas som en AI-text.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Hur får jag tal till text på Mac?</summary>
+            <p>Macen har en inbyggd diktering som du slår på under Systeminställningar &gt; Tangentbord. Sæga är ett gratis alternativ byggt för svenska: tryck Option + Space i vilken app som helst, prata, och texten hamnar där markören står. Talmodellerna är tränade för svenska och körs på din Mac, så ljudet lämnar den aldrig. Samma app spelar också in möten och gör ljud- och videofiler till text.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Vad är skillnaden mot vanlig diktering?</summary>
+            <p>De flesta appar kör generisk Whisper, tränad mest på engelska, som delar svenska sammansatta ord. Sæga använder talmodeller byggda för svenska och norska: Pianissimo från Klang AI, förval för svenska och för norska på bokmål eller nynorska, som har texten klar i samma ögonblick du slutar tala, och KB-Whisper från Kungliga bibliotekets AI-lab, med i genomsnitt 47 % färre fel än generisk Whisper enligt KBLabs egen mätning (Interspeech 2025).</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Kan jag se orden medan jag pratar, och spela in med en enda tangent?</summary>
+            <p>Ja. På en Mac med notch visar Sæga orden i notchen medan du pratar, med Pianissimo (svenska) och Parakeet Ultra (engelska och fler språk). Och inspelningen kan ligga på en enda tangent, till exempel högra Option: tryck för att starta och igen för att stoppa, eller håll den nere medan du pratar.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Vad gör Email-läget speciellt?</summary>
+            <p>Email-läget skriver färdiga mejl, inte bara städad diktering. Det leder med frågan i första meningen, plockar upp mottagarens namn (”hej erik” → ”Hej Erik,”) och väljer avslutning efter ton: Tack, Best, Mvh, Cheers eller Hilsen. Email är en Pro-funktion.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Kan Sæga göra saker åt mig, inte bara skriva?</summary>
+            <p>Ja. Säg en fras för sig själv, med en paus runt, så gör Sæga den i stället för att skriva ut den: ”anteckna köp mjölk”, ”påminn mig att ringa tandläkaren i morgon klockan 9”, ”pausa musiken”, ”stäng Slack”, ”fråga ChatGPT …”. Frasen måste vara hela det du säger, så vanliga meningar skrivs ut som vanligt. Alla fraser finns på saega.app/rostkommandon.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Funkar röstkommandona på norska och engelska?</summary>
+            <p>Ja, fraserna finns på svenska, norska och engelska, och påminnelser också: ”påminn mig”, ”minn meg på” och ”remind me” förstår tider på sitt eget språk.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Hur snabbt får jag texten?</summary>
+            <p>Direkt efter att du slutat prata. På testmaskinen kom 28 sekunders tal tillbaka på under en femtedels sekund med den snabba svenska modellen, och på drygt en och en halv sekund med den mest träffsäkra. Den snabba modellen finns än så länge inte på norska. Allt körs på din Mac, så ingen väntan beror på nätet.</p>
+          </details>
+        </div>
+        <div class="faq-group">
+          <h3 class="faq-group-title">Krav</h3>
+          <details>
+            <summary>Vilken Mac behöver jag?</summary>
+            <p>En Mac med Apple Silicon (M1 eller senare) och macOS 14 eller senare. Intel-baserade Macar stöds inte. Att spela in möten kräver macOS 14.4 eller senare, att känna igen vem som talar i ett möte kräver macOS 15, och städning på din Mac kräver macOS 26 med Apple Intelligence påslaget. Allt annat fungerar från macOS 14.</p>
+          </details>
+          <details class="faq-extra">
+            <summary>Vilka språk stöds?</summary>
+            <p>Tretton: svenska, norska (ny modell, bokmål och nynorska), engelska, tyska, franska, spanska, italienska, portugisiska, nederländska, polska, ukrainska, ryska och danska. Pianissimo tar svenskan, norskan och danskan, KB-Whisper och NB-Whisper finns som val för svenska och norska, och Parakeet Ultra tar resten. Modellerna kan fler språk än så, men vi listar bara dem vi är bra på: hellre tretton som håller än tjugofem en modell råkar acceptera.</p>
+          </details>
+        </div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm faq-more" id="faq-more" data-i18n="faqMore">Visa fler frågor</button>
+      <p class="faq-film" data-i18n-html="faqFilm">Hellre se än läsa? <a href="/sa-fungerar-det">Så fungerar Sæga, på två minuter</a></p>
+    </section>
+
+    
+
+    <!-- ============ CLOSING CTA ============
+         v2 ended in the FAQ with nothing to act on. All five competitors close
+         with a download. -->
+    <section class="section closing is-stage" id="download">
+      <!-- The mark that watches the pointer and answers a poke (assets/mark-watch.js). -->
+      <div class="watch">
+        <button type="button" class="watch-mark" aria-label="Säg hej till Sæga" data-i18n-aria="watchAria"><canvas width="156" height="156" aria-hidden="true"></canvas></button>
+        <p class="watch-say" aria-live="polite"></p>
+      </div>
+      <p class="eyebrow" data-i18n="dlLabel">Kom igång</p>
+      <h2 class="section-title" data-i18n="dlTitle">Ladda ner Sæga</h2>
+      <p class="section-desc" data-i18n="dlDesc">Inget konto, ingen setup. Allt som körs på din Mac är gratis, för alltid, och Pro-lägena provar du gratis i 14 dagar.</p>
+      <!-- Signalen som saknades helt: att appen lever. Changeloggen har haft en fyllig
+           1.0.26-post sedan den 24 september men l&auml;nkades bara fr&aring;n fotnoten. Versionen h&auml;r
+           vaktas av check-sync mot tokens.json, eftersom en inaktuell "nytt"-rad s&auml;ger
+           motsatsen till vad den finns till f&ouml;r. -->
+      <p class="dl-whatsnew" data-i18n-html="whatsNew">Nytt i <strong>1.9.8</strong>: tips under provperioden, du får veta när provperioden är slut och Sæga visar ett uppgraderingsfönster i taget. <a href="/changelog">Se vad som är nytt</a>.</p>
+      <div class="hero-actions">
+        <a href="/download" class="btn btn-primary" data-i18n="heroCta" data-cta="download" data-loc="closing">Ladda ner gratis</a>
+        <a href="/buy" class="btn btn-ghost" data-i18n="priceProCta" data-cta="buy" data-loc="closing">Köp Pro</a>
+      </div>
+      <p class="hero-trust mono" data-i18n="dlSpecs">v1.9.8 · macOS 14 eller senare · Apple-chip (M1 och senare) · ~34 MB</p>
+      <p class="dl-brew mono"><span data-i18n="dlBrew">Eller via Homebrew:</span> <code>brew install --cask saega</code> <a href="/docs/installera-med-homebrew" data-i18n="dlBrewMore">Så gör du</a></p>
+      <details class="fold fold--center">
+        <summary data-i18n="foldSpecs">Krav och detaljer</summary>
+        <p class="specs-body" data-i18n="specsBody"></p>
+      </details>
+      <p class="dl-guarantee" data-i18n="dlGuarantee">Funkar Sæga inte bättre än det du har idag? 30 dagar: pengarna tillbaka, inga frågor.</p>
+    </section>
+</main>
+
+  <!-- chrome:footer -->
+  <footer class="site-footer">
+    <div class="footer-cols">
+      <div class="footer-brand-col">
+        <div class="footer-brand-lockup">
+          <img src="/assets/saega-logo.png" alt="" class="brand-logo" width="28" height="28">
+          <span class="brand-word">Sæga</span>
+        </div>
+        <p class="footer-tagline mono" data-i18n="footerTagline">Röst till text för Mac och iPhone, byggd för svenska.</p>
+      </div>
+      <nav class="footer-col" aria-label="Produkt">
+        <p class="footer-col-title mono" data-i18n="footerColProduct">Produkt</p>
+        <a href="/download" data-cta="download" data-loc="footer"><span class="dl-label" data-i18n="footerLinkDownload">Ladda ner</span><span class="handoff-label" data-i18n="navHandoff">Skicka till Mac</span></a>
+        <a href="/pricing" data-i18n="footerLinkPricing">Pris</a>
+        <a href="/moten" data-i18n="footerLinkMeet">Möten</a>
+        <a href="/iphone" data-i18n="footerLinkIphone">iPhone och iPad</a>
+        <a href="/jamfor" data-i18n="footerLinkCompare">Jämför</a>
+        <a href="/rostkommandon" data-i18n="footerLinkVoice">Röstkommandon</a>
+        <a href="/metod" data-i18n="footerLinkMethod">Metod</a>
+        <a href="/statistik" data-i18n="footerLinkStats">Statistik</a>
+        <a href="/changelog" data-i18n="footerLinkChangelog">Ändringslogg</a>
+        <a href="/roadmap" data-i18n="footerLinkRoadmap">Färdplan</a>
+        <a href="/about" data-i18n="footerLinkAbout">Om Sæga</a>
+        <a href="/blog" data-i18n="footerLinkBlog">Blogg</a>
+      </nav>
+      <nav class="footer-col" aria-label="Juridik">
+        <p class="footer-col-title mono" data-i18n="footerColLegal">Juridik</p>
+        <a href="/privacy" data-i18n="footerLinkPrivacy">Integritet</a>
+        <a href="/terms" data-i18n="footerLinkTerms">Villkor</a>
+        <a href="/refund" data-i18n="footerLinkRefund">Återbetalning</a>
+        <a href="/acknowledgements" data-i18n="footerLinkAck">Erkännanden</a>
+      </nav>
+      <nav class="footer-col" aria-label="Support">
+        <p class="footer-col-title mono" data-i18n="footerColSupport">Support</p>
+        <a href="/docs" data-i18n="footerLinkHelp">Hjälp</a>
+        <a href="mailto:support@saega.app">support@saega.app</a>
+        <a href="https://x.com/psaltaren" target="_blank" rel="noopener">X / @psaltaren</a>
+      </nav>
+    </div>
+    <p class="footer-signature" data-i18n="footerSignature">Ingen telemetri i appen. Ljudet lämnar aldrig din enhet. Bara en app som gör vad du säger.</p>
+    <p class="footer-built mono">© 2026 Sæga · <span data-i18n="footerBuilt">Byggt i Sverige</span> · <span data-i18n="pronounce">Sæga uttalas som „säga”.</span></p>
+  </footer>
+  <!-- /chrome:footer -->
+  <button class="scroll-top" id="scroll-top" aria-label="Till toppen">↑</button>
+
+</body>
+</html>

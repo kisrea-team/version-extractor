@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta name="theme-color" content="#1E5AA8">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Big Mean Folder Machine — Organize Massive File Collections</title>
+  <meta name="description" content="Big Mean Folder Machine reorganizes huge file collections. Split into hierarchies or merge into one folder. Essential for photographers and music enthusiasts.">
+  <link rel="canonical" href="https://www.publicspace.net/BigMeanFolderMachine/index.html">
+  
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Big Mean Folder Machine",
+    "url": "https://www.publicspace.net/BigMeanFolderMachine/index.html",
+    
+    "description": "Reorganizes huge file collections on macOS: split folders into hierarchies or merge them into one, sort files into A-Z or date-based structures. One-time purchase with a free trial.",
+    "operatingSystem": "macOS",
+    "applicationCategory": "UtilitiesApplication",
+    "softwareVersion": "2.43",
+    "offers": {
+        "@type": "Offer",
+        "price": "29.95",
+        "priceCurrency": "USD",
+        "priceValidUntil": "2027-12-31",
+        "availability": "https://schema.org/InStock"
+    },
+    "publisher": {
+        "@type": "Organization",
+        "name": "publicspace.net",
+        "url": "https://www.publicspace.net/"
+    },
+    "author": {
+        "@type": "Person",
+        "name": "Frank Reiff",
+        "url": "https://www.publicspace.net/about/"
+    }
+}
+</script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --steel-dark: #1a1d21;
+      --steel-medium: #2d3239;
+      --steel-light: #454c55;
+      --brushed-metal: #6b7280;
+      --chrome: #9ca3af;
+      --caution-yellow: #d4a520;
+      --caution-yellow-bright: #f5c518;
+      --caution-yellow-dim: #a68418;
+      --copper: #b87333;
+      --copper-light: #cd8542;
+      --text-primary: #f0f1f3;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --bg-card: rgba(45, 50, 57, 0.7);
+      --border: rgba(107, 114, 128, 0.3);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--steel-dark);
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    /* noise texture */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      opacity: 0.03;
+      pointer-events: none;
+      z-index: 1000;
+    }
+
+    /* nav */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 10px 24px;
+      background: linear-gradient(180deg, rgba(26, 29, 33, 0.98) 0%, rgba(26, 29, 33, 0.9) 100%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+    .logo:hover { text-decoration: none; }
+    .logo svg {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+    .nav-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--text-primary); }
+    .nav-links .btn-primary {
+      background: var(--caution-yellow);
+      color: #000;
+    }
+    .nav-links .btn-primary:hover {
+      background: var(--caution-yellow-bright);
+      color: #000;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+    .btn:hover { text-decoration: none; }
+    .btn-primary {
+      background: var(--caution-yellow);
+      color: #000;
+    }
+    .btn-primary:hover {
+      background: var(--caution-yellow-bright);
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover {
+      background: var(--steel-light);
+    }
+    .btn-lg {
+      padding: 12px 20px;
+      font-size: 15px;
+    }
+
+    /* download dropdown */
+    .download-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    .download-dropdown .btn {
+      position: relative;
+      z-index: 2;
+    }
+    .download-dropdown-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--steel-medium);
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 6px 6px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-4px);
+      transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .download-dropdown:hover .download-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .download-dropdown:hover .btn {
+      border-radius: 6px 6px 0 0;
+    }
+    .download-dropdown-menu a {
+      display: block;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      border-bottom: 1px solid var(--border);
+    }
+    .download-dropdown-menu a:last-child {
+      border-bottom: none;
+    }
+    .download-dropdown-menu a:hover {
+      background: var(--steel-light);
+      color: var(--text-primary);
+    }
+    .download-dropdown-menu .current {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+    .download-dropdown-menu .current::before {
+      content: '✓ ';
+      color: var(--caution-yellow);
+    }
+
+    /* hero */
+    .hero {
+      padding: 100px 24px 100px;
+      min-height: auto;
+    }
+    .hero-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .hero-content {
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+    .hero-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      background: var(--caution-yellow);
+      border-radius: 50%;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3.25rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+    .hero h1 .highlight {
+      background: linear-gradient(135deg, var(--caution-yellow) 0%, var(--copper-light) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-description {
+      font-size: 16px;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 24px;
+      max-width: 520px;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .hero-meta {
+      display: flex;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .hero-meta span {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hero-meta svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+    .hero-visual {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      /* let shadow bleed outside container */
+      margin: -40px -60px;
+      padding: 40px 60px;
+      overflow: visible;
+    }
+    .hero-visual img {
+      display: block;
+      width: 100%;
+      max-width: 680px;
+      height: auto;
+      /* crop shadow: none at top, more at bottom to visually center */
+      margin: 0 -80px -100px -80px;
+      /* slight scale up for more presence */
+      transform: scale(1.1);
+      transform-origin: center center;
+    }
+
+    /* features */
+    .features {
+      padding: 48px 24px;
+      border-top: 1px solid var(--border);
+    }
+    .section-inner {
+      max-width: 1300px;
+      margin: 0 auto;
+    }
+    .section-header {
+      margin-bottom: 28px;
+    }
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--caution-yellow);
+      margin-bottom: 6px;
+    }
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .feature-card {
+      padding: 20px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .feature-card:hover {
+      border-color: rgba(212, 165, 32, 0.4);
+      transform: translateY(-2px);
+    }
+    .feature-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--steel-light);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .feature-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+    .feature-icon svg.icon-fill {
+      fill: var(--caution-yellow);
+    }
+    .feature-icon svg.icon-stroke {
+      stroke: var(--caution-yellow);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .feature-icon svg.icon-stroke path,
+    .feature-icon svg.icon-stroke line,
+    .feature-icon svg.icon-stroke polyline {
+      fill: none;
+    }
+    .feature-icon svg.icon-stroke circle[fill="currentColor"],
+    .feature-icon svg.icon-stroke rect[fill="currentColor"] {
+      fill: var(--caution-yellow);
+    }
+    .feature-card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .feature-card p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* use cases */
+    .use-cases {
+      padding: 48px 24px;
+      background: linear-gradient(180deg, transparent 0%, rgba(45, 50, 57, 0.3) 100%);
+    }
+    .use-cases-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .use-case {
+      padding: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .use-case:hover { border-color: var(--brushed-metal); }
+    .use-case-icon {
+      font-size: 1.25rem;
+      margin-bottom: 10px;
+    }
+    .use-case h4 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .use-case p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* cta */
+    .cta {
+      padding: 48px 24px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+    .cta h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .cta > p {
+      color: var(--text-secondary);
+      margin-bottom: 20px;
+    }
+    .cta-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .price-tag {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      padding: 8px 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .price-tag .currency {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    .price-tag .price {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* footer */
+    footer {
+      padding: 32px 24px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-inner {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.2fr repeat(3, 1fr);
+      gap: 40px;
+    }
+    .footer-brand p {
+      color: var(--text-secondary);
+      font-size: 13px;
+      margin-top: 10px;
+      max-width: 260px;
+    }
+    .footer-column h5 {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .footer-column ul { list-style: none; }
+    .footer-column li { margin-bottom: 6px; }
+    .footer-column a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .footer-column a:hover { color: var(--caution-yellow); }
+    .footer-bottom {
+      max-width: 1300px;
+      margin: 24px auto 0;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .footer-bottom a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+    .footer-bottom a:hover { color: var(--text-secondary); }
+
+    /* responsive */
+    @media (max-width: 1024px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero-description { margin-left: auto; margin-right: auto; }
+      .hero-actions { justify-content: center; }
+      .hero-meta { justify-content: center; }
+      .hero-visual {
+        max-width: 600px;
+        margin: 20px auto 0;
+        padding: 20px;
+      }
+      .hero-visual img {
+        margin: -40px;
+        transform: scale(1.05);
+      }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .use-cases-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-inner { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .nav-links a:not(.btn) { display: none; }
+      .features-grid, .use-cases-grid { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr; text-align: center; }
+      .footer-brand p { max-width: none; }
+      .footer-bottom { flex-direction: column; gap: 8px; }
+    }
+  </style>
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="publicspace.net">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Big Mean Folder Machine — Organize Massive File Collections">
+<meta property="og:description" content="Big Mean Folder Machine reorganizes huge file collections. Split into hierarchies or merge into one folder. Essential for photographers and music enthusiasts.">
+<meta property="og:url" content="https://www.publicspace.net/BigMeanFolderMachine/index.html">
+<meta property="og:image" content="https://www.publicspace.net/images/bmfm2/icon_128_128.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Big Mean Folder Machine — Organize Massive File Collections">
+<meta name="twitter:description" content="Big Mean Folder Machine reorganizes huge file collections. Split into hierarchies or merge into one folder. Essential for photographers and music enthusiasts.">
+<meta name="twitter:image" content="https://www.publicspace.net/images/bmfm2/icon_128_128.png">
+
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="var(--caution-yellow)"><path d="M2 6a2 2 0 012-2h5l2 2h9a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
+        <span>Big Mean Folder Machine</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#workflows">Workflows</a>
+        <a href="https://youtu.be/br6YBWgdC5g">Video Tutorial</a>
+        <a href="version.html">Versions</a>
+        <a href="order.html" class="btn btn-secondary">Buy Now For $29.95</a>
+        <div class="download-dropdown">
+          <a href="/download/BMFM.dmg" class="btn btn-primary">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="2" x2="8" y2="10"/><polyline points="4,6 8,10 12,6"/><line x1="2" y1="14" x2="14" y2="14"/></svg>
+            Download Free Trial
+          </a>
+          <div class="download-dropdown-menu">
+            <a href="/download/BMFM.dmg" class="current">Download v2.43 for macOS 10.7 &ndash; 27 Golden Gate</a>
+            <a href="download.html">Older macOS versions</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="hero-badge">v2.43 · Universal Binary</div>
+        <h1>Organize <span class="highlight">massive file collections</span> with precision</h1>
+        <p class="hero-description">
+          The assistant-style interface guides you through creating multi-level folder hierarchies,
+          splitting into batches, or merging scattered files—powered by a database-backed 64-bit engine
+          that handles hundreds of thousands of files.
+        </p>
+        <div class="hero-actions">
+          <div class="download-dropdown">
+            <a href="/download/BMFM.dmg" class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="2" x2="8" y2="10"/><polyline points="4,6 8,10 12,6"/><line x1="2" y1="14" x2="14" y2="14"/></svg>
+              Download Free Trial
+            </a>
+            <div class="download-dropdown-menu">
+              <a href="/download/BMFM.dmg" class="current">Download v2.43 for macOS 10.7 &ndash; 27 Golden Gate</a>
+              <a href="download.html">Older macOS versions</a>
+            </div>
+          </div>
+          <a href="order.html" class="btn btn-secondary">Buy Now For $29.95</a>
+        </div>
+        <div class="hero-meta">
+          <span>
+            <svg viewBox="0 0 24 24"><path d="M18.71 19.5C17.88 20.74 17 21.95 15.66 21.97C14.32 22 13.89 21.18 12.37 21.18C10.84 21.18 10.37 21.95 9.1 22C7.79 22.05 6.8 20.68 5.96 19.47C4.25 17 2.94 12.45 4.7 9.39C5.57 7.87 7.13 6.91 8.82 6.88C10.1 6.86 11.32 7.75 12.11 7.75C12.89 7.75 14.37 6.68 15.92 6.84C16.57 6.87 18.39 7.1 19.56 8.82C19.47 8.88 17.39 10.1 17.41 12.63C17.44 15.65 20.06 16.66 20.09 16.67C20.06 16.74 19.67 18.11 18.71 19.5Z"/></svg>
+            macOS 10.7 &ndash; 27 Golden Gate
+          </span>
+          <span>
+            <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            Intel & Apple Silicon
+          </span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="https://d3k6s0oeufjjjn.cloudfront.net/images_c384bb5b77eb2/bmfm/hero_2025.png"
+             alt="Big Mean Folder Machine interface showing split and merge options">
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="section-inner">
+      <div class="section-header">
+        <div class="section-label">Features</div>
+        <h2 class="section-title">Everything you need for file organization</h2>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg class="icon-fill" viewBox="0 0 16 16"><rect x="6" y="1" width="4" height="3" rx="1"/><rect x="1" y="9" width="4" height="3" rx="1"/><rect x="6" y="9" width="4" height="3" rx="1"/><rect x="11" y="9" width="4" height="3" rx="1"/><path d="M8 4v2M3 6h10M3 6v3M8 6v3M13 6v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>
+          </div>
+          <h3>Multi-Level Hierarchies</h3>
+          <p>Create folder structures up to 4 levels deep based on date, file type, name patterns, or custom criteria. See <a href="/blog/organize-files-into-folders-by-date-mac/">how to organize files into folders by date</a>.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg class="icon-fill" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+          </div>
+          <h3>Batch Splitting</h3>
+          <p>Split collections into fixed-size batches by file count or total size—perfect for DVD backups.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg class="icon-stroke" viewBox="0 0 16 16" stroke-width="2.5"><line x1="3" y1="2" x2="8" y2="9"/><line x1="13" y1="2" x2="8" y2="9"/><line x1="8" y1="9" x2="8" y2="14"/><polyline points="5,11 8,14 11,11"/></svg>
+          </div>
+          <h3>Folder Merging</h3>
+          <p>Consolidate files from multiple folders with intelligent filename conflict resolution. See <a href="/blog/merge-folders-mac/">how to merge folders on a Mac</a>.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg class="icon-stroke" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          </div>
+          <h3>Photo EXIF Reading</h3>
+          <p>Reads shooting dates from JPEG and all RAW formats. Organize by capture date, not file date.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg class="icon-stroke" viewBox="0 0 16 16"><line x1="5" y1="3" x2="5" y2="11"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="5" y1="3" x2="12" y2="2"/><circle cx="3" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="10" r="2" fill="currentColor"/></svg>
+          </div>
+          <h3>Music Tag Support</h3>
+          <p>Extract artist, album, and track info from MP3/AAC metadata to organize your music library.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg class="icon-stroke" viewBox="0 0 16 16"><path d="M1 8 C1 8 4 3 8 3 C12 3 15 8 15 8 C15 8 12 13 8 13 C4 13 1 8 1 8 Z"/><circle cx="8" cy="8" r="2.5"/></svg>
+          </div>
+          <h3>Preview Before Action</h3>
+          <p>See exactly what will happen before committing. By default, files are copied—not moved.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="use-cases" id="workflows">
+    <div class="section-inner">
+      <div class="section-header">
+        <div class="section-label">Workflows</div>
+        <h2 class="section-title">Built for professionals with large collections</h2>
+      </div>
+      <div class="use-cases-grid">
+        <div class="use-case">
+          <div class="feature-icon">
+            <svg class="icon-stroke" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+          </div>
+          <h4>Photo Archives</h4>
+          <p>Organize years of photos into Year/Month/Day folders based on EXIF shooting dates.</p>
+        </div>
+        <div class="use-case">
+          <div class="feature-icon">
+            <svg class="icon-stroke" viewBox="0 0 16 16"><line x1="5" y1="3" x2="5" y2="11"/><line x1="12" y1="2" x2="12" y2="9"/><line x1="5" y1="3" x2="12" y2="2"/><circle cx="3" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="10" r="2" fill="currentColor"/></svg>
+          </div>
+          <h4>Music Libraries</h4>
+          <p>Structure collections by Artist/Album/Track using embedded ID3 tags.</p>
+        </div>
+        <div class="use-case">
+          <div class="feature-icon">
+            <svg class="icon-stroke" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v4c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 9v4c0 1.66 3.58 3 8 3s8-1.34 8-3V9"/><path d="M4 13v4c0 1.66 3.58 3 8 3s8-1.34 8-3v-4"/></svg>
+          </div>
+          <h4>Backup Prep</h4>
+          <p>Split into DVD or Blu-ray sized batches, sorted chronologically.</p>
+        </div>
+        <div class="use-case">
+          <div class="feature-icon">
+            <svg class="icon-stroke" viewBox="0 0 24 24"><path d="M4 4l3 3M9 4l1 3M14 4l1 3M19 4l3 3"/><rect x="2" y="7" width="20" height="13" rx="2"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+          </div>
+          <h4>Post-Production</h4>
+          <p>Consolidate project assets scattered across drives into organized folders.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>Ready to tame your file chaos?</h2>
+    <p>Download the free trial and see results in minutes.</p>
+    <div class="cta-actions">
+      <div class="download-dropdown">
+        <a href="/download/BMFM.dmg" class="btn btn-primary btn-lg">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="2" x2="8" y2="10"/><polyline points="4,6 8,10 12,6"/><line x1="2" y1="14" x2="14" y2="14"/></svg>
+          Download Free Trial
+        </a>
+        <div class="download-dropdown-menu">
+          <a href="/download/BMFM.dmg" class="current">Download v2.43 for macOS 10.7 &ndash; 27 Golden Gate</a>
+          <a href="download.html">Older macOS versions</a>
+        </div>
+      </div>
+      <a href="order.html" class="btn btn-secondary btn-lg">Buy Now For $29.95</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="var(--caution-yellow)"><path d="M2 6a2 2 0 012-2h5l2 2h9a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
+          <span>Big Mean Folder Machine</span>
+        </a>
+        <p>Professional file organization for macOS. Part of the publicspace.net productivity suite. Read <a href="/blog/organize-files-mac/">how to organize files on a Mac</a>.</p>
+      </div>
+      <div class="footer-column">
+        <h5>Product</h5>
+        <ul>
+          <li><a href="download.html">Downloads</a></li>
+          <li><a href="version.html">Version History</a></li>
+          <li><a href="order.html">Purchase</a></li>
+          <li><a href="upgrade.html">Upgrade</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h5>Resources</h5>
+        <ul>
+          <li><a href="Manual.html">User Manual</a></li>
+          <li><a href="Manual_Date_Format.html">Date Formats</a></li>
+          <li><a href="troubleshooting.html">Troubleshooting</a></li>
+          <li><a href="/contact.html">Contact</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h5>More Apps</h5>
+        <ul>
+          <li><a href="/ABetterFinderRename/">A Better Finder Rename</a></li>
+          <li><a href="/ABetterFinderAttributes/">A Better Finder Attributes</a></li>
+          <li><a href="/Vitamin-R/">Vitamin-R</a></li>
+          <li><a href="/index.html">All Products</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 publicspace.net</span>
+      <a href="/privacy.html">Privacy Policy</a>
+    </div>
+  </footer>
+</body>
+</html>
+

@@ -1,0 +1,473 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+<!-- header_content.php -->
+
+	    <script type="application/ld+json">
+    {
+      "@context" : "https://schema.org",
+      "@type" : "WebSite",
+      "name" : "Apps by Thomas Tempelmann",
+      "alternateName" : "Apps by TT",
+      "url" : "https://findanyfile.app/"
+    }
+	</script>
+
+	<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+	<meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+	<meta name=viewport content="width=device-width, initial-scale=1">
+	<title>Find Any File</title>
+	<script type="text/javascript">
+		function sendEmail () {
+			self.location = 'mailto:tempelmann@gmail.com?subject=Apps%20page';
+		}
+	</script>
+	<link type="text/plain" rel="author" href="//apps.tempel.org/humans.txt">
+	<link rel="stylesheet" type="text/css" href="//apps.tempel.org/css/default.css?v=6">
+  	<script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/jquery/1.5/jquery.min.js"></script>
+  	<script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/jqueryui/1.8/jquery-ui.min.js"></script>
+  	
+  	<script type="text/javascript" >
+		$(document).ready(function(){
+			$(".toggle_container").hide();
+			$(".trigger").click(function(){
+				$(this).toggleClass("active").next().slideToggle("fast");
+			});
+			$('.hide-all').click(function() {
+				$('.toggle_container').hide();
+				$('.trigger').removeClass("active");
+			});
+			$('.show-all').click(function() {
+				$('.toggle_container').show();
+				$('.trigger').addClass("active");
+			});
+
+			// open any anchor section.
+						function openFromHash(hash) {
+				if (!hash) return;
+				var $target = $(hash);
+				if (!$target.length) return;
+				var $trigger = $target.hasClass('trigger')
+					? $target
+					: $target.closest('.toggle_container').prev('.trigger');
+				if ($trigger.length) {
+					$trigger
+						.addClass('active')
+						.next('.toggle_container')
+						.slideDown('fast');
+					$('html, body').animate({	// scroll to the trigger
+						scrollTop: $trigger.offset().top - 20
+					}, 400);
+				}
+			}
+			openFromHash(window.location.hash);	// Open section on initial page load
+			$('a[href^="#"]').click(function () { // Open section when clicking anchor links
+				openFromHash(this.hash);
+			});
+
+					});
+	</script>
+
+<!-- header_close.php -->
+</head>
+<body lang="en" onload="setup_copy_buttons_in_pre()">
+
+  	<script type="text/javascript" >
+  		// https://www.roboleary.net/2022/01/13/copy-code-to-clipboard-blog.html
+  		// needs to be in the body so that it runs only after the html is loaded(?)
+		const copyButtonLabel = " Copy ";
+		const installButtonLabel = " Install ";
+  		async function setup_copy_buttons_in_pre() {
+			let blocks = document.querySelectorAll("pre");
+			blocks.forEach((block) => {
+				// Add "Install" button if a filename is provided in the div before the code block
+				showInstallButton = true;
+				let filename = block.previousElementSibling?.attributes["value"];
+				if (filename && showInstallButton) {
+					let button2 = document.createElement("button");
+					button2.innerText = installButtonLabel;
+					block.insertBefore(button2, block.firstChild);
+					button2.addEventListener("click", async () => {
+						await installCode(block,button2,filename.value);
+					});
+				} else if (navigator.clipboard) {
+					// Add Copy button only if browser supports Clipboard API
+					let button = document.createElement("button");
+					button.innerText = copyButtonLabel;
+					block.insertBefore(button, block.firstChild); // insert at start so the text button is more obvious in case it's accidentally selected
+					button.addEventListener("click", async () => {
+						await copyCode(block,button);
+					});
+				}
+			});
+		}
+		async function copyCode(block,button) {
+			let code = block.querySelector("code");
+			let text;
+			if (code) {
+				text = code.innerText;
+			} else {
+				text = Array.from(block.childNodes)
+					.slice(1)
+					.filter(n => n.nodeType === Node.TEXT_NODE)
+					.map(n => n.textContent)
+					.join('');
+			}
+			await navigator.clipboard.writeText(text);
+			button.innerText = "Done";
+			setTimeout(()=> {
+				button.innerText = copyButtonLabel;
+			},700)
+		}
+		async function installCode(block,button,filename) {
+			let code = block.querySelector("code");
+			let text = code.innerText;
+			let encoded_script = encodeURIComponent(text);
+			window.open('fafapp://installmatchscript/1/'+encodeURIComponent(filename)+'/'+encoded_script,'_self');
+		}
+	</script>
+<div id="header">
+	<h1 class="pagetitle"><a href="//apps.tempel.org/">Apps</a></h1>
+	<h2 class="pagesubtitle">by Thomas Tempelmann</h2>
+	<ul translate="no" id="mainmenu">
+		<li><a href="//apps.tempel.org/" class="">Home</a></li>
+		<li class="hideOnMobile"><a href="/" class="active">Find Any File</a></li>
+		<li class="hideOnMobile"><a href="//apps.tempel.org/PrefsEditor/" class="">Prefs Editor</a></li>
+		<li class="hideOnMobile"><a href="//apps.tempel.org/WhatsOpen/" class="">What's Open</a></li>
+	</ul>
+	<ul id="submenu">
+	</ul>
+</div>
+<div id="main_container">
+
+<div id="boxes">
+
+	<ul class="sidebarmenu">
+		<!-- these act like menu buttons, i.e. the show which sub page is shown -->
+		<li><a href="index.html"  class="active">Main Page</a></li>
+		<li><a href="support.html" class="">Support and FAQ</a></li>
+		<li><a href="manual.html" class="" >Manual / Documentation</a></li>
+		<li><a href="pro/" class="" >Pro Version</a></li>
+		<li><a href="beta.html" class="" >Preview (Beta) Version</a></li>
+		<li><a href="versionhistory2.html"  class="">Version History</a></li>
+	</ul>
+
+	<div class="hideOnMobile keybox bg-w">
+		<div class="button">
+			<a href="https://apps.apple.com/app/find-any-file/id402569179?ls=1&mt=12"><span>Purchase in the<br>Mac App Store</span></a>
+		</div>
+		<div class="button">
+			<a href="https://s3.amazonaws.com/files.tempel.org/FindAnyFile_2.6.1.zip"><span>Download to try first</span><br>v2.6.1 (macOS 10.11 to 27)</a>
+		</div>
+		<p style="margin-top:1.5em"><b>Other Versions</b></p>
+		<div class="buttonsm">
+			<a href="beta.html">Beta (Preview) Versions</a>
+		</div>
+		<div class="buttonsm">
+			<a href="https://s3.amazonaws.com/files.tempel.org/FindAnyFile_1.9.4.zip">Download v1.9.4 (for 10.9-10.14)</a>
+		</div>
+		<div class="buttonsm">
+			<a href="https://s3.amazonaws.com/files.tempel.org/FindAnyFile_1.9.3_OSX_10.6-10.8.zip">Download v1.9.3 (for 10.6-10.8)</a>
+		</div>
+		<div class="buttonsm">
+			<a href="https://s3.amazonaws.com/files.tempel.org/FindAnyFile_1.8.6_Universal.zip">Download v1.8.6 (for PPC Macs)</a>
+		</div>
+		<div class="buttonsm">
+			<a href="//files.tempel.org/FindAnyFile">Download other versions here</a>
+		</div>
+	</div>
+
+	<div class="hideOnMobile keybox bg-w">
+		<div class="button">
+			<a href="purchase.html"><span>Purchase via Paypal or with CC (6 USD)</span></a>
+		</div>
+		<p><b>Find Any File is Shareware</b></p>
+		<p>You may try it out without buying first. Simply download it from this website (but not from the App Store).</p>
+		<p>If you keep using it you are expected to pay for it, though.</p>
+	</div>
+
+	<div class="hideOnMobile keybox bg-w">
+		<img src="/images/faf-big.png" alt="faf-big"  class="left"width="80" height="80">
+		<h1 class="boxtitle">Find Any File (FAF)</h1>
+			<div class="clear"></div>
+		<h3>Key Features</h3>
+			<ul>
+				<li>Convenient folder and icon views for results</li>
+				<li>Can search in other users' home folders (<a href="support.html#asroot">"root" mode</a>)</li>
+				<li>Searches can be saved for easy re-use</li>
+				<li>Can be launched with a self defined keyboard shortcut</li>
+				<!--<li>Localized for: English, German, French, Italian, Spanish, Portuguese.</li>-->
+			</ul>
+		
+		<!--
+		<h3>Known issues in v2.1.1</h3>
+			<ul>
+				<li>The volumes are not listed correctly in macOS Big Sur.</li>
+				<li>Content search with regex may lead to crashes or excessive memory use.</li>
+			</ul>
+			<p>If you need these resolved, please try the <a href="beta.html">beta version</a>.</p>
+		-->
+	</div>
+
+	<div class="hideOnMobile keybox bg-w"> <!-- style="height:80px" -->
+		<script src="https://mostvoted.app/widget.js" data-app="359" data-lang="en" data-variant="compact"></script>
+	</div>
+
+	<div class="hideOnMobile keybox bg-w">
+		<h3>Links</h3>
+		<ul>
+			<li><a href="https://itunes.apple.com/us/app/find-any-file/id402569179?mt=12&ls=1">Rate it in the App Store</a></li>
+			<li><a href="https://www.macupdate.com/app/mac/30079/find-any-file">Rate it at MacUpdate.com</a></li>
+			<li><a href="https://twitter.com/tempelorg">Follow me on Twitter</a></li>
+			<li><a href="https://iosdev.space/@tempelorg">Follow me on Mastodon</a></li>
+			<li><a href="mailto:tempelmann@gmail.com?subject=Find Any File">Contact me (e-mail)</a></li>
+		</ul>
+	</div>
+
+	<div class="hideOnMobile keybox bg-w smaller">
+
+		<h3>New in version 2.6:</h3>
+		<ul>
+			<li>AppleScriptable.</li>
+			<li>Columns for Comments, Trashed, Hidden.</li>
+			<li>Finding Comments is more reliable.</li>
+		</ul>
+
+		<h3>New in version 2.5:</h3>
+		<ul>
+			<li>Adds a <b>Name without Extension</b> rule.</li>
+			<li>Can search modern Time Machine backups (APFS snapshots)</li>
+			<li><a href="fs/">Faster search</a> on <a href="synology.html">Synology</a> and <a href="qnap.html">QNAP</a>, as well as on Windows shares with <a href="fs/everything.html">Everything</a>.</li>
+			<li>New script for <a href="scripting.php">finding duplicate</a> files.</li>
+		</ul>
+
+		<h3>New in version 2.4:</h3>
+		<ul>
+			<li><a href="scripting.html">Scriptable rules</a> for powerful and complex searches.</li>
+			<li>File content search now finds text inside zip files, including .docx (Word) and .xlsx (Excel) files</li>
+			<li>Support for <a href="https://www.stclairsoft.com/DefaultFolderX/">Default Folder X</a> and <a href="https://www.barebones.com/products/bbedit/">BBEdit</a>.</li>
+			<li>See the <a href="versionhistory2.html"  class="">Version History</a> for a detailed list of changes.</li>
+		</ul>
+
+<!--
+		<h3>New in version 2.3.2:</h3>
+		<ul>
+			<li>Fixes search issues around macOS Catalina, Big Sur and Monterey.</li>
+			<li>Can now search on new Google Drive.</li>
+			<li>Search for inodes and diacritics-insensitive.</li>
+			<li>Customizable Dock icon (ctrl-click on it!).</li>
+		</ul>
+
+		<h3>New in version 2.3.1:</h3>
+		<ul>
+			<li>Fixes some critical search issues with macOS Catalina and El Capitan.</li>
+		</ul>
+
+		<h3>New in version 2.3:</h3>
+		<ul>
+			<li>Native Apple Silicon (M1) code.</li>
+			<li>Search for Tags</li>
+			<li>Search for and display Date Last Opened and Date Added</li>
+			<li>Works with Alfred, Keyboard Maestro, PopClip etc.</li>
+		</ul>
+
+		<h3>New in version 2.2.1:</h3>
+		<ul>
+			<li>Fixes a potential crash.</li>
+			<li>The Find window doesn't get excessively wide any more.</li>
+		</ul>
+
+		<h3>New in version 2.2:</h3>
+		<ul>
+			<li>Ready for macOS Big Sur.</li>
+			<li>You can now save and re-open the results.</li>
+		</ul>
+
+		<h3>New in version 2.1.1:</h3>
+		<ul>
+			<li>Icons in Preview Grid should look correct again.</li>
+			<li>Does not remove Volumes from Login Items any more.</li>
+		</ul>
+
+		<h3>New in version 2.1:</h3>
+		<ul>
+			<li>Includes Spotlight for even faster results.</li>
+			<li>Many bug fixes.</li>
+		</ul>
+
+		<h3>New in version 2.0:</h3>
+		<ul>
+			<li>FAF is now a 64 bit app.</li>
+			<li>Shows results as soon as they're found.</li>
+			<li>Can search by Kind (Images, Audio, etc.).</li>
+			<li>Can search with regular expressions.</li>
+		</ul>
+
+		<h3>New in version 1.9.4:</h3>
+		<ul>
+			<li>Compatible with version 2 in regards to preferences and .faf files.</li>
+			<li>Several bug fixes.</li>
+		</ul>
+-->
+	</div>
+
+</div>
+<div id="main">
+
+<!-- -->
+<div class="">
+  <div class="keybox bg-r">
+	<p><strong>Using macOS 27 and seeing odd text in the Results window?</strong></p>
+	<p>Either <a href="beta.html">use the Beta version</a>, which has this fixed,</p>
+	<p>or open the Terminal.app program (inside Applications/Utilities) and paste the following line into it, then hit Return:</p>
+	<pre>defaults write org.tempel.findanyfile "List Font Name" -string .AppleSystemUI</pre>
+  </div>
+</div>
+<!-- -->
+
+<!--
+<div class="">
+  <div class="keybox bg-r">
+	<p><strong>Looking for an Apple Silicon (M1) version?</strong></p>
+	<p>The current release version (2.2.1) is still Intel-only. The <a href="beta.html">beta versions</a> support the new Macs natively, though.</p>
+  </div>
+</div>
+-->
+
+<div class="right">
+  <div class="keybox bg-y">
+	<p><strong>Have you purchased FAF in the Mac App Store (MAS)?</strong></p>
+	<p>You can download the version from this website and use it just the same, without having to purchase it again, as long as you've installed and opened the MAS version once before on the same Mac.</p>
+  </div>
+</div>
+
+<h1>Find Any File (FAF)</h1>
+
+<p><i>Search Beyond The Spotlight</i></p>
+
+
+<p><b>Find Any File</b> is a program for Apple's macOS computers that lets you <b>search for files on your disks</b>.</p>
+<img src="imgs/findsimple.png" width="615" height="141" alt="Find example">
+<p></p>
+
+<ul>
+	<li>FAF can <b>find files that Spotlight doesn't</b>, e.g. on network (NAS) and other external volumes, hidden ones inside bundles and packages, and those in folders that are usually excluded from Spotlight search, such as the System and Library folders. It can even search in other users' folders if you use FAF's unique <a href="support.html#asroot">root search mode</a>.</li>
+	<li>FAF lets you <b>search precisely</b> for many file properties such as name, extension, date range, size, kind etc.</li>
+</ul>
+
+<p><b>Find Any File isn't meant to replace Spotlight, but it complements it greatly:</b></p>
+
+<ul>
+	<li>If you search for files by <b>name</b>, <b>size</b>, <b>dates</b>, <b>kind</b> and other directory properties, <b>use FAF</b>, because only then you can be sure that everything available is found, even if Spotlight hasn't indexed it.</li>
+	<li>FAF can also find <b>textual content</b> in plain text, in zip (including Word and Excel files) and even in most binary files. And with the option to include Spotlight results, it can also find text in PDF documents as long as they were indexed by Spotlight.</li>
+	<li>FAF isn't the best tool for extended attributes and metadata stored in files, such as image sizes, EXIF data and GPS coordinates (check out the <a href="#alternatives">alternatives</a> below for that), but even some of that can be resolved by using <a href="scripting.html">external scripts</a>.</li>
+</ul>
+
+<p>See the <a href="manual.html">manual</a> or simply try out FAF for free. Just download it now and pay later, if you want to keep using it.</p>
+
+<h3>Watch a video introducing you to Find Any File (25 min).</h3>
+<div>
+<video width="640" height="420" controls poster="imgs/video-still.png">
+	<source src="//vids.tempel.org/SCOM1359-findanyfile-6d1ee-main-1080.mp4" type="video/mp4" alt="A video from screencastsonline.com about the basic features of Find Any File">
+	Your browser does not support the video tag.
+</video>
+</div>
+<p><a href="//vids.tempel.org/SCOM1359-findanyfile-6d1ee-main-1080.mp4" target="_">Click here</a> for a larger (1080p) view of the video in a new window.</p>
+<p><a href="//vids.tempel.org/SCOM1359-findanyfile-6d1ee-main-ja-1080.mp4" target="_">日本語字幕付きムービー</a></p>
+<p>If you have enjoyed this video, consider subscribing at <a href="https://screencastsonline.com/members/aff/go/ttempelmann" target="_">ScreenCastsONLINE</a> for many more guides and tips for both Mac and iOS.</p>
+
+<h3>German intro video</h3>
+<p><a href="https://www.youtube.com/watch?v=sEB7m93LBfg">Ein Video auf Deutsch von Sir Apfelot</a></p>
+<!--
+
+<p><b>A few words of caution:</b></p>
+<ul>
+<li>Do you search <b>network volumes</b>? Then be aware that this will only be fairly fast if you can mount the server via the AFP protocol (which applies to most NAS, and to servers running Linux or OS X) but not when mounting via SMB (the protocol preferred by Microsoft Windows). (See the <a href="support.html#fastsearch">FAQ</a>, under <i>What kind of disks do support "fast search"?</i>)</li>
+<li>Want to <b>search just a folder</b> and its contents? Don't be tempted to let FAF search that folder specifically, because that may be <i>slower</i> than letting FAF search the entire volume. Give it a try! (See also the <a href="support.html#slowmode">FAQ</a>, under <i>What does it mean when "(slow)" appears?</i>)</li>
+</ul>
+-->
+
+<h3>Reviews by other parties</h3>
+<ul>
+<!--
+<li>Watch this <a href="https://www.screencastsonline.com/tutorials/utilities/find-any-file?ref=ttempelmann">30 minute long tutorial on ScreenCastsONLINE</a> (requires a subscription but you can watch the first 5 minutes for free)</li>
+-->
+<li><a href="https://www.mothsoftware.com/find-any-file-an-indispensable-tool-for-your-daily-work">Review of FAF by Moth Software</a>, maker of Mail Archiver and MAX Messages (2019).</li>
+<li>Video of <a href="https://en.wikipedia.org/wiki/Andy_Ihnatko">Andy Ihnatko</a> recommending FAF on the <a href="https://www.youtube.com/watch?v=InHrSZdGYJY&feature=youtu.be&t=5501">MacBreak Weekly 506</a> show (2016).</li>
+<li><a href="http://www.macworld.com/article/157260/2011/01/find_any_file.html">Review of FAF at MacWorld.com</a> (2011).</li>
+</ul>
+
+<h2><a name="Features"></a>Features</h2>
+<p class="intro">Find Any File has a few gems that other search tools do not offer:</p>
+<ol>
+<li><p><b>Better results:</b> It offers an alternative <b>hierarchical view</b> for the found items. You can switch to it with cmd+2 or click on the "View" icon at the top left of the results window:</p>
+	<img src="imgs/resultstree.png" width="707" height="380" alt="Hierarchical results example">
+<p>Note that the search above revealed hundreds of hits. If you&apos;d look at that many results in a flat list, it would be hard to browse. With this new hierarchical view, however, you can directly look for the results in the folders that interest you.</p>
+</li>
+<li><p><b>Image Preview:</b> If you're looking for pictures, the image preview browser is helpful as well (new in version 1.9):</p>
+	<img src="imgs/resultspreview.png" width="763" height="409" alt="Image preview example">
+</li>
+<li><b>Find <i>everything</i> on your disk</b>: If you hold the <b>Option key</b> (<i>alt</i> ⌥) down in the Find window, the <i>Find</i> button turns into <i>Find All</i>. If you click on it then, you are asked for an administrator password - and then Find Any File will restart in <a href="support.html#asroot">root mode</a>, being able to find really <i>any</i> file on your Mac&apos;s volumes, including files in other users' home directories (something that Spotlight won&apos;t do). Note that this will only work on local disks, not on network mounts, though.</li>
+<li>You can <b>save your entered searches</b> to files (they&apos;ll have the extension &quot;.faf&quot;). You can then double click them in the Finder to have them start the search immediately, or use the saved search as a preset.</li>
+<li>The found results can be copied to the clipboard or saved to a text file that contains the paths (extension ".paths"), for further processing. You can also open such <b>.paths</b> files again in FAF.</li>
+<li>Integrate with <a href="https://www.alfredapp.com">Alfred</a>, <a href="https://www.keyboardmaestro.com">Keyboard Maestro</a> and <a href="https://pilotmoon.com/popclip/">PopClip</a>. See <a href="url-scheme.html">here</a> for details.</li>
+<li>Hide and unhide individual files and folders (ctrl-click on the found items for a menu).</li>
+<li>Delete user-installed locked files that the Finder won't let you trash. (Note that some can't be deleted at first attempt and may require you to reboot the Mac first before trying again, while other files, especially those owned or managed by macOS, can never be deleted due to Apple's security model).</li>
+</ol>
+
+<h2><a name="Examples"></a>Search Examples</h2>
+<p>Have you just installed or launched a program for the first time and like to see what it modified or added to your disks? Here&apos;s a way to do that (it excludes .DS_Store files from the results because they&apos;re not really relevant to this question):</p>
+<img src="imgs/findrecent.png" width="518" height="171" alt="Find recent changes">
+
+<p>Searching for files <i>only inside your <b>Music</b> folder</i> that are neither in AAC nor in MP3 format and which are at least a megabyte in size? You would enter <i>two</i> Name criteria as follows, along with a minimum size. Also note that the search is limited explicitly to the Music folder:</p>
+<img src="imgs/findmusic.png" width="520" height="203" alt="Find inside music folder">
+
+<p>Or you might want to find all Numbers documents from 2018:</p>
+<img src="imgs/finddates.png" width="518" height="201" alt="Find docs of 2018">
+
+<p>&nbsp;</p>
+<p>To learn more about Find Any File's many features, see the <a href="manual.html">manual</a>.</p>
+
+<a name="alternatives"></a><h2>Alternatives to Find Any File</h2>
+<p>While I appreciate hearing from a happy user, especially if (s)he sends me some money for it, even Find Any File is neither perfect nor to everyone's taste.
+Therefore, I like to refer you to some other programs that offer similar features.
+I hope one of them suits your needs. If not, you can always ask me, maybe I can help :)</p>
+
+<p>A popular alternative to FAF is <a href="https://www.devontechnologies.com/apps/freeware">EasyFind</a> by DEVONtechnologies. It offers a different search interface and has a single-window user interface which you might prefer. And it's free.</p>
+
+<p>Another alternative is <a href="https://naarakstudio.com/scherlokk/">Scherlokk</a>. It has a single-window search interface similar to EasyFind, which you may find more intuitive.</p>
+
+<p>Then there is <a href="http://www.zeroonetwenty.com/profind/"><b>ProFind</b></a>. It has a few features I have also planned for FAF, such as caching the file system contents.</p>
+
+<p>If you want to search for your documents mainly for their <b>textual content</b>, especially if it's formatted text from <b>Word</b>, <b>Pages</b>, <b>Excel</b>, or in a <b>PDF</b>, take a look at <a href="https://www.houdah.com/houdahSpot/">HoudahSpot</a> and <a href="https://www.houdah.com/tembo/">Tembo</a>. While they rely on the Spotlight engine, they give you more control over the search, similar to FAF, and also display the found items much better.</p>
+
+<p>If you primarily search <b>media files</b> such as videos, photos, or audio files, <a href="https://cdfinder.de">NeoFinder</a> might be the right tool for you. It permanently catalogues your files, even if they are stored on other disks or servers that are not always attached, keeping detailed information about your image properties (EXIF data etc.), thumbnails, XMP data, and more for quick lookup and browsing.</p>
+
+<p>For searching file servers, especially in larger (business) network environments, have a look at <a href="https://foxtrot-search.com">FotTrot Search</a>.
+It's costly but may be better suited for professional use as it lets you search document content quite fast and efficiently
+(it's actually using Spotlight's importer technology to scan the server contents).</p>
+
+<p>To see which files, applications and folders occupy the most space on your disk (FAF can't search for app sizes, only for regular file sizes), consider <a href="http://daisydiskapp.com/">DaisyDisk</a>. Or get the Finder extension <a href="https://fileutils.com/" target="_">FileUtils</a> - you can even <a href="https://findanyfile.app/support.html#fileutils" target="_">use it within FAF</a>.</p>
+
+<p>And if you're using <b>Microsoft Windows</b>, check out  <a href="https://www.voidtools.com">Everything by voidtools</a>.</p>
+
+<p>There's also a <a href="https://cocoatech.io/post/your-file-exists-why-cant-your-mac-find-it/">recent comparison of search tools</a> for the Mac from the makers of Path Finder, covering Spotlight, Finder search, EasyFind, HoudahSpot and FAF.</p>
+
+<a name="endorsements"></a><h2>Endorsements</h2>
+<p>I am delighted to be part of the jury at <a href="https://mostvoted.app">Most Voted Apps</a>.</p>
+<p>The platform shows which apps the community truly values – based on real votes rather than app store algorithms.</p>
+<p><a href="https://mostvoted.app/en/jury/thomas-tempelmann">My recommendations</a></p>
+
+</div>
+</div> <!-- end of id="main_container" -->
+
+<div id="footer"><small>Maintained by and &copy; 2005-2026 Thomas Tempelmann</small>
+ – <small><a href="/privacy-policy.html">Privacy Policy</a></small>
+ – <small>Contact via <a href="mailto:tempelmann@gmail.com?subject=Find Any File">Email</a></small>
+ – <small>Contact via <a rel="me" href="https://iosdev.space/@tempelorg">Mastodon</a></small>
+ – <small>Get help on <a href="https://www.reddit.com/r/findanyfile/">Reddit</a></small>
+</div>
+
+</body>
+</html>

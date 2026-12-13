@@ -1,0 +1,135 @@
+<!-- source: socat/index.html -->
+<html><head>
+    <title>socat</title></head>
+  <body>
+<p><a href="../">dest-unreach</a> / <b>socat</b></p>
+<h1>socat - Multipurpose relay</h1>
+<h2>Abstract</h2>
+<pre>
+what: "netcat++" (extended design, new implementation)
+OS:   AIX, BSD, Linux, Solaris e.a. (UNIX)
+lic:  <a href="COPYING">GPL2</a>
+inst: tar x...; ./configure; make; make install
+doc:  README; socat.html, socat.1
+ui:   command line
+exa:  socat TCP6-LISTEN:8080,reuseaddr,fork PROXY:proxy:www.domain.com:80
+keyw: tcp, udp, ipv6, raw ip, unix-socket, pty, pipe, listen, socks4, socks5,
+      proxy-connect, ssl-client, ssl-server, filedescriptor, readline, stdio,
+      exec, system, file, open, tail -f, termios, setsockopt, chroot,
+      fork, perm, owner, trace, dump, dgram, ext3, resolver, datagram,
+      multicast, broadcast, interface, socket, udplite, dccp, sctp, generic, ioctl
+</pre>
+
+<h2>What's new?</h2>
+
+<h3>Recent Releases</h3>
+
+<p>2026-06-26: Socat <a href="download/socat-1.8.1.3.tar.gz">version 1.8.1.3</a> fixes the test for the recent buffer overflow in the SOCKS5 reply parser on platforms with non-bash default shell</p>
+
+<p>2026-06-25: Socat <a href="download/socat-1.8.1.2.tar.gz">version 1.8.1.2</a> has been released. It fixes a heap buffer overflow in the SOCKS5 reply parser (<a href="contrib/socat-secadv10.html">Socat security advisory 10</a>), CVE-2026-56123</p>
+  
+<p>2026-02-12: Socat <a href="download/socat-1.8.1.1.tar.gz">version 1.8.1.1</a> has been released. It fixes compilation with glibc 2.43, xio-netlink.c for Musl, and a few minor bugs, see file <a href="CHANGES">CHANGES</a></p>
+<p>2025-12-08: Socat <a href="download/socat-1.8.1.0.tar.gz">version 1.8.1.0</a> has been released. It fixes a couple of minor issues and provides new address types <a href="doc/socat.html#ADDRESS_TEXT">TEXT</a> and <a href="doc/socat.html#ADDRESS_STALL">STALL</a> and a few new address options.</p>
+
+<p>2025-02-21: Socat <a href="download/socat-1.8.0.3.tar.gz">version 1.8.0.3</a> has been released. It fixes a lot of minor issues and provides some minor improvements, see file <a href="CHANGES">CHANGES</a>. The experimental POSIXMQ feature has been improved, got a few new options, and is now considered stable.</p>
+
+<p>2024-12-11: Socat <a href="download/socat-1.8.0.2.tar.gz">version 1.8.0.2</a> has been released. It fixes an arbitrary file overwrite vulnerability in <tt>readline.sh</tt> (<a href="contrib/socat-secadv9.html">Socat security advisory 9</a>, CVE-2024-54661)</p>
+
+<p>2024-08-24: Socat <a href="download/socat-1.8.0.1.tar.gz">version 1.8.0.1</a> has been released. It fixes a couple of regressions in version 1.8.0.0 (see below), and a few other minor issues, see file <a href="CHANGES">CHANGES</a></p>
+
+<h4>Failures report for 1.8.0.0</h4>
+
+<p>
+A group of failures in Socat version 1.8.0.0 have been reported for commands that worked fine in previous versions (regression). They affect addresses using IP protocols without explicit IP version, with options bind and/or range.
+Examples are TCP-LISTEN, UDP, UDP-RECV, OPENSSL.
+
+The error messages are:
+    <ul>
+      <li><tt><font color="red">E syntax error in "localhost"</font></tt></li>
+      <li><tt><font color="red">E syntax error in range "127.0.0.1/8" of unspecified address family: use &lt;addr&gt;:&lt;mask&gt;</font></tt></li>
+      <li><tt><font color="red">E xioopen_ipdgram_listen(): unknown address family 0</font></tt></li>
+      <li><tt><font color="red">E getaddrinfo("127.0.0.1", "NULL", {0x01,10,2,17}, {}): Address family for hostname not supported</font></tt></li>
+      <li><tt><font color="red">E xioparsenetwork_ip6("localhost:255.255.255.255",,): missing mask bits delimiter '/'</font></tt></li>
+      <li><tt><font color="red">E missing brackets for IPv6 range definition "127.0.0.1/8"</font></tt></li>
+    </ul>
+    These issues will be addressed by version 1.8.0.1, planned for <b>August</b>; possible workarounds are:
+    <ul>
+      <li>Use Socat up to version 1.7.4.4 (or 1.7.4.5 from git)</li>
+      <li>Apply option -4 (does not help in some cases)</li>
+      <li>Use explicit IP version in address key word like TCP4-LISTEN, UDP4 etc;</li>
+      <li>Add address option pf=ip4 (esp.with OPENSSL)</li>
+    </ul>
+</p>
+
+<p>2023-11-13: Socat <a href="download/socat-1.8.0.0.tar.gz">version 1.8.0.0</a> has been released. It adds a couple of new features:
+  <ul>
+    <li>Support for <b>network namespaces</b> (<a href="doc/socat.html#OPTION_NETNS">option netns</a>)</li>
+    <li>TCP client now automatically <b>tries all addresses</b> (IPv4 and IPv6) provided by nameserver until success</li>
+    <li>Implementation of <b>POSIX message queue</b> (mq) control and access on Linux (<a href="doc/socat.html#ADDRESS_POSIXMQ_READ">addresses POSIXMQ-READ and following</a>)</li>
+    <li>New wrapper script <tt>socat-chain.sh</tt> allows to <b>stack two addresses</b>, e.g.HTTP proxy connect over SSL</li>
+    <li>New script <tt>socat-mux.sh</tt> allows <b>n-to-1 / 1-to-n communications</b></li>
+    <li>New script <tt>socat-broker.sh</tt> allows <b>group communications</b></li>
+    <li>Experimental <a href="doc/socat.html#ADDRESS_SOCKS5_CONNECT"><b>socks5 client</b></a> feature</li>
+    <li>Address <a href="doc/socat.html#ADDRESS_ACCEPT_FD">ACCEPT-FD</a> for <b>systemd "inetd" mode</b></li>
+    <li><a href="doc/socat.html#ADDRESS_UDP6_RECV"><b>UDP-Lite</b></a> and <a href="doc/socat.html#ADDRESS_DCCP_CONNECT"><b>DCCP</b></a> address types</li>
+    <li>Addresses <a href="doc/socat.html#ADDRESS_SOCKETPAIR"><b>SOCKETPAIR</b></a> and <a href="doc/socat.html#ADDRESS_SHELL"><b>SHELL</b></a>
+    <li>New <a href="doc/socat.html#OPTION_UNIX_BIND_TEMPNAME">option bind-tmpname</a> allows forked off children to <b>bind UNIX</b> domain client sockets to random <b>unique pathes</b></li>
+    <li>New <a href="doc/socat.html#OPTION_RETRIEVE_VLAN">option retrieve-vlan</a>  (with INTERFACE addresses) now makes kernel <b>keep VLAN tags</b> in incoming packets</li>
+    <li>Simple <b>statistics output</b> with <a href="doc/socat.html#option_statistics">Socat option --statistics</a> and with SIGUSR1</li>
+    <li>A couple of new options, many fixes and corrections, see file <a href="CHANGES">CHANGES</a></li>
+  </ul>
+
+  <b>Notes to distribution maintainers and packagers:</b>
+  <ul>
+    <li>Socat now installs as <tt>socat1</tt>, and a symlink <tt>socat</tt> points to it, same with man page</li>
+    <li>test.sh now provides option "<tt>--expect-fail 123,216</tt>" to gain rc=0 even with some failures</li>
+  </ul>
+
+<h2>History</h2>
+
+<p>2022-10-30: Socat <a href="download/socat-1.7.4.4.tar.gz">version 1.7.4.4</a> is another bug fix release. It fixes UDP-RECVFROM failures and a couple of other bugs.<p>
+
+<p>2022-01-08: Socat <a href="download/socat-1.7.4.3.tar.gz">version 1.7.4.3</a> fixes the TCP_INFO issue that broke building on non-Linux platforms. Furthermore, building on AIX works again. A few more corrections and improvements have been added.<p>
+      
+<p>2021-10-31: Socat <a href="download/socat-1.7.4.2.tar.gz">version 1.7.4.2</a> fixes a lot of bugs, e.g., for options -r and -R.<p>
+
+<p>2021-01-10: Socat <a href="download/Archive/socat-1.7.4.1.tar.gz">version 1.7.4.1</a> fixes compilation on 32 bit systems and file transfer with OpenSSL.<p>
+
+<p>2021-01-04: Socat <a href="download/Archive/socat-1.7.4.0.tar.gz">version 1.7.4.0</a> fixes a couple of bugs including a very theoretical security issue, restauration of DTLS using UDP, some porting issues, and last but not least several new features: VSOCK support, OpenSSL SNI, raw data dump, and more. See file <a href="doc/CHANGES">CHANGES</a> and <a href="doc/RELEASE-NOTES-1.7.4.0">Release Notes</a>.<br>
+Thanks to all contributors for their invaluable patches!<p>
+
+<h2>Get it!</h2>
+<p>You can download <a href="download/">socat 1.8.0.0</a> in source form
+(<a href="download/socat-1.8.0.0.tar.gz">.gz</a>,
+<a href="download/socat-1.8.0.0.tar.bz2">.bz2</a>).
+Feel free to check the <a href="download.md5sum">md5</a> or <a href="download.sha256sum">sha256</a> hashes.</p>
+
+
+<p>Git repository is <b>git://repo.or.cz/socat.git</b><br>
+  (Project page is <a href="https://repo.or.cz/socat.git">https://repo.or.cz/socat.git</a>)
+</p>
+
+<h2>Documentation</h2>
+
+<p>Classical documentation:</p>
+<p><ul>
+<li><a href="doc/README">README</a> file</li>
+<li><a href="doc/socat.html">socat man page in HTML format</a>.</li>
+<li><a href="doc/socat.html#EXAMPLES">examples</a> section of the man page</li>
+</ul></p>
+
+<p>Mini tutorials:</p>
+<p><ul>
+<li><a href="doc/socat-openssltunnel.html">Securing traffic between two socat instances using SSL</a></li>
+<li><a href="doc/socat-multicast.html">IP multicasting with socat</a></li>
+<li><a href="doc/socat-tun.html">Building TUN based virtual networks with socat</a></li>
+<li><a href="doc/socat-gender.txt">socat-gender.txt</a> contains a simple TCP
+`gender changer&acute; example.</li>
+<li><a href="doc/socat-genericsocket.html">Generic sockets with socat</a></li>
+</ul></p>
+
+<h2>Contact</h2>
+If you have more questions, please contact
+<a href="mailto:socat@dest-unreach.org">socat@dest-unreach.org</a>
+
+</body></html>

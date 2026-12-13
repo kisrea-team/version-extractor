@@ -1,0 +1,184 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html><head>
+<meta http-equiv="Content-Type" content="text/html; charset=iso-8859-1">
+<meta name="viewport" content="width=device-width">
+<title>Simple Repeater `stone'</title>
+</head>
+
+<body>
+<div align="center">
+<h2>Simple Repeater</h2>
+<h1>stone version 2.4</h1>
+Copyright(c)1995-2021 by Hiroaki Sengoku
+<br>sengoku@gcd.org
+</div>
+
+<p>
+Stone is a TCP/IP repeater in the application layer.
+It repeats TCP and UDP from inside to outside of a firewall,
+or from outside to inside.
+</p>
+
+<p>
+Stone has following features:
+</p>
+<dl>
+  <dt>1.  Stone supports Win32.
+  <dd>Formerly, UNIX machines are used as firewalls,
+       but recently WindowsNT machines are used, too.
+       You can easily run Stone on WindowsNT/2000/XP and Windows95/98/ME.
+       Of course, available on Linux,
+       FreeBSD, BSD/OS, SunOS, Solaris, HP-UX and so on.
+
+  <dt>2.  Simple.
+  <dd>Stone's source code is only 10000 lines long (written in C language),
+       so you can minimize the risk of security holes.
+
+  <dt>3.  Stone supports SSL.
+  <dd>Using <a href="http://www.openssl.org/">OpenSSL</a>,
+      stone can encrypt/decrypt.
+      Client verifications, and server verifications are also supported.
+      Stone can send a substring of the subject of the certificate
+      to the destination.
+
+  <dt>4.  Stone is a http proxy.
+  <dd>Stone can also be a tiny http proxy.
+
+  <dt>5.  POP -&gt; APOP conversion.
+  <dd>With stone and a mailer that does not support APOP, you can
+      access to an APOP server.
+      <a href="http://www.ietf.org/rfc/rfc1321.txt">The MD5 program</a>
+      is needed.
+
+  <dt>6.  Stone supports IPv6.
+  <dd>Stone can convert IP and IPv6 each other.  With stone, you can use
+      IP-only software on IPv6 network.
+
+</dl>
+
+<p>
+I wrote <a href="https://www.gcd.org/sengoku/docs/NikkeiLinux00-08/Welcome.ja.html">articles explaining stone</a> (written in Japanese) in my <a href="http://linux.nikkeibp.co.jp/">Nikkei Linux</a> Serial.
+</p>
+
+<p>
+I writes <a href="http://blog.gcd.org/archives/cat_50021362.html">a stone development diary</a> (written in Japanese).  
+I'll write useful hints for using the CVS repository.
+</p>
+
+<hr>
+
+<p>Official Release
+
+(02/15/19)
+</p>
+<ul>
+<li><a href="stone-2.4.tar.gz">stone version 2.4</a>
+</ul>
+
+<p>Snapshot
+
+(02/15/19)
+</p>
+<ul>
+<li><a href="http://sourceforge.jp/projects/stone/">SourceForge.JP</a>
+    <a href="http://cvs.sourceforge.jp/cgi-bin/viewcvs.cgi/stone/stone/">CVS repository</a>
+    <a href="https://osdn.jp/cvs/view/stone/stone/stone.c?view=log">stone.c</a>
+<li><a href="stone64-2.3e-2.3.3.20.zip">stone version 2.3e 2.3.3.20 for Windows 64bit</a>
+<li><a href="stone32-2.3e-2.3.3.20.zip">stone version 2.3e 2.3.3.20 for Windows 32bit</a>
+<li><a href="stonexp-2.3e.zip">stone version 2.3e for WindowsXP</a>
+<li><a href="stonent-2.3e.zip">stone version 2.3e for WindowsNT/2000</a>
+<li><a href="stoneme-2.3e.zip">stone version 2.3e for Windows98</a>
+</ul>
+
+<hr>
+<h3><a name="ML">MAILING LIST</a></h3>
+<p>
+To join, send mail to 
+<a href="mailto:stone-subscribe@gcd.org">stone-subscribe@gcd.org</a> 
+(the message body may be null).  If you want to specify your address,
+send mail to stone-subscribe-name=host.domain@gcd.org (in the case your
+address is name@host.domain).  You'll receive the confirmation mail, so
+reply to it.
+</p>
+
+<hr>
+<h3>EXAMPLES</h3>
+
+<ul>
+  <li>outer: a machine in the outside of the firewall
+  <li>inner: a machine in the inside of the firewall
+  <li>fwall: the firewall on which the stone is executed
+</ul>
+<dl>
+<dt>stone outer:telnet 10023
+<dd><ul>
+  <li>Repeats the telnet protocol to ``outer''.
+  <li>Run ``telnet fwall 10023'' on ``inner''.
+</ul>
+<dt>stone outer:domain/udp domain/udp
+<dd><ul>
+  <li>Repeats the DNS query to ``outer''.
+  <li>Run ``nslookup - fwall'' on ``inner''.
+</ul>
+<dt>stone outer:ntp/udp ntp/udp
+<dd><ul>
+  <li>Repeats the NTP to ``outer''.
+  <li>Run ``ntpdate fwall'' on ``inner''.
+</ul>
+<dt>stone localhost:http 443/ssl
+<dd><ul>
+  <li>Make WWW server that supports ``https''.
+  <li>Access ``https://fwall/'' using a WWW browser.
+</ul>
+<dt>stone localhost:telnet 10023/ssl
+<dd><ul>
+  <li>Make telnet server that supports SSL.
+  <li>Run ``SSLtelnet -z ssl fwall 10023'' on ``inner''.
+</ul>
+<dt>stone proxy 8080
+<dd><ul>
+  <li>http proxy.
+</ul>
+<dt>stone outer:pop/apop pop
+<dd><ul>
+  <li>connect to inner:pop using a mailer that does not support APOP.
+</ul>
+</dl>
+
+<ul>
+  <li>Where fwall is a http proxy (port 8080):
+</ul>
+<dl>
+<dt>stone fwall:8080/http 10023 'POST http://outer:8023 HTTP/1.0'
+<dt>stone localhost:telnet 8023/http
+<dd><ul>
+  <li>Run stones on ``inner'' and ``outer'' respectively.
+  <li>Relays stream over http.
+</ul>
+<dt>stone fwall:8080/proxy 9080 'Proxy-Authorization: Basic c2VuZ29rdTpoaXJvYWtp'
+<dd><ul>
+  <li>for browser that does not support proxy authorization.
+</ul>
+</dl>
+
+<table>
+<tr>
+<td align="left">#2939</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td align="left">https://www.gcd.org/sengoku/</td>
+<td width=100></td>
+<td align="right">Hiroaki Sengoku &lt;sengoku@gcd.org&gt;</td>
+</tr>
+</table>
+
+<hr>
+| <a href="../">home</a> | <a href="../freesoft.en.html">up</a>
+| <a href="Welcome.ja.html">japanese</a> |
+
+Last modified: 08/14/21
+<address>sengoku@gcd.org</address>
+
+</body></html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN">
+<html lang=en>
+<head>
+<title>JBIG-KIT lossless image compression library</title>
+<meta name="keywords" content="JBIG1, fax, bilevel image
+compression, ISO 11544, ITU-T T.82, ITU-T T.85, arithmetic coding">
+<meta name="description" content="Markus Kuhn’s free JBIG1 implementation
+in C.">
+<link rel="stylesheet" href="/~mgk25/default.css" type="text/css">
+<meta http-equiv="Content-Style-Type" content="text/css">
+</head>
+
+<body>
+
+<h1>JBIG-KIT</h1>
+
+<p>by <a href="https://www.cl.cam.ac.uk/~mgk25/">Markus Kuhn</a>
+
+<p><b>JBIG-KIT is a software implementation of the JBIG1 data
+compression standard (ITU-T T.82), which was designed for bi-level
+image data, such as scanned documents. This library is available in
+portable C code. It is widely used in fax products, printer firmware,
+printer drivers, document management systems and imaging software.</b>
+
+<p><b>The package includes two variant implementations: jbig.c
+implements nearly all options of the standard, but has to keep the
+full uncompressed image in memory, whereas jbig85.c implements just
+the ITU-T T.85 profile, with memory management optimized for embedded
+and fax applications, buffering only a few lines of the uncompressed
+image in memory, able to stream images of initially unknown
+height.</b>
+
+<h2 id=download>Download</h2>
+
+<p>The latest release of JBIG-KIT is
+
+<PRE>  <A HREF="download/jbigkit-2.2.tar.gz">https://www.cl.cam.ac.uk/~mgk25/jbigkit/download/jbigkit-2.2.tar.gz</A> (2026-10-09)
+</PRE>
+
+<p>See the <a href="CHANGES">revision history</A> for a summary of
+recent changes.
+
+<p>You can also download the latest source code and full revision
+history using git:
+<pre>
+  git clone https://www.cl.cam.ac.uk/~mgk25/git/jbigkit
+</pre>
+
+<p>(Releases appear in the git repository as tags on the “master”
+branch, so to go to the current release 2.2 in git, do “git checkout
+v2.2”.)
+
+<!--
+<p>Please subscribe to JBIG-KIT’s <a href=
+"http://freecode.com/projects/jbigkit">freecode.com
+entry</a> if you are interested in receiving automatic
+notifications of new releases.
+-->
+
+<div style="background: #ffc; margin: 0; padding: 1px 1em">
+
+<p><b>Release announcement:</b> Version 2.2 fixes a number of
+robustness problems in both libraries and in the command-line
+converters. Users who process BIE or PBM/PGM data from untrusted
+sources should upgrade.
+
+<p><b>Compatibility with version 2.1:</b>
+
+<ul>
+
+<li>The full library jbig.c is only source compatible: struct
+jbg_dec_state has gained a final maxmem field (git commit
+bc3293299bc4981e83b7f37f3615a6b9b27b6837, 2020-08-03), which
+jbg_dec_init() writes into the structure that the application itself
+provides. Applications that use jbig.c therefore have to be recompiled
+against the new jbig.h; merely replacing a shared libjbig at run time
+would make jbg_dec_init() write past the end of their jbg_dec_state.
+(Distributors who need to preserve the 2.1 ABI of a shared libjbig could
+apply version 2.2 without that one commit, which is the only change
+since 2.1 to alter a data structure, at the cost of losing the default
+2&nbsp;GB limit on the decoded image size.)
+
+<li>The T.85 library jbig85.c is both source and binary (ABI)
+compatible, as none of its data structures changed. Applications that
+use the jbg85_dec_finalheight() macro should nevertheless be
+recompiled, as version 2.2 corrects a typo inside its definition.
+
+</ul>
+
+</div>
+
+<h2 id=description>Description</h2>
+
+<P>JBIG-KIT provides a portable library of compression and
+decompression functions with a documented interface that you can
+include very easily into your image or document processing software.
+In addition, JBIG-KIT provides ready-to-use compression and
+decompression programs with a simple command-line interface (similar
+to the converters found in <A
+HREF="https://netpbm.sourceforge.net/">netpbm</A>).
+
+<P>JBIG-KIT implements the specification
+
+<BLOCKQUOTE>
+  <P><A HREF="https://www.iso.org/standard/19498.html">International Standard ISO/IEC 11544:1993</A>
+   and <A HREF="https://www.itu.int/rec/T-REC-T.82">ITU-T
+  Recommendation T.82(1993)</A>:<BR>
+  <EM>Information technology — Coded representation of picture and
+  audio information — Progressive bi-level image compression</EM>
+</BLOCKQUOTE>
+
+<P>which is commonly referred to as the “JBIG1 standard”. <A
+HREF="https://jpeg.org/jbig/">JBIG</A> (Joint Bi-level
+Image experts Group) is the committee that developed this
+international standard for the lossless compression of images through
+arithmetic coding. Like the well-known JPEG and MPEG compression
+standards, JBIG has been developed and published through the
+International Organization for Standardization (ISO) and the
+International Telecommunication Union (ITU).
+
+<P>The JBIG1 compression algorithm offers the following features:
+
+<UL>
+
+<LI>Close to state-of-the-art lossless compression ratio for
+    high-resolution bi-level images.
+
+<LI>About 1.1 to 1.5 times better compression ratio on typical
+    scanned documents compared to G4 fax compression (ITU-T T.6),
+    which has been the best compression algorithm for scanned
+    documents available prior to JBIG1.
+
+<LI>Up to 30 times better compression of scanned images with dithered
+    images compared to G4 fax compression.
+
+<LI>About 2 times better compression on typical 300 dpi documents
+    compared to “<a href="https://www.gzip.org/">gzip</a> -9” on raw
+    bitmaps.
+
+<LI>About 3–4 times better compression than GIF on typical 300 dpi
+    documents.
+
+<LI>Even better comparative compression results on
+    computer-generated images, which are free of scanning distortions.
+
+<LI>JBIG1 supports hierarchical “progressive” encoding, meaning that
+    it is possible to encode a low-resolution image first, followed by
+    resolution enhancement data, without adding a lot of redundancy.
+    This allows, for instance, a document browser to display a good
+    75 dpi low-resolution version of an image already, while the data
+    necessary to reconstruct the full 300 dpi version for laser
+    printer reproduction is still arriving (say over a slow network
+    link or mass storage medium).
+
+<LI>The various resolution layers of a JBIG1 image in progressive
+    encoding mode combined require not much more space than a normal
+    non-progressive mode encoded image (which JBIG1 also supports).
+
+<LI>The progressive mode utilizes a sophisticated resolution-reduction
+    algorithm to generate high-quality low-resolution versions that
+    preserve the shape of characters as well as the integrity of thin
+    lines and dithered images.
+
+<LI>JBIG1 supports multiple bit planes. Therefore, it can also be used
+    for grayscale and color images. While its main field of
+    application is bi-level images, that is images with only two
+    different pixel values (black and white), JBIG1 has also been
+    reported to perform better than JPEG’s original lossless mode on
+    grayscale images that have up to 6 bits per pixel.
+
+</UL>
+
+<P>JBIG-KIT is free software under the <A
+HREF="https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html">GNU General Public
+License</A> (for commercial licenses, see below). JBIG-KIT provides a
+portable library implemented in ANSI/ISO C for encoding and decoding
+JBIG1 data streams together with documentation.
+
+<P>Special features of the JBIG-KIT implementation are:
+
+<UL>
+
+<LI>Fully reentrant multithread-capable design, also suitable for use
+    in embedded systems (no global or static variables, isolated
+    malloc()/free() calls, etc.).
+
+<LI>Capable of handling incomplete and growing JBIG1 data streams in
+    order to allow earliest display of low-resolution versions.
+
+<LI>Capable of handling several incoming data streams simultaneously
+    in one single process and task.
+
+<LI>Especially designed with applications in mind that want to display
+    incoming data as early as possible (e.g., similar to the way in
+    which Netscape Navigator handles incoming GIF images).
+
+<LI>Implements all JBIG1 features and options, including progressive
+    and sequential encoding, multiple bit planes, user specified
+    resolution reduction and deterministic prediction tables, adaptive
+    template changes for optimal performance on half-tone images,
+    deterministic prediction, typical prediction in lowest and
+    differential layers, various stripe orderings, etc. Only the SEQ
+    and HITOLO options are currently not supported by the decoder
+    (they are normally never required, but could be added later in
+    case of user requirements).
+
+<LI>Suitable for fax applications, satisfies
+    <a href="https://www.itu.int/rec/T-REC-T.85/en">ITU-T T.85</a>
+    profile starting from version 1.5
+
+<LI>Efficient code, optimized utilization of 32-bit processor
+    registers.
+
+<LI>Very easy to use documented C library interface.
+
+<LI>Included Gray code conversion routines for efficient encoding
+    of grayscale images.
+
+<LI>Ready-to-use pbmtojbg and jbgtopbm converters.
+
+</UL>
+
+<P><B>Limitations:</B> The library was not designed for machine
+architectures with registers smaller than 32 bits (e.g., old MS-DOS C
+compilers, 8/16-bit microcontrollers or DSPs) on which a number of
+very efficient optimization techniques used in this software are not
+effective. For maximum performance, a 32-bit processor is required
+(64-bit systems work fine, too). On architectures with 16-bit pointer
+arithmetic, only very small images can be processed.
+
+<P><B>Applications:</B> Examples of standard data transfer formats
+that encapsulate JBIG1 streams include
+<a href="http://ddk.zeno.com/Reference/ZjStream/Default.htm">Zenographics Zj-stream</A>,
+QPDL (Quick Page Description Language, aka SPL2, used by some Samsung and Xerox printers),
+<A HREF="https://www.ietf.org/rfc/rfc2301.txt">TIFF-FX (RFC 2301)</A>,
+and <a href="https://www.itu.int/rec/T-REC-T/e">fax</a>.
+
+<h2 id=licensing>Licensing</h2>
+
+<P><B>Public licence:</B> You can use JBIG-KIT free of charge under
+the conditions of the <a
+href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU General
+Public Licence</a>. <a
+href="https://www.gnu.org/licenses/gpl-faq.html#LinkingWithGPL">Linking</a>
+JBIG-KIT statically or dynamically with other modules is making a
+combined work based on JBIG-KIT. Thus, the terms and conditions of the
+GNU General Public License cover the whole combination.
+
+<p><b>Commercial licence:</b> Alternatively, you can also get a
+commercial licence for JBIG-KIT for applications that are incompatible
+with GPL requirements. For details, please
+contact <a href="https://www.enterprise.cam.ac.uk/reagents/jbig-kit-lossless-image-compression-library/">Cambridge
+Enterprise</a>
+(<a href="mailto:software%40enterprise.cam.ac.uk?subject=JBIG-KIT
+software library (ref:
+Kuh-226-02)">software&#64;enterprise.cam.ac.uk</a>).
+
+<p class=note id=dependency><b>Dependency licence:</b> We sometimes
+receive licence enquiries from people who want to link their
+proprietary application software with JBIG-KIT solely to satisfy an
+installation dependency of a precompiled third-party library, but
+whose application software is designed such that it can never actually
+use the JBIG encoding. A common example is the libtiff library on
+Linux: many Linux distributions include that under a BSD-like licence,
+but commonly compile it such that the GPL-licenced JBIG-KIT package
+also has to be installed as a prerequisite, to ensure that libtiff
+loads without dynamic-linking error message. As the author of
+JBIG-KIT, it is my personal opinion that you only need a licence for
+JBIG-KIT if you actually intend to use it to encode or decode JBIG
+data. If your application software makes sure that its users never can
+actually process JBIG data, in other words if the JBIG-KIT code is not
+actually reachable in the control flow of your software, then in my
+opinion you do not need a licence for JBIG-KIT, even if a precompiled
+JBIG-KIT shipped with the operating system is loaded by the operating
+system's linker for your application. (Should your lawyers still be
+worried, you can ask Cambridge Enterprise to issue a properly executed
+“dependency licence” for a reduced fee.)
+
+<p id=patents><b>Patents:</b> Annex E of the JBIG1 standard listed a
+number of patents that might once have been applicable to
+implementations. The last of these patents expired in April 2012.
+JBIG1 (published in 1993) can now be implemented without paying any
+patent-licence royalties.
+
+<h2 id=support>Support</h2>
+
+<p>Feel free to <A
+HREF="https://www.cl.cam.ac.uk/~mgk25/#contact">email</A> me questions,
+problem reports, patches, suggestions, success stories, comments, etc.
+I will try to provide free support and maintenance for this software
+for the foreseeable future depending on my available time.
+
+<p>From time to time, I may also be available to do small <a
+href="/~mgk25/consulting.html">consulting</a> projects in relation to
+JBIG1.
+
+<h2 id=links>Related links:</h2>
+
+<UL>
+
+<li>The <a href="https://github.com/ArtifexSoftware/jbig2dec">jbig2dec</a>
+project is an open source implementation of a decoder for
+the <a href="https://jpeg.org/jbig/">JBIG2 standard (ISO
+14492/ITU-T T.88)</a>, which offers lossy bi-level compression factors
+up to 100.
+
+<li>Szalai Robert’s <a href="pbmtozjs.txt">pbmtozjs</a> allows you to
+use an HP LaserJet 1000 printer from Linux.
+
+</ul>
+
+<p class=footdate>created 1995-06-08 – last modified 2026-10-11 –
+https://www.cl.cam.ac.uk/~mgk25/jbigkit/

@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="ROBOTS" content="NOARCHIVE" />
+<meta http-equiv="content-script-type" content="text/javascript" />
+<link rel="stylesheet" href="/site.css" media="all" type="text/css" />
+<script src="/site.js" type="text/javascript"></script>
+<title>ttyrec: a tty recorder</title>
+</head>
+<body>
+
+<h1>ttyrec: a tty recorder</h1>
+<p class="last-modified">Last Modified: 2006-06-11 (Since: 2000-12-27)</p>
+
+<hr />
+
+<div class="main">
+<h2>What's ttyrec?</h2>
+<p>
+ttyrec is a tty recorder. Recorded data can be played back with the included ttyplay command. ttyrec is just a derivative of script command for recording timing information with microsecond accuracy as well. It can record emacs -nw, vi, lynx, or any programs running on tty.
+</p>
+
+
+<h2><a name="news" id="news">What's New</a></h2>
+
+<ul>
+<li><em>2006-06-11</em>: <a href="#download">ttyrec 1.0.8</a> Released<br />
+
+<ul>
+<li>Introduced a hack to reduce the playback time drift.<br />
+Based on Matthias Kilian's patch.  Thanks!</li>
+</ul></li>
+
+<li><em>2005-12-17</em>: <a href="http://www.chiark.greenend.org.uk/~sgtatham/ipbt/">IPBT</a> is added to <a href="#links">Links</a> .</li>
+
+<li><em>2003-05-15</em>: <a href="http://www-masu.ist.osaka-u.ac.jp/~kakugawa/misc/ttyplayer/index-en.shtml">TTYPLAYER</a> is added to <a href="#links">Links</a> .</li>
+
+<li><em>2000-12-27</em>: <a href="#download">ttyrec 1.0</a> Released<br />
+It's the first version.</li>
+</ul>
+
+<h2>Usage</h2>
+
+<h3>Recording</h3>
+<pre>
+  % ttyrec
+  (In the executed shell, do whatever you want and exit)
+
+  % ttyrec -e command
+  (command specified by -e option will be executed)
+</pre>
+
+<h3>Playback</h3>
+<pre>
+  % ttyplay ttyrecord  
+</pre>
+<p>
+-s2 option makes the playback speed doubled. With -p option, you can peek another person's ttyrecord in real time. Have fun!
+</p>
+
+<p>
+You can change the speed while playback by the following key strokes.
+</p>
+
+<ul>
+<li>"+" or "f" to speed up the playback twice</li>
+
+<li>"-" or "s" to speed down the playback twice</li>
+
+<li>"1" to change the playback to the normal speed</li>
+</ul>
+
+<h3>File Transfer</h3>
+<p>
+ttyrec -u option allows you to transfer a file using uuencode command. you can transfer foo.zip file in a remotehost to a localhost as the following.
+</p>
+<pre>
+  % ttyrec -u                 # Invoke ttyrec command with -u option.
+  % ssh remotehost            # Log in to remotehost.
+  % uuencode foo.zip foo.zip  # Transfer foo.zip with uuencode.
+  % exit                      # Log out from remotehost.
+  % ls foo.zip                # foo.zip is transfered!
+  foo.zip   
+</pre>
+<p>
+You need uuencode command in the remotehost and uudecode command in the localhost. ttyrec -u automatically invokes uudecode command in the localhost when the uuencoded data is tranfered.
+</p>
+
+<h3>Measuring the time of recorded data</h3>
+<p>
+ttytime tells you the time of recorded data in seconds.
+</p>
+<pre>
+  % ttytime *.tty
+      173 foo.tty
+     1832 bar.tty
+</pre>
+
+<h2>Let's play with ttyplay server!</h2>
+<p>
+You can run "ttyplay server" by simply using inetd. Just add a line like the following to /etc/inetd.conf.
+</p>
+<pre>
+12345 stream tcp nowait root /usr/sbin/tcpd /usr/local/bin/ttyplay /var/tmp/foo.tty 2&gt;/dev/null
+</pre>
+<p>
+And type the following command in the shell.
+</p>
+<pre>
+% telnet localhost 12345
+</pre>
+<p>
+With -p option, live streaming can be performed.
+</p>
+<pre>
+12345 stream tcp nowait root /usr/sbin/tcpd /usr/local/bin/ttyplay -p /var/tmp/foo.tty 2&gt;/dev/null
+</pre>
+<p>
+Please visit <a href="/tty/">tty mania</a> for sample videos.
+</p>
+<p>
+Suggested by <a href="http://takuo.jp/">Takuo Kitame</a>
+</p>
+
+<h2>Tips</h2>
+<p>Recording all-the-day works results a large data file. You can gzip it for saving space and gunzip it for playback.<br />
+Suggested by : <a href="http://www.daionet.gr.jp/~knok/">Takatsugu Nokubi</a></p>
+<pre>
+  % gzip ttyrecod
+  % gunzip &lt; ttyrecord.gz | ttyplay
+</pre>
+
+<h2><a name="download" id="download">Download</a></h2>
+<p>
+ttyrec is a free software under the terms of the BSD Licence.
+</p>
+
+<ul>
+<li><a href="ttyrec-1.0.8.tar.gz">ttyrec-1.0.8.tar.gz</a></li>
+
+<li><a href="http://www.ping.de/~michael/RPMS/">RPM packages</a></li>
+
+<li><a href="http://sourceforge.net/cvs/?group_id=111392">CVS</a></li>
+</ul>
+
+<h2>Known Problems</h2>
+
+<ul>
+<li>On SVR4 system such as Solaris, try `make CFLAGS=-DSVR4'.<br />
+I don't want to employ autoconf because brevity is the beauty of ttyrec.</li>
+
+<li>ttyrec doesn't work on IRIX 6.4.</li>
+
+<li>ttyrec depends on terminal size.</li>
+</ul>
+
+<h2><a name="links" id="links">Links</a></h2>
+
+<ul>
+<li><a href="http://www.chiark.greenend.org.uk/~sgtatham/ipbt/">IPBT</a><br />
+A ttyrec player that can rewind based on 
+<a href="http://www.chiark.greenend.org.uk/~sgtatham/putty/">PuTTY</a>'s terminal emulator</li>
+
+<li><a href="http://www-masu.ist.osaka-u.ac.jp/~kakugawa/misc/ttyplayer/index-en.shtml">TTYPLAYER</a><br />
+A Java applet for playing back ttyrec's data on a web browser.</li>
+
+<li><a href="http://bulknews.net/lib/archives/Term-TtyRec-0.03.tar.gz">Term::TtyRec</a> (Perl module)</li>
+
+<li><a href="/x11rec/">x11rec: a very ad hoc X11 recorder</a></li>
+
+<li><a href="http://bugs.debian.org/68556">Debian Bug report logs - #68556</a><br />
+A friend of mine told me that Mr. Joey Hess implemented the same thing. If I had only known that earlier, I would have never reinvented the wheel...</li>
+
+<li><a href="http://www.gtk.org/~timj/gerd/">Gerd</a><br />
+Gtk+ Event Recorder</li>
+
+<li><a href="/chatty/">chatty: a chatty tty</a><br />
+chatty displays chatty messages in the title bar of your tty according to your input strings.</li>
+</ul>
+
+<h2>ttyrec terminal</h2>
+<p>I want the ttyrec-built-in terminal...<br />
+<a href="ttyrec-term.png"><img src="ttyrec-term-mini.png" alt="" /></a></p>
+
+</div>
+
+
+<hr />
+<address><a href="http://0xcc.net/">Satoru Takabayashi</a></address>
+</body>
+</html>

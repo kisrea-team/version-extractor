@@ -1,0 +1,350 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head><!--Time-stamp: <2024-06-18 20:46:22 poser> -->
+   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+   <meta name="Author" content="Bill Poser">
+   <meta name="keywords" content="convert,unicode,ascii">
+<link rel="stylesheet" type="text/css" href="http://billposer.org/bp.css" media="all">
+<title>uni2ascii</title>
+</head>
+<body>
+<center><h1>uni2ascii</h1></center>
+
+<br>
+<br>
+<h2><a name="top">Contents</a></h2>
+<ol>
+<li><a href="#overview">Description</a></li>
+<li><a href="#documentation">Documentation</a></li>
+<li><a href="#related">Related Programs</a></li>
+<li><a href="#details">Details</a></li>
+<li><a href="#downloads">Downloads</a></li>
+<li><a href="#environment">Environment</a></li>
+<li><a href="#changelog">Change Log</a></li>
+<li><a href="#roadmap">Roadmap</a></li>
+<li><a href="#bugs">Bugs</a></li>
+</ol>
+
+<p>
+ <a href="https://www.autodoc.de/edu/?p=524">Finnish translation of this page.</a>
+</p>
+<P>
+<a href="http://webhostinggeeks.com/science/uni2-ascii-pl">Polish translation of this page</a>
+</p>
+
+<br>
+<h2><a name="overview">Description</a></h2>
+<p>
+his package provides conversion in both directions between UTF-8
+Unicode and more than thirty 7-bit ASCII equivalents, including RFC
+2396 URI format and RFC 2045 Quoted Printable format, the
+representations used in HTML, SGML, XML, OOXML, the Unicode standard,
+Rich Text Format, POSIX portable charmaps, POSIX locale
+specifications, and Apache log files, and the escapes used for
+including Unicode in Ada, C, Common Lisp, Java, Pascal, Perl,
+Postscript, Python, Scheme, and Tcl.
+</p>
+<p>
+Such ASCII equivalents are useful when including Unicode
+text in program source, when debugging, and when entering text into
+web programs that can handle the Unicode character set but are not
+8-bit safe. For example,
+<a href="http://www.movabletype.org/">MovableType</a>, the blog software,
+truncates posts as soon as it encounters a byte with the high bit set.
+However, if Unicode is entered in the form of HTML numeric character entities,
+<i>Movable Type</i> will not garble the post.
+</p>
+<p>
+It also provides ways of converting non-ASCII characters to similar ASCII characters, e.g. by
+stripping diacritics.</p>
+<p>
+
+For example, here is the Chinese for <i>regular expression</i> in Unicode:
+</p>
+<blockquote>
+&#x6B63;&#x898F;&#x8868;&#x9054;&#x5F0F;
+</blockquote>
+and here is the HTML hexadecimal numeric character reference output from uni2ascii:
+<blockquote>
+&amp;#x6B63;&amp;#x898F;&amp;#x8868;&amp;#x9054;&amp;#x5F0F;
+</blockquote>
+<p>
+The package consists of two programs: <i>uni2ascii</i> and <i>ascii2uni</i>.
+</p>
+<P>Here is a <a href="./ListOfRepresentations.html">list</a> of the ASCII representations of Unicode known to me with indications
+of their usage.
+</P>
+<p>
+The Unicode escapes handled include:
+</p>
+<ul>
+<li>HTML hexadecimal numeric character references (e.g. &amp;#x00E9;)</li>
+<li>HTML decimal numeric character references (e.g. &amp;#0233;)</li>
+<li>HTML character entities (e.g. &amp;eacute;)</li>
+<li>SGML hexadecimal numeric character references (e.g. \#x00E9;)</li>
+<li>SGML decimal numeric character references (e.g. \#0233;)</li>
+<!--<li>Apache log format: two hexadecimal digits prefixed by \x (e.g. \xE9)</li>-->
+<li>\u-escaped hexadecimal, as used in Python and Java (e.g. \u00E9)</li>
+<li>\u-escaped hexadecimal within the BMP, \U-escapes beyond the BMP, (e.g. \u00E9 but \U00010024) as used in Tcl and Scheme.</li>
+<li>\u-escaped decimal (e.g. \u0233) as used in Rich Text Format</li>
+<li>U+-escaped hexadecimal  (e.g. U+00E9) as in the Unicode standard</li>
+<li>U-escaped hexadecimal (e.g. U00E9)</li>
+<li>u-escaped hexadecimal  (e.g. u00E9)</li>
+<li>U-escaped hexadecimal within angle brackets (e.g. &lt;U00E9&gt;) as used in POSIX locale specifications</li>
+<li>\x-escaped hexadecimal  (e.g. \x00E9) as used in Tcl for numbers as opposed to characters</li>
+<li>\x-escaped hexadecimal with braces  (e.g. \x{00E9}) as used in Perl</li>
+<li>hexadecimal within single quotes with prefix X (e.g. X'00E9')</li>
+<li><a href="http://www.ietf.org/rfc/rfc2396.txt">RFC 2396 URI format</a> (e.g. %C3%A9)</li>
+<li><a href="http://www.ietf.org/rfc/rfc2045.txt">RFC 2045 Quoted Printable</a> (=-escaped hexadecimal UTF-8) e.g. =C3=A9 </li>
+<li>\-escaped octal UTF-8 (e.g. \303\251)</li>
+<li>Hexadecimal UTF-8 with each byte enclosed in angle brackets (e.g. &lt;C3&gt;&lt;A9&gt;)</li>
+<li>Standard hexadecimal (e.g. 0x00E9)</li>
+<li>Raw hexadecimal (e.g. 00E9)</li>
+<li>Common Lisp hexadecimal format (e.g. #x00E9)</li>
+<li>Perl v-prefixed decimal format (e.g. v233)</li>
+<li>Hexadecimal numbers preceded by "$" (e.g. $00E9).</li>
+<li>Hexadecimal numbers preceded by "16#" (e.g. 16#00E9) as in Postscript.</li>
+<li>Hexadecimal numbers preceded by "#16r" (e.g. #16r00E9) as in Common Lisp.</li>
+<li>Hexadecimal numbers preceded by "16#" and followed by "#" (e.g. 16#00E9#) as in ADA.</li>
+<li>OOXML hexadecimal numbers preceded by "_x" and followed by "_". (e.g. _x00E9_)</li>
+<li>Hexadecimal numbers preceded by "%u" (e.g. %u00E9)</li>
+</ul>
+<p>
+Microsoft-style HTML character entities and numeric character references without
+the final semi-colon are converted with a warning message.
+</p>
+<p>
+The package can also be used to convert from one type of ASCII representation
+to another by passing through Unicode. For example, the pipeline:
+</p>
+<pre>ascii2uni -a U | uni2ascii -a J
+</pre>
+<p>
+will convert from \u-escapes (e.g. \u00e9) to RFC2396 URI format (e.g. %C3%A9).
+</p>
+<pre>ascii2uni -a H | uni2ascii -a D
+</pre>
+<p>
+will convert HTML hexadecimal numeric character references to decimal numeric character references.
+</p>
+<pre>ascii2uni -a H | uni2ascii -a H -a Q
+</pre>
+<p>
+will convert HTML hexadecimal numeric character references to HTML character entities where
+equivalent character entities exist, and
+</p>
+<pre>ascii2uni -a M | uni2ascii -a H
+</pre>
+<p>
+will convert SGML hexadecimal numeric character entities to HTML.
+</p><p>
+<i>uni2ascii</i> can also replace non-ASCII characters with approximate ASCII equivalents.
+For example, it can replaced stylistic variants (e.g. bold-face) with their plain counterparts,
+or characters with accents with their unaccented equivalents.
+</p>
+
+
+<div align="right"><a href="#top">Back to Top</a></div>
+<br>
+
+<h2><a name="documentation">Documentation</a></h2>
+<p>
+<i>uni2ascii</i> and <i>ascii2uni</i> are provided with
+standard Unix manual pages:
+</p>
+<ul>
+<li><a href="http://www.billposer.org/Software/uni2ascii_man.html">uni2ascii</a></li>
+<li><a href="http://www.billposer.org/Software/ascii2uni_man.html">ascii2uni</a></li>
+</ul>
+<p>
+Both programs also provide a detailed summary of their
+command line options in response to the <i>-h</i>
+command line option.
+</p>
+
+<div align="right"><a href="#top">Back to Top</a></div>
+<br>
+
+<h2><a name="related">Related Programs</a></h2>
+<p>
+If you need to convert between UTF-8 Unicode and other encodings, you may
+find <a href="http://trific.ath.cx/software/enca">enca</a>,
+<a href="http://www.gnu.org/software/libiconv/">iconv</a>,
+<a href="http://www.gnu.org/directory/recode.html">recode</a>, and
+<a href="http://www.yudit.org/">uniconv</a> useful.
+If you need to convert between textual representations of numbers and machine
+representations, you may find the programs
+<a href="http://www.billposer.org/Software/a2b.html">ascii2binary</a> and <a href="http://www.billposer.org/Software/a2b.html">binary2ascii</a>
+helpful. If you need to find out more about what is in a Unicode file (e.g. if you don't
+know the writing system, don't have the necessary font, think that the Unicode may be
+ill-formed, or need to examine details of representation such as composition) you may
+find the <a href="http://www.billposer.org/Software/unidesc.html">Unicode Utilities</a> suite of programs useful.
+</p><p>
+
+</p><div align="right"><a href="#top">Back to Top</a></div>
+<br>
+
+<h2><a name="details">Details</a></h2>
+
+<table cellspacing="3">
+<tbody><tr><td>Language</td><td>C [basic programs], <a href="http://www.tcl.tk/software/tcltk/">Tcl/Tk</a> [GUI]</td></tr>
+<tr><td>Environment</td><td>POSIX</td></tr>
+<tr><td>License</td><td><a href="http://www.gnu.org/licenses/gpl.txt">GNU General Public License, version 3</a></td></tr>
+<tr><td>Current version</td><td>4.20</td></tr>
+<tr><td>Last modified</td><td>2019-06-28</td></tr>
+<tr><td>Contact</td><td><a href="mailto:billposer@alum.mit.edu">Bill Poser</a></td></tr>
+</tbody></table>
+
+<div align="right"><a href="#top">Back to Top</a></div>
+<br>
+
+
+<h2><a name="downloads">Downloads</a></h2>
+<center>
+<table border="2" cellpadding="5" cellspacing="6">
+<tr><th>File</th><th>Size (Bytes)</th><th>MD5 Sum</th></tr>
+<tr><td>
+<a href="http://billposer.org/Software/Downloads/uni2ascii-4.20.tar.bz2">uni2ascii-4.20.tar.bz2</a>
+</td><td align="right">
+127,125
+</td><td>
+a1b1df74cccd1fa997bad79c8c4ced68
+</td></tr>
+<tr><td>
+<a href="http://billposer.org/Software/Downloads/uni2ascii-4.20.tar.gz">uni2ascii-4.20.tar.gz</a>
+</td><td align="right">
+160,182
+</td><td>
+096cf1b70a55c4796b136ff1a126a940
+</td></tr>
+<tr><td>
+<a href="http://billposer.org/Software/Downloads/uni2ascii-4.20.zip">uni2ascii-4.20.zip</a>
+</td><td align="right">
+174,602
+</td><td>
+3842bcc366ca5b2d98c63c289cc550a2
+</td></tr>
+</table>
+</center>
+
+
+<h3>Packages</h3>
+<dl>
+<dt>Arch Linux</dt>
+<dd><a href="http://aur.archlinux.org/packages.php?ID=20583">uni2ascii</a></dd>
+<dt>Debian</dt>
+<dd><a href="http://packages.debian.org/stable/text/uni2ascii">Debian package (stable)</a></dd>
+<dd><a href="http://packages.debian.org/testing/text/uni2ascii">Debian package (testing)</a></dd>
+<dd><a href="http://packages.debian.org/unstable/text/uni2ascii">Debian package (unstable)</a></dd>
+<dt>FreeBSD</dt>
+<dd><a href="http://www.freshports.org/textproc/uni2ascii/">Freshport</a></dd>
+<dt>macOS</dt>
+<dd><a href="https://ports.macports.org/port/uni2ascii">MacPorts</a></dd>
+<dt>macOS</dt>
+<dd><a href="http://pdb.finkproject.org/pdb/package.php/uni2ascii">Fink</a><a>.
+<dt>OpenPackage</dt>
+<dd><a href="http://www.openpkg.org/product/packages/?package=uni2ascii">OpenPackage</a></dd>
+</a></dd>
+<dt>Redhat/Fedora</dt><dd>RPMs for a variety of architectures are available
+<a href="http://dag.wieers.com/packages/uni2ascii/">here</a>.</dd>
+<dt>Redhat/Fedora</dt>
+<dd>A source RPM and a binary RPM for the i386 architecture are available
+<a href="http://dries.studentenweb.org/rpm/packages/uni2ascii/info.html">here</a>.</dd>
+<dt>SUSE Linux</dt>
+<dd><a href="http://ftp.gwdg.de/pub/linux/misc/suser-guru/rpm/packages/Utilities/uni2ascii">RPM</a></dd>
+<dt>Ubuntu</dt>
+<dd><a href="http://packages.ubuntu.com/feisty/text/uni2ascii">Ubuntu</a></dd>
+</dl>
+
+<br>
+<br>
+
+<div align="right"><a href="#top">Back to Top</a></div>
+
+<br>
+<h2><a name="environment">Environment</a></h2>
+<p>
+<i>uni2ascii</i> and <i>ascii2uni</i> have been compiled and tested under
+FreeBSD, GNU/Linux, macOS and SunOS.
+They should compile and run without modification in any POSIX-compliant environment.
+</p>
+
+<div align="right"><a href="#top">Back to Top</a></div>
+<br>
+
+<h2><a name="changelog">Change Log</a></h2>
+<h3>4.18 - 2011-05-15</h3>
+<ul>
+<li>Fixed bug in uni2ascii in which in certain cases the subsitution
+count was too high, fixing Debian bug #626268.</li>
+<li>Patched to handle situation in NetBSD which lacks getline.</li>
+<li>Clarified semantics of pure option as converting characters
+in ascii range other than space and newline. Fixed bug in which this was not implemented correctly for UTF8 types.</li>
+</ul>
+<h3>4.17 - 2011-02-16</h3>
+<ul>
+<li>
+Added to uni2ascii the following conversions to nearest ascii equivalent:
+U+2022 bullet to 'o', U+00B7 middle dot to period, U+0085 next line  to newline,
+U+2028 line separator to newline.</li>
+</ul>
+<h3>4.16 - 2010-12-12</h3>
+<ul>
+<li>The <i>Q</i> format works again in ascii2uni.</li>
+<li>Added U+2033 DOUBLE PRIME to the characters converted to their closest ascii equivalent
+under using the <i>e</i> format in uni2ascii.
+</ul>
+<h3>4.15 - 2010-08-29</h3>
+<ul>
+<li>Renamed endian.h to u2a_endian.h to eliminate conflict with external endian.h.</li>
+<li>Removed copy of GNU getline from ascii2uni.c as it is in standard library as of POSIX2008.</li>
+</ul>
+<br>
+<a href="Uni2AsciiChangeLog.html">Full Change Log</a>
+<br>
+<div align="right"><a href="#top">Back to Top</a></div>
+<br>
+
+<h2><a name="roadmap">Roadmap</a></h2>
+<ul>
+<li>In a few cases there are ambiguities in parsing the desired strings out of the
+surrounding material. Depending on the case, either these need to be resolved or the
+problematic cases documented.</li>
+</ul>
+
+<h2><a name="bugs">Bugs</a></h2>
+<p>
+<i>ascii2uni</i> contains a bug that affects impure mode conversions of standard
+hex (-X option). Version 3.9.2 fixes the bug for inputs within the BMP, that is,
+for hex values less than or equal to 0xFFFF. A more general fix is anticipated.
+</p>
+<br>
+
+
+<div align="right"><a href="#top">Back to Top</a></div>
+<br>
+<center>
+<script type="text/javascript"><!--
+google_ad_client = "pub-0356924698057781";
+google_ad_width = 468;
+google_ad_height = 60;
+google_ad_format = "468x60_as";
+google_ad_type = "text_image";
+google_ad_channel = "";
+google_color_border = "38B63C";
+google_color_bg = "C3D9FF";
+google_color_link = "0000FF";
+google_color_text = "000000";
+google_color_url = "008000";
+//--></script>
+<script type="text/javascript"
+  src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+
+</center>
+<br>
+<center>
+<a href="http://billposer.org/software.html">Back to Bill Poser's software page.</a>
+</center>
+</body>
+</html>

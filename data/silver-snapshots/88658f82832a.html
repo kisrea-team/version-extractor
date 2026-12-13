@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+
+  <!-- Mastodon profile verification (rel=me) — pairs with the Website field on @deviceshelf@mastodon.social -->
+  <link rel="me" href="https://mastodon.social/@deviceshelf" />
+
+  <!-- FIX(#3): CSP-Meta. 'unsafe-inline' for script needed for the <script type="application/ld+json"> block. 'unsafe-inline' for style retained for inline style attributes used by a few atomic helpers; once those are migrated to classes it can be dropped. -->
+  <!-- FIX(#8): preload the translation JSON so non-EN users avoid the FOUC of seeing English first. -->
+  <!-- No preload for translations.built.json (~200KB): the pages ship fully
+       baked per language, and i18n.js only fetches it when the page language
+       differs from the wanted one (e.g. a non-EN visitor on an EN-only blog
+       post). Preloading it forced the download on every first visit. -->
+
+  <!-- FIX(#10): title + description are i18n-driven. Full URL-based i18n (hreflang) is TODO — needs server routing first. -->
+  <title data-i18n="meta.title">Network Scanner &amp; IP Scanner for Wi-Fi and LAN | DeviceShelf</title>
+  <meta name="description" data-i18n-content="meta.description" content="Scan your Wi-Fi or LAN and find every device with IP, vendor, name, open ports and risks. Local monitoring included, no account, no telemetry." />
+  <meta name="theme-color" content="#0b1220" />
+  <link rel="icon" type="image/svg+xml" href="assets/img/icon-shelf.svg" />
+  <link rel="icon" type="image/png" href="assets/img/icon.png" />
+  <link rel="apple-touch-icon" href="assets/img/icon.png" />
+
+  <!-- Keyword cluster — Google ignores meta keywords but Bing/Yandex still
+       reads them, and they double as a quick-scan inventory of what this
+       page actually covers. -->
+  <meta name="author" content="Christof Müller" />
+
+  <!-- Performance hints — open TCP/TLS to often-used third-parties before
+       any element on the page actually needs them. Saves ~100-300ms LCP
+       on cold visits. -->
+  <link rel="preconnect" href="https://dl.deviceshelf.app" crossorigin />
+  <link rel="dns-prefetch" href="https://dl.deviceshelf.app" />
+  <link rel="preconnect" href="https://api.deviceshelf.app" crossorigin />
+
+  <!-- Search-engine + AI-crawler hints. Tell Google specifically that we
+       have multiple language variants so it shows the right one per query. -->
+  <meta name="google-site-verification" content="DzTG6bJDjTtIh7961LDPb0iYQDPROo8eR884HgCtBAk" />
+  <meta name="msvalidate.01" content="888D7C033926913267929997D6A9AE91" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+  <!-- Open Graph -->
+  <meta property="og:title" data-i18n-content="meta.title" content="Network Scanner &amp; IP Scanner for Wi-Fi and LAN | DeviceShelf" />
+  <meta property="og:description" data-i18n-content="meta.description" content="Scan your Wi-Fi or LAN and find every device with IP, vendor, name, open ports and risks. Local monitoring included, no account, no telemetry." />
+  <meta property="og:image" content="https://deviceshelf.app/assets/img/og-card.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="DeviceShelf — local-first network scanner and device discovery for macOS, Windows, Linux, iOS and Android" />
+  <meta property="og:url" content="https://deviceshelf.app/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="DeviceShelf" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="de_DE" />
+  <meta property="og:locale:alternate" content="fr_FR" />
+  <meta property="og:locale:alternate" content="es_ES" />
+  <meta property="og:locale:alternate" content="it_IT" />
+  <meta property="og:locale:alternate" content="ar_SA" />
+  <meta property="og:locale:alternate" content="zh_CN" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" data-i18n-content="meta.title" content="Network Scanner &amp; IP Scanner for Wi-Fi and LAN | DeviceShelf" />
+  <meta name="twitter:description" data-i18n-content="meta.description" content="Scan your Wi-Fi or LAN and find every device with IP, vendor, name, open ports and risks. Local monitoring included, no account, no telemetry." />
+  <meta name="twitter:image" content="https://deviceshelf.app/assets/img/og-card.png" />
+  <meta name="twitter:image:alt" content="DeviceShelf — local-first network scanner and device discovery" />
+
+  <link rel="canonical" href="https://deviceshelf.app/" />
+  <link rel="alternate" hreflang="en" href="https://deviceshelf.app/" />
+  <link rel="alternate" hreflang="de" href="https://deviceshelf.app/de/" />
+  <link rel="alternate" hreflang="fr" href="https://deviceshelf.app/fr/" />
+  <link rel="alternate" hreflang="es" href="https://deviceshelf.app/es/" />
+  <link rel="alternate" hreflang="it" href="https://deviceshelf.app/it/" />
+  <link rel="alternate" hreflang="ar" href="https://deviceshelf.app/ar/" />
+  <link rel="alternate" hreflang="zh" href="https://deviceshelf.app/zh/" />
+  <link rel="alternate" hreflang="pt-BR" href="https://deviceshelf.app/pt-br/" />
+  <link rel="alternate" hreflang="x-default" href="https://deviceshelf.app/" />
+
+  <!-- Canonical + hreflang above are OWNED by tools/build-locales.mjs
+       (applySeoLinks): English is canonical at the root URLs, /{lang}/ pages
+       are pre-rendered alternates, /en/ canonicalizes back to the root. -->
+  <link rel="stylesheet" href="styles.css?v=37a07c0c5d" />
+  <link rel="stylesheet" href="/home.css?v=redesign19" />
+  <link rel="preload" as="image" href="/assets/video/hero-scan-poster-en.webp" fetchpriority="high" media="(min-width: 761px)" />
+  <link rel="preload" as="image" href="/assets/video/hero-scan-mobile-poster-en.webp" fetchpriority="high" media="(max-width: 760px)" />
+
+  <!-- Google rich-result schema: software listing + FAQ -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://deviceshelf.app/#app",
+        "name": "DeviceShelf",
+        "alternateName": ["Device Shelf", "DeviceShelf — network scanner"],
+        "operatingSystem": "macOS 12+, Windows 10/11, Linux, iOS 15+, Android 7+",
+        "applicationCategory": "UtilitiesApplication",
+        "applicationSubCategory": "Network Scanner",
+        "softwareVersion": "1.9.96",
+        "datePublished": "2026-06-04",
+        "description": "Local-first universal network scanner. Discover every device on your LAN, identify what each one is (vendor, hostname, OS, device type), enumerate open ports and services, and read a prioritized security report with risk scoring and CVE hints. Continuous presence monitoring with notifications, per-device bandwidth, AI-powered device identification and a grounded chat about your network. Bring your own AI key (Anthropic, OpenAI, Azure OpenAI, OpenRouter, Mistral, Groq, Gemini, Ollama). Runs on macOS, Windows, Linux, iOS and Android.",
+        "inLanguage": ["en", "de", "fr", "es", "it", "ar", "zh"],
+        "url": "https://deviceshelf.app",
+        "image": "https://deviceshelf.app/assets/img/og-card.png",
+        "downloadUrl": "https://dl.deviceshelf.app/DeviceShelf-1.9.96.dmg",
+        "fileSize": "12 MB",
+        "offers": {
+          "@type": "AggregateOffer",
+          "lowPrice": "59",
+          "highPrice": "89",
+          "offerCount": "2",
+          "priceCurrency": "EUR",
+          "availability": "https://schema.org/InStock",
+          "offers": [
+            {
+              "@type": "Offer",
+              "name": "DeviceShelf one-time license",
+              "price": "59",
+              "priceCurrency": "EUR",
+              "url": "https://deviceshelf.app/#pricing",
+              "availability": "https://schema.org/InStock"
+            },
+            {
+              "@type": "Offer",
+              "name": "DeviceShelf + ServerShelf Bundle",
+              "price": "89",
+              "priceCurrency": "EUR",
+              "url": "https://deviceshelf.app/#pricing",
+              "availability": "https://schema.org/InStock"
+            }
+          ],
+          "seller": {
+            "@type": "Organization",
+            "name": "DeviceShelf",
+            "url": "https://deviceshelf.app"
+          }
+        },
+        "featureList": [
+          "Live network scan: discover every device on your LAN/Wi-Fi",
+          "Deep device identification: vendor (OUI), hostname (DNS/mDNS/NetBIOS), OS, device type",
+          "Open-port enumeration with service detection and banner grabbing",
+          "Security report: risk scoring, exposed-service detection, CVE hints, default-credential checks",
+          "Continuous presence monitoring with arrival/departure notifications",
+          "Per-device bandwidth monitoring",
+          "Network diagnostics: ping, traceroute, DNS lookup, speed test, Wake-on-LAN",
+          "Deep probes: TLS grading, SSH key fingerprinting, SMB share enumeration, HTTP enumeration",
+          "Passive DHCP fingerprinting and Fingerbank lookup",
+          "AI-powered device identification, network digest and grounded chat (bring your own key)",
+          "Export to JSON, CSV and shareable HTML report",
+          "Local-first storage with offline ed25519 license verification",
+          "Desktop (macOS, Windows, Linux), iOS on the App Store, Android direct download and server edition"
+        ],
+        "publisher": {
+          "@id": "https://deviceshelf.app/#org"
+        },
+        "creator": {
+          "@id": "https://deviceshelf.app/#person"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://deviceshelf.app/#org",
+        "name": "DeviceShelf",
+        "url": "https://deviceshelf.app",
+        "logo": "https://deviceshelf.app/assets/img/icon.png",
+        "email": "hello@deviceshelf.app",
+        "sameAs": ["https://www.youtube.com/@deviceshelf"],
+        "founder": { "@id": "https://deviceshelf.app/#person" },
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "c/o Beratungspraxis Müller, Hafenstrasse 20",
+          "postalCode": "8280",
+          "addressLocality": "Kreuzlingen",
+          "addressRegion": "Thurgau",
+          "addressCountry": "CH"
+        },
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer support",
+          "email": "hello@deviceshelf.app",
+          "availableLanguage": ["en", "de"]
+        }
+      },
+      {
+        "@type": "Person",
+        "@id": "https://deviceshelf.app/#person",
+        "name": "Christof Müller",
+        "jobTitle": "Founder",
+        "worksFor": { "@id": "https://deviceshelf.app/#org" }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://deviceshelf.app/#website",
+        "name": "DeviceShelf",
+        "url": "https://deviceshelf.app",
+        "publisher": { "@id": "https://deviceshelf.app/#org" },
+        "inLanguage": ["en", "de", "fr", "es", "it", "ar", "zh"]
+      },
+      {"@type": "VideoObject", "name": "Scan your network – DeviceShelf", "description": "DeviceShelf scans a home network and lists every device it finds, with address, vendor, type and open ports.", "thumbnailUrl": "https://deviceshelf.app/assets/video/hero-scan-poster-en.webp", "contentUrl": "https://deviceshelf.app/assets/video/hero-scan-en.mp4", "uploadDate": "2026-09-05", "duration": "PT18S"}, {"@type": "VideoObject", "name": "Identify an unknown device – DeviceShelf", "description": "The optional AI identification works out what an unknown device on the network is, and says why.", "thumbnailUrl": "https://deviceshelf.app/assets/video/ai-identify-poster-en.webp", "contentUrl": "https://deviceshelf.app/assets/video/ai-identify-en.mp4", "uploadDate": "2026-09-05", "duration": "PT16S"}, {"@type": "VideoObject", "name": "Vulnerability check – DeviceShelf", "description": "The vulnerability check lists the known security problems of one device and what to do about them.", "thumbnailUrl": "https://deviceshelf.app/assets/video/vulnerabilities-poster-en.webp", "contentUrl": "https://deviceshelf.app/assets/video/vulnerabilities-en.mp4", "uploadDate": "2026-09-05", "duration": "PT16S"}, {"@type": "VideoObject", "name": "Bandwidth per device – DeviceShelf", "description": "Live bandwidth per device: which device on the network is downloading and uploading right now.", "thumbnailUrl": "https://deviceshelf.app/assets/video/bandwidth-poster-en.webp", "contentUrl": "https://deviceshelf.app/assets/video/bandwidth-en.mp4", "uploadDate": "2026-09-05", "duration": "PT12S"}, {"@type": "VideoObject", "name": "Network scan on the phone – DeviceShelf", "description": "The DeviceShelf app for iPhone scans the network and lists every device.", "thumbnailUrl": "https://deviceshelf.app/assets/video/mobile-scan-poster-en.webp", "contentUrl": "https://deviceshelf.app/assets/video/mobile-scan-en.mp4", "uploadDate": "2026-09-05", "duration": "PT6S"}, {"@type": "VideoObject", "name": "Security findings in the server dashboard – DeviceShelf", "description": "The server dashboard lists security findings for the whole network, sorted by severity.", "thumbnailUrl": "https://deviceshelf.app/assets/video/server-security-poster-en.webp", "contentUrl": "https://deviceshelf.app/assets/video/server-security-en.mp4", "uploadDate": "2026-09-05", "duration": "PT8S"}, {"@type": "VideoObject", "name": "Server dashboard – DeviceShelf", "description": "The DeviceShelf server dashboard with device inventory, statistics and the event timeline.", "thumbnailUrl": "https://deviceshelf.app/assets/video/server-dashboard-poster-en.webp", "contentUrl": "https://deviceshelf.app/assets/video/server-dashboard-en.mp4", "uploadDate": "2026-09-05", "duration": "PT11S"},
+      {"@type": "VideoObject", "name": "Device history – DeviceShelf", "description": "A device's availability, response-time curve and the list of its outages.", "thumbnailUrl": "https://deviceshelf.app/assets/video/monitoring-poster-en.webp", "contentUrl": "https://deviceshelf.app/assets/video/monitoring-en.mp4", "uploadDate": "2026-09-05", "duration": "PT12S"},
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          { "@type": "Question", "name": "There's an unknown device on my Wi-Fi. What now?", "acceptedAnswer": { "@type": "Answer", "text": "Find out what it is first. For every IP, DeviceShelf shows the vendor behind the MAC address, the hostname, the device type and the open ports. Nine times out of ten the intruder turns out to be a printer, a robot vacuum or a TV. If it stays unclear, the AI names it from its network signals. And if it really does not belong: change the Wi-Fi password, rescan, and leave monitoring on so you catch it immediately next time." } },
+          { "@type": "Question", "name": "Does DeviceShelf send my data anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. DeviceShelf is local-first — every scan result stays on your device. Data only leaves when you explicitly use an online feature: AI goes to the provider whose key you supplied, Fingerbank lookups to fingerbank.org, the WAN-IP info and built-in speed test to Cloudflare, IP geolocation for WAN info and traceroute hops to the RIPE NCC's open API (stat.ripe.net), and webhooks to endpoints you configure yourself. No analytics, no telemetry, no account." } },
+          { "@type": "Question", "name": "Refund policy?", "acceptedAnswer": { "@type": "Answer", "text": "14-day money-back, no questions asked. And there is a 14-day free trial before you pay anything." } },
+          { "@type": "Question", "name": "Is scanning my network legal and safe?", "acceptedAnswer": { "@type": "Answer", "text": "Scanning networks you own or administer is fine, and DeviceShelf's default scans are lightweight TCP-connect probes. Only run it on networks you have permission to scan." } },
+          { "@type": "Question", "name": "Can I bring my own AI key?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — supported providers: Anthropic (Claude), OpenAI, Azure OpenAI, OpenRouter, Mistral, Groq, Google Gemini, Ollama (fully local). AI features are optional; everything else works without a key." } },
+          { "@type": "Question", "name": "How many devices can I install on?", "acceptedAnswer": { "@type": "Answer", "text": "One license = one registered user. The license is personal to the buyer and bound to the email address used at checkout; it may not be shared between multiple people. That user can use the same key on every device they own." } },
+          { "@type": "Question", "name": "Which platforms are supported?", "acceptedAnswer": { "@type": "Answer", "text": "Desktop: macOS, Windows and Linux. Mobile: iOS and Android. The same scanning engine runs on every platform." } },
+          { "@type": "Question", "name": "Can I run DeviceShelf 24/7 on a server?", "acceptedAnswer": { "@type": "Answer", "text": "Yes — the headless server edition is part of DeviceShelf. It runs continuous, always-on monitoring without a GUI in Docker, via .deb, or on Windows Server / Windows 11 for networks you want watched around the clock. It is covered by your existing license — same key, no extra cost." } },
+          { "@type": "Question", "name": "Can the desktop app show what the server sees?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. The desktop and mobile apps pair with a server edition and show its devices, history, alarms, checks, monitoring, health, Docker and topology in their own interface, on their own or merged with the local scan. Devices a server reports are read-only in the app; wake, port scan and connect stay with the local scan." } }
+        ]
+      }
+    ]
+  }
+  </script>
+<!--fresh--><script>(function(){if(location.search.indexOf("_v=")>-1){try{history.replaceState(null,"",location.pathname)}catch(e){}}var b="37a07c0c5d";try{fetch("/build.json",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){if(d&&d.build&&d.build!==b){var k="dsfresh_"+d.build;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,"1");location.replace(location.pathname+"?_v="+d.build)}}}).catch(function(){})}catch(e){}})();</script><!--/fresh-->
+</head>
+<body class="home2">
+
+  <!-- ─────────────── NAV ─────────────── -->
+  <header class="nav" id="nav">
+    <div class="nav-inner">
+      <a href="#top" class="brand brand-prominent">
+        <img src="assets/img/icon-shelf.svg" alt="" class="brand-icon" width="36" height="36" />
+        <span class="brand-wordmark">DeviceShelf</span>
+      </a>
+      <nav class="nav-links" id="navLinks" aria-label="Primary">
+        <a href="#features" data-i18n="nav.features">Features</a>
+        <a href="#mcp" data-i18n="nav.mcp">AI agents</a>
+        <a href="#screenshots" data-i18n="nav.screenshots">Screenshots</a>
+        <a href="#server" data-i18n="nav.platforms">Platforms</a>
+        <a href="#pricing" data-i18n="nav.pricing">Pricing</a>
+        <a href="#faq" data-i18n="nav.faq">FAQ</a>
+        <a href="/blog/" data-i18n="nav.blog">Blog</a>
+      </nav>
+      <select class="lang-switcher" id="langSwitcher" data-i18n-aria-label="nav.langSwitcherLabel" aria-label="Change language">
+        <option value="de">DE · Deutsch</option>
+        <option value="en">EN · English</option>
+        <option value="fr">FR · Français</option>
+        <option value="es">ES · Español</option>
+        <option value="it">IT · Italiano</option>
+        <option value="ar">AR · العربية</option>
+        <option value="zh">ZH · 中文</option>
+      </select>
+      <a href="/versions" data-dl-open data-cta="nav" class="btn btn-ghost btn-sm nav-dl-btn" data-i18n="nav.download">Download</a>
+      <a href="#pricing" class="btn btn-primary btn-sm" data-i18n="nav.buy">Buy</a>
+      <button class="nav-toggle" id="navToggle" data-i18n-aria-label="nav.menuLabel" aria-label="Open menu" aria-controls="navLinks" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+
+  <!-- ─────────────── HERO ─────────────── -->
+  <section class="hero2">
+    <div class="container hero2-inner">
+      <div class="hero2-copy">
+        <p class="eyebrow2 eyebrow2-audience" data-i18n="hero.eyebrow">Network scanner for macOS, Windows and Linux</p>
+        <h1 class="hero2-title" data-i18n="hero.title">Everything worth knowing<br /> <span class="grad">about your network devices.</span>
+        </h1>
+        <p class="hero2-sub" data-i18n="hero.sub">IP address, hostname, vendor, device type, open ports, availability and risks. Detected automatically and laid out in one place.</p>
+        <!-- One dominant button. The demo used to sit beside it as an equal
+             ghost button and split the click; it is a text link now. -->
+        <div class="cta-row2">
+          <a href="#pricing" data-download data-cta="hero" class="btn2 btn2-solid" data-i18n="hero.ctaPrimary">Try free for 14 days</a>
+          <a href="#demo" class="btn2-plain" data-i18n="hero.ctaSecondary">Watch the demo</a>
+        </div>
+        <!-- One micro line, the way the reference hero does it: trust facts and
+             price together, so the ticks below stay the only tick group. -->
+        <p class="cta-note2" data-i18n="hero.trust">No credit card, no account, scan data stays on your machine by default. One payment of €59, no subscription.</p>
+        <!-- What the reader gets, not what the product has. Sits under the CTA
+             so the promise above it stays a single short line. -->
+        <ul class="hero-benefits">
+          <li data-i18n="hero.b1">Click a device and see its IP address, name, services and history so far.</li>
+          <li data-i18n="hero.b2">Search the whole inventory by IP address, name or vendor.</li>
+          <li data-i18n="hero.b3">DeviceShelf identifies unknown devices from their network signals.</li>
+          <li data-i18n="hero.b4">Check open services, risks and what has changed since last time.</li>
+        </ul>
+        <p class="hero2-specline hero2-platformline">
+          <a href="https://dl.deviceshelf.app/DeviceShelf-1.9.96.dmg" data-dl="macos">macOS</a> · <a href="https://dl.deviceshelf.app/DeviceShelf-1.9.96-setup.exe" data-dl="windows">Windows</a> · <a href="https://dl.deviceshelf.app/DeviceShelf-1.9.96.AppImage" data-dl="linux">Linux</a> · <a href="https://apps.apple.com/app/deviceshelf/id6779666567" target="_blank" rel="noopener">iOS</a> · <a href="https://downloads.deviceshelf.app/DeviceShelf-android.apk">Android</a> · <a href="#server" data-i18n="hero.chipServer">Server 24/7</a> · <a href="#mcp" data-i18n="hero.chipMcp">MCP for AI agents</a>
+        </p>
+      </div>
+
+      <!-- The real app, seated like a real window — the screenshot is the hero. -->
+      <div class="hero2-shot">
+        <div class="app-window">
+          <div class="app-bar">
+            <span class="tl r"></span><span class="tl y"></span><span class="tl g"></span>
+            <span class="app-title">DeviceShelf</span>
+          </div>
+          <!-- Real screen recording of a demo scan; the poster is the LCP image
+               (preloaded in <head>), the video bytes load only after the page
+               is done and motion is allowed. The nested <img> serves UAs
+               without video support.
+               .mwin = the phone window (#30): a 1648px app window shrunk to a
+               phone is unreadable, so below 760px the wrapper shows only the
+               region where the story happens. The custom properties are all
+               in SOURCE pixels: --sw/--sh the clip's size, --mx/--my/--mw/--mh
+               the window. On wider screens the wrapper is display: contents.
+               Here: the stat cards and the device column with names and IPs,
+               the rows that fill up while the scan runs. -->
+          <div class="mwin" style="--sw:1648;--sh:962;--mx:254;--my:88;--mw:540;--mh:720">
+            <video class="shot-vid" width="1600" height="934" muted loop playsinline preload="none"
+                   poster="/assets/video/hero-scan-poster-en.webp"
+                   data-video-src="/assets/video/hero-scan-en.mp4"
+                   data-video-src-mobile="/assets/video/hero-scan-mobile-en.mp4" data-poster-mobile="/assets/video/hero-scan-mobile-poster-en.webp"
+                   aria-label="Screen recording: one scan fills the device list with every device on the network">
+              <img src="/assets/img/shots/devices-en.webp" width="1600" height="934" decoding="async"
+                   alt="DeviceShelf showing discovered devices, vendors and open services on a local network" />
+            </video>
+            <button type="button" class="vid-toggle" hidden aria-pressed="false"
+                    data-i18n-aria-label="media.playToggle" aria-label="Play or pause the product video">
+              <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+              <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>
+            </button>
+            <button type="button" class="vid-enlarge" hidden data-i18n-aria-label="media.enlarge" aria-label="Enlarge the product video">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </div>
+        <p class="shot-meta" data-i18n="hero.meta">Included: desktop app, mobile apps and 24/7 server edition · one license covers them all</p>
+        <p class="shot-meta shot-meta-langs" data-i18n="hero.langs">App and dashboard in English, German, French, Spanish, Italian, Arabic and Chinese — screenshots shown in English.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── PAIN POINTS ───────────────
+       Second block on purpose: nobody reads a price before recognising their
+       own problem. Three points, then the one sentence that answers all three
+       and the same CTA as the hero. #problems further down stays what it is —
+       an internal link list for the how-to intents, not this. -->
+  <section class="section pain-section" id="pain">
+    <div class="container">
+      <h2 class="section-title" data-i18n="pain.title">The information exists. Just not in one place.</h2>
+      <div class="pain-grid">
+        <article class="pain-card">
+          <h3 data-i18n="pain.p1t">What you want to know is spread across four tools.</h3>
+          <p data-i18n="pain.p1b">The router page for the lease, a terminal for arp, a lookup site for the vendor, a scanner for the ports. Four places, one device.</p>
+        </article>
+        <article class="pain-card">
+          <h3 data-i18n="pain.p2t">The router gives you an IP and a MAC, and no context at all.</h3>
+          <p data-i18n="pain.p2b">android-8f2c at 192.168.1.31 tells you nothing about whether it is the robot vacuum, the doorbell or something that is not yours.</p>
+        </article>
+        <article class="pain-card">
+          <h3 data-i18n="pain.p3t">Services, reachability and history are never visible together.</h3>
+          <p data-i18n="pain.p3b">None of those tools tells you whether a service was already open last week, or when the device was last reachable.</p>
+        </article>
+      </div>
+      <p class="pain-close" data-i18n="pain.close">DeviceShelf brings that information together in one view, locally on your machine. Scan once, and it keeps the record from there.</p>
+      <div class="cta-row2 pain-cta">
+        <a href="#pricing" data-download data-cta="pain" class="btn2 btn2-solid" data-i18n="hero.ctaPrimary">Try free for 14 days</a>
+        <!-- hero.trust, not hero.ctaNote: the hero moved to the shorter line and
+             this one was left behind saying "unabhängig von der Gerätezahl". -->
+        <span class="cta-note2" data-i18n="hero.trust">No credit card, no account, scan data stays on your machine by default. One payment of €59, no subscription.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── PRODUCT STAGE (scroll tour; anchor keeps the old #screenshots links alive) ─────────────── -->
+  <!-- ─────────────── DEMO ─────────────── -->
+  <!-- "Watch the demo" (hero) lands here: a live dashboard to click through
+       (demo.deviceshelf.app: the server edition in DS_DEMO mode on a fictional
+       network, fresh container every hour, no egress) and a one-minute guided
+       tour cut from the product clips (tools/build-tour-video.sh), opened in
+       the video lightbox. Owner, 2026-09-07: "ich will beides, schön eingebunden". -->
+  <section class="section demo-section" id="demo">
+    <div class="container">
+      <p class="eyebrow center" data-i18n="demo.eyebrow">Demo</p>
+      <h2 class="section-title" data-i18n="demo.title">Try it before you download.</h2>
+      <p class="section-sub" data-i18n="demo.sub">A live dashboard you can click through, and a one-minute tour of the whole app.</p>
+      <div class="demo-grid">
+        <article class="demo-card">
+          <a class="demo-shot" href="https://demo.deviceshelf.app/" target="_blank" rel="noopener">
+            <img src="/assets/video/server-dashboard-poster-en.webp" width="1280" height="800" loading="lazy" decoding="async"
+                 alt="The DeviceShelf Server dashboard of the demo network: device table, rankings and timeline" />
+            <span class="demo-badge" aria-hidden="true"><span class="demo-dot"></span> live</span>
+          </a>
+          <h3 data-i18n="demo.liveTitle">Live demo</h3>
+          <p data-i18n="demo.liveBody">The server dashboard on a fictional network of 45 devices. Open a device, read the timeline, work through the security findings. It resets every hour and keeps nothing you enter.</p>
+          <a class="btn2 btn2-solid" href="https://demo.deviceshelf.app/" target="_blank" rel="noopener" data-i18n="demo.liveCta">Open the live demo</a>
+        </article>
+        <article class="demo-card">
+          <button type="button" class="demo-shot tour-open" data-tour-src="/assets/video/tour-en.mp4" data-tour-poster="/assets/video/tour-poster-en.webp"
+                  data-i18n-aria-label="demo.tourCta" aria-label="Watch the tour">
+            <img src="/assets/video/tour-poster-en.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="" />
+            <span class="demo-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+          </button>
+          <h3 data-i18n="demo.tourTitle">Guided tour</h3>
+          <p data-i18n="demo.tourBody">One minute through scan, identification, vulnerabilities, bandwidth, monitoring and the server edition, with captions.</p>
+          <button type="button" class="btn2 btn2-ghost tour-open" data-tour-src="/assets/video/tour-en.mp4" data-tour-poster="/assets/video/tour-poster-en.webp" data-i18n="demo.tourCta">Watch the tour</button>
+        </article>
+      </div>
+      <!-- How-to videos: a full-width card under the two demo cards, same
+           look, so it reads as the third way to see the app (a text line here
+           was easy to miss, owner 2026-10-06). Links to /videos/, no embed. -->
+      <article class="demo-card demo-videos">
+        <a class="demo-videos-thumbs" href="/videos/" tabindex="-1" aria-hidden="true">
+          <span class="demo-videos-thumb"><img src="/assets/video/explainers/who-is-on-my-wifi-ui.webp" width="1280" height="720" loading="lazy" decoding="async" alt="" /><span class="demo-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></span>
+          <span class="demo-videos-thumb"><img src="/assets/video/explainers/monitor-bandwidth-per-device-ui.webp" width="1280" height="720" loading="lazy" decoding="async" alt="" /><span class="demo-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></span>
+          <span class="demo-videos-thumb"><img src="/assets/video/explainers/home-network-security-check-ui.webp" width="1280" height="720" loading="lazy" decoding="async" alt="" /><span class="demo-play" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span></span>
+        </a>
+        <div class="demo-videos-text">
+          <h3 data-i18n="demo.videosTitle">How-to videos</h3>
+          <p data-i18n="demo.videosBody">Five to seven minutes each, screen by screen: who is on your WiFi, the IP address of every device, alerts for new devices, bandwidth, security, and DeviceShelf on the Mac.</p>
+          <a class="btn2 btn2-ghost" href="/videos/" data-i18n="demo.videosCta">Watch the videos</a>
+        </div>
+      </article>
+      <div class="cta-row2 mid-cta">
+        <a href="#pricing" data-download data-cta="demo" class="btn2 btn2-solid" data-i18n="hero.ctaPrimary">Try free for 14 days</a>
+        <span class="cta-note2" data-i18n="hero.ctaNote">One payment of €59. No subscription, no per-device fee.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage-section" id="screenshots">
+    <div class="container stage-wide">
+      <p class="eyebrow center stage-eyebrow" data-i18n="tour.eyebrow">Watch it work</p>
+      <h2 class="section-title stage-title" data-i18n="tour.title">Your first scan, from the app itself.</h2>
+      <div class="stage-grid">
+        <article class="stage-chapter is-active">
+          <div class="chapter-copy">
+            <p class="chapter-ord"><span aria-hidden="true">01 · </span><span data-i18n="tour.c1.chip">Scan</span></p>
+            <h3 class="chapter-title" data-i18n="tour.c1.title">One click, the whole network.</h3>
+            <p class="chapter-body" data-i18n="tour.c1.body">Hit Scan and the list fills in front of you: every device that answers, named, typed and sorted, with its open ports right there in the row.</p>
+          </div>
+          <div class="chapter-media">
+            <div class="stage-frame">
+              <p class="frame-chip" aria-hidden="true">01 / 05</p>
+              <!-- Phone windows (.mwin, see the hero): the clips 02-05 are
+                   already zoomed to the drawer or the bars, so their window
+                   only trims the blurred list edge (02/03 also the sliced
+                   button along the top); 01 is the full window and gets
+                   the same device-column window as the hero. -->
+              <div class="mwin" style="--sw:1648;--sh:962;--mx:254;--my:88;--mw:540;--mh:720">
+                <video class="stage-vid" width="1600" height="934" muted loop playsinline preload="none"
+                       poster="/assets/video/hero-scan-poster-en.webp"
+                       data-video-src="/assets/video/hero-scan-en.mp4"
+                   data-video-src-mobile="/assets/video/hero-scan-mobile-en.mp4" data-poster-mobile="/assets/video/hero-scan-mobile-poster-en.webp"
+                       aria-label="Screen recording: one scan fills the device list with every device on the network">
+                  <img src="/assets/img/shots/devices-en.webp" width="1600" height="934" loading="lazy" alt="Device list in DeviceShelf" />
+                </video>
+                <button type="button" class="vid-toggle" hidden aria-pressed="false"
+                        data-i18n-aria-label="media.playToggle" aria-label="Play or pause the product video">
+                  <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+                  <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>
+                </button>
+                <button type="button" class="vid-enlarge" hidden data-i18n-aria-label="media.enlarge" aria-label="Enlarge the product video">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="stage-chapter">
+          <div class="chapter-copy">
+            <p class="chapter-ord"><span aria-hidden="true">02 · </span><span data-i18n="tour.c2.chip">Identify</span></p>
+            <h3 class="chapter-title" data-i18n="tour.c2.title">Know what that thing is.</h3>
+            <p class="chapter-body" data-i18n="tour.c2.body">An unknown box on .99? The device drawer gathers its signals, and your own AI key turns them into a name, a role and the reasoning behind both.</p>
+          </div>
+          <div class="chapter-media">
+            <div class="stage-frame">
+              <p class="frame-chip" aria-hidden="true">02 / 05</p>
+              <div class="mwin" style="--sw:1096;--sh:640;--mx:270;--my:72;--mw:760;--mh:568">
+                <video class="stage-vid" width="1096" height="640" muted loop playsinline preload="none"
+                       poster="/assets/video/ai-identify-poster-en.webp"
+                       data-video-src="/assets/video/ai-identify-en.mp4"
+                   data-video-src-mobile="/assets/video/ai-identify-mobile-en.mp4" data-poster-mobile="/assets/video/ai-identify-mobile-poster-en.webp"
+                       aria-label="Screen recording: the AI identifies an unknown device and explains its reasoning">
+                  <img src="/assets/img/shots/ai-identification-en.webp" width="1600" loading="lazy" alt="AI device identification in DeviceShelf" />
+                </video>
+                <button type="button" class="vid-toggle" hidden aria-pressed="false"
+                        data-i18n-aria-label="media.playToggle" aria-label="Play or pause the product video">
+                  <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+                  <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>
+                </button>
+                <button type="button" class="vid-enlarge" hidden data-i18n-aria-label="media.enlarge" aria-label="Enlarge the product video">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="stage-chapter">
+          <div class="chapter-copy">
+            <p class="chapter-ord"><span aria-hidden="true">03 · </span><span data-i18n="tour.c3.chip">Secure</span></p>
+            <h3 class="chapter-title" data-i18n="tour.c3.title">See the risk before it bites.</h3>
+            <p class="chapter-body" data-i18n="tour.c3.body">The vulnerability check reads service banners and versions, matches known CVEs and hands you a plain-language fix for each finding.</p>
+            <p class="chapter-more" data-i18n="tour.c3.more"><a href="/audit">What the security check covers →</a></p>
+          </div>
+          <div class="chapter-media">
+            <div class="stage-frame">
+              <p class="frame-chip" aria-hidden="true">03 / 05</p>
+              <div class="mwin" style="--sw:1096;--sh:640;--mx:270;--my:72;--mw:760;--mh:568">
+                <video class="stage-vid" width="1096" height="640" muted loop playsinline preload="none"
+                       poster="/assets/video/vulnerabilities-poster-en.webp"
+                       data-video-src="/assets/video/vulnerabilities-en.mp4"
+                   data-video-src-mobile="/assets/video/vulnerabilities-mobile-en.mp4" data-poster-mobile="/assets/video/vulnerabilities-mobile-poster-en.webp"
+                       aria-label="Screen recording: the vulnerability analysis runs and delivers a per-device risk report">
+                  <img src="/assets/img/shots/vulnerabilities-en.webp" width="1600" loading="lazy" alt="Per-device CVE analysis in DeviceShelf" />
+                </video>
+                <button type="button" class="vid-toggle" hidden aria-pressed="false"
+                        data-i18n-aria-label="media.playToggle" aria-label="Play or pause the product video">
+                  <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+                  <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>
+                </button>
+                <button type="button" class="vid-enlarge" hidden data-i18n-aria-label="media.enlarge" aria-label="Enlarge the product video">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="stage-chapter">
+          <div class="chapter-copy">
+            <p class="chapter-ord"><span aria-hidden="true">04 · </span><span data-i18n="tour.c4.chip">Watch</span></p>
+            <h3 class="chapter-title" data-i18n="tour.c4.title">Live bandwidth, per device.</h3>
+            <p class="chapter-body" data-i18n="tour.c4.body">Down in green, up in purple: the bars move as your network does, and the streamer, the backup job and the stuck update give themselves away.</p>
+          </div>
+          <div class="chapter-media">
+            <div class="stage-frame">
+              <p class="frame-chip" aria-hidden="true">04 / 05</p>
+              <div class="mwin" style="--sw:1538;--sh:898;--mx:0;--my:0;--mw:760;--mh:898">
+                <video class="stage-vid" width="1538" height="898" muted loop playsinline preload="none"
+                       poster="/assets/video/bandwidth-poster-en.webp"
+                       data-video-src="/assets/video/bandwidth-en.mp4"
+                   data-video-src-mobile="/assets/video/bandwidth-mobile-en.mp4" data-poster-mobile="/assets/video/bandwidth-mobile-poster-en.webp"
+                       aria-label="Screen recording: live per-device bandwidth bars moving as traffic changes">
+                  <img src="/assets/img/shots/bandwidth-en.webp" width="1600" loading="lazy" alt="Live per-device bandwidth in DeviceShelf" />
+                </video>
+                <button type="button" class="vid-toggle" hidden aria-pressed="false"
+                        data-i18n-aria-label="media.playToggle" aria-label="Play or pause the product video">
+                  <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+                  <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>
+                </button>
+                <button type="button" class="vid-enlarge" hidden data-i18n-aria-label="media.enlarge" aria-label="Enlarge the product video">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="stage-chapter">
+          <div class="chapter-copy">
+            <p class="chapter-ord"><span aria-hidden="true">05 · </span><span data-i18n="tour.c5.chip">History</span></p>
+            <h3 class="chapter-title" data-i18n="tour.c5.title">How stable is that thing, really?</h3>
+            <p class="chapter-body" data-i18n="tour.c5.body">Open a device and its record is right there: availability over 30 days, the latency curve, and every outage with start, end and duration.</p>
+          </div>
+          <div class="chapter-media">
+            <div class="stage-frame">
+              <p class="frame-chip" aria-hidden="true">05 / 05</p>
+              <div class="mwin" style="--sw:1096;--sh:1100;--mx:270;--my:0;--mw:770;--mh:1100">
+                <video class="stage-vid" width="1096" height="1100" muted loop playsinline preload="none"
+                       poster="/assets/video/monitoring-poster-en.webp"
+                       data-video-src="/assets/video/monitoring-en.mp4"
+                   data-video-src-mobile="/assets/video/monitoring-mobile-en.mp4" data-poster-mobile="/assets/video/monitoring-mobile-poster-en.webp"
+                       aria-label="Screen recording: device drawer showing availability, latency curve and outage history">
+                  <img src="/assets/video/monitoring-poster-en.webp" width="1096" loading="lazy" alt="Availability and latency history for one device in DeviceShelf" />
+                </video>
+                <button type="button" class="vid-toggle" hidden aria-pressed="false"
+                        data-i18n-aria-label="media.playToggle" aria-label="Play or pause the product video">
+                  <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+                  <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>
+                </button>
+                <button type="button" class="vid-enlarge" hidden data-i18n-aria-label="media.enlarge" aria-label="Enlarge the product video">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+      <p class="stage-note" data-i18n="tour.note">Recorded in the app, on a demo network.</p>
+      <!-- The tour is the longest block on the page and most readers leave
+           inside it (funnel 2026-09-12: 57% reach it, 33% reach the next
+           section). The only button used to sit below the thumbnail strip,
+           past where they stop, so the five chapters get their own. -->
+      <div class="section-cta">
+        <a href="#pricing" data-download data-cta="tour-top" class="btn2 btn2-solid" data-i18n="hero.ctaPrimary">Try free for 14 days</a>
+        <span class="cta-note2" data-i18n="hero.ctaNote">Then €59 once. No subscription, no per-device fee.</span>
+      </div>
+
+      <div class="stage-more">
+        <p class="stage-more-title" data-i18n="tour.moreTitle">More of the app. Click to enlarge.</p>
+        <div class="thumb-strip">
+          <figure class="thumb">
+            <!-- The tiles are 1600px story crops (tools/make-thumbs.sh); the
+                 phone window (.mwin) picks the part of each crop that reads
+                 at phone width. Tap still opens the full shot (data-full). -->
+            <div class="mwin mwin--own" style="--sw:1600;--sh:934;--mx:0;--my:150;--mw:800;--mh:784">
+              <picture>
+                <source media="(max-width: 760px)" srcset="/assets/img/shots/thumb-timeline-mobile-en.webp" />
+                <img class="shot-img" src="/assets/img/shots/thumb-timeline-en.webp" width="1600" loading="lazy" data-full="/assets/img/shots/timeline-en.webp" alt="Event timeline in DeviceShelf" />
+              </picture>
+            </div>
+            <figcaption><span data-i18n="shots.win10">Event timeline</span> <span class="thumb-cap" data-i18n="shots.cap10">A full timeline of everything that changed (devices on and offline, ports opening and closing), with snapshot comparison.</span></figcaption>
+          </figure>
+          <figure class="thumb">
+            <div class="mwin mwin--own" style="--sw:1600;--sh:934;--mx:940;--my:0;--mw:640;--mh:934">
+              <picture>
+                <source media="(max-width: 760px)" srcset="/assets/img/shots/thumb-device-detail-mobile-en.webp" />
+                <img class="shot-img" src="/assets/img/shots/thumb-device-detail-en.webp" width="1600" loading="lazy" data-full="/assets/img/shots/device-detail-en.webp" alt="Device detail in DeviceShelf" />
+              </picture>
+            </div>
+            <figcaption><span data-i18n="shots.win03">Device detail</span> <span class="thumb-cap" data-i18n="shots.cap03">A deep dive on any device: vendor, all hostnames, OS guess, response time, CVE hints and one-click connect (SSH, VNC, SMB…).</span></figcaption>
+          </figure>
+          <figure class="thumb">
+            <div class="mwin mwin--own" style="--sw:1600;--sh:934;--mx:0;--my:0;--mw:720;--mh:934">
+              <picture>
+                <source media="(max-width: 760px)" srcset="/assets/img/shots/thumb-security-mobile-en.webp" />
+                <img class="shot-img" src="/assets/img/shots/thumb-security-en.webp" width="1600" loading="lazy" data-full="/assets/img/shots/security-en.webp" alt="Security report in DeviceShelf" />
+              </picture>
+            </div>
+            <figcaption><span data-i18n="shots.win06">Security report</span> <span class="thumb-cap" data-i18n="shots.cap06">A prioritized security report: risk score, exposed risky services, default-credential checks and an AI security advisor with concrete fixes.</span></figcaption>
+          </figure>
+          <figure class="thumb">
+            <div class="mwin mwin--own" style="--sw:1600;--sh:934;--mx:0;--my:0;--mw:530;--mh:934">
+              <picture>
+                <source media="(max-width: 760px)" srcset="/assets/img/shots/thumb-network-mobile-en.webp" />
+                <img class="shot-img" src="/assets/img/shots/thumb-network-en.webp" width="1600" loading="lazy" data-full="/assets/img/shots/network-en.webp" alt="Network overview in DeviceShelf" />
+              </picture>
+            </div>
+            <figcaption><span data-i18n="shots.win12">Network overview</span> <span class="thumb-cap" data-i18n="shots.cap12">Your network at a glance: subnets, gateway, DNS and WAN details, with live status for every interface.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="section-cta">
+        <a href="#pricing" data-download data-cta="tour" class="btn2 btn2-solid" data-i18n="hero.ctaPrimary">Try free for 14 days</a>
+        <span class="cta-note2" data-i18n="hero.ctaNote">Then €59 once. No subscription, no per-device fee.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── MCP · AI AGENTS ─────────────── -->
+  <section class="section mcp-section" id="mcp">
+    <div class="container">
+      <div class="ai-row">
+        <div class="ai-text">
+          <p class="eyebrow" data-i18n="mcp.eyebrow">Built for AI agents · MCP</p>
+          <h2 data-i18n="mcp.title">An MCP server for your AI agent.</h2>
+          <p class="lead" data-i18n="mcp.lead">The 24/7 server edition speaks the Model Context Protocol. Connect Claude, Cursor, VS Code, Windsurf, Cline or Gemini CLI and ask in plain language: what is on the network, what changed overnight, why the NAS does not answer, which disk fills up first. 37 tools answer from your own scan data, on your own machine.</p>
+          <ul class="check-list">
+            <li data-i18n="mcp.b1">Inventory, alarms, uptime, topology, syslog, Docker, Proxmox and NAS health, each one a tool the model can call</li>
+            <li data-i18n="mcp.b2">A risk score with the findings behind it, seven days of CPU, memory and disk history, and an estimate of when a disk runs full</li>
+            <li data-i18n="mcp.b3">Troubleshooting on request: ping, DNS, traceroute, TLS grade, SSH host key and Wake-on-LAN, limited to hosts on your own subnet and only after you switch actions on</li>
+            <li data-i18n="mcp.b4">Strictly local: the endpoint runs inside your server, behind your token, and is reachable on your LAN only</li>
+          </ul>
+          <div class="hero-ctas">
+            <a href="server#mcp-clients" class="btn2 btn2-solid" data-i18n="mcp.ctaPrimary">Connect your AI agent</a>
+            <a href="/blog/category/release-history/#2026-08-28-deviceshelf-1-9-14-an-mcp-server-that-can-troubleshoot" class="btn2 btn2-ghost" data-i18n="mcp.ctaSecondary">What the 37 tools do</a>
+          </div>
+          <p class="muted small" data-i18n="mcp.note">Included in every license and in the 14-day trial. Off by default, read-only unless you allow actions.</p>
+        </div>
+        <div class="ai-art" aria-hidden="true">
+          <div class="window">
+            <div class="window-bar">
+              <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              <span class="window-title" data-i18n="mcp.winTitle">Claude · deviceshelf MCP</span>
+            </div>
+            <div class="window-body chat">
+              <div class="msg user" data-i18n="mcp.chat1">Why can't I reach the NAS?</div>
+              <div class="msg bot" data-i18n="mcp.chat2"><code>diagnose_host</code> 192.168.1.30: ping answers (avg 1.8 ms), port 445 is closed. <code>inspect_device</code>: the SSH host key changed on 12 Aug. The box was probably reinstalled and SMB is not enabled yet.</div>
+              <div class="msg user" data-i18n="mcp.chat3">How risky is this network right now?</div>
+              <div class="msg bot" data-i18n="mcp.chat4"><code>security_report</code>: 42/100. One high finding: Telnet open on the camera at .91. Two medium: SNMP with the default community on the printer, and the TLS certificate on the router expires in 9 days.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── AI ─────────────── -->
+  <section class="section ai-section" id="ai">
+    <div class="container">
+      <div class="ai-row">
+        <div class="ai-text">
+          <p class="eyebrow" data-i18n="ai.eyebrow">AI, optional</p>
+          <h2 data-i18n="ai.title">Ask AI about<br />your real scan data.</h2>
+          <p class="lead" data-i18n="ai.lead">Stuck on a device that's just a MAC address and an open port? Let AI name it from the network signals. Get a plain-language digest of your whole network, ask what's risky and why, and turn the security findings into step-by-step fixes. Everything is grounded in your real scan data, not in a generic checklist.</p>
+          <ul class="check-list">
+            <li data-i18n="ai.bullet1">Identify unknown devices from their network fingerprint</li>
+            <li data-i18n="ai.bullet2">Natural-language digest of your whole network</li>
+            <li data-i18n="ai.bullet3">Security advice &amp; concrete remediation steps</li>
+            <li data-i18n="ai.bullet4">Grounded chat: ask questions about your scan</li>
+            <li data-i18n="ai.mcpBullet">Server edition: plug Claude, Cursor or any AI agent into your live network via the built-in <a href="#mcp">MCP server</a>, 37 tools</li>
+          </ul>
+          <p class="muted" data-i18n="ai.byok">You bring your own key, and AI is entirely optional. Your prompts never touch our servers; they go directly from your device to the provider you picked. Prefer fully offline? Run a local model with Ollama.</p>
+          <p class="muted" data-i18n="ai.editable">The instruction text of every AI feature is yours to rewrite, and 25 switches decide what goes out about a device. Turn them all off and nothing about a device leaves the machine.</p>
+
+          <h3 class="ai-providers-title" data-i18n="ai.providersTitle">Supported AI providers</h3>
+          <div class="ai-providers">
+            <div class="ai-provider">
+              <strong>Anthropic</strong>
+              <small data-i18n="ai.providers.anthropic">Claude · you provide the API key</small>
+            </div>
+            <div class="ai-provider">
+              <strong>OpenAI</strong>
+              <small data-i18n="ai.providers.openai">GPT-4 / GPT-5 · you provide the API key</small>
+            </div>
+            <div class="ai-provider">
+              <strong>OpenRouter</strong>
+              <small data-i18n="ai.providers.openrouter">300+ models · you provide the API key</small>
+            </div>
+            <div class="ai-provider">
+              <strong>Mistral</strong>
+              <small data-i18n="ai.providers.mistral">EU-hosted · you provide the API key</small>
+            </div>
+            <div class="ai-provider">
+              <strong>Groq</strong>
+              <small data-i18n="ai.providers.groq">Fast inference · you provide the API key</small>
+            </div>
+            <div class="ai-provider">
+              <strong>Google Gemini</strong>
+              <small data-i18n="ai.providers.gemini">Gemini 1.5 / 2 · you provide the API key</small>
+            </div>
+            <div class="ai-provider">
+              <strong>Azure OpenAI</strong>
+              <small data-i18n="ai.providers.azure">Microsoft-hosted GPT · you provide the API key</small>
+            </div>
+            <div class="ai-provider local">
+              <strong>Ollama</strong>
+              <small data-i18n="ai.providers.ollama">Fully local · no API key, no network</small>
+            </div>
+          </div>
+          <p class="muted small ai-no-lockin" data-i18n="ai.noLockin">
+            You are not tied to one AI provider. Switch any time in the settings.
+          </p>
+        </div>
+        <div class="ai-art" aria-hidden="true">
+          <div class="window">
+            <div class="window-bar">
+              <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+              <span class="window-title" data-i18n="shots.win13">Network chat</span>
+            </div>
+            <div class="window-body chat">
+              <div class="msg user" data-i18n="ui.auto01">What's the unknown device at 192.168.1.91?</div>
+              <div class="msg bot" data-i18n="ui.auto26">
+                Likely an <strong>ESP32-based IoT device</strong> — Espressif MAC OUI, only port 80 open with a tiny embedded web server. Probably a smart plug or sensor.
+                <br /><br />
+                <em>It has no authentication on :80. Put it on a guest/IoT VLAN and block its internet access if you don't need it.</em>
+              </div>
+              <div class="msg user" data-i18n="ui.auto02">Summarize the biggest risks on my network</div>
+              <div class="msg bot" data-i18n="ui.auto20">1. Camera exposes <strong>Telnet (:23)</strong> — disable it.<br />2. Router still on <strong>admin/admin</strong> — change it.<br />3. An old laptop has <strong>SMBv1</strong> enabled.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── SECURITY ─────────────── -->
+  <section class="section security-section" id="security">
+    <div class="container">
+      <p class="eyebrow center" data-i18n="security.eyebrow">Private by default</p>
+      <h2 class="section-title" data-i18n="security.title">What the scan finds stays on your device.</h2>
+      <p class="section-sub" data-i18n="security.sub">A scan lists every device in your home or office, which is nothing to hand around. DeviceShelf keeps it on your device. Nothing leaves unless you switch on a cloud feature yourself.</p>
+      <div class="security-grid">
+        <div class="security-card">
+          <h3 data-i18n="security.cards.local.title">Local-first by design</h3>
+          <p data-i18n="security.cards.local.body">Every scan result is stored locally on your device. There is no DeviceShelf cloud and no central database. Your scan data is not uploaded anywhere.</p>
+        </div>
+        <div class="security-card">
+          <h3 data-i18n="security.cards.noaccount.title">Install, scan, stay local</h3>
+          <p data-i18n="security.cards.noaccount.body">You can run DeviceShelf without creating a profile. Purchases are tied to the buyer email for licensing, while scan data stays on the device that collected it.</p>
+        </div>
+        <div class="security-card">
+          <h3 data-i18n="security.cards.notelemetry.title">Zero telemetry</h3>
+          <p data-i18n="security.cards.notelemetry.body">No analytics, no phone-home, no anonymous metrics. The app does not report what you scan, what you find, or that you opened it.</p>
+        </div>
+        <div class="security-card">
+          <h3 data-i18n="security.cards.ed25519.title">Offline ed25519 license check</h3>
+          <p data-i18n="security.cards.ed25519.body">Your license is verified locally with an ed25519 signature. There's no license server, no online activation, no check-in. It keeps working even fully offline.</p>
+        </div>
+        <div class="security-card">
+          <h3 data-i18n="security.cards.optin.title">Opt-in outbound only</h3>
+          <p data-i18n="security.cards.optin.body">Data leaves only when you turn a feature on or run an online tool: AI (to your provider), Fingerbank lookup, WAN-IP info, speed test and hop geolocation (Cloudflare &amp; RIPE NCC), or webhooks you configure. Everything is off by default and clearly labeled.</p>
+        </div>
+        <div class="security-card">
+          <h3 data-i18n="security.cards.readonly.title">Lightweight, read-only scans</h3>
+          <p data-i18n="security.cards.readonly.body">Default scans are non-intrusive TCP-connect probes: they observe, they don't attack. You control depth and timing, from a quick sweep to a full deep scan.</p>
+        </div>
+      </div>
+      <div class="cta-row2 mid-cta">
+        <a href="#pricing" data-download data-cta="security" class="btn2 btn2-solid" data-i18n="hero.ctaPrimary">Try free for 14 days</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── DETECTION ─────────────── -->
+  <section class="section providers-section" id="detect">
+    <div class="container">
+      <p class="eyebrow center" data-i18n="detect.eyebrow">Device recognition</p>
+      <h2 class="section-title" data-i18n="detect.title">Recognizes the things on your network.</h2>
+      <p class="section-sub" data-i18n="detect.sub">DeviceShelf combines many signals to label each device with a type and a best guess at what it is: MAC vendor (OUI), DNS, mDNS/Bonjour, NetBIOS, SNMP, UPnP, TTL, DHCP fingerprint and open-port profiles.</p>
+      <div class="provider-grid">
+        <div class="provider" data-i18n="ui.auto03">🌐 Router / Gateway</div>
+        <div class="provider" data-i18n="ui.auto04">💻 Computer</div>
+        <div class="provider" data-i18n="ui.auto05">📱 Phone / Tablet</div>
+        <div class="provider" data-i18n="ui.auto06">🖨 Printer</div>
+        <div class="provider" data-i18n="ui.auto07">📷 Camera</div>
+        <div class="provider" data-i18n="ui.auto08">💾 NAS</div>
+        <div class="provider" data-i18n="ui.auto09">📺 TV / Streaming</div>
+        <div class="provider" data-i18n="ui.auto10">🔊 Smart speaker</div>
+        <div class="provider" data-i18n="ui.auto11">🎮 Game console</div>
+        <div class="provider" data-i18n="ui.auto12">💡 Smart home / IoT</div>
+        <div class="provider" data-i18n="ui.auto13">🖥 Server</div>
+        <div class="provider" data-i18n="ui.auto14">❓ Unknown → ask AI</div>
+      </div>
+      <div class="cta-row2 mid-cta">
+        <a href="#pricing" data-download data-cta="detect" class="btn2 btn2-solid" data-i18n="hero.ctaPrimary">Try free for 14 days</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── MOBILE ─────────────── -->
+  <section class="section mobile-section" id="mobile">
+    <div class="container">
+      <p class="eyebrow center" data-i18n="mobile.eyebrow">Desktop and pocket</p>
+      <h2 class="section-title" data-i18n="mobile.title">The full scanner, on your phone too.</h2>
+      <p class="soon-badge-wrap"><span class="soon-badge" data-i18n="mobile.verySoon">iOS on the App Store · Android direct download</span></p>
+      <p class="section-sub" data-i18n="mobile.sub">The iOS and Android apps run the same scanning engine as the desktop, not a watered-down companion build. Walk around the house or office and scan from where you stand. One license covers every device you own.</p>
+
+      <div class="mobile-row">
+        <div class="mobile-art" aria-hidden="true">
+          <div class="phone-row">
+            <div class="phone phone-back"><img class="phone-shot" src="/assets/img/mobile/android-devices-en.webp" width="380" height="676" alt="" /></div>
+            <div class="phone phone-center">
+              <video class="phone-shot" width="760" height="1652" muted loop playsinline preload="none"
+                     poster="/assets/video/mobile-scan-poster-en.webp"
+                     data-video-src="/assets/video/mobile-scan-en.mp4"
+                     aria-label="Screen recording: the iOS app scans the network and the device list fills up">
+                <img class="phone-shot" src="/assets/img/mobile/ios-devices-en.webp" width="380" height="826" alt="" />
+              </video>
+              <button type="button" class="vid-toggle" hidden aria-pressed="false"
+                      data-i18n-aria-label="media.playToggle" aria-label="Play or pause the product video">
+                <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+                <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>
+              </button>
+              <button type="button" class="vid-enlarge" hidden data-i18n-aria-label="media.enlarge" aria-label="Enlarge the product video">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+            <div class="phone phone-back"><img class="phone-shot" src="/assets/img/mobile/ios-security-en.webp" width="380" height="826" alt="" /></div>
+          </div>
+        </div>
+        <div class="mobile-text">
+          <p class="eyebrow" data-i18n="mobile.textEyebrow">iOS &amp; Android</p>
+          <h2 data-i18n="mobile.textTitle">Scan from the room you're in.</h2>
+          <p class="lead" data-i18n="mobile.lead">The mobile apps use the same scanning engine as desktop, so you can inspect a friend's Wi-Fi, an office network or a hotel LAN from the device in your hand.</p>
+          <ul class="check-list">
+            <li data-i18n="mobile.li1">Full network scan &amp; device identification on-device</li>
+            <li data-i18n="mobile.li2">Security report and open-port view on the go</li>
+            <li data-i18n="mobile.li3">An alert when an unknown device shows up on your Wi-Fi</li>
+            <li data-i18n="mobile.li4">Export and share a report straight from your phone</li>
+          </ul>
+
+          <div class="store-badges">
+            <a href="https://apps.apple.com/app/deviceshelf/id6779666567" target="_blank" rel="noopener" class="store-badge ios" aria-label="Download DeviceShelf for iOS on the App Store" data-i18n-aria-label="mobile.iosAria">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M17.05 12.04c-.03-3.06 2.5-4.53 2.61-4.6-1.42-2.08-3.64-2.37-4.43-2.4-1.88-.19-3.68 1.11-4.64 1.11-.97 0-2.44-1.08-4.02-1.05-2.07.03-3.98 1.2-5.04 3.05-2.16 3.74-.55 9.27 1.55 12.31 1.03 1.49 2.25 3.17 3.84 3.11 1.55-.06 2.13-.99 3.99-.99 1.86 0 2.39.99 4.02.95 1.66-.03 2.71-1.52 3.72-3.02 1.18-1.73 1.66-3.41 1.69-3.49-.04-.02-3.25-1.25-3.29-4.97zM14.16 3.55c.86-1.04 1.43-2.49 1.28-3.93-1.23.05-2.73.82-3.62 1.86-.79.92-1.49 2.39-1.31 3.81 1.38.11 2.78-.7 3.65-1.74z"/>
+              </svg>
+              <span>
+                <small data-i18n="mobile.iosSmall">Download on the</small>
+                <strong>App Store</strong>
+              </span>
+            </a>
+            <a href="https://downloads.deviceshelf.app/DeviceShelf-android.apk" class="store-badge android" download aria-label="Download DeviceShelf for Android (direct APK)" data-i18n-aria-label="mobile.androidApkAria">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3.609 1.814L13.79 12 3.61 22.186a.996.996 0 01-.61-.92V2.734a1 1 0 01.609-.92zm10.89 10.91l2.302 2.302-10.937 6.232 8.635-8.534zm3.196-3.16l2.973 1.696a1 1 0 010 1.733l-3.001 1.713-2.553-2.554 2.581-2.588zM5.864 2.658L16.802 8.89l-2.302 2.302L5.864 2.658z"/>
+              </svg>
+              <span>
+                <small data-i18n="mobile.androidApkSmall">Direct download</small>
+                <strong data-i18n="mobile.androidApkStrong">Get the Android app</strong>
+              </span>
+            </a>
+          </div>
+          <div class="store-note-direct">
+            <p class="muted small" data-i18n="mobile.androidDirectIntro">A direct download, and that's how we ship it. We're not putting DeviceShelf on Google Play: for a local-first tool, the store's review hurdles and Google's grip on Android aren't a trade worth making. It's the same signed app: a 14-day free trial, then activate your license key.</p>
+            <p class="muted small"><span data-i18n="mobile.kaoNote">Direct downloads like this one are under threat: starting in September 2026, Google plans to block Android apps from unverified developers.</span> <a href="https://keepandroidopen.org/" target="_blank" rel="noopener" data-i18n="mobile.kaoLink">Learn more at keepandroidopen.org</a></p>
+            <div class="obtainium-note">
+              <p class="muted small"><strong data-i18n="mobile.obtainiumTitle">Auto-updates, no store needed</strong>. <span data-i18n="mobile.obtainiumBody">Want the app to update itself? Add DeviceShelf to Obtainium. It watches the direct download and installs new versions for you, with no store account and no tracking.</span> <a href="obtainium://app/%7B%22id%22%3A%22app.deviceshelf.deviceshelf%22%2C%22url%22%3A%22https%3A//deviceshelf.app/%22%2C%22author%22%3A%22DeviceShelf%22%2C%22name%22%3A%22DeviceShelf%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%20%5C%22DeviceShelf-android%5C%22%2C%20%5C%22appName%5C%22%3A%20%5C%22DeviceShelf%5C%22%7D%22%2C%22overrideSource%22%3A%22HTML%22%7D" data-i18n="mobile.obtainiumBtn">Add to Obtainium</a></p>
+            </div>
+            <details class="install-help">
+              <summary data-i18n="mobile.installHowto">How to install</summary>
+              <ol>
+                <li data-i18n="mobile.installStep1">Tap Download. Your browser asks once to allow installing apps. Tap Allow.</li>
+                <li data-i18n="mobile.installStep2">Open the downloaded DeviceShelf .apk file.</li>
+                <li data-i18n="mobile.installStep3">Tap Install. That's it.</li>
+              </ol>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── SERVER (24/7 headless) ─────────────── -->
+  <section class="section server-section" id="server">
+    <div class="container">
+      <p class="eyebrow center" data-i18n="server.eyebrow">Desktop, pocket, server</p>
+      <h2 class="section-title" data-i18n="server.title">The full scanner, running 24/7.</h2>
+      <p class="section-sub" data-i18n="server.sub">A headless server edition runs the same engine continuously in Docker, as a Debian/Ubuntu package, on macOS, or as a Windows service. It keeps watching the networks you care about and alerts you the moment something changes. Covered by your existing license.</p>
+
+      <div class="server-art server-art--screens">
+        <figure class="server-home-shot server-home-shot-main">
+          <!-- Phone window (.mwin, see the hero): the right-hand column,
+               where the timeline lives and the device panel slides in. -->
+          <div class="mwin" style="--sw:1280;--sh:800;--mx:840;--my:0;--mw:440;--mh:800">
+            <video class="shot-vid" width="1280" height="800" muted loop playsinline preload="none"
+                   poster="/assets/video/server-dashboard-poster-en.webp"
+                   data-video-src="/assets/video/server-dashboard-en.mp4"
+                   data-video-src-mobile="/assets/video/server-dashboard-mobile-en.mp4" data-poster-mobile="/assets/video/server-dashboard-mobile-poster-en.webp"
+                   aria-label="Screen recording: the server dashboard tracking devices around the clock, with events arriving in the timeline">
+              <img src="assets/img/shots/server-dashboard-v2.webp" width="1600" height="1000" loading="lazy" alt="DeviceShelf Server dashboard with live device inventory and timeline" />
+            </video>
+            <button type="button" class="vid-toggle" hidden aria-pressed="false"
+                    data-i18n-aria-label="media.playToggle" aria-label="Play or pause the product video">
+              <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+              <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>
+            </button>
+            <button type="button" class="vid-enlarge" hidden data-i18n-aria-label="media.enlarge" aria-label="Enlarge the product video">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
+        </figure>
+        <div class="server-home-stack">
+          <figure class="server-home-shot">
+            <div class="mwin" style="--sw:1280;--sh:800;--mx:20;--my:0;--mw:560;--mh:800">
+              <video class="shot-vid" width="1280" height="800" muted loop playsinline preload="none"
+                     poster="/assets/video/server-security-poster-en.webp"
+                     data-video-src="/assets/video/server-security-en.mp4"
+                   data-video-src-mobile="/assets/video/server-security-mobile-en.mp4" data-poster-mobile="/assets/video/server-security-mobile-poster-en.webp"
+                     aria-label="Screen recording: the server's security view scrolling through findings with severity badges">
+                <img src="assets/img/shots/security-en.webp" width="1600" loading="lazy" alt="DeviceShelf Server security findings" />
+              </video>
+              <button type="button" class="vid-toggle" hidden aria-pressed="false"
+                      data-i18n-aria-label="media.playToggle" aria-label="Play or pause the product video">
+                <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>
+                <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>
+              </button>
+              <button type="button" class="vid-enlarge" hidden data-i18n-aria-label="media.enlarge" aria-label="Enlarge the product video">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </figure>
+          <div class="server-home-copy">
+            <span data-i18n="server.proofLabel">Self-hosted monitor</span>
+            <strong data-i18n="server.proofTitle">Inventory, uptime, alerts and reports from one always-on collector.</strong>
+          </div>
+        </div>
+        <div class="server-feature-grid">
+          <div>
+            <strong data-i18n="server.feature1t">Live device inventory</strong>
+            <span data-i18n="server.feature1d">Continuous LAN scans with vendors, hostnames, device types, open ports, response times and change history.</span>
+          </div>
+          <div>
+            <strong data-i18n="server.feature2t">Infrastructure health</strong>
+            <span data-i18n="server.feature2d">SNMP CPU/RAM/disk, temperature and fan readings, plus Docker containers, Proxmox nodes/guests and NAS RAID health.</span>
+          </div>
+          <div>
+            <strong data-i18n="server.feature3t">Checks and heartbeats</strong>
+            <span data-i18n="server.feature3d">Ping, TCP, HTTP, SNMP, database probes and push monitors for cron jobs, backups and small services.</span>
+          </div>
+          <div>
+            <strong data-i18n="server.feature4t">Actionable alerts</strong>
+            <span data-i18n="server.feature4d">Email/SMTP, ntfy, Gotify and webhooks with quiet hours, maintenance windows, dependencies and digest batching.</span>
+          </div>
+          <div>
+            <strong data-i18n="server.feature5t">Reports and status</strong>
+            <span data-i18n="server.feature5d">Uptime %, daily availability bars, a year-in-review report, CSV export, printable QR labels for every device and an optional public read-only status page.</span>
+          </div>
+          <div>
+            <strong data-i18n="server.feature6t">API, Prometheus and MCP</strong>
+            <span data-i18n="server.feature6d">Script it through REST, scrape `/metrics`, or let a local AI agent answer questions from the live inventory.</span>
+          </div>
+        </div>
+        <p class="dl-server-note" data-i18n="server.clientNote">The desktop and mobile apps pair with the server and show its devices, history and alarms in their own interface. The server collects around the clock, and you read it in the app.</p>
+        <div class="dl-row">
+          <a href="https://downloads.deviceshelf.app/server/DeviceShelf-Server-1.9.96.deb" class="btn btn-primary" data-dl="server_deb" data-i18n="ui.auto23">Server .deb (x64)</a>
+          <a href="https://downloads.deviceshelf.app/server/DeviceShelf-Server-1.9.96-arm64.deb" class="btn btn-ghost" data-dl="server_deb_arm64" data-i18n="ui.auto24">Server .deb (ARM64)</a>
+          <a href="https://downloads.deviceshelf.app/server/DeviceShelf-Server-1.9.96-macOS-universal.pkg" class="btn btn-ghost" data-dl="server_macos" data-i18n="server.downloadMac">Server .pkg (macOS)</a>
+          <a href="https://downloads.deviceshelf.app/server/DeviceShelf-Server-1.9.96-windows-amd64.zip" class="btn btn-ghost" data-dl="server_win" data-i18n="ui.auto25">Server .zip (Windows)</a>
+        </div>
+        <p class="small server-token-hint" data-i18n="server.tokenHint">After start, open the dashboard on your LAN, paste the auto-generated token and configure scans, checks and alerts in the browser. New to the server edition? See the <a href="server">server guide</a>.</p>
+      </div>
+
+      <p class="muted small store-note">
+        <span class="pill-info" data-i18n="server.pill">Server edition included</span>
+        <span data-i18n="server.note">Run DeviceShelf as a self-hosted, always-on monitor with Docker, .deb or Windows service support. </span><a href="server" data-i18n="server.notifyLink">Open the server guide</a><span data-i18n="server.notifyTail"> for installation, tokens, alerts and MCP setup.</span>
+      </p>
+      <p class="muted small store-note" data-i18n="server.serverShelf">Want to look after the servers themselves, with updates, Docker and certificates? That is what <a href="https://servershelf.app" target="_blank" rel="noopener">ServerShelf ↗</a> is for.</p>
+
+      <div class="section-cta">
+        <a href="#pricing" data-download data-cta="server" class="btn2 btn2-solid" data-i18n="hero.ctaPrimary">Try free for 14 days</a>
+        <span class="cta-note2" data-i18n="hero.ctaNote">Then €59 once. No subscription, no per-device fee.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── FEATURE GRID ─────────────── -->
+  <section class="section" id="features">
+    <div class="container">
+      <p class="eyebrow center" data-i18n="features.eyebrow">Features</p>
+      <h2 class="section-title" data-i18n="features.title">Scan, identify, monitor.</h2>
+      <p class="section-sub" data-i18n="features.sub">DeviceShelf starts with a read-only LAN scan, enriches each device with names and signals, then turns the result into monitoring, reports and practical security findings.</p>
+
+      <div class="feature-grid" id="featureGrid">
+        <article class="feature feature-highlight">
+          <div class="feature-icon">🔍</div>
+          <h3 data-i18n="features.discover.title">One-click network scan</h3>
+          <p data-i18n="features.discover.body">Point it at your Wi-Fi or LAN and hit scan. A fast, read-only TCP-connect sweep finds every responding device in seconds and keeps the list fresh on every rescan. It needs no setup, no agents, no router login. It also flags what a plain list hides: two devices on one IP address, a DHCP pool running full, and a fixed address sitting inside that pool.</p>
+        </article>
+        <article class="feature feature-highlight feature-more">
+          <div class="feature-icon">🔀</div>
+          <h3 data-i18n="features.multiscan.title">Scan every interface at once</h3>
+          <p data-i18n="features.multiscan.body">Multi-homed? Select several adapters (Wi-Fi, Ethernet, VLANs) and DeviceShelf sweeps them all into <strong>one merged device list</strong>. A <strong>“show all adapters”</strong> toggle surfaces the interfaces other scanners hide: VPN, VirtualBox, Hyper-V and Docker bridges.</p>
+        </article>
+        <article class="feature feature-highlight">
+          <div class="feature-icon">🧬</div>
+          <h3 data-i18n="features.identify.title">Deep device identification</h3>
+          <p data-i18n="features.identify.body">DeviceShelf resolves the <strong>vendor</strong> (MAC OUI), <strong>hostname</strong> (DNS, mDNS/Bonjour, NetBIOS), <strong>OS</strong> (TTL, DHCP fingerprint) and <strong>device type</strong> automatically: router, computer, phone, printer, camera, NAS, IoT.</p>
+        </article>
+        <article class="feature feature-highlight">
+          <div class="feature-icon">🛡</div>
+          <h3 data-i18n="features.security.title">Built-in security report</h3>
+          <p data-i18n="features.security.body">A prioritized risk report for the whole network: exposed dangerous services (Telnet, RDP, ADB, Docker API, Redis…), default-credential checks, weak TLS, known-CVE hints and camera/privacy flags, each with a fix and a 0–100 risk score.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon">🔌</div>
+          <h3 data-i18n="features.ports.title">Open ports &amp; services</h3>
+          <p data-i18n="features.ports.body">Per device, enumerate open TCP/UDP ports with <strong>service detection</strong> and banner grabbing. Quick, Standard, Deep (1–1024) and Full (1–65535) profiles, plus slow/normal/aggressive timing; you decide between thorough and fast.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon">📈</div>
+          <h3 data-i18n="features.monitor.title">Presence monitoring &amp; alerts</h3>
+          <p data-i18n="features.monitor.body">Background polling tracks which devices come and go and notifies you when an <strong>unknown device</strong> shows up on your Wi-Fi. Availability history with uptime and latency per device, perfect for spotting intruders or flaky gear. Alerts reach you by e-mail, push or webhook and respect quiet hours and maintenance windows. The same checks watch your internet uplink, DNS names, TLS certificates and domain registrations, and warn before something runs out.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon">📊</div>
+          <h3 data-i18n="features.bandwidth.title">Per-device bandwidth</h3>
+          <p data-i18n="features.bandwidth.body">See live throughput per device so you can tell what's actually using the line right now. Find the streaming box, the backup that's saturating the uplink, or the chatty IoT gadget at a glance.</p>
+          <p class="small"><a href="bandwidth" data-i18n="ui.auto19">How to enable live bandwidth →</a></p>
+        </article>
+        <article class="feature feature-more">
+          <div class="feature-icon">🔬</div>
+          <h3 data-i18n="features.probes.title">Deep probes</h3>
+          <p data-i18n="features.probes.body">Go further on any device: <strong>TLS grading</strong> and certificate inspection, <strong>SSH key fingerprinting</strong>, <strong>SMB share</strong> enumeration, UPnP model/serial, SNMP system info and nmap-style HTTP enumeration of common admin paths.</p>
+        </article>
+        <article class="feature feature-more">
+          <div class="feature-icon">🗺️</div>
+          <h3 data-i18n="features.topology.title">Physical topology map</h3>
+          <p data-i18n="features.topology.body">See the real layout, not just a list. DeviceShelf reads <strong>LLDP/CDP</strong> and the switch bridge table over SNMP to map which device hangs off <strong>which switch port</strong>, and draws the links between your routers and switches.</p>
+        </article>
+        <article class="feature feature-more">
+          <div class="feature-icon">🪵</div>
+          <h3 data-i18n="features.syslog.title">Built-in syslog server</h3>
+          <p data-i18n="features.syslog.body">Point your routers, switches and access points at DeviceShelf and read their logs in-app: a local <strong>syslog receiver</strong> (UDP/TCP, RFC 3164/5424). There's no cloud collector; the logs never leave your LAN.</p>
+        </article>
+        <article class="feature feature-more">
+          <div class="feature-icon">🧰</div>
+          <h3 data-i18n="features.diagnostics.title">Diagnostics toolbox</h3>
+          <p data-i18n="features.diagnostics.body">Ping with aggregate stats, streaming traceroute, DNS lookups, a connectivity health check and a built-in speed test (latency, download, upload). Everyday network tools, without opening four other apps.</p>
+        </article>
+        <article class="feature feature-more">
+          <div class="feature-icon">⏻</div>
+          <h3 data-i18n="features.wol.title">Wake-on-LAN</h3>
+          <p data-i18n="features.wol.body">Power on compatible machines straight from the device list with a single tap. Great for waking a NAS, a desktop or a media server without getting up.</p>
+        </article>
+        <article class="feature feature-more">
+          <div class="feature-icon">📤</div>
+          <h3 data-i18n="features.export.title">Export &amp; shareable reports</h3>
+          <p data-i18n="features.export.body">Export the device list to <strong>JSON</strong> or <strong>CSV</strong>, or generate a styled, shareable <strong>HTML report</strong>. Add custom names, notes and type overrides per device; they persist across scans. An optional local API and webhooks let you wire DeviceShelf into your own tooling.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon">🏷️</div>
+          <h3 data-i18n="features.assets.title">Asset register &amp; QR labels</h3>
+          <p data-i18n="features.assets.body">Every device carries its purchase date, warranty end, serial number and location, synced between the desktop app and the server. DeviceShelf warns a chosen number of days before a warranty runs out. Print a sheet of QR labels, stick one on each box, and a scan with the phone app opens exactly that device. The code holds no MAC address, only an opaque id.</p>
+        </article>
+        <article class="feature feature-highlight feature-more">
+          <div class="feature-icon">🤖</div>
+          <h3 data-i18n="features.mcp.title">MCP server for your AI</h3>
+          <p data-i18n="features.mcp.body">The 24/7 server edition speaks the <strong>Model Context Protocol</strong>: connect Claude, Cursor or any MCP client and ask about your network in plain language: “what changed overnight?”, “why can’t I reach the NAS?”, “which disk fills up first?”. 37 tools, strictly local, read-only unless you allow actions.</p>
+          <p class="small"><a href="server#mcp-clients" data-i18n="ui.auto18">Connect your AI agent →</a></p>
+        </article>
+        <article class="feature feature-more">
+          <div class="feature-icon">✍️</div>
+          <h3 data-i18n="features.prompts.title">The AI prompts are yours</h3>
+          <p data-i18n="features.prompts.body">Every AI feature's instruction text can be rewritten in Settings, in any language, and one click puts our version back. Under it sits every signal that can go out about a device — 25 of them, each with a switch and the value your device would actually send. Switch them all off and nothing about a device leaves the machine. A preview shows the exact request before it goes.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-icon">🔒</div>
+          <h3 data-i18n="features.local.title">Local-first &amp; private</h3>
+          <p data-i18n="features.local.body">Scans, notes and reports stay on your device. The license is verified offline with an ed25519 signature, so normal use does not depend on a DeviceShelf cloud account or activation server.</p>
+        </article>
+      </div>
+      <p class="feature-toggle-row">
+        <button type="button" id="featuresToggle" class="btn2 btn2-ghost" aria-expanded="false" aria-controls="featureGrid"><span class="when-collapsed" data-i18n="features.showAll">Show all features</span><span class="when-expanded" data-i18n="features.showFewer">Show fewer</span></button>
+      </p>
+    </div>
+  </section>
+
+  <!-- ─────────────── PRICING ─────────────── -->
+  <section class="section pricing-section" id="pricing">
+    <div class="container">
+      <p class="eyebrow center" data-i18n="pricing.eyebrow">Pricing</p>
+      <h2 class="section-title" data-i18n="pricing.title">Buy once. Use v1 forever.</h2>
+      <p class="section-sub" data-i18n="pricing.sub">One personal license for the buyer email used at checkout: install it on every device that user owns, including desktop, iOS, Android and the server edition. DeviceShelf is a one-time purchase instead of a monthly scanner subscription. Your v1 copy keeps receiving free 1.x updates for as long as the operating systems allow; a future v2 would be an optional paid upgrade. AI runs on your own provider key. The price does not depend on how many devices are on your network. Nine or nine hundred cost the same.</p>
+      <p class="section-sub warn-note" data-i18n="pricing.warn">
+        <strong>Good to know:</strong> DeviceShelf scans the <strong>local network</strong> the device is connected to. Run it on the Wi-Fi/LAN you want to inspect. Only scan networks you own or are allowed to scan.
+      </p>
+
+      <div class="pricing-grid pricing-grid--single">
+        <article class="price-card featured">
+          <h3 data-i18n="pricing.personal.title">One-time license</h3>
+          <div class="price">
+            <span class="amount" data-i18n="pricing.amount">€59</span>
+            <span class="period" data-i18n="pricing.personal.period">once</span>
+          </div>
+          <p class="price-intro" data-i18n="pricing.personal.intro">€59 once, incl. VAT. v1 is yours to keep, every 1.x update included.</p>
+          <p class="card-note" data-i18n="pricing.personal.introNote">Includes the full v1 package: desktop, the iOS and Android apps, and the 24/7 server edition. AI-ready with your own provider key.</p>
+          <p class="card-sub" data-i18n="pricing.personal.sub">For homelabs, small offices, consultants and privacy-conscious power users.</p>
+          <ul>
+            <li data-i18n="pricing.personal.li1">✓ Unlimited scans &amp; unlimited devices</li>
+            <li data-i18n="pricing.personal.li2">✓ Security report, monitoring &amp; bandwidth</li>
+            <li data-i18n="pricing.personal.li3">✓ AI device ID &amp; chat (bring your own key)</li>
+            <li data-i18n="pricing.personal.li4">✓ Desktop, iOS, Android APK &amp; server edition</li>
+            <li data-i18n="pricing.personal.li5">✓ 1 registered user, bound to the checkout email</li>
+            <li data-i18n="pricing.personal.li6">✓ One-time payment, no subscription ever</li>
+            <li data-i18n="pricing.personal.li7">✓ 14-day free trial, no credit card required</li>
+            <li data-i18n="pricing.personal.li8">✓ Includes the 24/7 server edition (headless, Docker, .deb, Windows service)</li>
+          </ul>
+          <a href="https://api.deviceshelf.app/checkout?tier=personal" data-paddle="personal" class="btn btn-primary btn-block" data-i18n="pricing.personal.cta">Buy now for €59</a>
+          <p class="buy-guarantee" data-i18n="pricing.guarantee">14-day money-back guarantee. No subscription, ever.</p>
+          <p class="buy-guarantee" data-i18n="pricing.payNote">Card, Apple Pay, Google Pay: your license key arrives by email within a minute. SEPA direct debit: DeviceShelf unlocks right away for 7 days, and the permanent key follows once your bank confirms (up to 6 business days).</p>
+          <a href="/versions" data-download data-cta="pricing" class="btn btn-secondary btn-block" style="margin-top:0.6rem;" data-i18n="pricing.personal.trial">Download free 14-day trial</a>
+          <div class="dl-platforms">
+            <a href="https://dl.deviceshelf.app/DeviceShelf-1.9.96.dmg" data-dl="macos" class="dl-chip" aria-label="Download for macOS">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>macOS</a>
+            <a href="https://dl.deviceshelf.app/DeviceShelf-1.9.96-setup.exe" data-dl="windows" class="dl-chip" aria-label="Download for Windows">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M0 3.449L9.75 2.1v9.451H0m10.949-9.602L24 0v11.4H10.949M0 12.6h9.75v9.451L0 20.699M10.949 12.6H24V24l-13.051-1.351"/></svg>Windows</a>
+            <a href="https://dl.deviceshelf.app/DeviceShelf-1.9.96.AppImage" data-dl="linux" class="dl-chip" aria-label="Download for Linux">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></svg>Linux</a>
+          </div>
+          <p class="dl-note"><a href="/versions" data-dl-open data-i18n="pricing.personal.dlMore">All platforms &amp; architectures →</a></p>
+        </article>
+      </div>
+      <p class="bundle-line">
+        <a href="https://api.deviceshelf.app/checkout?tier=bundle" data-paddle="bundle"><span data-i18n="pricing.bundle.title">Shelf Bundle</span>: <span data-i18n="pricing.bundle.intro">DeviceShelf + ServerShelf, once, incl. VAT.</span> <span data-i18n="pricing.bundle.amount">€89</span> &rarr;</a>
+      </p>
+      <p class="muted small center" style="margin-top: 1.8rem;">
+        <span data-i18n="business.pageHint">Company or MSP missing a specific feature?</span>
+        <a href="/business" data-i18n="business.pageHintLink">Business &amp; sponsored features</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- ─────────────── REQUIREMENTS & HONESTY ─────────────── -->
+  <section class="section reqs-section" id="reqs">
+    <div class="container">
+      <p class="eyebrow center" data-i18n="reqs.eyebrow">Honest expectations</p>
+      <h2 class="section-title" data-i18n="reqs.title">What DeviceShelf is and isn't.</h2>
+      <p class="section-sub" data-i18n="reqs.sub">
+        Please read this before you buy. It saves both of us a refund.
+      </p>
+
+      <div class="reqs-grid">
+        <div class="reqs-card ok">
+          <h3 data-i18n="reqs.is.title">What it is</h3>
+          <ul>
+            <li data-i18n="reqs.is.li1">A <strong>universal network scanner</strong> that discovers every device on the LAN/Wi-Fi you're connected to.</li>
+            <li data-i18n="reqs.is.li2">A <strong>device identifier</strong>: vendor, hostname, OS and type from many combined signals.</li>
+            <li data-i18n="reqs.is.li3">A <strong>port scanner</strong> with service detection and configurable scan profiles.</li>
+            <li data-i18n="reqs.is.li4">A <strong>security report</strong> with risk scoring, exposed-service and default-credential checks and CVE hints.</li>
+            <li data-i18n="reqs.is.li5">A <strong>monitor</strong> that watches for new devices and tracks presence and bandwidth.</li>
+            <li data-i18n="reqs.is.li6">An <strong>optional AI assistant</strong> that names unknown devices and explains the risks (bring your own key).</li>
+            <li data-i18n="reqs.is.li7">A <strong>24/7 server edition</strong> that runs headless on Linux/Windows/Docker for always-on monitoring, covered by the same license.</li>
+          </ul>
+        </div>
+
+        <div class="reqs-card warn">
+          <h3 data-i18n="reqs.isnot.title">What it isn't</h3>
+          <ul>
+            <li data-i18n="reqs.isnot.li1">Not a <strong>cloud service</strong>: there's no account, and nothing leaves your device unless you switch on an online feature yourself, such as AI, device lookup or the speed test.</li>
+            <li data-i18n="reqs.isnot.li2">Not a <strong>WAN/internet scanner</strong>: it maps the local network you're on, not the public internet.</li>
+            <li data-i18n="reqs.isnot.li3">Not a <strong>penetration-testing or exploit tool</strong>: it observes and reports, it doesn't attack devices.</li>
+            <li data-i18n="reqs.isnot.li4">Not a <strong>full 24/7 IDS/SIEM</strong> like a dedicated security appliance: monitoring is poll-based.</li>
+            <li data-i18n="reqs.isnot.li5">Not a <strong>router replacement</strong>: it doesn't change your network config; it tells you what's on it.</li>
+            <li data-i18n="reqs.isnot.li6">Not <strong>compliance-certified</strong>: we make privacy claims and document them, but hold no SOC2 / ISO 27001 audit.</li>
+          </ul>
+        </div>
+
+        <div class="reqs-card info">
+          <h3 data-i18n="reqs.reqs.title">⚙ Requirements</h3>
+          <ul>
+            <li data-i18n="reqs.reqs.li1"><strong>Desktop:</strong> macOS 12+, Windows 10 or 11, or a modern Linux. Small download, light on RAM.</li>
+            <li data-i18n="reqs.reqs.li2"><strong>Mobile:</strong> iOS 15+ or Android 7.0+. Connect to the Wi-Fi you want to scan.</li>
+            <li data-i18n="reqs.reqs.li3"><strong>Network:</strong> just be connected to the LAN/Wi-Fi you want to inspect; no router login, no config changes.</li>
+            <li data-i18n="reqs.reqs.li4"><strong>AI features (optional):</strong> an API key from Anthropic, OpenAI, Azure OpenAI, OpenRouter, Mistral, Groq or Gemini, or run Ollama locally. No key means no AI; everything else still works.</li>
+            <li data-i18n="reqs.reqs.li5"><strong>Bandwidth monitoring:</strong> on desktop, live per-device throughput may need elevated privileges.</li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="reqs-matrix-cta">
+        <a href="#reqs" class="matrix-trigger" data-matrix-open data-i18n="reqs.matrix.open">See full platform support →</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- Platform-support matrix modal (opened from #reqs) -->
+  <div class="matrix-modal" id="matrixModal" hidden>
+    <div class="matrix-backdrop" data-matrix-close></div>
+    <div class="matrix-card" role="dialog" aria-modal="true" aria-labelledby="matrixTitle">
+      <button class="matrix-close" type="button" data-matrix-close aria-label="Close">&times;</button>
+      <h3 id="matrixTitle" data-i18n="reqs.matrix.title">Platform support</h3>
+      <p class="matrix-sub" data-i18n="reqs.matrix.sub">Everything core works on all three desktop platforms. A few capture and Wi-Fi features depend on the OS:</p>
+      <div class="matrix-scroll">
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th data-i18n="reqs.matrix.feature">Feature</th>
+              <th>macOS</th><th>Windows</th><th>Linux</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td data-i18n="reqs.matrix.f.scan">Network scan &amp; device discovery</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+            <tr><td data-i18n="reqs.matrix.f.ports">Open ports &amp; security report</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+            <tr><td data-i18n="reqs.matrix.f.ai">AI device ID &amp; chat</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+            <tr><td data-i18n="reqs.matrix.f.probes">Deep probes (TLS, SSH, SMB, HTTP)</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+            <tr><td data-i18n="reqs.matrix.f.diag">Traceroute, ping, DNS, speed test, Wake-on-LAN</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+            <tr><td data-i18n="reqs.matrix.f.manage">Snapshots, favorites, tags, export</td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+            <tr><td><span data-i18n="reqs.matrix.f.bw">Live bandwidth per device</span> <sup>1</sup></td><td class="y">✓</td><td class="y">✓</td><td class="y">✓</td></tr>
+            <tr><td><span data-i18n="reqs.matrix.f.dhcp">Passive DHCP fingerprinting</span> <sup>1</sup></td><td class="y">✓</td><td class="n">—</td><td class="y">✓</td></tr>
+            <tr><td><span data-i18n="reqs.matrix.f.wifi">Nearby Wi-Fi scan (SSID, signal)</span> <sup>2</sup></td><td class="y">✓</td><td class="n">—</td><td class="n">—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ol class="matrix-notes">
+        <li><sup>1</sup> <span data-i18n="reqs.matrix.n1">Live bandwidth and passive DHCP fingerprinting use packet capture, which needs elevated access: a one-click setup or sudo on macOS, sudo/setcap on Linux. On Windows, live bandwidth works once Npcap is installed; passive DHCP fingerprinting is not available there.</span></li>
+        <li><sup>2</sup> <span data-i18n="reqs.matrix.n2">Listing nearby Wi-Fi networks (SSID, channel, signal) is macOS-only and needs Location permission. On Windows and Linux, DeviceShelf still reads the Wi-Fi details of devices it scans.</span></li>
+      </ol>
+      <p class="matrix-server-note"><span data-i18n="reqs.matrix.server">Beyond the desktop, a headless 24/7 server edition runs the same engine on Linux/Windows/Docker: continuous monitoring, no GUI.</span> <a href="/server" data-i18n="reqs.matrix.serverLink">Server guide →</a></p>
+    </div>
+  </div>
+
+  <!-- Download chooser modal (opened from the nav "Download" links) -->
+  <div class="dl-modal" id="downloadModal" hidden>
+    <div class="dl-backdrop" data-dl-close></div>
+    <div class="dl-card" role="dialog" aria-modal="true" aria-labelledby="dlTitle">
+      <button class="dl-x" type="button" data-dl-close aria-label="Close">&times;</button>
+      <h3 id="dlTitle" data-i18n="nav.dlTitle">Download DeviceShelf</h3>
+      <p class="dl-modal-sub" data-i18n="nav.dlSub">14-day free trial, no account, no credit card required. macOS is notarized; Windows &amp; Linux are unsigned (you can verify everything on the privacy page).</p>
+
+      <div class="dl-os">
+        <h4>macOS</h4>
+        <a href="https://dl.deviceshelf.app/DeviceShelf-1.9.96.dmg" data-dl="macos" class="dl-os-btn">DeviceShelf.dmg <span data-i18n="ui.auto15">Apple Silicon &amp; Intel</span></a>
+      </div>
+
+      <div class="dl-os">
+        <h4>Windows</h4>
+        <a href="https://dl.deviceshelf.app/DeviceShelf-1.9.96-setup.exe" data-dl="windows" class="dl-os-btn">Installer .exe <span data-i18n="ui.auto17">x64 · Intel/AMD</span></a>
+        <a href="https://dl.deviceshelf.app/DeviceShelf-1.9.96-arm64-setup.exe" data-dl="windows_arm64" class="dl-os-btn">Installer .exe <span data-i18n="ui.auto16">ARM64 · Snapdragon/Copilot+</span></a>
+      </div>
+
+      <div class="dl-os">
+        <h4>Linux</h4>
+        <table class="dl-linux">
+          <thead><tr><th></th><th>x86-64 · amd64</th><th>ARM64</th></tr></thead>
+          <tbody>
+            <tr><th>.deb <small>Debian/Ubuntu</small></th><td><a href="https://dl.deviceshelf.app/DeviceShelf-1.9.96.deb" data-dl="linux_deb" data-i18n="nav.download">Download</a></td><td><a href="https://dl.deviceshelf.app/DeviceShelf-1.9.96-arm64.deb" data-dl="linux_deb_arm64" data-i18n="nav.download">Download</a></td></tr>
+            <tr><th>.rpm <small>Fedora/openSUSE</small></th><td><a href="https://dl.deviceshelf.app/DeviceShelf-1.9.96.rpm" data-dl="linux_rpm" data-i18n="nav.download">Download</a></td><td><a href="https://dl.deviceshelf.app/DeviceShelf-1.9.96-arm64.rpm" data-dl="linux_rpm_arm64" data-i18n="nav.download">Download</a></td></tr>
+            <tr><th>AppImage <small data-i18n="ui.auto22">any distro</small></th><td><a href="https://dl.deviceshelf.app/DeviceShelf-1.9.96.AppImage" data-dl="linux" data-i18n="nav.download">Download</a></td><td><a href="https://dl.deviceshelf.app/DeviceShelf-1.9.96-arm64.AppImage" data-dl="linux_arm64" data-i18n="nav.download">Download</a></td></tr>
+          </tbody>
+        </table>
+        <p class="dl-linux-hint" data-i18n="nav.dlLinuxHint">Debian/Ubuntu &amp; ARM: <code>.deb</code> · Fedora/openSUSE: <code>.rpm</code> · any distro: <code>AppImage</code>. Pick arm64 for Raspberry Pi / ARM.</p>
+        <details class="dl-apt">
+          <summary data-i18n="nav.dlAptTitle">Debian/Ubuntu: install from the signed apt repo (auto-updates, no warning)</summary>
+          <pre class="dl-apt-code"><code>curl -fsSL https://downloads.deviceshelf.app/apt/key.gpg | sudo gpg --yes --dearmor -o /usr/share/keyrings/deviceshelf.gpg
+echo "deb [signed-by=/usr/share/keyrings/deviceshelf.gpg] https://downloads.deviceshelf.app/apt stable main" | sudo tee /etc/apt/sources.list.d/deviceshelf.list
+sudo apt update &amp;&amp; sudo apt install deviceshelf</code></pre>
+        </details>
+        <details class="dl-apt">
+          <summary data-i18n="nav.dlDnfTitle">Fedora/openSUSE: install from the signed dnf repo (auto-updates, no warning)</summary>
+          <pre class="dl-apt-code"><code>sudo curl -fsSL -o /etc/yum.repos.d/deviceshelf.repo https://downloads.deviceshelf.app/rpm/deviceshelf.repo
+sudo dnf install deviceshelf</code></pre>
+        </details>
+      </div>
+
+      <div class="dl-os dl-os-server">
+        <h4 data-i18n="nav.dlServerTitle">Server (24/7, headless)</h4>
+        <p class="dl-server-note" data-i18n="nav.dlServerBody">No GUI: it installs as a background service on Windows Server / Windows 11, Docker, or Debian/Ubuntu/Fedora. Same engine, continuous monitoring, dashboard &amp; API.</p>
+        <a href="/server" class="dl-os-btn dl-server-btn" data-i18n="nav.dlServerLink">Server Edition: downloads &amp; setup →</a>
+      </div>
+
+      <p class="dl-modal-mobile" data-i18n="nav.dlMobile">📱 iOS is on the App Store; Android is available as a direct APK download.</p>
+      <p class="dl-modal-guide"><a href="/guide" data-i18n="nav.guideHelp">New to DeviceShelf? Read the install guide →</a></p>
+
+      <div class="dl-tips">
+        <p class="dl-tips-label" data-i18n="nav.dlTipsLabel">Get a short setup series over your first week, then only occasional release news. Confirmed opt-in, unsubscribe in one click. No open or click tracking.</p>
+        <form class="subscribe-form dl-tips-form" data-subscribe-form data-optin-source="download_modal" action="https://api.deviceshelf.app/subscribe" method="POST"
+          data-sending="Sending…" data-ok="✓ Almost there — check your inbox and click the confirmation link." data-err="Something went wrong. Please try again, or email hello@deviceshelf.app.">
+          <input type="hidden" name="lang" value="en" data-sub-lang />
+          <input type="hidden" name="source" value="download_modal" />
+          <label class="sr-only" for="dl-tips-email" data-i18n="nav.dlTipsEmail">Email address</label>
+          <input id="dl-tips-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com" />
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hp-field" />
+          <button type="submit" class="btn btn-primary btn-sm" data-i18n="nav.dlTipsBtn">Send me tips</button>
+          <p class="subscribe-status" role="status" hidden></p>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ─────────────── COMMON PROBLEMS (internal links; the how-to intents rank via their own pages) ─────────────── -->
+  <section class="section problems-section" id="problems">
+    <div class="container">
+      <h2 class="section-title" data-i18n="problems.title">Solve a real problem</h2>
+      <ul class="problems-links">
+        <li><a data-i18n-href="problems.h1" href="/blog/2026-07-05-unknown-device-on-network/" data-i18n="problems.l1">Identify an unknown device on your network</a></li>
+        <li><a data-i18n-href="problems.h2" href="/blog/2026-07-24-who-is-on-my-wifi/" data-i18n="problems.l2">Who is on my Wi-Fi?</a></li>
+        <li><a data-i18n-href="problems.h3" href="/blog/2026-07-24-open-ports-explained/" data-i18n="problems.l3">Check and understand open ports</a></li>
+        <li><a data-i18n-href="problems.h4" href="/blog/2026-07-21-new-device-wifi-alert/" data-i18n="problems.l4">Get an alert when a new device joins your Wi-Fi</a></li>
+        <li><a data-i18n-href="problems.h8" href="/blog/2026-08-14-find-device-by-mac-address/" data-i18n="problems.l8">Find a device by its MAC address</a></li>
+        <li><a data-i18n-href="problems.h9" href="/blog/2026-07-24-network-scanner-windows/" data-i18n="problems.l9">Scan every device on your Windows LAN</a></li>
+        <li><a data-i18n-href="problems.h10" href="/blog/2026-09-18-see-all-devices-on-network/" data-i18n="problems.l10">See every device on your network with its IP address</a></li>
+        <li><a href="network-scanner" data-i18n="problems.l7">What a network scanner shows you</a></li>
+        <li><a href="network-scanner-mac" data-i18n="problems.l5">Network scanner for the Mac</a></li>
+        <li><a href="server" data-i18n="problems.l6">Monitor your network around the clock</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ─────────────── FAQ ─────────────── -->
+  <section class="section faq-section" id="faq">
+    <div class="container">
+      <p class="eyebrow center" data-i18n="faq.eyebrow">Frequently asked</p>
+      <h2 class="section-title" data-i18n="faq.title">What people ask before buying.</h2>
+      <div class="faq-grid">
+        <details class="faq">
+          <summary data-i18n="faq.q.unknown">There's an unknown device on my Wi-Fi. What now?</summary>
+          <p data-i18n="faq.a.unknown">Find out what it is first. For every IP, DeviceShelf shows the vendor behind the MAC address, the hostname, the device type and the open ports. More often than not the intruder turns out to be a printer, a robot vacuum or a TV. If it stays unclear, the AI names it from its network signals. And if it really does not belong: change the Wi-Fi password, rescan, and leave monitoring on so you catch it immediately next time.</p>
+        </details>
+        <details class="faq">
+          <summary data-i18n="faq.q.storage">Where is my scan data stored?</summary>
+          <p data-i18n="faq.a.storage">Locally, on the device that ran the scan. There is no DeviceShelf cloud and no account, so your scan data never gets uploaded anywhere. You can export it yourself to JSON, CSV or an HTML report whenever you like.</p>
+        </details>
+        <details class="faq">
+          <summary data-i18n="faq.q.network">Does DeviceShelf send my data anywhere?</summary>
+          <p data-i18n="faq.a.network">No scan data leaves your device by default. DeviceShelf only sends scan traffic on your local network; nothing goes to the internet unless you explicitly use an online feature: AI (to the provider whose key you supplied), Fingerbank device lookups (fingerbank.org), WAN-IP info and the built-in speed test (Cloudflare), IP geolocation for WAN info and traceroute hops (stat.ripe.net, RIPE NCC), or webhooks you configure yourself. No analytics, no phone-home, no telemetry.</p>
+        </details>
+        <details class="faq">
+          <summary data-i18n="faq.q.legal">Is scanning my network safe and allowed?</summary>
+          <p data-i18n="faq.a.legal">Scanning a network you own or administer is completely normal, and DeviceShelf's default scans are lightweight, read-only TCP-connect probes: they observe rather than attack. Only scan networks you have permission to scan.</p>
+        </details>
+        <details class="faq">
+          <summary data-i18n="faq.q.fing">How does DeviceShelf compare to Fing?</summary>
+          <p data-i18n="faq.a.fing">DeviceShelf is built for users who prefer a local-first desktop and mobile scanner without an account, telemetry or subscription. Fing offers its own app ecosystem and subscription plans; DeviceShelf focuses on local network visibility, offline licensing and one-time pricing.</p>
+        </details>
+        <details class="faq">
+          <summary data-i18n="faq.q.aikey">Can I bring my own AI key?</summary>
+          <p data-i18n="faq.a.aikey">Yes, and AI is entirely optional: the scanner works fully without it. Drop in your Anthropic / OpenAI / Azure OpenAI / OpenRouter / Mistral / Groq / Gemini key, or run Ollama locally for fully offline AI. Your prompts always go directly from your device to your chosen provider.</p>
+        </details>
+        <details class="faq">
+          <summary data-i18n="faq.q.mcp">Can I connect my AI assistant (Claude, Cursor, …)?</summary>
+          <p data-i18n="faq.a.mcp">Yes: the 24/7 server edition (from 1.5.3) includes a local MCP server. Any MCP-capable client (Claude Desktop &amp; Code, Cursor, VS Code, Windsurf, Cline, Gemini CLI) can query your live inventory, alarms, risk score, uptime and infrastructure history, 37 tools in total. If you allow actions it can also run ping, DNS and traceroute, grade a device’s TLS, read its SSH host key and wake a machine, always limited to your own subnet. Strictly local, off by default, and included in every paid license. See the <a href="server#mcp-clients">connection guide</a>.</p>
+        </details>
+        <details class="faq">
+          <summary data-i18n="faq.q.devices">How many devices can I install on?</summary>
+          <p data-i18n="faq.a.devices">One license = one registered user. The license is personal to the buyer and bound to the email address used at checkout; it may not be shared between multiple people. That user can use the same key on every Mac, PC, Linux box, iPhone and Android device they own.</p>
+        </details>
+        <details class="faq">
+          <summary data-i18n="faq.q.trial">Is there a free trial?</summary>
+          <p data-i18n="faq.a.trial">Yes: a 14-day free trial with full features, no credit card required. After that it's a one-time €59 purchase. No subscription, ever.</p>
+        </details>
+        <details class="faq">
+          <summary data-i18n="faq.q.updates">Will my version keep getting updates?</summary>
+          <p data-i18n="faq.a.updates">Yes. Your purchase is yours to keep; there's no subscription and nothing to renew. v1 keeps improving: every 1.x update brings new features and fixes, free of charge, and we'll keep delivering them for as long as the operating systems allow. No software runs on every future OS forever, but we plan to support v1 for a long time. There's no upgrade treadmill: a future v2 would be a major new generation, years away, and an entirely optional paid upgrade — and you can keep using your v1 either way.</p>
+        </details>
+        <details class="faq">
+          <summary data-i18n="faq.q.refund">Refund policy?</summary>
+          <p data-i18n="faq.a.refund">14 days, money-back, no questions asked. Email <a href="mailto:hello@deviceshelf.app">hello@deviceshelf.app</a> from the address you bought with.</p>
+        </details>
+        <details class="faq">
+          <summary data-i18n="faq.q.os">Which platforms are supported?</summary>
+          <p data-i18n="faq.a.os"><strong>Desktop:</strong> macOS, Windows and Linux are available now. <strong>Mobile:</strong> iOS is on the App Store, and Android is available as a direct APK download. The same scanning engine runs across platforms, and your single license covers desktop, mobile and server edition.</p>
+        </details>
+        <details class="faq">
+          <summary data-i18n="faq.q.server">Can I run DeviceShelf 24/7 on a server?</summary>
+          <p data-i18n="faq.a.server"><strong>Yes: the headless server edition is part of DeviceShelf.</strong> It runs continuous, always-on monitoring without a GUI in Docker, via .deb, or on Windows Server / Windows 11 for networks you want watched around the clock. It is covered by your existing license: same key, no extra cost.</p>
+        </details>
+        <details class="faq">
+          <summary data-i18n="faq.q.desktopview">Can the desktop app show what the server sees?</summary>
+          <p data-i18n="faq.a.desktopview">Yes. The desktop and mobile apps can pair with a server edition and show its data instead of, or next to, their own scan. In the desktop app open <strong>Remote servers</strong>, press <strong>Discover</strong> (a server on the same network is found automatically) and paste the server's API token. Then pick the server in the source selector above the device list: <em>Server devices only</em> or <em>Server + local devices</em>. Devices, history, alarms, checks, monitoring, health, Docker and topology come across, and alarms can be acknowledged from there. Devices reported by a server are read-only in the app: wake, port scan and connect stay with the local scan, because they would run from your computer rather than from the server. If the server should be the only scanner, switch off Auto-scan in the desktop settings. Details in the <a href="server#clients">server guide</a>.</p>
+        </details>
+        <details class="faq">
+          <summary data-i18n="faq.q.business">Can you build a custom feature for my company?</summary>
+          <p data-i18n="faq.a.business">Yes. For teams, MSPs and privacy-conscious businesses we take on <strong>sponsored feature development</strong>: custom reports, deployment options, integrations and offline-licensing scenarios. It stays local-first, with no telemetry and no hidden cloud. See the <a href="/business">Business &amp; sponsored features</a> page, or email <a href="mailto:hello@deviceshelf.app">hello@deviceshelf.app</a>.</p>
+        </details>
+      </div>
+      <p class="faq-compare-cta" data-i18n="faq.compareCta">Weighing your options? <a href="/compare">Compare DeviceShelf with Fing, LanScan Pro, Advanced IP Scanner &amp; Angry IP Scanner →</a></p>
+      <p class="faq-compare-cta" data-i18n="faq.serverCompareCta">Need 24/7 monitoring? <a href="/compare#server">Compare DeviceShelf Server with Uptime Kuma, PRTG &amp; Zabbix →</a></p>
+    </div>
+  </section>
+
+  <!-- ─────────────── FINAL CTA ─────────────── -->
+  <!-- The closing call to action after the FAQ: the trial first, the
+       live demo beside it. Owner, 2026-09-26: "am ende muss der user die
+       möglichkeit haben - primary: trial laden, secondary: demo anschauen",
+       and then: the contact form stays the very last section.
+       This replaced the Shelf Bundle band, which ended the page on a €89
+       second product; the bundle stays a line in the pricing block. -->
+  <section class="section final-cta-section" id="start">
+    <div class="container">
+      <p class="eyebrow center" data-i18n="final.eyebrow">Get started</p>
+      <h2 class="section-title" data-i18n="final.title">Try DeviceShelf on your own network.</h2>
+      <p class="section-sub" data-i18n="hero.trust">No credit card, no account, scan data stays on your machine by default. One payment of €59, no subscription.</p>
+      <div class="cta-row2 final-cta">
+        <a href="#pricing" data-download data-cta="final" class="btn2 btn2-solid" data-i18n="hero.ctaPrimary">Try free for 14 days</a>
+        <a href="https://demo.deviceshelf.app/" target="_blank" rel="noopener" class="btn2 btn2-ghost" data-i18n="demo.liveCta">Open the live demo</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── CONTACT ─────────────── -->
+  <section class="section contact-section" id="contact">
+    <div class="container">
+      <p class="eyebrow center" data-i18n="contact.eyebrow">Talk to us</p>
+      <h2 class="section-title" data-i18n="contact.title">Questions, bugs or business?</h2>
+      <p class="section-sub" data-i18n="contact.sub">
+        We read every message and usually reply within a working day. For technical bugs, <em>Help → Send feedback</em> inside the app attaches useful context automatically. For everything else, use the form below.
+      </p>
+
+      <form
+        id="contactForm"
+        class="contact-form"
+        action="https://api.deviceshelf.app/contact"
+        method="POST"
+      >
+        <div class="form-row two">
+          <label>
+            <span data-i18n="contact.fieldName">Your name</span>
+            <input type="text" name="name" required autocomplete="name" />
+          </label>
+          <label>
+            <span data-i18n="contact.fieldEmail">Email</span>
+            <input type="email" name="email" required autocomplete="email" />
+          </label>
+        </div>
+
+        <label class="form-row">
+          <span data-i18n="contact.fieldTopic">Topic</span>
+          <select name="topic" required>
+            <option value="bug" data-i18n="contact.topicBug">Bug report</option>
+            <option value="feature" data-i18n="contact.topicFeature">Feature request</option>
+            <option value="business" data-i18n="contact.topicBusiness">Business / custom feature</option>
+            <option value="sales" data-i18n="contact.topicSales">Sales / licensing</option>
+            <option value="question" data-i18n="contact.topicQuestion">General question</option>
+            <option value="other" data-i18n="contact.topicOther">Other</option>
+          </select>
+        </label>
+
+        <label class="form-row">
+          <span data-i18n="contact.fieldMessage">Message</span>
+          <textarea name="message" rows="6" required data-i18n-placeholder="contact.placeholder" placeholder="What's on your mind?"></textarea>
+        </label>
+
+          <!-- Honeypot: bots fill this hidden field; the worker silently drops any submission where it is non-empty. -->
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0" />
+        <div class="form-actions-row">
+          <button type="submit" class="btn btn-primary btn-lg" data-i18n="contact.submit">Send message</button>
+          <span class="muted small" data-i18n="contact.orEmail">
+            Or email <a href="mailto:hello@deviceshelf.app">hello@deviceshelf.app</a> directly.
+          </span>
+        </div>
+
+        <p id="contactStatus" class="contact-status" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ─────────────── FOOTER ─────────────── -->
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="brand">
+          <img src="assets/img/icon-shelf.svg" alt="DeviceShelf logo" class="brand-icon" width="24" height="24" />
+          <span>DeviceShelf</span>
+        </div>
+        <p class="muted small" data-i18n="footer.tagline">Local-first network scanner for every device you own.</p>
+      </div>
+      <div>
+        <h4 data-i18n="footer.product">Product</h4>
+        <a href="/#features" data-i18n="nav.features">Features</a>
+        <a href="/#mcp" data-i18n="nav.mcp">AI agents</a>
+        <a href="/#ai" data-i18n="footer.aiLink">AI</a>
+        <a href="/#security" data-i18n="nav.security">Security</a>
+        <a href="/#pricing" data-i18n="nav.pricing">Pricing</a>
+        <a href="/business" data-i18n="footer.business">Business</a>
+      </div>
+      <div>
+        <h4 data-i18n="footer.resources">Resources</h4>
+        <a href="/guide" data-i18n="nav.guide">Guide</a>
+        <a href="/compare" data-i18n="footer.compare" data-i18n-href="links.compare">Compare</a>
+        <a href="/network-scanner" data-i18n="footer.networkScanner" data-i18n-href="links.networkScanner">What a network scanner does</a>
+        <a href="/network-scanner-mac" data-i18n="footer.macScanner" data-i18n-href="links.macScanner">Network scanner for the Mac</a>
+        <a href="/checklist" data-i18n="footer.checklist">Security checklist</a>
+        <a href="/videos/" data-i18n="footer.videos">How-to videos</a>
+        <a href="/blog/" data-i18n="nav.blog">Blog</a>
+        <a href="/blog/category/press/" data-i18n="footer.press">Press &amp; listings</a>
+        <a href="/international/">International guides</a>
+        <a href="/#faq" data-i18n="nav.faq">FAQ</a>
+        <a href="/contact" data-i18n="nav.contact">Contact</a>
+      </div>
+      <div>
+        <h4 data-i18n="footer.community">Community</h4>
+        <a href="https://mastodon.social/@deviceshelf" rel="me noopener" target="_blank">Mastodon</a>
+        <a href="https://bsky.app/profile/deviceshelf.bsky.social" rel="noopener" target="_blank">Bluesky</a>
+        <a href="https://t.me/deviceshelf" rel="noopener" target="_blank">Telegram</a>
+        <a href="https://deviceshelf.app/discord" rel="noopener" target="_blank">Discord</a>
+        <a href="https://deviceshelf.app/matrix" rel="noopener" target="_blank">Matrix</a>
+        <a href="https://dev.to/deviceshelf" rel="noopener" target="_blank">dev.to</a>
+      </div>
+      <div>
+        <h4 data-i18n="footer.apps">More from us</h4>
+        <a class="app-link" href="https://tasmoshelf.app" rel="noopener" target="_blank"><span class="app-name">TasmoShelf</span><span class="app-what" data-i18n="footer.appTasmo">Tasmota devices on your phone</span></a>
+        <a class="app-link" href="https://scopeshelf.app" rel="noopener" target="_blank"><span class="app-name">ScopeShelf</span><span class="app-what" data-i18n="footer.appScope">Sandbox for AI tools on the Mac</span></a>
+        <a class="app-link" href="https://einerda.com" rel="noopener" target="_blank"><span class="app-name">EinerDa</span><span class="app-what" data-i18n="footer.appEinerda">Quiet presence check for people living alone</span></a>
+      </div>
+      <div>
+        <h4 data-i18n="footer.legal">Legal</h4>
+        <a href="privacy" data-i18n="footer.privacy">Privacy</a>
+        <a href="terms" data-i18n="footer.terms">Terms</a>
+        <a href="imprint" data-i18n="footer.imprint">Imprint</a>
+      </div>
+    </div>
+    <div class="container copyright" data-i18n="footer.copyright">© 2026 DeviceShelf. We don’t use cookies, ad tracking or fingerprinting.</div>
+  </footer>
+
+  <script>
+    // ──────────────── Language switcher ────────────────
+    // Wire the <select> to the i18n runtime's window.setLang(). The runtime
+    // applies translations in-place if it's already loaded, otherwise it
+    // persists localStorage.lang and reloads.
+    (function () {
+      const sel = document.getElementById('langSwitcher');
+      if (!sel) return;
+      function syncFromDoc() {
+        const lang = (document.documentElement.lang || 'en').toLowerCase();
+        if ([...sel.options].some(o => o.value === lang)) sel.value = lang;
+      }
+      // Initial sync — i18n.js sets <html lang="…"> asynchronously after fetch.
+      syncFromDoc();
+      const obs = new MutationObserver(syncFromDoc);
+      obs.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+      sel.addEventListener('change', (e) => {
+        const lang = e.target.value;
+        if (typeof window.setLang === 'function') {
+          window.setLang(lang);
+        } else {
+          // i18n runtime not loaded yet — persist + reload to recover.
+          try { localStorage.setItem('lang', lang); } catch (_) {}
+          location.reload();
+        }
+      });
+    })();
+  </script>
+
+  <!-- script.js carries the contact-form handler + nav-scroll-shadow toggle.
+       `defer` keeps it from blocking the LCP. i18n.js is type=module which
+       implies defer already. -->
+  <script src="script.js?v=37a07c0c5d" defer></script>
+  <script src="/i18n/i18n.js?v=37a07c0c5d" defer></script>
+  <script src="analytics.js?v=37a07c0c5d" defer></script>
+</body>
+</html>

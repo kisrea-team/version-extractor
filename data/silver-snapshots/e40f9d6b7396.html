@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>(function(){const redirectTargets = {"en":"/","zh-Hans":"/zh-hans/","zh-Hant":"/zh-hant/","ja":"/ja/"};
+
+    try {
+      const supported = (value) => {
+        const candidate = String(value || "").replaceAll("_", "-");
+        if (candidate in redirectTargets) return candidate;
+        if (/^zh-(TW|HK|MO|Hant)/i.test(candidate)) return "zh-Hant";
+        if (/^zh/i.test(candidate)) return "zh-Hans";
+        if (/^ja/i.test(candidate)) return "ja";
+        if (/^en/i.test(candidate)) return "en";
+        return null;
+      };
+      const params = new URLSearchParams(location.search);
+      // The language picker links to English as `?lang=en`, so an explicit choice
+      // wins even when the preference cannot be stored.
+      const explicit = supported(params.get("lang"));
+      let preferred = explicit;
+      if (explicit) {
+        try {
+          localStorage.setItem("notomo-locale", explicit);
+        } catch (_) {
+          // Storage may be unavailable in privacy-restricted contexts.
+        }
+        params.delete("lang");
+        const query = params.toString();
+        history.replaceState(history.state, "", location.pathname + (query ? `?${query}` : "") + location.hash);
+      } else {
+        try {
+          preferred = supported(localStorage.getItem("notomo-locale"));
+        } catch (_) {
+          // Storage may be unavailable in privacy-restricted contexts.
+        }
+      }
+      if (!preferred) {
+        const languages = navigator.languages?.length ? navigator.languages : [navigator.language];
+        preferred = languages.map(supported).find(Boolean) || "en";
+      }
+      if (preferred !== "en" && redirectTargets[preferred]) {
+        location.replace(redirectTargets[preferred] + location.search + location.hash);
+      }
+    } catch (_) {
+      // Stay on the English page.
+    }
+  })();</script>
+<title>Notomo — Move faster in Apple Notes</title>
+<meta name="description" content="Notomo adds Markdown shortcuts, quick actions, reusable Skills, and note-aware AI to Apple Notes—without moving your notes into another app.">
+
+
+<link rel="canonical" href="https://notomo.app/">
+<link rel="alternate" hreflang="en" href="https://notomo.app/"><link rel="alternate" hreflang="zh-Hans" href="https://notomo.app/zh-hans/"><link rel="alternate" hreflang="zh-Hant" href="https://notomo.app/zh-hant/"><link rel="alternate" hreflang="ja" href="https://notomo.app/ja/">
+<link rel="alternate" hreflang="x-default" href="https://notomo.app/">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Notomo">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Notomo — Move faster in Apple Notes">
+    <meta property="og:description" content="A quiet command and AI layer for the Apple Notes window already on your Mac.">
+    <meta property="og:url" content="https://notomo.app/">
+    <meta property="og:image" content="https://notomo.app/site/social-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Notomo — Move faster in Apple Notes">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Notomo — Move faster in Apple Notes">
+    <meta name="twitter:description" content="A quiet command and AI layer for the Apple Notes window already on your Mac.">
+    <meta name="twitter:image" content="https://notomo.app/site/social-card.png">
+    <meta name="twitter:image:alt" content="Notomo — Move faster in Apple Notes">
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="Notomo for LLMs">
+  
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/site/notomo-icon.png" type="image/png">
+<link rel="stylesheet" href="/site/site.css?v=5">
+<link rel="stylesheet" href="/site/home.css?v=11">
+</head>
+<body>
+  <header class="home-page nav home-nav">
+  <a class="brand" href="/" aria-label="Notomo home">
+    <img src="/site/notomo-icon.png" alt="">
+    <span>Notomo</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary navigation">
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="/docs/en/">User Guide</a>
+    <a href="/changelog">Changelog</a>
+    <div class="language-picker">
+  <button class="language-trigger" id="language-trigger" type="button" aria-label="Language" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5"></circle>
+      <path d="M3.5 12h17M12 3.5c2.25 2.35 3.4 5.2 3.4 8.5S14.25 18.15 12 20.5C9.75 18.15 8.6 15.3 8.6 12S9.75 5.85 12 3.5Z"></path>
+    </svg>
+    <span id="language-current">EN</span>
+    <svg class="language-chevron" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="m4 6 4 4 4-4"></path>
+    </svg>
+  </button>
+  <div class="language-menu" id="language-menu" role="menu" aria-label="Language" hidden>
+    <a href="/?lang=en" hreflang="en" lang="en" role="menuitemradio" data-locale="en" aria-checked="true">
+        <span>English</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"></path></svg>
+      </a><a href="/zh-hans/" hreflang="zh-Hans" lang="zh-Hans" role="menuitemradio" data-locale="zh-Hans" aria-checked="false">
+        <span>简体中文</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"></path></svg>
+      </a><a href="/zh-hant/" hreflang="zh-Hant" lang="zh-Hant" role="menuitemradio" data-locale="zh-Hant" aria-checked="false">
+        <span>繁體中文</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"></path></svg>
+      </a><a href="/ja/" hreflang="ja" lang="ja" role="menuitemradio" data-locale="ja" aria-checked="false">
+        <span>日本語</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"></path></svg>
+      </a>
+  </div>
+</div>
+<script src="/site/language-menu.js?v=1" defer></script>
+    <a class="button primary" href="/Notomo.dmg">
+      <svg class="download-apple-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+  <path d="M15.079 5.999l.239 .012c1.43 .097 3.434 1.013 4.508 2.586a1 1 0 0 1-.344 1.44c-.05 .028-.372 .158-.497 .217a4.15 4.15 0 0 0-.722 .431c-.614 .461-.948 1.009-.942 1.694c.01 .885 .339 1.454 .907 1.846c.208 .143 .436 .253 .666 .33c.126 .043 .426 .116 .444 .122a1 1 0 0 1 .662 .942c0 2.621-3.04 6.381-5.286 6.381c-.79 0-1.272-.091-1.983-.315l-.098-.031c-.463-.146-.702-.192-1.133-.192c-.52 0-.863 .06-1.518 .237l-.197 .053c-.575 .153-.964 .226-1.5 .248C5.536 22 3 16.907 3 12.928c0-3.87 1.786-6.92 5.286-6.92c.297 0 .598 .045 .909 .128c.403 .107 .774 .26 1.296 .508c.787 .374 .948 .44 1.009 .44h.016c.03-.003 .128-.047 1.056-.457c1.061-.467 1.864-.685 2.746-.616l-.239-.012z"></path>
+  <path d="M14 1a1 1 0 0 1 1 1a3 3 0 0 1-3 3a1 1 0 0 1-1-1a3 3 0 0 1 3-3z"></path>
+</svg>
+      Download
+    </a>
+  </nav>
+</header>
+
+  
+  
+
+  <main>
+    <section class="home-page hero">
+      <div class="hero-copy">
+        <h1><span class="hero-title-lead">Make <span class="notes-lockup"><img class="notes-icon" src="/site/apple-notes-icon.png" alt="" width="400" height="400">Apple Notes</span></span> feel faster.</h1>
+        <p class="hero-lead">Notomo adds Markdown shortcuts, quick actions, reusable Skills, and note-aware AI to the Notes window already on your Mac.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="/Notomo.dmg">Download for macOS</a>
+          <a class="button" href="/changelog">What’s new</a>
+        </div>
+        <p class="hero-install">
+          <span>Or install with Homebrew</span>
+          <button class="install-command" id="hero-brew-copy" type="button" aria-label="Copy Homebrew install command">
+            <code data-i18n-ignore>brew install --cask notomo</code>
+            <svg class="copy-icon" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5"></path></svg>
+            <svg class="check-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"></path></svg>
+          </button>
+          <span class="install-command-status" id="hero-brew-status" role="status" aria-live="polite"></span>
+        </p>
+        <p class="release-meta">macOS 15+ · v1.5.0 · 18 MB</p>
+      </div>
+
+      <figure class="hero-figure">
+        <div class="product-frame">
+          <video id="hero-product-video" muted playsinline preload="auto" poster="/site/screenshots/notomo-frame-poster.jpg" width="1916" height="1080" aria-label="Notomo opens beside an Apple Notes project note and turns it into decisions and action items.">
+            <source src="/site/videos/notomo-frame.webm" type="video/webm; codecs=av01.0.09M.08">
+            <source src="/site/videos/notomo-frame.mp4" type="video/mp4">
+          </video>
+        </div>
+        <figcaption class="hero-caption">
+          <span>A quiet companion for the note in front of you.</span>
+          <span class="hero-caption-end">
+            <span>Your notes never move.</span>
+            <button class="hero-video-replay" id="hero-video-replay" type="button" aria-controls="hero-product-video" aria-label="Replay product demo" hidden>
+              <svg class="replay-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m7 4 13 8-13 8z"></path>
+              </svg>
+              <span id="hero-video-replay-label">Replay</span>
+            </button>
+          </span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="home-page feature-section" id="features">
+      <div class="feature-intro">
+        <div class="feature-intro-copy">
+          <h2>
+    <span class="i18n-phrase">Do more </span><wbr>
+  
+    <span class="i18n-phrase">without leaving </span><wbr>
+  
+    <span class="i18n-phrase">Apple Notes.</span>
+  </h2>
+          <p>Seven focused tools handle formatting, actions, search, and repeatable notes inside the workflow you already know.</p>
+        </div>
+
+        <div class="feature-groups" aria-label="Notomo features at a glance">
+          <div class="feature-group">
+            <h3>At your cursor</h3>
+            <ul>
+              <li>Inline Toolbar</li>
+              <li>Floating Icon</li>
+            </ul>
+          </div>
+          <div class="feature-group">
+            <h3>While you write</h3>
+            <ul>
+              <li>Markdown Syntax</li>
+              <li>Slash Commands</li>
+              <li>Templates</li>
+            </ul>
+          </div>
+          <div class="feature-group">
+            <h3>From the keyboard</h3>
+            <ul>
+              <li>Command Palette</li>
+              <li>Quick Open</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="feature-bento">
+        <article class="feature-card">
+          <div class="feature-media">
+            <video class="feature-shot feature-video" id="markdown-syntax-video" muted playsinline preload="metadata" poster="/site/screenshots/screenshot-5.png" width="1920" height="1444" aria-label="Markdown markers becoming native title, code, and checklist formatting in Apple Notes.">
+              <source src="/site/videos/markdown-syntax.webm" type="video/webm; codecs=av01.0.12M.08">
+              <source src="/site/videos/markdown-syntax.mp4" type="video/mp4">
+            </video>
+            <button class="feature-video-replay" id="markdown-syntax-replay" type="button" aria-controls="markdown-syntax-video" aria-label="Replay Markdown Syntax demo" hidden>
+              <svg class="replay-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m7 4 13 8-13 8z"></path>
+              </svg>
+              <span id="markdown-syntax-replay-label">Replay</span>
+            </button>
+          </div>
+          <div class="feature-card-copy">
+            <div class="feature-card-heading">
+              <h3>Markdown Syntax</h3>
+              <button class="feature-info-action" id="markdown-syntax-dialog-open" type="button" aria-label="See supported Markdown syntax" aria-haspopup="dialog" aria-controls="markdown-syntax-dialog" title="See supported Markdown syntax">
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <circle cx="10" cy="10" r="7.25"></circle>
+                  <path d="M10 9.25v4.25"></path>
+                  <circle cx="10" cy="6.5" r=".6" class="feature-info-dot"></circle>
+                </svg>
+              </button>
+            </div>
+            <p>Type familiar Markdown markers—or CJK-friendly aliases—and get native Apple Notes formatting as you type.</p>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-media">
+            <video class="feature-shot feature-video" id="inline-ai-video" muted playsinline preload="metadata" poster="/site/screenshots/inline-ai-poster.jpg" width="1920" height="1406" aria-label="Selected text in Apple Notes being improved with Inline AI and replaced in place.">
+              <source src="/site/videos/inline-ai.webm" type="video/webm; codecs=av01.0.12M.08">
+              <source src="/site/videos/inline-ai.mp4" type="video/mp4">
+            </video>
+            <button class="feature-video-replay" id="inline-ai-replay" type="button" aria-controls="inline-ai-video" aria-label="Replay Inline AI demo" hidden>
+              <svg class="replay-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m7 4 13 8-13 8z"></path>
+              </svg>
+              <span id="inline-ai-replay-label">Replay</span>
+            </button>
+          </div>
+          <div class="feature-card-copy">
+            <h3>Inline Toolbar</h3>
+            <p>Improve, explain, or reformat a selection right where you’re writing.</p>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <img class="feature-shot" src="/site/screenshots/feature-2.png" alt="A slash command menu at the Apple Notes caret, with Checklist selected." width="1004" height="890" loading="lazy" decoding="async">
+          <div class="feature-card-copy">
+            <h3>Slash Commands</h3>
+            <p>Press <strong>/</strong> to format, insert templates, or ask AI without hunting through menus.</p>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-media">
+            <video class="feature-shot feature-video" id="quick-open-video" muted playsinline preload="metadata" poster="/site/screenshots/quick-open-poster.jpg" width="1920" height="1440" aria-label="Quick Open filtering Apple Notes and folders while the selected note preview updates.">
+              <source src="/site/videos/quick-open.webm" type="video/webm; codecs=av01.0.12M.08">
+              <source src="/site/videos/quick-open.mp4" type="video/mp4">
+            </video>
+            <button class="feature-video-replay" id="quick-open-replay" type="button" aria-controls="quick-open-video" aria-label="Replay Quick Open demo" hidden>
+              <svg class="replay-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m7 4 13 8-13 8z"></path>
+              </svg>
+              <span id="quick-open-replay-label">Replay</span>
+            </button>
+          </div>
+          <div class="feature-card-copy">
+            <h3>Quick Open</h3>
+            <p>Press <strong>⌘O</strong> to find any note—or even a folder—and jump straight to it.</p>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <img class="feature-shot" src="/site/screenshots/feature-4.png" alt="Notomo’s command palette over Apple Notes, with Copy Note as Markdown selected." width="1260" height="1058" loading="lazy" decoding="async">
+          <div class="feature-card-copy">
+            <h3>Command Palette</h3>
+            <p>Copy, export, link, and more from one command palette.</p>
+          </div>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-media">
+            <video class="feature-shot feature-video" id="templates-video" muted playsinline preload="metadata" poster="/site/screenshots/templates-poster.jpg" width="1920" height="1406" aria-label="A Daily Note template being inserted into a blank Apple Note from a slash command.">
+              <source src="/site/videos/templates.webm" type="video/webm; codecs=av01.0.12M.08">
+              <source src="/site/videos/templates.mp4" type="video/mp4">
+            </video>
+            <button class="feature-video-replay" id="templates-replay" type="button" aria-controls="templates-video" aria-label="Replay Templates demo" hidden>
+              <svg class="replay-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                <path d="M3 3v5h5"></path>
+              </svg>
+              <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m7 4 13 8-13 8z"></path>
+              </svg>
+              <span id="templates-replay-label">Replay</span>
+            </button>
+          </div>
+          <div class="feature-card-copy">
+            <h3>Templates</h3>
+            <p>Keep reusable templates as regular notes, then insert them with a slash command.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <dialog class="syntax-dialog" id="markdown-syntax-dialog" aria-labelledby="markdown-syntax-dialog-title">
+      <div class="syntax-dialog-inner">
+        <header class="syntax-dialog-header">
+          <div>
+            <h2 id="markdown-syntax-dialog-title">
+    <span class="i18n-phrase">Markdown, </span><wbr>
+  
+    <span class="i18n-phrase">native to Notes.</span>
+  </h2>
+            <p>Type a marker at the start of a line. Notomo turns it into native Apple Notes formatting.</p>
+          </div>
+          <form method="dialog">
+            <button class="syntax-dialog-close" type="submit" value="close" aria-label="Close supported Markdown syntax">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 6 12 12M18 6 6 18"></path>
+              </svg>
+            </button>
+          </form>
+        </header>
+
+        <div class="syntax-dialog-sections">
+          <section aria-labelledby="standard-syntax-title">
+            <h3 id="standard-syntax-title">Standard syntax</h3>
+            <table>
+              <thead>
+                <tr><th scope="col">Type</th><th scope="col">Get</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>#</code> + Space</td><td>Title</td></tr>
+                <tr><td><code>##</code> + Space</td><td>Heading</td></tr>
+                <tr><td><code>###</code> + Space</td><td>Subheading</td></tr>
+                <tr><td><code>[]</code> or <code>[ ]</code> + Space</td><td>Checklist</td></tr>
+                <tr><td><code>```</code> + Space</td><td>Code block</td></tr>
+                <tr><td><code>&gt;</code> + Space</td><td>Block quote</td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section aria-labelledby="cjk-syntax-title">
+            <h3 id="cjk-syntax-title">CJK-friendly aliases</h3>
+            <table>
+              <thead>
+                <tr><th scope="col">Type</th><th scope="col">Get</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><code>》》</code> / <code>》〉</code> <span class="syntax-hint">No Space</span></td><td>Note link</td></tr>
+                <tr><td><code>【】</code> or <code>【 】</code> + Space</td><td>Checklist</td></tr>
+                <tr><td><code>···</code> + Space</td><td>Code block</td></tr>
+              </tbody>
+            </table>
+            <p class="syntax-dialog-note">CJK-friendly aliases are on by default and can be turned off in Settings.</p>
+          </section>
+        </div>
+      </div>
+    </dialog>
+
+    <section class="assistant" id="assistant" aria-labelledby="assistant-title">
+      <div class="home-page assistant-inner">
+        <header class="assistant-heading">
+          <div class="assistant-intro">
+            <h2 id="assistant-title">
+    <span class="i18n-phrase">AI that already knows </span><wbr>
+  
+    <span class="i18n-phrase">the note </span><wbr>
+  
+    <span class="i18n-phrase">in front of you.</span>
+  </h2>
+            <div class="assistant-copy">
+              <p>Open Assistant beside Apple Notes. <strong>@</strong> the note or a Skill, pick a model, then paste the answer back where you were already writing.</p>
+            </div>
+          </div>
+          <figure class="assistant-panel-figure">
+            <!--
+              Static HTML frame of the Assistant empty state with @ mention and
+              model pickers shown together (no carousel).
+            -->
+            <div class="assistant-panel-mock is-showcase" role="img" aria-label="Notomo Assistant with @ note context and Skills open, and a model picker above the composer.">
+              <header class="assistant-panel-topbar">
+                <span class="assistant-panel-icon-btn" aria-hidden="true">
+                  <svg viewBox="0 0 16 16" fill="none">
+                    <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                  </svg>
+                </span>
+                <span class="assistant-panel-topbar-spacer" aria-hidden="true"></span>
+                <span class="assistant-panel-control-group" aria-hidden="true">
+                  <span class="assistant-panel-icon-btn is-plain">
+                    <svg viewBox="0 0 16 16" fill="none">
+                      <path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                    </svg>
+                  </span>
+                  <span class="assistant-panel-icon-btn is-plain">
+                    <svg viewBox="0 0 16 16" fill="none">
+                      <circle cx="8" cy="8" r="5.25" stroke="currentColor" stroke-width="1.4"></circle>
+                      <path d="M8 5.5V8l1.75 1.25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+                    </svg>
+                  </span>
+                  <span class="assistant-panel-icon-btn is-plain">
+                    <svg viewBox="0 0 16 16" fill="none">
+                      <path d="M8.9 2.8c1.55.35 2.55 1.75 2.25 3.15-.2.9-.75 1.55-1.45 2L9.2 12.4c-.08.3-.35.5-.65.5s-.57-.2-.65-.5L7.4 7.95c-.7-.45-1.25-1.1-1.45-2C5.65 4.55 6.65 3.15 8.2 2.8c.23-.05.47-.05.7 0z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path>
+                      <path d="M8 8.2v4.6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path>
+                    </svg>
+                  </span>
+                </span>
+              </header>
+
+              <div class="assistant-panel-empty">
+                <img class="assistant-panel-mark" src="/site/assistant-mark.svg" alt="" width="76" height="76">
+                <div class="assistant-panel-greeting">
+                  <span class="assistant-panel-greeting-title">Shalom</span>
+                  <span class="assistant-panel-greeting-help" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" fill="none">
+                      <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.3"></circle>
+                      <path d="M6.7 6.4c.25-.9 1.05-1.35 1.95-1.2.75.12 1.25.65 1.25 1.45 0 .85-.55 1.25-1.15 1.55-.45.22-.75.45-.75 1.05v.25" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"></path>
+                      <circle cx="8" cy="11.35" r="0.75" fill="currentColor"></circle>
+                    </svg>
+                  </span>
+                </div>
+                <p class="assistant-panel-subtitle">How can I help you today?</p>
+              </div>
+
+              <div class="assistant-panel-composer-wrap">
+                <div class="assistant-panel-popover-slot" data-slot="popover">
+                  <div class="assistant-panel-popover is-mention" data-popover="mention">
+                    <div class="assistant-panel-note-chip">
+                      <img src="/site/apple-notes-icon.png" alt="" width="16" height="16">
+                      <span>Weekly product sync</span>
+                    </div>
+                    <p class="assistant-panel-popover-label">Skills</p>
+                    <ul class="assistant-panel-mention-list">
+                      <li>
+                        <span class="assistant-panel-skill-icon" aria-hidden="true">⚡</span>
+                        <span class="assistant-panel-mention-copy">
+                          <strong>Action Items</strong>
+                          <small>Pull next steps from the note</small>
+                        </span>
+                      </li>
+                      <li>
+                        <span class="assistant-panel-skill-icon" aria-hidden="true">⚡</span>
+                        <span class="assistant-panel-mention-copy">
+                          <strong>Proofread</strong>
+                          <small>Fix grammar without rewriting voice</small>
+                        </span>
+                      </li>
+                      <li class="is-active">
+                        <span class="assistant-panel-skill-icon" aria-hidden="true">⚡</span>
+                        <span class="assistant-panel-mention-copy">
+                          <strong>Improve Writing</strong>
+                          <small>Revise the provided content…</small>
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+
+                  <div class="assistant-panel-popover is-model" data-popover="model">
+                    <div class="assistant-panel-model-search">
+                      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                        <circle cx="7" cy="7" r="4.25" stroke="currentColor" stroke-width="1.35"></circle>
+                        <path d="M10.4 10.4 13 13" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"></path>
+                      </svg>
+                      <span>Search models</span>
+                    </div>
+                    <div class="assistant-panel-model-scroll">
+                      <p class="assistant-panel-popover-label">ChatGPT Account</p>
+                      <ul class="assistant-panel-model-list">
+                        <li class="is-active">
+                          <img src="/site/openai.svg" alt="" width="15" height="15">
+                          <span class="assistant-panel-model-list-copy">
+                            <strong>GPT-6.1 Sol</strong>
+                            <!--<small>{t("assistant.effortMedium")}</small>-->
+                          </span>
+                          <span class="assistant-panel-check" aria-hidden="true">✓</span>
+                        </li>
+                        <li>
+                          <img src="/site/openai.svg" alt="" width="15" height="15">
+                          <span class="assistant-panel-model-list-copy">
+                            <strong>GPT-6 Astra</strong>
+                          </span>
+                        </li>
+                      </ul>
+                      <p class="assistant-panel-popover-label">xAI Account</p>
+                      <ul class="assistant-panel-model-list">
+                        <li>
+                          <img src="/site/grok.svg" alt="" width="15" height="15">
+                          <span class="assistant-panel-model-list-copy">
+                            <strong>Grok 4.7</strong>
+                          </span>
+                        </li>
+                      </ul>
+                      <p class="assistant-panel-popover-label">Gemini API</p>
+                      <ul class="assistant-panel-model-list">
+                        <li>
+                          <img src="/site/gemini.png" alt="" width="15" height="15">
+                          <span class="assistant-panel-model-list-copy">
+                            <strong>Gemini 3.8 Flash</strong>
+                          </span>
+                        </li>
+                      </ul>
+                      <p class="assistant-panel-popover-label">GLM Coding Plan</p>
+                      <ul class="assistant-panel-model-list">
+                        <li>
+                          <img src="/site/glm.svg" alt="" width="15" height="15">
+                          <span class="assistant-panel-model-list-copy">
+                            <strong>GLM 5.3</strong>
+                          </span>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="assistant-panel-composer">
+                  <div class="assistant-panel-prompt" data-slot="prompt">
+                    <span class="assistant-panel-placeholder">Ask anything · @ for context and skills</span>
+                    <span class="assistant-panel-typed" aria-hidden="true">
+                      <span class="assistant-panel-at">@</span><span class="assistant-panel-caret"></span>
+                    </span>
+                  </div>
+
+                  <div class="assistant-panel-toolbar">
+                    <span class="assistant-panel-add" aria-hidden="true" title="Add context">
+                      <svg viewBox="0 0 16 16" fill="none">
+                        <path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                      </svg>
+                    </span>
+
+                    <span class="assistant-panel-model is-demo-target" data-slot="model" aria-hidden="true">
+                      <img class="assistant-panel-model-icon" src="/site/openai.svg" alt="" width="15" height="15">
+                      <span class="assistant-panel-model-name">GPT-6.1 Sol</span>
+                      <span class="assistant-panel-model-effort">Medium</span>
+                    </span>
+
+                    <span class="assistant-panel-web" data-slot="web" aria-hidden="true">
+                      <svg viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="8" r="5.25" stroke="currentColor" stroke-width="1.3"></circle>
+                        <path d="M2.75 8h10.5M8 2.75c1.55 1.55 2.35 3.4 2.35 5.25S9.55 12.7 8 13.25C6.45 12.7 5.65 10.85 5.65 8S6.45 3.3 8 2.75z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"></path>
+                      </svg>
+                      <span>Auto</span>
+                    </span>
+
+                    <span class="assistant-panel-toolbar-spacer" aria-hidden="true"></span>
+
+                    <span class="assistant-panel-send" aria-hidden="true" title="Send">
+                      <svg viewBox="0 0 16 16" fill="none">
+                        <path d="M8 11.5V4.5M5 7l3-3 3 3" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"></path>
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </figure>
+        </header>
+
+        <div class="assistant-pairs">
+          <div class="assistant-pair" aria-label="Skills and note context">
+            <article class="assistant-pair-card">
+              <div class="assistant-pair-copy">
+                <h3>Skills you already own</h3>
+                <p>Make a top-level folder named <strong>Skills</strong> in Apple Notes, one note per skill. <strong>@</strong> any of them mid-chat—no separate prompt library to maintain.</p>
+              </div>
+              <div class="assistant-pair-stage assistant-pair-stage-notes">
+                <div class="notes-skills-mock" role="img" aria-label="Apple Notes with a top-level Skills folder and one note per skill.">
+                  <aside class="notes-skills-sidebar" aria-hidden="true">
+                    <div class="notes-skills-traffic">
+                      <span></span><span></span><span></span>
+                    </div>
+                    <p class="notes-skills-sidebar-label">iCloud</p>
+                    <ul class="notes-skills-folders">
+                      <li>Notes</li>
+                      <li>Notomo</li>
+                      <li class="is-active">skills</li>
+                      <li>templates</li>
+                    </ul>
+                  </aside>
+                  <div class="notes-skills-main">
+                    <header class="notes-skills-main-header">
+                      <strong>skills</strong>
+                      <small>5 notes</small>
+                    </header>
+                    <div class="notes-skills-grid">
+                      <div class="notes-skills-card">
+                        <h4>Improve Writing</h4>
+                        <p>Revise the provided content to improve clarity and flow…</p>
+                      </div>
+                      <div class="notes-skills-card">
+                        <h4>Proofread</h4>
+                        <p>Fix grammar without rewriting the original voice…</p>
+                      </div>
+                      <div class="notes-skills-card">
+                        <h4>Action Items</h4>
+                        <p>Pull next steps and owners from the note…</p>
+                      </div>
+                      <div class="notes-skills-card">
+                        <h4>Explain Simply</h4>
+                        <p>ELI5-style explanation in clear language…</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="assistant-pair-card">
+              <div class="assistant-pair-copy">
+                <h3>Point with @</h3>
+                <p>Attach the current note, a selection, or a Skill. Add images or files only when needed. When the note isn’t enough, turn on web search—source links stay on the reply.</p>
+              </div>
+              <div class="assistant-pair-stage assistant-pair-stage-mock is-mention-stage">
+                <div class="assistant-panel-mock is-compact is-mention-focus" role="img" aria-label="Assistant mention picker with the current note and Skills.">
+                  <div class="assistant-panel-compact-body">
+                    <div class="assistant-panel-popover is-mention is-static">
+                      <div class="assistant-panel-note-chip">
+                        <img src="/site/apple-notes-icon.png" alt="" width="16" height="16">
+                        <span>Weekly product sync</span>
+                      </div>
+                      <p class="assistant-panel-popover-label">Skills</p>
+                      <ul class="assistant-panel-mention-list">
+                        <li>
+                          <span class="assistant-panel-skill-icon" aria-hidden="true">⚡</span>
+                          <span class="assistant-panel-mention-copy">
+                            <strong>Action Items</strong>
+                          </span>
+                        </li>
+                        <li class="is-active">
+                          <span class="assistant-panel-skill-icon" aria-hidden="true">⚡</span>
+                          <span class="assistant-panel-mention-copy">
+                            <strong>Improve Writing</strong>
+                          </span>
+                        </li>
+                        <li>
+                          <span class="assistant-panel-skill-icon" aria-hidden="true">⚡</span>
+                          <span class="assistant-panel-mention-copy">
+                            <strong>Proofread</strong>
+                          </span>
+                        </li>
+                      </ul>
+                    </div>
+
+                    <div class="assistant-panel-composer">
+                      <div class="assistant-panel-prompt">
+                        <span class="assistant-panel-typed">
+                          <span class="assistant-panel-at">@</span><span class="assistant-panel-caret"></span>
+                        </span>
+                      </div>
+                      <div class="assistant-panel-toolbar">
+                        <span class="assistant-panel-add" aria-hidden="true">
+                          <svg viewBox="0 0 16 16" fill="none">
+                            <path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                          </svg>
+                        </span>
+                        <span class="assistant-panel-toolbar-spacer"></span>
+                        <span class="assistant-panel-send" aria-hidden="true">
+                          <svg viewBox="0 0 16 16" fill="none">
+                            <path d="M8 11.5V4.5M5 7l3-3 3 3" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"></path>
+                          </svg>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="assistant-pair" aria-label="Models and writing back to Notes">
+            <article class="assistant-pair-card">
+              <div class="assistant-pair-copy">
+                <h3>Your models. Your keys.</h3>
+                <p>Sign in with ChatGPT or xAI, or bring your own API keys. Models run with the note context and Skills you attach—Notomo doesn’t sell AI credits.</p>
+              </div>
+              <div class="assistant-pair-stage assistant-pair-stage-panel">
+                <ul class="assistant-models" aria-label="Example AI models available in Notomo">
+                  <li class="is-selected">
+                    <img src="/site/openai.svg" alt="">
+                    <span><strong>GPT-6.1 Sol</strong><small>ChatGPT Account</small></span>
+                  </li>
+                  <li>
+                    <img src="/site/grok.svg" alt="">
+                    <span><strong>Grok 4.7</strong><small>xAI Account</small></span>
+                  </li>
+                  <li>
+                    <img src="/site/gemini.png" alt="">
+                    <span><strong>Gemini 3.8 Flash</strong><small>Gemini API</small></span>
+                  </li>
+                  <li>
+                    <img src="/site/glm.svg" alt="">
+                    <span><strong>GLM 5.3</strong><small>GLM Coding Plan</small></span>
+                  </li>
+                  <li>
+                    <img src="/site/openrouter.svg" alt="">
+                    <span><strong>OpenRouter</strong><small>Access More Models</small></span>
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="assistant-pair-card">
+              <div class="assistant-pair-copy">
+                <h3>Write the answer back into Notes</h3>
+                <p>Copy the reply, then paste it into the note you already had open—formatting included.</p>
+              </div>
+              <div class="assistant-pair-stage assistant-pair-stage-mock">
+                <div class="assistant-panel-mock is-compact is-writeback" role="img" aria-label="Example Assistant conversation ready to copy into Apple Notes">
+                  <header class="assistant-panel-topbar" aria-hidden="true">
+                    <span class="assistant-panel-icon-btn">
+                      <svg viewBox="0 0 16 16" fill="none">
+                        <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                      </svg>
+                    </span>
+                    <span class="assistant-panel-topbar-spacer"></span>
+                    <span class="assistant-panel-control-group">
+                      <span class="assistant-panel-icon-btn is-plain">
+                        <svg viewBox="0 0 16 16" fill="none">
+                          <path d="M8 3.5v9M3.5 8h9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+                        </svg>
+                      </span>
+                      <span class="assistant-panel-icon-btn is-plain">
+                        <svg viewBox="0 0 16 16" fill="none">
+                          <circle cx="8" cy="8" r="5.25" stroke="currentColor" stroke-width="1.4"></circle>
+                          <path d="M8 5.5V8l1.75 1.25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path>
+                        </svg>
+                      </span>
+                    </span>
+                  </header>
+
+                  <div class="assistant-writeback-mock">
+                    <div class="assistant-writeback-thread">
+                      <div class="assistant-writeback-row is-user">
+                        <div class="assistant-writeback-context-card" aria-hidden="true">
+                          <img class="assistant-writeback-notes-icon" src="/site/apple-notes-icon.png" alt="" width="26" height="26">
+                          <span>
+                            <strong>Weekly product sync</strong>
+                            <small>Note</small>
+                          </span>
+                        </div>
+                        <div class="assistant-writeback-user">
+                          <p>Pull action items from this note.</p>
+                        </div>
+                      </div>
+
+                      <div class="assistant-writeback-row is-assistant">
+                        <div class="assistant-writeback-assistant">
+                          <p>Here are the action items:</p>
+                          <ul>
+                            <li>Send the follow-up by Friday</li>
+                            <li>Draft the one-pager</li>
+                            <li>Book the design review</li>
+                          </ul>
+                        </div>
+                        <div class="assistant-writeback-actions" aria-hidden="true">
+                          <span class="assistant-writeback-icon-btn is-active" title="Copy">
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                              <rect x="5.5" y="5.5" width="8" height="8" rx="1.5"></rect>
+                              <path d="M10.5 5.5V4.2A1.7 1.7 0 0 0 8.8 2.5H4.2A1.7 1.7 0 0 0 2.5 4.2v4.6A1.7 1.7 0 0 0 4.2 10.5H5.5"></path>
+                            </svg>
+                          </span>
+                          <span class="assistant-writeback-icon-btn" title="More">
+                            <svg viewBox="0 0 16 16" aria-hidden="true">
+                              <circle cx="4" cy="8" r="1.1"></circle>
+                              <circle cx="8" cy="8" r="1.1"></circle>
+                              <circle cx="12" cy="8" r="1.1"></circle>
+                            </svg>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <p class="assistant-writeback-hint">Copy, then paste into the open note</p>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cross-app" aria-labelledby="cross-app-title">
+      <div class="home-page">
+        <div class="cross-app-heading">
+          <h2 id="cross-app-title">
+    <span class="i18n-phrase">Apple Notes, </span><wbr>
+  
+    <span class="i18n-phrase">one shortcut </span><wbr>
+  
+    <span class="i18n-phrase">away.</span>
+  </h2>
+          <p>Jump to any note from anywhere. Run an Action on selected text in Mail, Safari, or wherever you’re writing.</p>
+        </div>
+
+        <div class="cross-app-showcase">
+          <div class="cross-app-tabs" role="tablist" aria-label="Global Notomo features">
+            <button class="cross-app-tab is-active" type="button" role="tab" id="cross-app-tab-actions" aria-selected="true" aria-controls="cross-app-panel-actions" tabindex="0" data-stage="actions">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-click"><path stroke="none" d="M0 0h24v24H0z" fill="none"></path><path d="M3 12l3 0"></path><path d="M12 3l0 3"></path><path d="M7.8 7.8l-2.2 -2.2"></path><path d="M16.2 7.8l2.2 -2.2"></path><path d="M7.8 16.2l-2.2 2.2"></path><path d="M12 12l9 3l-4 2l-2 4l-3 -9"></path></svg>
+              <span>Actions</span>
+            </button>
+            <button class="cross-app-tab" type="button" role="tab" id="cross-app-tab-search" aria-selected="false" aria-controls="cross-app-panel-search" tabindex="-1" data-stage="search">
+              <svg class="cross-app-tab-icon" viewBox="0 0 16 16" aria-hidden="true">
+                <circle cx="6.75" cy="6.75" r="4" fill="none" stroke="currentColor" stroke-width="1.35"></circle>
+                <path d="M9.7 9.7 13 13" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"></path>
+              </svg>
+              <span>Global Search</span>
+            </button>
+          </div>
+
+          <div class="cross-app-body">
+            <div class="cross-app-stage" data-active-stage="actions">
+              <figure class="cross-app-shot is-active" id="cross-app-panel-actions" data-stage-panel="actions" role="tabpanel" aria-labelledby="cross-app-tab-actions">
+                <div class="cross-app-media">
+                  <video class="cross-app-video" id="cross-app-actions-video" muted playsinline preload="metadata" poster="/site/screenshots/actions-poster.jpg" width="1920" height="1442" aria-label="In Mail, selected draft text is improved with Notomo Actions and replaced in place.">
+                    <source src="/site/videos/actions.webm" type="video/webm; codecs=av01.0.12M.08">
+                    <source src="/site/videos/actions.mp4" type="video/mp4">
+                  </video>
+                  <button class="feature-video-replay cross-app-video-replay" id="cross-app-actions-replay" type="button" aria-controls="cross-app-actions-video" aria-label="Replay Actions demo" hidden>
+                    <svg class="replay-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                      <path d="M3 3v5h5"></path>
+                    </svg>
+                    <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m7 4 13 8-13 8z"></path>
+                    </svg>
+                    <span id="cross-app-actions-replay-label">Replay</span>
+                  </button>
+                </div>
+              </figure>
+
+              <figure class="cross-app-shot" id="cross-app-panel-search" data-stage-panel="search" role="tabpanel" aria-labelledby="cross-app-tab-search" hidden>
+                <div class="cross-app-media">
+                  <video class="cross-app-video" id="cross-app-search-video" muted playsinline preload="metadata" poster="/site/screenshots/global-search-poster.jpg" width="1920" height="1442" aria-label="In Safari, Global Search finds notes and folders with a live preview without opening Notes first.">
+                    <source src="/site/videos/global-search.webm" type="video/webm; codecs=av01.0.12M.08">
+                    <source src="/site/videos/global-search.mp4" type="video/mp4">
+                  </video>
+                  <button class="feature-video-replay cross-app-video-replay" id="cross-app-search-replay" type="button" aria-controls="cross-app-search-video" aria-label="Replay Global Search demo" hidden>
+                    <svg class="replay-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                      <path d="M3 3v5h5"></path>
+                    </svg>
+                    <svg class="play-icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="m7 4 13 8-13 8z"></path>
+                    </svg>
+                    <span id="cross-app-search-replay-label">Replay</span>
+                  </button>
+                </div>
+              </figure>
+            </div>
+
+            <div class="cross-app-meta">
+              <div class="cross-app-meta-panel is-active" data-meta="actions">
+                <p>Select text anywhere, run a Skill from your Notes folder, then replace or copy the result.</p>
+                <kbd>⌥⌘P</kbd>
+                <p class="cross-app-enhance">
+                  Prefer no shortcut? Select text and open Actions from PopClip.
+                  <a href="/popclip-extension/Notomo.popclipext.zip">Get the PopClip extension</a>
+                </p>
+              </div>
+              <div class="cross-app-meta-panel" data-meta="search" hidden>
+                <p>Find any note or folder without opening Notes first.</p>
+                <kbd>⌥⌘O</kbd>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="privacy" id="privacy" aria-labelledby="privacy-title">
+      <div class="home-page privacy-inner">
+        <div class="privacy-heading">
+          <h2 id="privacy-title">
+    <span class="i18n-phrase">Your notes </span><wbr>
+  
+    <span class="i18n-phrase">aren’t our data.</span>
+  </h2>
+          <p>Notomo works with Apple Notes on your Mac. It doesn’t host a copy of your notes or sync them to Cosmoss Studio.</p>
+        </div>
+
+        <div class="privacy-principles">
+          <article>
+            <h3>They stay in Apple Notes</h3>
+            <p>Your notes remain in the app and account where you created them.</p>
+          </article>
+          <article>
+            <h3>You choose what AI sees</h3>
+            <p>Only the context you send goes to the provider and model you configure.</p>
+          </article>
+          <article>
+            <h3>No telemetry</h3>
+            <p>Notomo collects no usage analytics, crash reports, or telemetry. It contacts notomo.app only to check for updates and verify your license.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="pricing" id="pricing" aria-labelledby="pricing-title">
+      <div class="home-page pricing-inner">
+        <header class="pricing-heading">
+          <h2 id="pricing-title">
+    <span class="i18n-phrase">The right notes app </span><wbr>
+  
+    <span class="i18n-phrase">was already open.</span>
+  </h2>
+          <p>Make the work around Apple Notes faster without moving a single note.</p>
+          <p class="pricing-kicker">One-time purchase. No subscriptions.</p>
+        </header>
+
+        <div class="pricing-card">
+          <div class="pricing-card-top">
+            <strong>Notomo License</strong>
+            <span class="pricing-seal" aria-hidden="true">
+              <span>Early Bird</span>
+            </span>
+          </div>
+
+          <div class="pricing-price" aria-label="Early Bird pricing">
+            <span class="pricing-amount">$12.99</span>
+            <span class="pricing-was">$19.99</span>
+          </div>
+
+          <p class="pricing-scope">For one Mac at a time. Activating on a new Mac replaces the previous activation.</p>
+
+          <ul class="pricing-features">
+            <li>Markdown, slash commands, and templates in Apple Notes</li>
+            <li>Quick Open, command palette, and inline toolbar</li>
+            <li>Note-aware Assistant that works beside Notes</li>
+            <li>Bring your own AI provider—no credits included</li>
+            <li>30-day free trial before you buy</li>
+          </ul>
+
+          <a class="button pricing-cta" href="/buy/notomo">Get Early Bird Price</a>
+
+          <div class="pricing-foot">
+            <a href="/Notomo.dmg">Or download free trial first →</a>
+            <a href="/pricing">Full pricing details →</a>
+          </div>
+        </div>
+
+        <p class="release-meta">30-day free trial · One-time purchase</p>
+      </div>
+    </section>
+
+    <section class="home-page faq" id="faq">
+      <h2>Questions, answered.</h2>
+      <div>
+        <details>
+          <summary>Does Notomo replace Apple Notes?</summary>
+          <p>No. Apple Notes remains where your notes live. Notomo adds commands and AI workflows around it and does not create a replacement notes database.</p>
+        </details>
+        <details>
+          <summary>What does Notomo require?</summary>
+          <p>Notomo requires macOS 15 or newer, Apple Notes, and the macOS permissions needed to read the active Notes context and place results back into it.</p>
+        </details>
+        <details>
+          <summary>Can I try it for free?</summary>
+          <p>Yes. Notomo includes a 30-day free trial. You can buy a license at any time to keep using it on one Mac at a time.</p>
+        </details>
+        <details>
+          <summary>Is it a subscription?</summary>
+          <p>No. Early Bird pricing is $12.99, $7 off the regular $19.99 price, for one Mac at a time.</p>
+        </details>
+        <details>
+          <summary>Can I choose my AI provider?</summary>
+          <p>Yes. Notomo does not include AI credits. Connect ChatGPT or a supported provider and choose the model in Settings.</p>
+        </details>
+        <details>
+          <summary>Why does it need macOS permissions?</summary>
+          <p>Notomo uses Accessibility and Apple Events to understand the active Apple Notes window, place panels near your work, and return results to the expected location.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  
+
+  <footer class="home-page footer home-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a class="brand footer-brand-link" href="/" aria-label="Notomo home">
+        <img src="/site/notomo-icon.png" alt="">
+        <span>Notomo</span>
+      </a>
+      <p class="footer-tagline">A quiet companion for Apple Notes.</p>
+      <div class="footer-social">
+        <a class="footer-social-link" href="/cdn-cgi/l/email-protection#452d2c052b2a312a282a6b243535" aria-label="Email hi@notomo.app">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h13A1.5 1.5 0 0 1 20 6.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-11Z" fill="none" stroke="currentColor" stroke-width="1.6"></path>
+            <path d="m5 7 7 5 7-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </a>
+        <a class="footer-social-link" href="https://x.com/spikezhangx" target="_blank" rel="noopener noreferrer" aria-label="Notomo on X">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M13.7 10.5 20.1 3h-1.5l-5.6 6.5L8.5 3H3.2l6.8 9.9L3.2 21h1.5l5.9-6.9L15.5 21h5.3l-7.1-10.5Zm-2.1 2.4-.7-1L4.9 4.2h2.4l4.4 6.3.7 1 5.9 8.4h-2.4l-4.9-7Z" fill="currentColor"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <nav class="footer-col" aria-label="Product">
+      <h2 class="footer-heading">Product</h2>
+      <a href="#features">Features</a>
+      <a href="/docs/en/">User Guide</a>
+      <a href="/changelog">Changelog</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/Notomo.dmg">Download</a>
+    </nav>
+
+    <nav class="footer-col" aria-label="Legal">
+      <h2 class="footer-heading">Legal</h2>
+      <a href="/privacy">Privacy Policy</a>
+      <a href="/terms">Terms</a>
+      <a href="/refunds">Refunds</a>
+    </nav>
+
+    <nav class="footer-col" aria-label="Contact">
+      <h2 class="footer-heading">Contact</h2>
+      <a href="/cdn-cgi/l/email-protection#d3bbba93bdbca7bcbebcfdb2a3a3">Email</a>
+      <a href="https://x.com/spikezhangx" target="_blank" rel="noopener noreferrer">X</a>
+    </nav>
+
+    <div class="footer-col footer-loop">
+      <h2 class="footer-heading">Stay in the loop</h2>
+      <p class="footer-loop-copy">News, releases, and the occasional tip.</p>
+      <a class="button primary footer-follow" href="https://x.com/spikezhangx" target="_blank" rel="noopener noreferrer">Follow on X</a>
+    </div>
+  </div>
+
+  <div class="footer-meta">Made for macOS · © 2026 Cosmoss Studio</div>
+</footer>
+
+  
+  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>(function(){const scriptMessages = {"a11y.home":"Notomo home","a11y.primaryNav":"Primary navigation","a11y.language":"Language","a11y.featuresGlance":"Notomo features at a glance","a11y.heroVideo":"Notomo opens beside an Apple Notes project note and turns it into decisions and action items.","a11y.replayProduct":"Replay product demo","a11y.copyBrew":"Copy Homebrew install command","a11y.playProduct":"Play product demo","a11y.markdownVideo":"Markdown markers becoming native title, code, and checklist formatting in Apple Notes.","a11y.replayMarkdown":"Replay Markdown Syntax demo","a11y.playMarkdown":"Play Markdown Syntax demo","a11y.markdownInfo":"See supported Markdown syntax","a11y.inlineVideo":"Selected text in Apple Notes being improved with Inline AI and replaced in place.","a11y.replayInline":"Replay Inline AI demo","a11y.playInline":"Play Inline AI demo","a11y.slashAlt":"A slash command menu at the Apple Notes caret, with Checklist selected.","a11y.quickOpenVideo":"Quick Open filtering Apple Notes and folders while the selected note preview updates.","a11y.replayQuickOpen":"Replay Quick Open demo","a11y.playQuickOpen":"Play Quick Open demo","a11y.paletteAlt":"Notomo’s command palette over Apple Notes, with Copy Note as Markdown selected.","a11y.templatesVideo":"A Daily Note template being inserted into a blank Apple Note from a slash command.","a11y.replayTemplates":"Replay Templates demo","a11y.playTemplates":"Play Templates demo","a11y.closeMarkdown":"Close supported Markdown syntax","a11y.assistantPanel":"Notomo Assistant with @ note context and Skills open, and a model picker above the composer.","a11y.addContext":"Add context","a11y.send":"Send","a11y.skillsContext":"Skills and note context","a11y.skillsFolder":"Apple Notes with a top-level Skills folder and one note per skill.","a11y.mentionPicker":"Assistant mention picker with the current note and Skills.","a11y.modelsWriteback":"Models and writing back to Notes","a11y.modelsList":"Example AI models available in Notomo","a11y.writeback":"Example Assistant conversation ready to copy into Apple Notes","a11y.copy":"Copy","a11y.more":"More","a11y.globalFeatures":"Global Notomo features","a11y.actionsVideo":"In Mail, selected draft text is improved with Notomo Actions and replaced in place.","a11y.replayActions":"Replay Actions demo","a11y.playActions":"Play Actions demo","a11y.searchVideo":"In Safari, Global Search finds notes and folders with a live preview without opening Notes first.","a11y.replaySearch":"Replay Global Search demo","a11y.playSearch":"Play Global Search demo","a11y.earlyBirdPricing":"Early Bird pricing","a11y.email":"Email hi@notomo.app","a11y.x":"Notomo on X","a11y.footerProduct":"Product","a11y.footerLegal":"Legal","a11y.footerContact":"Contact","hero.brewCopied":"Copied","common.replay":"Replay","common.play":"Play","common.playDemo":"Play demo","cross.actions":"Actions","cross.search":"Global Search"};
+
+    const translate = (key, fallback) => scriptMessages[key] || fallback;
+    const heroProductVideo = document.querySelector("#hero-product-video");
+    const heroVideoReplay = document.querySelector("#hero-video-replay");
+    const heroVideoReplayLabel = document.querySelector("#hero-video-replay-label");
+    const markdownSyntaxVideo = document.querySelector("#markdown-syntax-video");
+    const markdownSyntaxReplay = document.querySelector("#markdown-syntax-replay");
+    const markdownSyntaxReplayLabel = document.querySelector("#markdown-syntax-replay-label");
+    const markdownSyntaxDialog = document.querySelector("#markdown-syntax-dialog");
+    const markdownSyntaxDialogOpen = document.querySelector("#markdown-syntax-dialog-open");
+    const quickOpenVideo = document.querySelector("#quick-open-video");
+    const quickOpenReplay = document.querySelector("#quick-open-replay");
+    const quickOpenReplayLabel = document.querySelector("#quick-open-replay-label");
+    const templatesVideo = document.querySelector("#templates-video");
+    const templatesReplay = document.querySelector("#templates-replay");
+    const templatesReplayLabel = document.querySelector("#templates-replay-label");
+    const inlineAIVideo = document.querySelector("#inline-ai-video");
+    const inlineAIReplay = document.querySelector("#inline-ai-replay");
+    const inlineAIReplayLabel = document.querySelector("#inline-ai-replay-label");
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const heroBrewCopy = document.querySelector("#hero-brew-copy");
+    const heroBrewStatus = document.querySelector("#hero-brew-status");
+    let heroBrewResetTimer;
+
+    heroBrewCopy.addEventListener("click", async () => {
+      const command = heroBrewCopy.querySelector("code").textContent;
+      try {
+        await navigator.clipboard.writeText(command);
+      } catch (_) {
+        // Clipboard access can be denied; select the command so it can be copied manually.
+        window.getSelection()?.selectAllChildren(heroBrewCopy.querySelector("code"));
+        return;
+      }
+      heroBrewCopy.classList.add("is-copied");
+      heroBrewStatus.textContent = translate("hero.brewCopied", "Copied");
+      clearTimeout(heroBrewResetTimer);
+      heroBrewResetTimer = setTimeout(() => {
+        heroBrewCopy.classList.remove("is-copied");
+        heroBrewStatus.textContent = "";
+      }, 1600);
+    });
+
+    let resumeMarkdownVideoAfterDialog = false;
+
+    const showHeroVideoControl = (mode) => {
+      const isPlay = mode === "play";
+      heroVideoReplay.classList.toggle("is-play", isPlay);
+      heroVideoReplayLabel.textContent = isPlay
+        ? translate("common.playDemo", "Play demo")
+        : translate("common.replay", "Replay");
+      heroVideoReplay.setAttribute(
+        "aria-label",
+        isPlay
+          ? translate("a11y.playProduct", "Play product demo")
+          : translate("a11y.replayProduct", "Replay product demo")
+      );
+      heroVideoReplay.hidden = false;
+    };
+
+    const playHeroVideo = () => {
+      heroVideoReplay.hidden = true;
+      heroProductVideo.currentTime = 0;
+      heroProductVideo.play().catch(() => showHeroVideoControl("play"));
+    };
+
+    heroProductVideo.addEventListener("ended", () => showHeroVideoControl("replay"));
+    heroVideoReplay.addEventListener("click", playHeroVideo);
+
+    prefersReducedMotion.addEventListener("change", (event) => {
+      if (event.matches) {
+        heroProductVideo.pause();
+        showHeroVideoControl("play");
+      } else {
+        playHeroVideo();
+      }
+    });
+
+    if (prefersReducedMotion.matches) {
+      showHeroVideoControl("play");
+    } else {
+      playHeroVideo();
+    }
+
+    const showMarkdownVideoControl = (mode) => {
+      const isPlay = mode === "play";
+      markdownSyntaxReplay.classList.toggle("is-play", isPlay);
+      markdownSyntaxReplayLabel.textContent = isPlay
+        ? translate("common.play", "Play")
+        : translate("common.replay", "Replay");
+      markdownSyntaxReplay.setAttribute(
+        "aria-label",
+        isPlay
+          ? translate("a11y.playMarkdown", "Play Markdown Syntax demo")
+          : translate("a11y.replayMarkdown", "Replay Markdown Syntax demo")
+      );
+      markdownSyntaxReplay.hidden = false;
+    };
+
+    const playMarkdownSyntaxVideo = () => {
+      markdownSyntaxReplay.hidden = true;
+      markdownSyntaxVideo.currentTime = 0;
+      markdownSyntaxVideo.play().catch(() => showMarkdownVideoControl("play"));
+    };
+
+    const markdownVideoObserver = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting) && !prefersReducedMotion.matches) {
+        markdownVideoObserver.disconnect();
+        playMarkdownSyntaxVideo();
+      }
+    }, { threshold: 0.45 });
+
+    markdownSyntaxVideo.addEventListener("ended", () => showMarkdownVideoControl("replay"));
+    markdownSyntaxReplay.addEventListener("click", playMarkdownSyntaxVideo);
+    markdownVideoObserver.observe(markdownSyntaxVideo);
+
+    prefersReducedMotion.addEventListener("change", (event) => {
+      if (event.matches) {
+        markdownSyntaxVideo.pause();
+        showMarkdownVideoControl("play");
+      } else {
+        playMarkdownSyntaxVideo();
+      }
+    });
+
+    if (prefersReducedMotion.matches) {
+      showMarkdownVideoControl("play");
+    }
+
+    markdownSyntaxDialogOpen.addEventListener("click", () => {
+      resumeMarkdownVideoAfterDialog = !markdownSyntaxVideo.paused && !markdownSyntaxVideo.ended;
+      markdownSyntaxVideo.pause();
+      markdownSyntaxDialog.showModal();
+    });
+
+    markdownSyntaxDialog.addEventListener("click", (event) => {
+      if (event.target === markdownSyntaxDialog) {
+        markdownSyntaxDialog.close();
+      }
+    });
+
+    markdownSyntaxDialog.addEventListener("close", () => {
+      if (resumeMarkdownVideoAfterDialog && !prefersReducedMotion.matches) {
+        markdownSyntaxVideo.play().catch(() => showMarkdownVideoControl("play"));
+      }
+      resumeMarkdownVideoAfterDialog = false;
+    });
+
+    const showQuickOpenVideoControl = (mode) => {
+      const isPlay = mode === "play";
+      quickOpenReplay.classList.toggle("is-play", isPlay);
+      quickOpenReplayLabel.textContent = isPlay
+        ? translate("common.play", "Play")
+        : translate("common.replay", "Replay");
+      quickOpenReplay.setAttribute(
+        "aria-label",
+        isPlay
+          ? translate("a11y.playQuickOpen", "Play Quick Open demo")
+          : translate("a11y.replayQuickOpen", "Replay Quick Open demo")
+      );
+      quickOpenReplay.hidden = false;
+    };
+
+    const playQuickOpenVideo = () => {
+      quickOpenReplay.hidden = true;
+      quickOpenVideo.currentTime = 0;
+      quickOpenVideo.play().catch(() => showQuickOpenVideoControl("play"));
+    };
+
+    const quickOpenVideoObserver = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting) && !prefersReducedMotion.matches) {
+        quickOpenVideoObserver.disconnect();
+        playQuickOpenVideo();
+      }
+    }, { threshold: 0.45 });
+
+    quickOpenVideo.addEventListener("ended", () => showQuickOpenVideoControl("replay"));
+    quickOpenReplay.addEventListener("click", playQuickOpenVideo);
+    quickOpenVideoObserver.observe(quickOpenVideo);
+
+    prefersReducedMotion.addEventListener("change", (event) => {
+      if (event.matches) {
+        quickOpenVideo.pause();
+        showQuickOpenVideoControl("play");
+      } else {
+        playQuickOpenVideo();
+      }
+    });
+
+    if (prefersReducedMotion.matches) {
+      showQuickOpenVideoControl("play");
+    }
+
+    const showTemplatesVideoControl = (mode) => {
+      const isPlay = mode === "play";
+      templatesReplay.classList.toggle("is-play", isPlay);
+      templatesReplayLabel.textContent = isPlay
+        ? translate("common.play", "Play")
+        : translate("common.replay", "Replay");
+      templatesReplay.setAttribute(
+        "aria-label",
+        isPlay
+          ? translate("a11y.playTemplates", "Play Templates demo")
+          : translate("a11y.replayTemplates", "Replay Templates demo")
+      );
+      templatesReplay.hidden = false;
+    };
+
+    const playTemplatesVideo = () => {
+      templatesReplay.hidden = true;
+      templatesVideo.currentTime = 0;
+      templatesVideo.play().catch(() => showTemplatesVideoControl("play"));
+    };
+
+    const templatesVideoObserver = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting) && !prefersReducedMotion.matches) {
+        templatesVideoObserver.disconnect();
+        playTemplatesVideo();
+      }
+    }, { threshold: 0.45 });
+
+    templatesVideo.addEventListener("ended", () => showTemplatesVideoControl("replay"));
+    templatesReplay.addEventListener("click", playTemplatesVideo);
+    templatesVideoObserver.observe(templatesVideo);
+
+    prefersReducedMotion.addEventListener("change", (event) => {
+      if (event.matches) {
+        templatesVideo.pause();
+        showTemplatesVideoControl("play");
+      } else {
+        playTemplatesVideo();
+      }
+    });
+
+    if (prefersReducedMotion.matches) {
+      showTemplatesVideoControl("play");
+    }
+
+    const showInlineAIVideoControl = (mode) => {
+      const isPlay = mode === "play";
+      inlineAIReplay.classList.toggle("is-play", isPlay);
+      inlineAIReplayLabel.textContent = isPlay
+        ? translate("common.play", "Play")
+        : translate("common.replay", "Replay");
+      inlineAIReplay.setAttribute(
+        "aria-label",
+        isPlay
+          ? translate("a11y.playInline", "Play Inline AI demo")
+          : translate("a11y.replayInline", "Replay Inline AI demo")
+      );
+      inlineAIReplay.hidden = false;
+    };
+
+    const playInlineAIVideo = () => {
+      inlineAIReplay.hidden = true;
+      inlineAIVideo.currentTime = 0;
+      inlineAIVideo.play().catch(() => showInlineAIVideoControl("play"));
+    };
+
+    const inlineAIVideoObserver = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting) && !prefersReducedMotion.matches) {
+        inlineAIVideoObserver.disconnect();
+        playInlineAIVideo();
+      }
+    }, { threshold: 0.45 });
+
+    inlineAIVideo.addEventListener("ended", () => showInlineAIVideoControl("replay"));
+    inlineAIReplay.addEventListener("click", playInlineAIVideo);
+    inlineAIVideoObserver.observe(inlineAIVideo);
+
+    prefersReducedMotion.addEventListener("change", (event) => {
+      if (event.matches) {
+        inlineAIVideo.pause();
+        showInlineAIVideoControl("play");
+      } else {
+        playInlineAIVideo();
+      }
+    });
+
+    if (prefersReducedMotion.matches) {
+      showInlineAIVideoControl("play");
+    }
+
+    const crossAppSection = document.querySelector(".cross-app");
+    const crossAppStage = document.querySelector(".cross-app-stage");
+    const crossAppTabs = document.querySelectorAll(".cross-app-tab");
+    const crossAppShots = document.querySelectorAll(".cross-app-shot");
+    const crossAppMetaPanels = document.querySelectorAll(".cross-app-meta-panel");
+    const crossAppVideos = {
+      actions: {
+        video: document.querySelector("#cross-app-actions-video"),
+        replay: document.querySelector("#cross-app-actions-replay"),
+        label: document.querySelector("#cross-app-actions-replay-label"),
+        labelKey: "cross.actions",
+        playLabelKey: "a11y.playActions",
+        replayLabelKey: "a11y.replayActions",
+      },
+      search: {
+        video: document.querySelector("#cross-app-search-video"),
+        replay: document.querySelector("#cross-app-search-replay"),
+        label: document.querySelector("#cross-app-search-replay-label"),
+        labelKey: "cross.search",
+        playLabelKey: "a11y.playSearch",
+        replayLabelKey: "a11y.replaySearch",
+      },
+    };
+    let crossAppActiveStage = "actions";
+    let crossAppHasAutoplayed = false;
+
+    const showCrossAppVideoControl = (stage, mode) => {
+      const entry = crossAppVideos[stage];
+      if (!entry?.replay || !entry.label) return;
+      const isPlay = mode === "play";
+      entry.replay.classList.toggle("is-play", isPlay);
+      entry.label.textContent = isPlay
+        ? translate("common.play", "Play")
+        : translate("common.replay", "Replay");
+      entry.replay.setAttribute(
+        "aria-label",
+        isPlay
+          ? translate(entry.playLabelKey, `Play ${translate(entry.labelKey, "demo")}`)
+          : translate(entry.replayLabelKey, `Replay ${translate(entry.labelKey, "demo")}`)
+      );
+      entry.replay.hidden = false;
+    };
+
+    const hideCrossAppVideoControl = (stage) => {
+      const entry = crossAppVideos[stage];
+      if (entry?.replay) {
+        entry.replay.hidden = true;
+      }
+    };
+
+    const resetCrossAppVideoToStart = (stage) => {
+      const entry = crossAppVideos[stage];
+      if (!entry?.video) return;
+      entry.video.pause();
+      try {
+        entry.video.currentTime = 0;
+      } catch (_) {
+        // Ignore seek errors before metadata is ready.
+      }
+    };
+
+    const playCrossAppVideo = (stage) => {
+      const entry = crossAppVideos[stage];
+      if (!entry?.video) return;
+      hideCrossAppVideoControl(stage);
+      resetCrossAppVideoToStart(stage);
+      entry.video.play().catch(() => showCrossAppVideoControl(stage, "play"));
+    };
+
+    const pauseOtherCrossAppVideos = (activeStage) => {
+      Object.keys(crossAppVideos).forEach((stage) => {
+        if (stage === activeStage) return;
+        resetCrossAppVideoToStart(stage);
+        hideCrossAppVideoControl(stage);
+      });
+    };
+
+    const activateCrossAppVideo = (stage) => {
+      pauseOtherCrossAppVideos(stage);
+
+      if (!crossAppVideos[stage]?.video) return;
+
+      if (prefersReducedMotion.matches) {
+        resetCrossAppVideoToStart(stage);
+        showCrossAppVideoControl(stage, "play");
+        return;
+      }
+
+      playCrossAppVideo(stage);
+    };
+
+    const setCrossAppStage = (stage) => {
+      crossAppActiveStage = stage;
+
+      if (crossAppStage) {
+        crossAppStage.dataset.activeStage = stage;
+      }
+
+      crossAppTabs.forEach((tab) => {
+        const isActive = tab.dataset.stage === stage;
+        tab.classList.toggle("is-active", isActive);
+        tab.setAttribute("aria-selected", String(isActive));
+        tab.tabIndex = isActive ? 0 : -1;
+      });
+
+      crossAppShots.forEach((shot) => {
+        const isActive = shot.dataset.stagePanel === stage;
+        shot.classList.toggle("is-active", isActive);
+        shot.hidden = !isActive;
+      });
+
+      crossAppMetaPanels.forEach((panel) => {
+        const isActive = panel.dataset.meta === stage;
+        panel.classList.toggle("is-active", isActive);
+        panel.hidden = !isActive;
+      });
+
+      activateCrossAppVideo(stage);
+    };
+
+    Object.entries(crossAppVideos).forEach(([stage, entry]) => {
+      if (!entry.video) return;
+
+      entry.video.addEventListener("ended", () => {
+        if (crossAppActiveStage === stage) {
+          showCrossAppVideoControl(stage, "replay");
+        }
+      });
+
+      if (entry.replay) {
+        entry.replay.addEventListener("click", () => playCrossAppVideo(stage));
+      }
+    });
+
+    prefersReducedMotion.addEventListener("change", (event) => {
+      if (!crossAppVideos[crossAppActiveStage]?.video) return;
+      if (event.matches) {
+        resetCrossAppVideoToStart(crossAppActiveStage);
+        showCrossAppVideoControl(crossAppActiveStage, "play");
+      } else {
+        playCrossAppVideo(crossAppActiveStage);
+      }
+    });
+
+    if (crossAppSection && "IntersectionObserver" in window) {
+      const crossAppObserver = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        if (crossAppHasAutoplayed) return;
+        crossAppHasAutoplayed = true;
+        crossAppObserver.disconnect();
+        activateCrossAppVideo(crossAppActiveStage);
+      }, { threshold: 0.42 });
+
+      crossAppObserver.observe(crossAppSection);
+    } else if (prefersReducedMotion.matches) {
+      showCrossAppVideoControl(crossAppActiveStage, "play");
+    }
+
+    crossAppTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        setCrossAppStage(tab.dataset.stage || "actions");
+      });
+
+      tab.addEventListener("keydown", (event) => {
+        const tabs = Array.from(crossAppTabs);
+        const currentIndex = tabs.indexOf(tab);
+        let nextIndex;
+
+        switch (event.key) {
+          case "ArrowRight":
+            nextIndex = (currentIndex + 1) % tabs.length;
+            break;
+          case "ArrowLeft":
+            nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+            break;
+          case "Home":
+            nextIndex = 0;
+            break;
+          case "End":
+            nextIndex = tabs.length - 1;
+            break;
+          default:
+            return;
+        }
+
+        event.preventDefault();
+        const nextTab = tabs[nextIndex];
+        setCrossAppStage(nextTab.dataset.stage || "actions");
+        nextTab.focus();
+      });
+    });
+
+  })();</script>
+</body>
+</html>

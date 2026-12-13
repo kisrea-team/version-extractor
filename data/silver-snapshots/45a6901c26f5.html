@@ -1,0 +1,3832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name='robots' content='max-image-preview:large' />
+
+<!-- Async WordPress.com Remote Login -->
+<script id="wpcom_remote_login_js">
+var wpcom_remote_login_extra_auth = '';
+function wpcom_remote_login_remove_dom_node_id( element_id ) {
+	var dom_node = document.getElementById( element_id );
+	if ( dom_node ) { dom_node.parentNode.removeChild( dom_node ); }
+}
+function wpcom_remote_login_remove_dom_node_classes( class_name ) {
+	var dom_nodes = document.querySelectorAll( '.' + class_name );
+	for ( var i = 0; i < dom_nodes.length; i++ ) {
+		dom_nodes[ i ].parentNode.removeChild( dom_nodes[ i ] );
+	}
+}
+function wpcom_remote_login_final_cleanup() {
+	wpcom_remote_login_remove_dom_node_classes( "wpcom_remote_login_msg" );
+	wpcom_remote_login_remove_dom_node_id( "wpcom_remote_login_key" );
+	wpcom_remote_login_remove_dom_node_id( "wpcom_remote_login_validate" );
+	wpcom_remote_login_remove_dom_node_id( "wpcom_remote_login_js" );
+	wpcom_remote_login_remove_dom_node_id( "wpcom_request_access_iframe" );
+	wpcom_remote_login_remove_dom_node_id( "wpcom_request_access_styles" );
+}
+
+// Watch for messages back from the remote login
+window.addEventListener( "message", function( e ) {
+	if ( e.origin === "https://r-login.wordpress.com" ) {
+		var data = {};
+		try {
+			data = JSON.parse( e.data );
+		} catch( e ) {
+			wpcom_remote_login_final_cleanup();
+			return;
+		}
+
+		if ( data.msg === 'LOGIN' ) {
+			// Clean up the login check iframe
+			wpcom_remote_login_remove_dom_node_id( "wpcom_remote_login_key" );
+
+			var id_regex = new RegExp( /^[0-9]+$/ );
+			var token_regex = new RegExp( /^.*|.*|.*$/ );
+			if (
+				token_regex.test( data.token )
+				&& id_regex.test( data.wpcomid )
+			) {
+				// We have everything we need to ask for a login
+				var script = document.createElement( "script" );
+				script.setAttribute( "id", "wpcom_remote_login_validate" );
+				script.src = '/remote-login.php?wpcom_remote_login=validate'
+					+ '&wpcomid=' + data.wpcomid
+					+ '&token=' + encodeURIComponent( data.token )
+					+ '&host=' + window.location.protocol
+					+ '//' + window.location.hostname
+					+ '&postid=10'
+					+ '&is_singular=';
+				document.body.appendChild( script );
+			}
+
+			return;
+		}
+
+		// Safari ITP, not logged in, so redirect
+		if ( data.msg === 'LOGIN-REDIRECT' ) {
+			window.location = 'https://wordpress.com/log-in?redirect_to=' + window.location.href;
+			return;
+		}
+
+		// Safari ITP, storage access failed, remove the request
+		if ( data.msg === 'LOGIN-REMOVE' ) {
+			var css_zap = 'html { -webkit-transition: margin-top 1s; transition: margin-top 1s; } /* 9001 */ html { margin-top: 0 !important; } * html body { margin-top: 0 !important; } @media screen and ( max-width: 782px ) { html { margin-top: 0 !important; } * html body { margin-top: 0 !important; } }';
+			var style_zap = document.createElement( 'style' );
+			style_zap.type = 'text/css';
+			style_zap.appendChild( document.createTextNode( css_zap ) );
+			document.body.appendChild( style_zap );
+
+			var e = document.getElementById( 'wpcom_request_access_iframe' );
+			e.parentNode.removeChild( e );
+
+			document.cookie = 'wordpress_com_login_access=denied; path=/; max-age=31536000';
+
+			return;
+		}
+
+		// Safari ITP
+		if ( data.msg === 'REQUEST_ACCESS' ) {
+			console.log( 'request access: safari' );
+
+			// Check ITP iframe enable/disable knob
+			if ( wpcom_remote_login_extra_auth !== 'safari_itp_iframe' ) {
+				return;
+			}
+
+			// If we are in a "private window" there is no ITP.
+			var private_window = false;
+			try {
+				var opendb = window.openDatabase( null, null, null, null );
+			} catch( e ) {
+				private_window = true;
+			}
+
+			if ( private_window ) {
+				console.log( 'private window' );
+				return;
+			}
+
+			var iframe = document.createElement( 'iframe' );
+			iframe.id = 'wpcom_request_access_iframe';
+			iframe.setAttribute( 'scrolling', 'no' );
+			iframe.setAttribute( 'sandbox', 'allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-top-navigation-by-user-activation' );
+			iframe.src = 'https://r-login.wordpress.com/remote-login.php?wpcom_remote_login=request_access&origin=' + encodeURIComponent( data.origin ) + '&wpcomid=' + encodeURIComponent( data.wpcomid );
+
+			var css = 'html { -webkit-transition: margin-top 1s; transition: margin-top 1s; } /* 9001 */ html { margin-top: 46px !important; } * html body { margin-top: 46px !important; } @media screen and ( max-width: 660px ) { html { margin-top: 71px !important; } * html body { margin-top: 71px !important; } #wpcom_request_access_iframe { display: block; height: 71px !important; } } #wpcom_request_access_iframe { border: 0px; height: 46px; position: fixed; top: 0; left: 0; width: 100%; min-width: 100%; z-index: 99999; background: #23282d; } ';
+
+			var style = document.createElement( 'style' );
+			style.type = 'text/css';
+			style.id = 'wpcom_request_access_styles';
+			style.appendChild( document.createTextNode( css ) );
+			document.body.appendChild( style );
+
+			document.body.appendChild( iframe );
+		}
+
+		if ( data.msg === 'DONE' ) {
+			wpcom_remote_login_final_cleanup();
+		}
+	}
+}, false );
+
+// Inject the remote login iframe after the page has had a chance to load
+// more critical resources
+window.addEventListener( "DOMContentLoaded", function( e ) {
+	var iframe = document.createElement( "iframe" );
+	iframe.style.display = "none";
+	iframe.setAttribute( "scrolling", "no" );
+	iframe.setAttribute( "id", "wpcom_remote_login_key" );
+	iframe.src = "https://r-login.wordpress.com/remote-login.php"
+		+ "?wpcom_remote_login=key"
+		+ "&origin=aHR0cHM6Ly9sYXdhbmQuaW8%3D"
+		+ "&wpcomid=218794978"
+		+ "&time=" + Math.floor( Date.now() / 1000 );
+	document.body.appendChild( iframe );
+}, false );
+</script>
+<title>Taskbar for macOS: Windows-style taskbar and Start menu &#8211; lawand.io</title>
+<link rel='dns-prefetch' href='//s2.wp.com' />
+<link rel='dns-prefetch' href='//wordpress.com' />
+<link rel='dns-prefetch' href='//s1.wp.com' />
+<link rel='dns-prefetch' href='//s0.wp.com' />
+<link rel="alternate" type="application/rss+xml" title="lawand.io &raquo; Feed" href="https://lawand.io/feed/" />
+<link rel="alternate" type="application/rss+xml" title="lawand.io &raquo; Comments Feed" href="https://lawand.io/comments/feed/" />
+	<script type="text/javascript">
+		/* <![CDATA[ */
+		function addLoadEvent(func) {
+			var oldonload = window.onload;
+			if (typeof window.onload != 'function') {
+				window.onload = func;
+			} else {
+				window.onload = function () {
+					oldonload();
+					func();
+				}
+			}
+		}
+		/* ]]> */
+	</script>
+	<script type="application/ld+json">{"@context":"https:\/\/schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https:\/\/lawand.io\/"},{"@type":"ListItem","position":2,"name":"Taskbar for macOS: Windows-style taskbar and Start menu"}]}]}</script><style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+<link crossorigin='anonymous' rel='stylesheet' id='all-css-2-1' href='/wp-content/mu-plugins/likes/jetpack-likes.css?m=1792747087i&cssminify=yes' type='text/css' media='all' />
+<style id="wp-emoji-styles-inline-css">
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+/*# sourceURL=wp-emoji-styles-inline-css */
+</style>
+<style id="wp-block-library-inline-css">
+:root{--wp-block-synced-color:#7a00df;--wp-block-synced-color--rgb:122,0,223;--wp-bound-block-color:var(--wp-block-synced-color);--wp-editor-canvas-background:#ddd;--wp-admin-theme-color:#3858e9;--wp-admin-theme-color--rgb:56,88,233;--wp-admin-theme-color-darker-10:#2145e6;--wp-admin-theme-color-darker-10--rgb:33.0384615385,68.7307692308,230.4615384615;--wp-admin-theme-color-darker-20:#183ad6;--wp-admin-theme-color-darker-20--rgb:23.6923076923,58.1538461538,214.3076923077;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){:root{--wp-admin-border-width-focus:1.5px}}body.admin-color-fresh{--wp-admin-theme-color:#006daa;--wp-admin-theme-color--rgb:0,109,170;--wp-admin-theme-color-darker-10:#005d91;--wp-admin-theme-color-darker-10--rgb:0,92.65,144.5;--wp-admin-theme-color-darker-20:#004c77;--wp-admin-theme-color-darker-20--rgb:0,76.3,119;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){body.admin-color-fresh{--wp-admin-border-width-focus:1.5px}}.wp-element-button{cursor:pointer}:root .has-very-light-gray-background-color{background-color:#eee}:root .has-very-dark-gray-background-color{background-color:#313131}:root .has-very-light-gray-color{color:#eee}:root .has-very-dark-gray-color{color:#313131}:root .has-vivid-green-cyan-to-vivid-cyan-blue-gradient-background{background:linear-gradient(135deg,#00d084,#0693e3)}:root .has-purple-crush-gradient-background{background:linear-gradient(135deg,#34e2e4,#4721fb 50%,#ab1dfe)}:root .has-hazy-dawn-gradient-background{background:linear-gradient(135deg,#faaca8,#dad0ec)}:root .has-subdued-olive-gradient-background{background:linear-gradient(135deg,#fafae1,#67a671)}:root .has-atomic-cream-gradient-background{background:linear-gradient(135deg,#fdd79a,#004a59)}:root .has-nightshade-gradient-background{background:linear-gradient(135deg,#330968,#31cdcf)}:root .has-midnight-gradient-background{background:linear-gradient(135deg,#020381,#2874fc)}:root{--wp--preset--font-size--normal:16px;--wp--preset--font-size--huge:42px}.has-regular-font-size{font-size:1em}.has-larger-font-size{font-size:2.625em}.has-normal-font-size{font-size:var(--wp--preset--font-size--normal)}.has-huge-font-size{font-size:var(--wp--preset--font-size--huge)}:root .has-text-align-center{text-align:center}:root .has-text-align-left{text-align:left}:root .has-text-align-right{text-align:right}:root .has-inline-color,:root .has-link-color a,:root .has-text-color{-webkit-text-fill-color:currentColor}.has-fit-text{white-space:nowrap!important}:root :where(.has-rotation:not(.alignwide):not(.alignfull):not(.is-layout-flex>*):not(.is-layout-grid>*):not(.has-fit-text):where(.is-layout-flow>*,.wp-site-blocks>*,.wp-block-media-text__content>*)){width:fit-content}:root .has-text-align-center:where(.has-rotation:not(.alignwide):not(.alignfull):not(.is-layout-flex>*):not(.is-layout-grid>*):not(.has-fit-text):where(.is-layout-flow>*,.wp-site-blocks>*,.wp-block-media-text__content>*)){margin-left:auto!important;margin-right:auto!important}:root .has-text-align-right:where(.has-rotation:not(.alignwide):not(.alignfull):not(.is-layout-flex>*):not(.is-layout-grid>*):not(.has-fit-text):where(.is-layout-flow>*,.wp-site-blocks>*,.wp-block-media-text__content>*)){margin-left:auto!important}:root .has-text-align-left:where(.has-rotation:not(.alignwide):not(.alignfull):not(.is-layout-flex>*):not(.is-layout-grid>*):not(.has-fit-text):where(.is-layout-flow>*,.wp-site-blocks>*,.wp-block-media-text__content>*)){margin-right:auto!important}#end-resizable-editor-section{display:none}.aligncenter{clear:both}.items-justified-left{justify-content:flex-start}.items-justified-center{justify-content:center}.items-justified-right{justify-content:flex-end}.items-justified-space-between{justify-content:space-between}.screen-reader-text{border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;overflow-wrap:normal!important;padding:0;position:absolute;width:1px;word-break:normal!important}.screen-reader-text:focus{background-color:#ddd;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}html :where(.has-border-color){border-style:solid}html :where([style^=border-color],[style*=";border-color"],[style*="; border-color"]){border-style:solid}html :where([style^=border-top-color],[style*=";border-top-color"],[style*="; border-top-color"]){border-top-style:solid}html :where([style^=border-right-color],[style*=";border-right-color"],[style*="; border-right-color"]){border-right-style:solid}html :where([style^=border-bottom-color],[style*=";border-bottom-color"],[style*="; border-bottom-color"]){border-bottom-style:solid}html :where([style^=border-left-color],[style*=";border-left-color"],[style*="; border-left-color"]){border-left-style:solid}html :where([style^=border-width],[style*=";border-width"],[style*="; border-width"]){border-style:solid}html :where([style^=border-top-width],[style*=";border-top-width"],[style*="; border-top-width"]){border-top-style:solid}html :where([style^=border-right-width],[style*=";border-right-width"],[style*="; border-right-width"]){border-right-style:solid}html :where([style^=border-bottom-width],[style*=";border-bottom-width"],[style*="; border-bottom-width"]){border-bottom-style:solid}html :where([style^=border-left-width],[style*=";border-left-width"],[style*="; border-left-width"]){border-left-style:solid}html :where(img[class*=wp-image-]){height:auto;max-width:100%}:where(figure){margin:0 0 1em}html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:var(--wp-admin--admin-bar--height,0px)}@media screen and (max-width:600px){html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:0px}}@supports (not (-webkit-backdrop-filter:blur(1px))) and (not (-moz-appearance:none)){mtd[columnalign=right]{text-align:-webkit-right}mtd[columnalign=left]{text-align:-webkit-left}menclose[notation~=top]{border-top:.065em solid;padding-top:.1em}menclose[notation~=bottom]{border-bottom:.065em solid;padding-bottom:.1em}}@property --wp--style--translate-x{syntax:"<length-percentage>";inherits:false;initial-value:0}@property --wp--style--translate-y{syntax:"<length-percentage>";inherits:false;initial-value:0}
+.has-text-align-justify {
+	text-align:justify;
+}
+.has-text-align-justify{text-align:justify;}
+/*# sourceURL=wp-block-library-inline-css */
+</style>
+<style id="wp-block-template-skip-link-inline-css">
+/*! This file is auto-generated */
+.skip-link.screen-reader-text{border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute!important;width:1px;word-wrap:normal!important;word-break:normal!important}.skip-link.screen-reader-text:focus{background-color:#eee;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}
+/*# sourceURL=/wp-includes/css/wp-block-template-skip-link.min.css */
+</style>
+<link crossorigin='anonymous' rel='stylesheet' id='all-css-8-1' href='/_static/??/wp-content/mu-plugins/core-compat/wp-mediaelement.css,/wp-content/mu-plugins/wpcom-bbpress-premium-themes.css?m=1432920480j&cssminify=yes' type='text/css' media='all' />
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--color--primary: #2f2c4f;--wp--preset--color--secondary: #6d6c83;--wp--preset--color--foreground: #2e1cff;--wp--preset--color--background: #ffffff;--wp--preset--color--tertiary: #f2f4fa;--wp--preset--color--custom-cover-overlay: #272542;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: clamp(0.825rem, 0.825rem + ((1vw - 0.2rem) * 0.389), 1.0625rem);--wp--preset--font-size--medium: clamp(1rem, 1rem + ((1vw - 0.2rem) * 0.408), 1.25rem);--wp--preset--font-size--large: clamp(1.75rem, 1.75rem + ((1vw - 0.2rem) * 0.408), 2rem);--wp--preset--font-size--x-large: clamp(2.5rem, 2.5rem + ((1vw - 0.2rem) * 0.816), 3rem);--wp--preset--font-family--albert-sans: 'Albert Sans', sans-serif;--wp--preset--font-family--alegreya: Alegreya, serif;--wp--preset--font-family--arvo: Arvo, serif;--wp--preset--font-family--bodoni-moda: 'Bodoni Moda', serif;--wp--preset--font-family--bricolage-grotesque: 'Bricolage Grotesque', sans-serif;--wp--preset--font-family--cabin: Cabin, sans-serif;--wp--preset--font-family--chivo: Chivo, sans-serif;--wp--preset--font-family--commissioner: Commissioner, sans-serif;--wp--preset--font-family--cormorant: Cormorant, serif;--wp--preset--font-family--courier-prime: 'Courier Prime', monospace;--wp--preset--font-family--crimson-pro: 'Crimson Pro', serif;--wp--preset--font-family--dm-mono: 'DM Mono', monospace;--wp--preset--font-family--dm-sans: 'DM Sans', sans-serif;--wp--preset--font-family--dm-serif-display: 'DM Serif Display', serif;--wp--preset--font-family--domine: Domine, serif;--wp--preset--font-family--eb-garamond: 'EB Garamond', serif;--wp--preset--font-family--epilogue: Epilogue, sans-serif;--wp--preset--font-family--fahkwang: Fahkwang, sans-serif;--wp--preset--font-family--figtree: Figtree;--wp--preset--font-family--fira-sans: 'Fira Sans', sans-serif;--wp--preset--font-family--fjalla-one: 'Fjalla One', sans-serif;--wp--preset--font-family--fraunces: Fraunces, serif;--wp--preset--font-family--gabarito: Gabarito, system-ui;--wp--preset--font-family--ibm-plex-mono: 'IBM Plex Mono', monospace;--wp--preset--font-family--ibm-plex-sans: 'IBM Plex Sans', sans-serif;--wp--preset--font-family--ibarra-real-nova: 'Ibarra Real Nova', serif;--wp--preset--font-family--instrument-serif: 'Instrument Serif', serif;--wp--preset--font-family--inter: Inter, sans-serif;--wp--preset--font-family--josefin-sans: 'Josefin Sans', sans-serif;--wp--preset--font-family--jost: Jost, sans-serif;--wp--preset--font-family--libre-baskerville: 'Libre Baskerville', serif;--wp--preset--font-family--libre-franklin: 'Libre Franklin', sans-serif;--wp--preset--font-family--literata: Literata, serif;--wp--preset--font-family--lora: Lora, serif;--wp--preset--font-family--merriweather: Merriweather, serif;--wp--preset--font-family--montserrat: Montserrat, sans-serif;--wp--preset--font-family--newsreader: Newsreader, serif;--wp--preset--font-family--noto-sans-mono: 'Noto Sans Mono', sans-serif;--wp--preset--font-family--nunito: Nunito, sans-serif;--wp--preset--font-family--open-sans: 'Open Sans', sans-serif;--wp--preset--font-family--overpass: Overpass, sans-serif;--wp--preset--font-family--pt-serif: 'PT Serif', serif;--wp--preset--font-family--petrona: Petrona, serif;--wp--preset--font-family--piazzolla: Piazzolla, serif;--wp--preset--font-family--playfair-display: Playfair Display;--wp--preset--font-family--plus-jakarta-sans: 'Plus Jakarta Sans', sans-serif;--wp--preset--font-family--poppins: Poppins, sans-serif;--wp--preset--font-family--raleway: Raleway, sans-serif;--wp--preset--font-family--roboto: Roboto, sans-serif;--wp--preset--font-family--roboto-slab: 'Roboto Slab', serif;--wp--preset--font-family--rubik: Rubik, sans-serif;--wp--preset--font-family--rufina: Rufina, serif;--wp--preset--font-family--sora: Sora, sans-serif;--wp--preset--font-family--source-sans-3: 'Source Sans 3', sans-serif;--wp--preset--font-family--source-serif-4: 'Source Serif 4', serif;--wp--preset--font-family--space-mono: 'Space Mono', monospace;--wp--preset--font-family--syne: Syne, sans-serif;--wp--preset--font-family--texturina: Texturina, serif;--wp--preset--font-family--urbanist: Urbanist, sans-serif;--wp--preset--font-family--work-sans: 'Work Sans', sans-serif;--wp--preset--font-family--system-font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen-Sans, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;--wp--preset--font-family--manrope: Manrope;--wp--preset--font-family--ibm-plex-serif: IBM Plex Serif;--wp--preset--text-shadow--light: 0.05em 0.05em 0.1em rgba(0, 0, 0, 0.3);--wp--preset--text-shadow--strong: 0.1em 0.1em 0.25em rgba(0, 0, 0, 0.5);--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:root { --wp--style--global--content-size: 650px;--wp--style--global--wide-size: 1300px; }:where(body) { margin: 0; }.wp-site-blocks { padding-top: var(--wp--style--root--padding-top); padding-bottom: var(--wp--style--root--padding-bottom); }.has-global-padding { padding-right: var(--wp--style--root--padding-right); padding-left: var(--wp--style--root--padding-left); }.has-global-padding > .alignfull { margin-right: calc(var(--wp--style--root--padding-right) * -1); margin-left: calc(var(--wp--style--root--padding-left) * -1); }.has-global-padding :where(:not(.alignfull.is-layout-flow) > .has-global-padding:not(.wp-block-block, .alignfull)) { padding-right: 0; padding-left: 0; }.has-global-padding :where(:not(.alignfull.is-layout-flow) > .has-global-padding:not(.wp-block-block, .alignfull)) > .alignfull { margin-left: 0; margin-right: 0; }.wp-site-blocks > .alignleft { float: left; margin-right: 2em; }.wp-site-blocks > .alignright { float: right; margin-left: 2em; }.wp-site-blocks > .aligncenter { justify-content: center; margin-left: auto; margin-right: auto; }:where(.wp-site-blocks) > * { margin-block-start: var(--wp--preset--spacing--40); margin-block-end: 0; }:where(.wp-site-blocks) > :first-child { margin-block-start: 0; }:where(.wp-site-blocks) > :last-child { margin-block-end: 0; }:root { --wp--style--block-gap: var(--wp--preset--spacing--40); }:root :where(.is-layout-flow) > :first-child{margin-block-start: 0;}:root :where(.is-layout-flow) > :last-child{margin-block-end: 0;}:root :where(.is-layout-flow) > *{margin-block-start: var(--wp--preset--spacing--40);margin-block-end: 0;}:root :where(.is-layout-constrained) > :first-child{margin-block-start: 0;}:root :where(.is-layout-constrained) > :last-child{margin-block-end: 0;}:root :where(.is-layout-constrained) > *{margin-block-start: var(--wp--preset--spacing--40);margin-block-end: 0;}:root :where(.is-layout-flex){gap: var(--wp--preset--spacing--40);}:root :where(.is-layout-grid){gap: var(--wp--preset--spacing--40);}.is-layout-flow > .alignleft{float: left;margin-left: 0;margin-right: 2em;}.is-layout-flow > .alignright{float: right;margin-left: 2em;margin-right: 0;}.is-layout-flow > .aligncenter{margin-left: auto !important;margin-right: auto !important;}.is-layout-constrained > .alignleft{float: left;margin-left: 0;margin-right: 2em;}.is-layout-constrained > .alignright{float: right;margin-left: 2em;margin-right: 0;}.is-layout-constrained > .aligncenter{margin-left: auto !important;margin-right: auto !important;}.is-layout-constrained > :where(:not(.alignleft):not(.alignright):not(.alignfull)){max-width: var(--wp--style--global--content-size);margin-left: auto !important;margin-right: auto !important;}.is-layout-constrained > .alignwide{max-width: var(--wp--style--global--wide-size);}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{background-color: var(--wp--preset--color--background);color: var(--wp--preset--color--secondary);font-family: var(--wp--preset--font-family--system-font);font-size: var(--wp--preset--font-size--small);line-height: 1.6;--wp--style--root--padding-top: 0px;--wp--style--root--padding-right: 5vw;--wp--style--root--padding-bottom: 0px;--wp--style--root--padding-left: 5vw;}a:where(:not(.wp-element-button)){color: var(--wp--preset--color--foreground);}:root :where(a:where(:not(.wp-element-button)):hover){color: var(--wp--preset--color--foreground);text-decoration: none;}h1, h2, h3, h4, h5, h6{color: var(--wp--preset--color--primary);font-style: normal;font-weight: 700;line-height: 1.3;}h1{font-size: clamp(1.743rem, 1.743rem + ((1vw - 0.2rem) * 2.052), 3rem);}h2{font-size: clamp(1.453rem, 1.453rem + ((1vw - 0.2rem) * 1.546), 2.4rem);}h3{font-size: var(--wp--preset--font-size--large);}h4{font-size: clamp(1.092rem, 1.092rem + ((1vw - 0.2rem) * 0.993), 1.7rem);}h5{font-size: clamp(0.929rem, 0.929rem + ((1vw - 0.2rem) * 0.769), 1.4rem);}h6{font-size: clamp(0.875rem, 0.875rem + ((1vw - 0.2rem) * 0.531), 1.2rem);}:root :where(.wp-element-button, .wp-block-button__link){background-color: var(--wp--preset--color--foreground);border-radius: 0.25rem;border-width: 0;color: var(--wp--preset--color--background);font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}:root :where(.wp-element-button:hover, .wp-block-button__link:hover){background-color: var(--wp--preset--color--primary);color: var(--wp--preset--color--background);}:root :where(.wp-element-button:focus, .wp-block-button__link:focus){background-color: var(--wp--preset--color--primary);color: var(--wp--preset--color--background);outline-color: var(--wp--preset--color--primary);outline-offset: 2px;outline-style: dotted;outline-width: 1px;}:root :where(.wp-element-button:active, .wp-block-button__link:active){background-color: var(--wp--preset--color--primary);color: var(--wp--preset--color--background);}:root :where(.wp-element-caption, .wp-block-audio figcaption, .wp-block-embed figcaption, .wp-block-gallery figcaption, .wp-block-image figcaption, .wp-block-table figcaption, .wp-block-video figcaption){font-size: 0.8rem;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-primary-color{color: var(--wp--preset--color--primary) !important;}.has-secondary-color{color: var(--wp--preset--color--secondary) !important;}.has-foreground-color{color: var(--wp--preset--color--foreground) !important;}.has-background-color{color: var(--wp--preset--color--background) !important;}.has-tertiary-color{color: var(--wp--preset--color--tertiary) !important;}.has-custom-cover-overlay-color{color: var(--wp--preset--color--custom-cover-overlay) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-primary-background-color{background-color: var(--wp--preset--color--primary) !important;}.has-secondary-background-color{background-color: var(--wp--preset--color--secondary) !important;}.has-foreground-background-color{background-color: var(--wp--preset--color--foreground) !important;}.has-background-background-color{background-color: var(--wp--preset--color--background) !important;}.has-tertiary-background-color{background-color: var(--wp--preset--color--tertiary) !important;}.has-custom-cover-overlay-background-color{background-color: var(--wp--preset--color--custom-cover-overlay) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-primary-border-color{border-color: var(--wp--preset--color--primary) !important;}.has-secondary-border-color{border-color: var(--wp--preset--color--secondary) !important;}.has-foreground-border-color{border-color: var(--wp--preset--color--foreground) !important;}.has-background-border-color{border-color: var(--wp--preset--color--background) !important;}.has-tertiary-border-color{border-color: var(--wp--preset--color--tertiary) !important;}.has-custom-cover-overlay-border-color{border-color: var(--wp--preset--color--custom-cover-overlay) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}.has-albert-sans-font-family{font-family: var(--wp--preset--font-family--albert-sans) !important;}.has-alegreya-font-family{font-family: var(--wp--preset--font-family--alegreya) !important;}.has-arvo-font-family{font-family: var(--wp--preset--font-family--arvo) !important;}.has-bodoni-moda-font-family{font-family: var(--wp--preset--font-family--bodoni-moda) !important;}.has-bricolage-grotesque-font-family{font-family: var(--wp--preset--font-family--bricolage-grotesque) !important;}.has-cabin-font-family{font-family: var(--wp--preset--font-family--cabin) !important;}.has-chivo-font-family{font-family: var(--wp--preset--font-family--chivo) !important;}.has-commissioner-font-family{font-family: var(--wp--preset--font-family--commissioner) !important;}.has-cormorant-font-family{font-family: var(--wp--preset--font-family--cormorant) !important;}.has-courier-prime-font-family{font-family: var(--wp--preset--font-family--courier-prime) !important;}.has-crimson-pro-font-family{font-family: var(--wp--preset--font-family--crimson-pro) !important;}.has-dm-mono-font-family{font-family: var(--wp--preset--font-family--dm-mono) !important;}.has-dm-sans-font-family{font-family: var(--wp--preset--font-family--dm-sans) !important;}.has-dm-serif-display-font-family{font-family: var(--wp--preset--font-family--dm-serif-display) !important;}.has-domine-font-family{font-family: var(--wp--preset--font-family--domine) !important;}.has-eb-garamond-font-family{font-family: var(--wp--preset--font-family--eb-garamond) !important;}.has-epilogue-font-family{font-family: var(--wp--preset--font-family--epilogue) !important;}.has-fahkwang-font-family{font-family: var(--wp--preset--font-family--fahkwang) !important;}.has-figtree-font-family{font-family: var(--wp--preset--font-family--figtree) !important;}.has-fira-sans-font-family{font-family: var(--wp--preset--font-family--fira-sans) !important;}.has-fjalla-one-font-family{font-family: var(--wp--preset--font-family--fjalla-one) !important;}.has-fraunces-font-family{font-family: var(--wp--preset--font-family--fraunces) !important;}.has-gabarito-font-family{font-family: var(--wp--preset--font-family--gabarito) !important;}.has-ibm-plex-mono-font-family{font-family: var(--wp--preset--font-family--ibm-plex-mono) !important;}.has-ibm-plex-sans-font-family{font-family: var(--wp--preset--font-family--ibm-plex-sans) !important;}.has-ibarra-real-nova-font-family{font-family: var(--wp--preset--font-family--ibarra-real-nova) !important;}.has-instrument-serif-font-family{font-family: var(--wp--preset--font-family--instrument-serif) !important;}.has-inter-font-family{font-family: var(--wp--preset--font-family--inter) !important;}.has-josefin-sans-font-family{font-family: var(--wp--preset--font-family--josefin-sans) !important;}.has-jost-font-family{font-family: var(--wp--preset--font-family--jost) !important;}.has-libre-baskerville-font-family{font-family: var(--wp--preset--font-family--libre-baskerville) !important;}.has-libre-franklin-font-family{font-family: var(--wp--preset--font-family--libre-franklin) !important;}.has-literata-font-family{font-family: var(--wp--preset--font-family--literata) !important;}.has-lora-font-family{font-family: var(--wp--preset--font-family--lora) !important;}.has-merriweather-font-family{font-family: var(--wp--preset--font-family--merriweather) !important;}.has-montserrat-font-family{font-family: var(--wp--preset--font-family--montserrat) !important;}.has-newsreader-font-family{font-family: var(--wp--preset--font-family--newsreader) !important;}.has-noto-sans-mono-font-family{font-family: var(--wp--preset--font-family--noto-sans-mono) !important;}.has-nunito-font-family{font-family: var(--wp--preset--font-family--nunito) !important;}.has-open-sans-font-family{font-family: var(--wp--preset--font-family--open-sans) !important;}.has-overpass-font-family{font-family: var(--wp--preset--font-family--overpass) !important;}.has-pt-serif-font-family{font-family: var(--wp--preset--font-family--pt-serif) !important;}.has-petrona-font-family{font-family: var(--wp--preset--font-family--petrona) !important;}.has-piazzolla-font-family{font-family: var(--wp--preset--font-family--piazzolla) !important;}.has-playfair-display-font-family{font-family: var(--wp--preset--font-family--playfair-display) !important;}.has-plus-jakarta-sans-font-family{font-family: var(--wp--preset--font-family--plus-jakarta-sans) !important;}.has-poppins-font-family{font-family: var(--wp--preset--font-family--poppins) !important;}.has-raleway-font-family{font-family: var(--wp--preset--font-family--raleway) !important;}.has-roboto-font-family{font-family: var(--wp--preset--font-family--roboto) !important;}.has-roboto-slab-font-family{font-family: var(--wp--preset--font-family--roboto-slab) !important;}.has-rubik-font-family{font-family: var(--wp--preset--font-family--rubik) !important;}.has-rufina-font-family{font-family: var(--wp--preset--font-family--rufina) !important;}.has-sora-font-family{font-family: var(--wp--preset--font-family--sora) !important;}.has-source-sans-3-font-family{font-family: var(--wp--preset--font-family--source-sans-3) !important;}.has-source-serif-4-font-family{font-family: var(--wp--preset--font-family--source-serif-4) !important;}.has-space-mono-font-family{font-family: var(--wp--preset--font-family--space-mono) !important;}.has-syne-font-family{font-family: var(--wp--preset--font-family--syne) !important;}.has-texturina-font-family{font-family: var(--wp--preset--font-family--texturina) !important;}.has-urbanist-font-family{font-family: var(--wp--preset--font-family--urbanist) !important;}.has-work-sans-font-family{font-family: var(--wp--preset--font-family--work-sans) !important;}.has-system-font-font-family{font-family: var(--wp--preset--font-family--system-font) !important;}.has-manrope-font-family{font-family: var(--wp--preset--font-family--manrope) !important;}.has-ibm-plex-serif-font-family{font-family: var(--wp--preset--font-family--ibm-plex-serif) !important;}.has-light-text-shadow{text-shadow: var(--wp--preset--text-shadow--light) !important;}.has-strong-text-shadow{text-shadow: var(--wp--preset--text-shadow--strong) !important;}/* Additional CSS for all lawand.io/taskbar pages (it applies site-wide).
+   Paste all of this into Appearance, Customize, Additional CSS.
+   No angle brackets anywhere: WordPress rejects them, even in comments. */
+/* ---------------------------------------------------------------
+   Everything is scoped under .tb so this can be pasted into a
+   WordPress Custom HTML block without the theme's CSS fighting it,
+   or the other way round.
+   --------------------------------------------------------------- */
+.tb {
+	box-sizing: border-box;
+	font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	font-size: 17px;
+	line-height: 1.5;
+	color: #1D1D1F;
+	background: #FFFFFF;
+	-webkit-font-smoothing: antialiased;
+}
+
+.tb *,.tb ::before,.tb ::after {
+	box-sizing: inherit;
+}
+
+.tb img,.tb video {
+	max-width: 100%;
+	height: auto;
+	display: block;
+}
+
+.tb p {
+	margin: 0 0 1em;
+}
+
+.tb h1,.tb h2,.tb h3 {
+	margin: 0 0 .5em;
+	color: inherit;
+	font-weight: 600;
+	letter-spacing: -.021em;
+	line-height: 1.1;
+}
+
+.tb h1 {
+	font-size: clamp(2.25rem,5vw,3.5rem);
+}
+
+.tb h2 {
+	font-size: clamp(1.75rem,3.2vw,2.5rem);
+}
+
+.tb h3 {
+	font-size: 1.25rem;
+	line-height: 1.25;
+	letter-spacing: -.01em;
+}
+
+.tb a {
+	color: inherit;
+}
+
+/* layout ------------------------------------------------------- */
+.tb-wrap {
+	max-width: 1120px;
+	margin: 0 auto;
+	padding: 0 24px;
+}
+
+.tb-section {
+	padding: 120px 0;
+	scroll-margin-top: 68px;
+}
+
+.tb-band {
+	background: #272542;
+	color: #FFFFFF;
+}
+
+.tb-band h2 {
+	color: #FFFFFF;
+}
+
+.tb-band p {
+	color: #B9B6CE;
+}
+
+.tb-tint {
+	background: #F5F5F7;
+}
+
+.tb-lead {
+	font-size: 1.3125rem;
+	line-height: 1.45;
+	color: #6E6E73;
+	max-width: 40ch;
+}
+
+.tb-band .tb-lead {
+	color: #B9B6CE;
+}
+
+.tb-center {
+	text-align: center;
+}
+
+.tb-center .tb-lead {
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.tb .tb-eyebrow {
+	font-size: .9375rem;
+	font-weight: 600;
+	color: #F09352;
+	margin: 0 0 .75em;
+}
+
+/* nav ---------------------------------------------------------- */
+.tb-nav {
+	position: sticky;
+	top: 0;
+	z-index: 50;
+	background: rgba(255,255,255,.96);
+	border-bottom: 1px solid rgba(0,0,0,.10);
+}
+
+.tb-nav .tb-wrap {
+	display: flex;
+	align-items: center;
+	gap: 28px;
+	height: 52px;
+}
+
+.tb-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	text-decoration: none;
+	margin-right: auto;
+}
+
+.tb-brand img {
+	height: 17px;
+	width: auto;
+}
+
+.tb-brand .tb-appicon {
+	height: 26px;
+	width: 26px;
+}
+
+.tb-nav a {
+	font-size: .9375rem;
+	color: #6E6E73;
+	text-decoration: none;
+}
+
+.tb-nav a:hover {
+	color: #1D1D1F;
+}
+
+.tb-nav .tb-btn-sm {
+	color: #2B1A0A;
+}
+
+/* buttons ------------------------------------------------------ */
+.tb .tb-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 52px;
+	background: #F09352;
+	color: #2B1A0A;
+	font-weight: 600;
+	font-size: 1.0625rem;
+	text-decoration: none;
+	padding: 0 30px;
+	border-radius: 999px;
+	border: 0;
+	cursor: pointer;
+	transition: transform .15s ease, filter .15s ease;
+}
+
+.tb .tb-btn:hover {
+	filter: brightness(1.05);
+	transform: translateY(-1px);
+}
+
+.tb .tb-btn-sm {
+	min-height: 32px;
+	padding: 0 16px;
+	font-size: .875rem;
+}
+
+.tb-link {
+	color: #F09352;
+	text-decoration: none;
+	font-weight: 600;
+}
+
+.tb-link:hover {
+	text-decoration: underline;
+}
+
+.tb-band .tb-link {
+	color: #F09352;
+}
+
+/* hero --------------------------------------------------------- */
+.tb-hero {
+	padding: 88px 0 56px;
+	text-align: center;
+}
+
+.tb-hero h1 {
+	max-width: 16ch;
+	margin: 0 auto .28em;
+}
+
+.tb-hero .tb-lead {
+	max-width: 52ch;
+	margin: 0 auto 2em;
+}
+
+.tb-cta-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px 24px;
+	align-items: center;
+	justify-content: center;
+}
+
+.tb-brew {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	background: #F5F5F7;
+	border: 1px solid rgba(0,0,0,.10);
+	min-height: 52px;
+	border-radius: 999px;
+	padding: 0 22px;
+}
+
+.tb-brew code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: .875rem;
+	color: #6E6E73;
+	white-space: nowrap;
+}
+
+.tb .tb-meta {
+	font-size: .9375rem;
+	color: #6E6E73;
+	margin: 32px 0 0;
+}
+
+.tb .tb-meta a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	text-decoration-color: currentColor;
+	opacity: .85;
+}
+
+.tb .tb-meta a:hover {
+	opacity: 1;
+	color: #F09352;
+}
+
+.tb-hero-shot {
+	margin: 56px auto 0;
+	max-width: 1280px;
+	padding: 0 24px;
+}
+
+.tb-hero-shot img {
+	border-radius: 6px;
+	box-shadow: 0 12px 40px rgba(0,0,0,.14);
+	width: 100%;
+}
+
+/* trust strip -------------------------------------------------- */
+.tb-trust {
+	border-top: 1px solid rgba(0,0,0,.10);
+	border-bottom: 1px solid rgba(0,0,0,.10);
+}
+
+.tb-trust .tb-wrap {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 12px 32px;
+	padding-top: 22px;
+	padding-bottom: 22px;
+	font-size: .9375rem;
+	color: #6E6E73;
+}
+
+.tb-trust strong {
+	color: #1D1D1F;
+	font-weight: 600;
+}
+
+.tb-trust a,.tb-quote cite a,.tb-band cite a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	opacity: .9;
+}
+
+.tb-trust a:hover,.tb-quote cite a:hover,.tb-band cite a:hover {
+	opacity: 1;
+	color: #F09352;
+}
+
+/* two-up media ------------------------------------------------- */
+.tb-duo {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 32px;
+	margin-top: 56px;
+}
+
+.tb-duo figure {
+	margin: 0;
+}
+
+.tb-duo img,.tb-duo video {
+	border-radius: 6px;
+	box-shadow: 0 12px 40px rgba(0,0,0,.14);
+	width: 100%;
+}
+
+.tb-duo figcaption {
+	margin-top: 14px;
+	font-size: .9375rem;
+}
+
+.tb-duo .tb-cap-t {
+	font-weight: 600;
+	color: #FFFFFF;
+}
+
+.tb-duo .tb-cap-d {
+	color: #B9B6CE;
+}
+
+.tb .tb-compare-more {
+	margin: 52px 0 0;
+	font-size: 1.0625rem;
+}
+
+/* feature rows ------------------------------------------------- */
+.tb-row {
+	display: grid;
+	grid-template-columns: 1fr 1.15fr;
+	gap: 64px;
+	align-items: center;
+}
+
+.tb-row + .tb-row {
+	margin-top: 104px;
+}
+
+.tb-row img,.tb-row video {
+	border-radius: 6px;
+	box-shadow: 0 12px 40px rgba(0,0,0,.14);
+	width: 100%;
+}
+
+.tb-row img,.tb-row video {
+	aspect-ratio: 600/272;
+}
+
+.tb-portrait {
+	margin: 56px auto 0;
+	max-width: 420px;
+}
+
+.tb-portrait img {
+	border-radius: 6px;
+	box-shadow: 0 12px 40px rgba(0,0,0,.14);
+	width: 100%;
+}
+
+.tb-row:nth-child(even) .tb-row-media {
+	order: -1;
+}
+
+/* compact feature list ----------------------------------------- */
+.tb-more {
+	margin-top: 104px;
+	padding-top: 56px;
+	border-top: 1px solid rgba(0,0,0,.10);
+	columns: 2;
+	column-gap: 56px;
+}
+
+.tb-more ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.tb-more li {
+	break-inside: avoid;
+	padding: 9px 0 9px 28px;
+	position: relative;
+	color: #6E6E73;
+}
+
+.tb-more li::before {
+	content: "";
+	position: absolute;
+	left: 4px;
+	top: 18px;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #F09352;
+}
+
+/* quotes ------------------------------------------------------- */
+.tb-quotes {
+	display: grid;
+	grid-template-columns: repeat(3,1fr);
+	gap: 28px;
+	margin-top: 56px;
+}
+
+.tb-quote {
+	background: #FFFFFF;
+	border: 1px solid rgba(0,0,0,.10);
+	border-radius: 12px;
+	padding: 28px 30px;
+}
+
+.tb-tint .tb-quote {
+	background: #FFFFFF;
+}
+
+.tb-quote blockquote {
+	margin: 0 0 16px;
+	font-size: 1.0625rem;
+	line-height: 1.5;
+}
+
+.tb-quote cite {
+	font-style: normal;
+	font-size: .875rem;
+	color: #6E6E73;
+}
+
+/* pricing ------------------------------------------------------ */
+.tb-price {
+	max-width: 56ch;
+	margin: 0 auto;
+	text-align: center;
+}
+
+.tb-price .tb-note {
+	font-size: .9375rem;
+	color: #6E6E73;
+}
+
+/* faq ---------------------------------------------------------- */
+.tb-faq {
+	max-width: 760px;
+	margin: 48px auto 0;
+}
+
+.tb-faq details {
+	border-bottom: 1px solid rgba(0,0,0,.10);
+	padding: 4px 0;
+}
+
+.tb-faq summary {
+	cursor: pointer;
+	list-style: none;
+	padding: 18px 32px 18px 0;
+	font-weight: 600;
+	position: relative;
+}
+
+.tb-faq summary::-webkit-details-marker {
+	display: none;
+}
+
+.tb-faq summary::after {
+	content: "";
+	position: absolute;
+	right: 6px;
+	top: 26px;
+	width: 8px;
+	height: 8px;
+	border-right: 2px solid #6E6E73;
+	border-bottom: 2px solid #6E6E73;
+	transform: rotate(45deg);
+	transition: transform .2s ease;
+}
+
+.tb-faq details[open] summary::after {
+	transform: rotate(-135deg);
+	top: 30px;
+}
+
+.tb-faq .tb-answer {
+	padding: 0 8px 20px 0;
+	color: #6E6E73;
+}
+
+.tb-faq .tb-answer p:last-child {
+	margin-bottom: 0;
+}
+
+/* footer ------------------------------------------------------- */
+.tb-footer {
+	border-top: 1px solid rgba(0,0,0,.10);
+	padding: 56px 0 72px;
+	font-size: .9375rem;
+	color: #6E6E73;
+}
+
+.tb-footer-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px 24px;
+	margin: 0 0 24px;
+}
+
+.tb-footer a {
+	text-decoration: none;
+	color: #6E6E73;
+}
+
+.tb-footer a:hover {
+	color: #1D1D1F;
+	text-decoration: underline;
+}
+
+.tb-footer .tb-fine {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 20px;
+}
+
+.tb .tb-flag {
+	display: inline-block;
+	height: 12px;
+	width: auto;
+	vertical-align: -1px;
+	margin-left: 3px;
+	border-radius: 1px;
+	box-shadow: 0 0 0 1px rgba(128,128,128,.28);
+}
+
+/* light/dark image swap: the picture element is stripped by WordPress */
+.tb .tb-only-dark {
+	display: none;
+}
+
+.tb-notdo {
+	max-width: 640px;
+	margin: 72px auto 0;
+	padding: 30px 34px;
+	background: #F5F5F7;
+	border-radius: 12px;
+	text-align: left;
+}
+
+.tb-notdo h3 {
+	margin: 0 0 .55em;
+}
+
+.tb-notdo p {
+	margin: 0;
+	color: #6E6E73;
+	font-size: 1.0625rem;
+	line-height: 1.55;
+}
+
+/* subtle touches ----------------------------------------------- */
+/* headings break evenly instead of leaving one word stranded */
+.tb h1,.tb h2 {
+	text-wrap: balance;
+}
+
+.tb .tb-lead {
+	text-wrap: pretty;
+}
+
+/* brand-coloured text selection */
+.tb ::selection {
+	background: rgba(240,147,82,.28);
+}
+
+/* the command reads as selectable before you click it */
+.tb-brew {
+	transition: border-color .2s ease, background .2s ease;
+}
+
+.tb-brew:hover {
+	border-color: rgba(240,147,82,.55);
+}
+
+/* nav links get an underline rather than only a colour change */
+.tb-nav a:not(.tb-btn) {
+	text-decoration: underline;
+	text-decoration-color: transparent;
+	text-underline-offset: 4px;
+	transition: text-decoration-color .2s ease, color .2s ease;
+}
+
+.tb-nav a:not(.tb-btn):hover {
+	text-decoration-color: currentColor;
+}
+
+/* keyboard focus is visible and on-brand */
+.tb a:focus-visible,.tb summary:focus-visible {
+	outline: 2px solid #F09352;
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+/* anchor links glide instead of jumping */
+.tb {
+	scroll-behavior: smooth;
+}
+
+.tb-sprite-link {
+	display: block;
+	width: 64px;
+	margin: 40px auto 0;
+}
+
+.tb-sprite {
+	width: 100%;
+	height: auto;
+	image-rendering: pixelated;
+	transition: transform .2s ease;
+}
+
+.tb-sprite-link:hover .tb-sprite {
+	transform: translateY(-4px);
+	animation: tb-hop .55s ease-out;
+}
+
+/* things that used to be inline styles ------------------------- */
+.tb-band .tb-brew {
+	background: rgba(255,255,255,.08);
+	border-color: rgba(255,255,255,.16);
+}
+
+.tb-band .tb-brew:hover {
+	border-color: rgba(240,147,82,.55);
+}
+
+.tb-band .tb-brew code {
+	color: #B9B6CE;
+}
+
+.tb .tb-band .tb-meta {
+	color: #B9B6CE;
+}
+
+.tb-band-quote {
+	text-align: left;
+}
+
+.tb-band-quote blockquote {
+	margin: 0 0 14px;
+	font-size: 1.125rem;
+	color: #FFFFFF;
+}
+
+.tb-band-quote cite {
+	font-style: normal;
+	font-size: .875rem;
+	color: #B9B6CE;
+}
+
+.tb-duo-tight {
+	margin-top: 48px;
+}
+
+.tb-cta-row-sp {
+	margin-top: 32px;
+}
+
+.tb-price .tb-lead {
+	margin-left: auto;
+	margin-right: auto;
+}
+
+@keyframes tb-hop {
+	0% {
+		transform: translateY(0);
+	}
+	
+	28% {
+		transform: translateY(-10px);
+	}
+	
+	52% {
+		transform: translateY(0);
+	}
+	
+	70% {
+		transform: translateY(-4px);
+	}
+	
+	100% {
+		transform: translateY(-4px);
+	}
+}
+
+@media (prefers-color-scheme:dark) {
+	/* ---------------------------------------------------------------
+	   Everything is scoped under .tb so this can be pasted into a
+	   WordPress Custom HTML block without the theme's CSS fighting it,
+	   or the other way round.
+	   --------------------------------------------------------------- */
+	.tb {
+		box-sizing: border-box;
+		font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+		font-size: 17px;
+		line-height: 1.5;
+		color: #F5F5F7;
+		background: #161618;
+		-webkit-font-smoothing: antialiased;
+	}
+	
+	.tb-tint {
+		background: #1F1F22;
+	}
+	
+	.tb-lead {
+		font-size: 1.3125rem;
+		line-height: 1.45;
+		color: #9A9AA0;
+		max-width: 40ch;
+	}
+	
+	/* nav ---------------------------------------------------------- */
+	.tb-nav {
+		position: sticky;
+		top: 0;
+		z-index: 50;
+		background: rgba(22,22,24,.96);
+		border-bottom: 1px solid rgba(255,255,255,.12);
+	}
+	
+	.tb-nav a {
+		font-size: .9375rem;
+		color: #9A9AA0;
+		text-decoration: none;
+	}
+	
+	.tb-nav a:hover {
+		color: #F5F5F7;
+	}
+	
+	.tb-brew {
+		display: inline-flex;
+		align-items: center;
+		gap: 10px;
+		background: #1F1F22;
+		border: 1px solid rgba(255,255,255,.12);
+		min-height: 52px;
+		border-radius: 999px;
+		padding: 0 22px;
+	}
+	
+	.tb-brew code {
+		font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+		font-size: .875rem;
+		color: #9A9AA0;
+		white-space: nowrap;
+	}
+	
+	.tb .tb-meta {
+		font-size: .9375rem;
+		color: #9A9AA0;
+		margin: 32px 0 0;
+	}
+	
+	.tb-hero-shot img {
+		border-radius: 6px;
+		box-shadow: 0 12px 40px rgba(0,0,0,.5);
+		width: 100%;
+	}
+	
+	/* trust strip -------------------------------------------------- */
+	.tb-trust {
+		border-top: 1px solid rgba(255,255,255,.12);
+		border-bottom: 1px solid rgba(255,255,255,.12);
+	}
+	
+	.tb-trust .tb-wrap {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 12px 32px;
+		padding-top: 22px;
+		padding-bottom: 22px;
+		font-size: .9375rem;
+		color: #9A9AA0;
+	}
+	
+	.tb-trust strong {
+		color: #F5F5F7;
+		font-weight: 600;
+	}
+	
+	.tb-duo img,.tb-duo video {
+		border-radius: 6px;
+		box-shadow: 0 12px 40px rgba(0,0,0,.5);
+		width: 100%;
+	}
+	
+	.tb-row img,.tb-row video {
+		border-radius: 6px;
+		box-shadow: 0 12px 40px rgba(0,0,0,.5);
+		width: 100%;
+	}
+	
+	.tb-portrait img {
+		border-radius: 6px;
+		box-shadow: 0 12px 40px rgba(0,0,0,.5);
+		width: 100%;
+	}
+	
+	/* compact feature list ----------------------------------------- */
+	.tb-more {
+		margin-top: 104px;
+		padding-top: 56px;
+		border-top: 1px solid rgba(255,255,255,.12);
+		columns: 2;
+		column-gap: 56px;
+	}
+	
+	.tb-more li {
+		break-inside: avoid;
+		padding: 9px 0 9px 28px;
+		position: relative;
+		color: #9A9AA0;
+	}
+	
+	.tb-quote {
+		background: #161618;
+		border: 1px solid rgba(255,255,255,.12);
+		border-radius: 12px;
+		padding: 28px 30px;
+	}
+	
+	.tb-tint .tb-quote {
+		background: #161618;
+	}
+	
+	.tb-quote cite {
+		font-style: normal;
+		font-size: .875rem;
+		color: #9A9AA0;
+	}
+	
+	.tb-price .tb-note {
+		font-size: .9375rem;
+		color: #9A9AA0;
+	}
+	
+	.tb-faq details {
+		border-bottom: 1px solid rgba(255,255,255,.12);
+		padding: 4px 0;
+	}
+	
+	.tb-faq summary::after {
+		content: "";
+		position: absolute;
+		right: 6px;
+		top: 26px;
+		width: 8px;
+		height: 8px;
+		border-right: 2px solid #9A9AA0;
+		border-bottom: 2px solid #9A9AA0;
+		transform: rotate(45deg);
+		transition: transform .2s ease;
+	}
+	
+	.tb-faq .tb-answer {
+		padding: 0 8px 20px 0;
+		color: #9A9AA0;
+	}
+	
+	/* footer ------------------------------------------------------- */
+	.tb-footer {
+		border-top: 1px solid rgba(255,255,255,.12);
+		padding: 56px 0 72px;
+		font-size: .9375rem;
+		color: #9A9AA0;
+	}
+	
+	.tb-footer a {
+		text-decoration: none;
+		color: #9A9AA0;
+	}
+	
+	.tb-footer a:hover {
+		color: #F5F5F7;
+		text-decoration: underline;
+	}
+	
+	.tb-notdo {
+		max-width: 640px;
+		margin: 72px auto 0;
+		padding: 30px 34px;
+		background: #1F1F22;
+		border-radius: 12px;
+		text-align: left;
+	}
+	
+	.tb-notdo p {
+		margin: 0;
+		color: #9A9AA0;
+		font-size: 1.0625rem;
+		line-height: 1.55;
+	}
+}
+
+@media (max-width:640px) {
+	.tb-nav .tb-hide-sm {
+		display: none;
+	}
+}
+
+@media (max-width:760px) {
+	.tb-duo {
+		grid-template-columns: 1fr;
+		gap: 36px;
+	}
+}
+
+@media (max-width:860px) {
+	.tb-row {
+		grid-template-columns: 1fr;
+		gap: 28px;
+	}
+	
+	.tb-row:nth-child(even) .tb-row-media {
+		order: 0;
+	}
+	
+	.tb-row + .tb-row {
+		margin-top: 72px;
+	}
+}
+
+@media (max-width:700px) {
+	.tb-more {
+		columns: 1;
+	}
+}
+
+@media (max-width:1000px) {
+	.tb-quotes {
+		grid-template-columns: 1fr 1fr;
+	}
+}
+
+@media (max-width:760px) {
+	.tb-quotes {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width:640px) {
+	.tb {
+	}
+	
+	.tb-hero {
+		padding-top: 56px;
+	}
+}
+
+@media (prefers-color-scheme:dark) {
+	.tb .tb-only-light {
+		display: none;
+	}
+	
+	.tb .tb-only-dark {
+		display: block;
+	}
+}
+
+@media (prefers-reduced-motion:reduce) {
+	.tb {
+		scroll-behavior: auto;
+	}
+	
+	.tb .tb-btn,.tb-brew,.tb-nav a,.tb-sprite {
+		transition: none;
+	}
+	
+	.tb .tb-btn:hover {
+		transform: none;
+	}
+	
+	.tb-sprite-link:hover .tb-sprite {
+		transform: none;
+		animation: none;
+	}
+}
+
+@media (max-width:640px) {
+	/* layout ------------------------------------------------------- */
+	.tb-wrap {
+		max-width: 1120px;
+		margin: 0 auto;
+		padding: 0 16px;
+	}
+	
+	.tb-section {
+		padding: 80px 0;
+		scroll-margin-top: 68px;
+	}
+	
+	.tb-hero-shot {
+		margin: 56px auto 0;
+		max-width: 1280px;
+		padding: 0 16px;
+	}
+}
+
+/* release notes page ------------------------------------------- */
+.tb-nav a[aria-current] {
+	color: #1D1D1F;
+}
+
+.tb-rn-head {
+	padding: 88px 0 40px;
+}
+
+.tb .tb-rn-head h1 {
+	margin-bottom: .3em;
+}
+
+.tb .tb-rn-head .tb-meta {
+	margin-top: 20px;
+}
+
+.tb-rn-list {
+	padding: 0 0 96px;
+}
+
+.tb-rel {
+	display: grid;
+	grid-template-columns: 220px 1fr;
+	gap: 48px;
+	padding: 44px 0;
+	border-top: 1px solid rgba(0,0,0,.10);
+	scroll-margin-top: 68px;
+}
+
+.tb-rel:first-child {
+	border-top: 0;
+	padding-top: 24px;
+}
+
+.tb-rel-side {
+	position: sticky;
+	top: 84px;
+	align-self: start;
+}
+
+.tb .tb-rel h2 {
+	font-size: 1.5rem;
+	line-height: 1.2;
+	letter-spacing: -.015em;
+	margin: 0 0 .2em;
+}
+
+.tb .tb-rel h2 a {
+	text-decoration: none;
+}
+
+.tb .tb-rel h2 a:hover {
+	color: #F09352;
+}
+
+.tb .tb-rel-dl {
+	display: block;
+	margin-top: 2px;
+	font-size: .875rem;
+	color: #6E6E73;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.tb .tb-rel-dl:hover {
+	color: #F09352;
+}
+
+.tb .tb-rel-date {
+	font-size: .9375rem;
+	color: #6E6E73;
+	margin: 0 0 12px;
+}
+
+.tb-rel-tag {
+	display: inline-block;
+	font-size: .75rem;
+	font-weight: 600;
+	line-height: 1.4;
+	padding: 3px 10px;
+	border-radius: 999px;
+	margin: 0 6px 6px 0;
+	background: #F09352;
+	color: #2B1A0A;
+}
+
+.tb-rel-tag-alt {
+	background: #F5F5F7;
+	color: #1D1D1F;
+	box-shadow: inset 0 0 0 1px rgba(0,0,0,.10);
+}
+
+.tb .tb-rel-body ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.tb .tb-rel-body ul ul {
+	margin: 6px 0 2px;
+}
+
+.tb .tb-rel-body li {
+	position: relative;
+	padding: 5px 0 5px 24px;
+}
+
+.tb .tb-rel-body li::before {
+	content: "";
+	position: absolute;
+	left: 4px;
+	top: 14px;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #F09352;
+}
+
+.tb .tb-rel-body li li {
+	color: #6E6E73;
+}
+
+.tb .tb-rel-body li li::before {
+	background: transparent;
+	box-shadow: inset 0 0 0 1.5px #F09352;
+}
+
+.tb .tb-rel-body a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.tb .tb-rel-body a:hover {
+	color: #F09352;
+}
+
+@media (max-width:760px) {
+	.tb-rn-head {
+		padding: 56px 0 24px;
+	}
+	
+	.tb-rel {
+		grid-template-columns: 1fr;
+		gap: 14px;
+		padding: 36px 0;
+	}
+	
+	.tb-rel-side {
+		position: static;
+	}
+}
+
+@media (prefers-color-scheme:dark) {
+	.tb-nav a[aria-current] {
+		color: #F5F5F7;
+	}
+	
+	.tb-rel {
+		border-top-color: rgba(255,255,255,.12);
+	}
+	
+	.tb .tb-rel-date {
+		color: #9A9AA0;
+	}
+	
+	.tb .tb-rel-dl {
+		color: #9A9AA0;
+	}
+	
+	.tb-rel-tag-alt {
+		background: #1F1F22;
+		color: #F5F5F7;
+		box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+	}
+	
+	.tb .tb-rel-body li li {
+		color: #9A9AA0;
+	}
+}
+
+/* review page -------------------------------------------------- */
+.tb .tb-btn-alt {
+	background: #F5F5F7;
+	color: #1D1D1F;
+	box-shadow: inset 0 0 0 1px rgba(0,0,0,.10);
+}
+
+.tb .tb-btn-alt:hover {
+	filter: none;
+	box-shadow: inset 0 0 0 1px rgba(240,147,82,.6);
+}
+
+.tb-ask {
+	padding: 88px 0 72px;
+	text-align: center;
+}
+
+.tb .tb-ask h1 {
+	margin-bottom: .4em;
+}
+
+.tb .tb-ask .tb-lead {
+	max-width: 52ch;
+	margin: 0 auto 40px;
+}
+
+.tb .tb-ask-note {
+	font-size: .9375rem;
+	color: #6E6E73;
+	margin: 12px 0 0;
+}
+
+.tb .tb-ask-or {
+	color: #6E6E73;
+	margin: 48px 0 16px;
+}
+
+.tb-ask-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 16px;
+	justify-content: center;
+}
+
+.tb-ask-tip {
+	max-width: 560px;
+	margin: 56px auto 0;
+	padding: 24px 28px;
+	background: #F5F5F7;
+	border-radius: 12px;
+}
+
+.tb .tb-ask-tip p {
+	margin: 0;
+	color: #6E6E73;
+}
+
+.tb .tb-ask-thanks {
+	font-size: 1.0625rem;
+	margin: 40px 0 0;
+}
+
+.tb-ask-donate {
+	border-top: 1px solid rgba(0,0,0,.10);
+	padding: 56px 0 88px;
+	text-align: center;
+}
+
+@media (max-width:640px) {
+	.tb-ask {
+		padding: 56px 0 48px;
+	}
+	
+	.tb-ask-donate {
+		padding: 48px 0 64px;
+	}
+}
+
+@media (prefers-color-scheme:dark) {
+	.tb .tb-btn-alt {
+		background: #1F1F22;
+		color: #F5F5F7;
+		box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+	}
+	
+	.tb .tb-btn-alt:hover {
+		box-shadow: inset 0 0 0 1px rgba(240,147,82,.6);
+	}
+	
+	.tb .tb-ask-note,.tb .tb-ask-or,.tb .tb-ask-tip p {
+		color: #9A9AA0;
+	}
+	
+	.tb-ask-tip {
+		background: #1F1F22;
+	}
+	
+	.tb-ask-donate {
+		border-top-color: rgba(255,255,255,.12);
+	}
+}
+
+/* uBar comparison page ----------------------------------------- */
+.tb-vs-head {
+	padding: 88px 0 48px;
+}
+
+.tb .tb-vs-head .tb-lead {
+	max-width: 46ch;
+}
+
+.tb .tb-vs-head .tb-meta {
+	max-width: 64ch;
+	margin-top: 24px;
+}
+
+.tb-vs-choose {
+	padding: 0 0 96px;
+}
+
+.tb-choose {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 24px;
+}
+
+.tb-choose-card {
+	background: #F5F5F7;
+	border-radius: 12px;
+	padding: 30px 32px;
+}
+
+.tb-choose-us {
+	box-shadow: inset 0 0 0 2px #F09352;
+}
+
+.tb .tb-choose-card h2 {
+	font-size: 1.25rem;
+	line-height: 1.3;
+	letter-spacing: -.01em;
+	margin: 0 0 .7em;
+}
+
+.tb .tb-choose-card ul {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.tb .tb-choose-card li {
+	position: relative;
+	padding: 6px 0 6px 24px;
+}
+
+.tb .tb-choose-card li::before {
+	content: "";
+	position: absolute;
+	left: 4px;
+	top: 15px;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #F09352;
+}
+
+.tb .tb-vs-choose .tb-cta-row {
+	margin-top: 40px;
+}
+
+.tb-vs-detail {
+	border-top: 1px solid rgba(0,0,0,.10);
+}
+
+.tb-prose {
+	max-width: 680px;
+	margin: 0 auto;
+}
+
+.tb .tb-prose h2 {
+	font-size: 1.5rem;
+	line-height: 1.2;
+	letter-spacing: -.015em;
+	margin: 56px 0 .5em;
+}
+
+.tb .tb-prose h2:first-child {
+	margin-top: 0;
+}
+
+.tb .tb-prose p {
+	font-size: 1.0625rem;
+	line-height: 1.6;
+}
+
+.tb .tb-prose .tb-lead {
+	font-size: 1.3125rem;
+	line-height: 1.45;
+}
+
+.tb .tb-prose .tb-eyebrow {
+	font-size: .9375rem;
+	line-height: 1.5;
+}
+
+.tb-table-wrap {
+	max-width: 900px;
+	margin: 40px auto 0;
+	overflow-x: auto;
+}
+
+.tb .tb-table {
+	width: 100%;
+	border-collapse: collapse;
+	background: #FFFFFF;
+	border-radius: 12px;
+	overflow: hidden;
+	font-size: 1rem;
+	line-height: 1.45;
+	margin: 0;
+}
+
+.tb .tb-table th,.tb .tb-table td {
+	padding: 14px 18px;
+	text-align: left;
+	vertical-align: top;
+	border: 0;
+	border-top: 1px solid rgba(0,0,0,.08);
+	background: transparent;
+}
+
+.tb .tb-table thead th {
+	border-top: 0;
+	font-size: .9375rem;
+	font-weight: 600;
+	padding-top: 18px;
+}
+
+.tb .tb-table thead th:nth-child(2) {
+	color: #F09352;
+}
+
+.tb .tb-table tbody th {
+	width: 28%;
+	font-weight: 600;
+}
+
+.tb .tb-table td {
+	color: #6E6E73;
+}
+
+.tb .tb-table code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: .8125rem;
+	background: transparent;
+	padding: 0;
+	white-space: nowrap;
+}
+
+.tb-vs-quote {
+	max-width: 720px;
+	margin: 0 auto;
+	text-align: center;
+}
+
+.tb .tb-vs-quote blockquote {
+	font-size: clamp(1.375rem,2.6vw,1.75rem);
+	line-height: 1.35;
+	letter-spacing: -.01em;
+	margin: 0 0 16px;
+}
+
+@media (max-width:760px) {
+	.tb-vs-head {
+		padding: 56px 0 32px;
+	}
+	
+	.tb-vs-choose {
+		padding-bottom: 72px;
+	}
+	
+	.tb-choose {
+		grid-template-columns: 1fr;
+		gap: 16px;
+	}
+	
+	.tb-choose-card {
+		padding: 24px 22px;
+	}
+	
+	.tb .tb-table {
+		font-size: .875rem;
+	}
+	
+	.tb .tb-table th,.tb .tb-table td {
+		padding: 10px;
+	}
+	
+	.tb .tb-table tbody th {
+		width: 30%;
+	}
+	
+	.tb .tb-table code {
+		white-space: normal;
+		word-break: break-word;
+	}
+}
+
+@media (prefers-color-scheme:dark) {
+	.tb-choose-card {
+		background: #1F1F22;
+	}
+	
+	.tb-vs-detail {
+		border-top-color: rgba(255,255,255,.12);
+	}
+	
+	.tb .tb-table {
+		background: #161618;
+	}
+	
+	.tb .tb-table th,.tb .tb-table td {
+		border-top-color: rgba(255,255,255,.10);
+	}
+	
+	.tb .tb-table thead th {
+		border-top: 0;
+	}
+	
+	.tb .tb-table td {
+		color: #9A9AA0;
+	}
+}
+
+/* permissions help page ---------------------------------------- */
+.tb-help-steps {
+	padding: 0 0 96px;
+}
+
+.tb .tb-help-col {
+	max-width: 960px;
+}
+
+.tb .tb-help-col .tb-lead {
+	max-width: 46ch;
+}
+
+.tb-help-hero {
+	display: grid;
+	grid-template-columns: 1fr 420px;
+	gap: 56px;
+	align-items: center;
+}
+
+.tb .tb-help-hero .tb-lead {
+	margin-bottom: 0;
+}
+
+.tb .tb-help-hero .tb-video {
+	max-width: none;
+	margin: 0;
+}
+
+.tb .tb-help-col .tb-steps {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	column-gap: 56px;
+}
+
+.tb .tb-steps {
+	list-style: none;
+	margin: 28px 0 0;
+	padding: 0;
+	counter-reset: tbstep;
+}
+
+.tb .tb-steps li {
+	position: relative;
+	padding: 0 0 30px 54px;
+	counter-increment: tbstep;
+}
+
+.tb .tb-steps li::before {
+	content: counter(tbstep);
+	position: absolute;
+	left: 0;
+	top: -3px;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: .9375rem;
+	font-weight: 600;
+	color: #1D1D1F;
+	background: #F5F5F7;
+	box-shadow: inset 0 0 0 1px rgba(0,0,0,.10);
+}
+
+.tb .tb-steps h3 {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	font-size: 1.125rem;
+	line-height: 1.3;
+	margin: 0 0 .4em;
+}
+
+.tb .tb-steps .tb-rel-tag {
+	margin: 0;
+}
+
+.tb .tb-steps p {
+	margin: 0;
+	color: #6E6E73;
+}
+
+.tb .tb-steps b,.tb .tb-steps-done b {
+	font-weight: 600;
+	color: #1D1D1F;
+}
+
+.tb .tb-steps-done {
+	margin: 4px 0 0;
+	padding: 20px 24px;
+	background: #F5F5F7;
+	border-radius: 12px;
+}
+
+.tb .tb-video {
+	display: block;
+	max-width: 480px;
+	margin: 18px 0 4px;
+	color: inherit;
+	text-decoration: none;
+}
+
+.tb-video-thumb {
+	position: relative;
+	display: block;
+}
+
+.tb .tb-video-thumb img {
+	width: 100%;
+	border-radius: 10px;
+	box-shadow: 0 6px 20px rgba(0,0,0,.14);
+}
+
+.tb-video-thumb::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 0;
+	height: 0;
+	margin: -18px 0 0 -12px;
+	border-style: solid;
+	border-width: 18px 0 18px 31px;
+	border-color: transparent transparent transparent #FFFFFF;
+	filter: drop-shadow(0 1px 4px rgba(0,0,0,.45));
+}
+
+.tb .tb-video-cap {
+	display: block;
+	margin-top: 10px;
+	font-size: .9375rem;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.tb .tb-video:hover .tb-video-cap {
+	color: #F09352;
+}
+
+@media (max-width:860px) {
+	.tb-help-hero {
+		grid-template-columns: 1fr;
+		gap: 32px;
+	}
+}
+
+@media (max-width:760px) {
+	.tb .tb-help-col .tb-steps {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width:640px) {
+	.tb .tb-steps li {
+		padding-left: 48px;
+	}
+}
+
+@media (prefers-color-scheme:dark) {
+	.tb .tb-steps li::before {
+		color: #F5F5F7;
+		background: #1F1F22;
+		box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+	}
+	
+	.tb .tb-steps p {
+		color: #9A9AA0;
+	}
+	
+	.tb .tb-steps b,.tb .tb-steps-done b {
+		color: #F5F5F7;
+	}
+	
+	.tb .tb-steps-done {
+		background: #1F1F22;
+	}
+}
+
+/* intro page (Why I created Taskbar) ---------------------------- */
+.tb .tb-article {
+	max-width: 720px;
+}
+
+.tb-article-body {
+	padding: 0 0 72px;
+}
+
+.tb .tb-article p {
+	line-height: 1.65;
+}
+
+.tb .tb-article .tb-sign {
+	margin-top: 1.6em;
+	font-size: .9375rem;
+	line-height: 1.5;
+	color: #6E6E73;
+}
+
+.tb-article-cta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px 24px;
+	margin-top: 48px;
+	padding: 22px 26px;
+	background: #F5F5F7;
+	border-radius: 12px;
+}
+
+.tb .tb-article .tb-article-cta p {
+	flex: 1 1 260px;
+	margin: 0;
+	font-weight: 600;
+	line-height: 1.4;
+	text-wrap: balance;
+}
+
+/* The template's Comments block sits between the two .tb blocks. These rules
+   only apply on a page that contains .tb-intro. */
+.wp-site-blocks:has(.tb-intro) {
+	background: #FFFFFF;
+}
+
+.wp-site-blocks:has(.tb-intro) .tb {
+	margin-top: 0;
+}
+
+.wp-site-blocks:has(.tb-intro) .wp-block-comments {
+	box-sizing: border-box;
+	max-width: 768px;
+	margin: 0 auto;
+	padding: 24px 24px 96px;
+	color: #1D1D1F;
+	font-size: 17px;
+	line-height: 1.5;
+	font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.wp-site-blocks:has(.tb-intro) .wp-block-comments-title,
+.wp-site-blocks:has(.tb-intro) .comment-reply-title {
+	font-family: inherit;
+	font-size: 1.5rem;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -.015em;
+	color: inherit;
+	margin: 0 0 20px;
+}
+
+.wp-site-blocks:has(.tb-intro) #respond {
+	margin-top: 32px;
+}
+
+.wp-site-blocks:has(.tb-intro) .wp-block-comment-template {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.wp-site-blocks:has(.tb-intro) .wp-block-comment-template li {
+	margin: 0;
+	padding: 20px 0 0;
+}
+
+.wp-site-blocks:has(.tb-intro) .wp-block-comment-template ol {
+	list-style: none;
+	margin: 0;
+	padding: 0 0 0 52px;
+}
+
+.wp-site-blocks:has(.tb-intro) .wp-block-comment-template .wp-block-columns {
+	gap: 12px;
+	margin: 0;
+	padding-bottom: 20px;
+	border-bottom: 1px solid rgba(0,0,0,.10);
+}
+
+.wp-site-blocks:has(.tb-intro) .wp-block-avatar img {
+	border-radius: 50%;
+}
+
+.wp-site-blocks:has(.tb-intro) .wp-block-comment-author-name {
+	font-size: .9375rem;
+	font-weight: 600;
+}
+
+.wp-site-blocks:has(.tb-intro) .wp-block-comment-date,
+.wp-site-blocks:has(.tb-intro) .wp-block-comment-reply-link,
+.wp-site-blocks:has(.tb-intro) .comment-likes {
+	font-size: .875rem;
+	color: #6E6E73;
+}
+
+.wp-site-blocks:has(.tb-intro) .wp-block-comments a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.wp-site-blocks:has(.tb-intro) .wp-block-comment-content a {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.wp-site-blocks:has(.tb-intro) .wp-block-comments a:hover {
+	color: #F09352;
+}
+
+.wp-site-blocks:has(.tb-intro) .wp-block-comment-content p {
+	font-size: 1rem;
+	line-height: 1.6;
+	margin: .5em 0 0;
+}
+
+@media (max-width:640px) {
+	.wp-site-blocks:has(.tb-intro) .wp-block-comments {
+		padding: 16px 16px 72px;
+	}
+	
+	.wp-site-blocks:has(.tb-intro) .wp-block-comment-template ol {
+		padding-left: 24px;
+	}
+}
+
+@media (prefers-color-scheme:dark) {
+	.tb .tb-article .tb-sign {
+		color: #9A9AA0;
+	}
+	
+	.tb-article-cta {
+		background: #1F1F22;
+	}
+	
+	.wp-site-blocks:has(.tb-intro) {
+		background: #161618;
+	}
+	
+	.wp-site-blocks:has(.tb-intro) .wp-block-comments {
+		color: #F5F5F7;
+	}
+	
+	.wp-site-blocks:has(.tb-intro) .wp-block-comment-date,
+	  .wp-site-blocks:has(.tb-intro) .wp-block-comment-reply-link,
+	  .wp-site-blocks:has(.tb-intro) .comment-likes {
+		color: #9A9AA0;
+	}
+	
+	.wp-site-blocks:has(.tb-intro) .wp-block-comment-template .wp-block-columns {
+		border-bottom-color: rgba(255,255,255,.12);
+	}
+	
+	/* WordPress.com's comment form uses translucent white panels and an editor in a
+	     frame our CSS can't reach, styled for light backgrounds. A solid white box keeps
+	     its text readable. The selectors match the form's own, plus one class. */
+	.wp-site-blocks:has(.tb-intro) #respond.comment-respond form#commentform .comment-form__verbum {
+		background: #FFFFFF;
+		border-color: #FFFFFF;
+		border-radius: 10px;
+		overflow: hidden;
+	}
+	
+	.wp-site-blocks:has(.tb-intro) #respond.comment-respond .comment-form__verbum .verbum-subscriptions .verbum-form .verbum-form__content {
+		background: #FFFFFF;
+	}
+}
+
+/* acknowledgements page ---------------------------------------- */
+.tb-ack {
+	padding: 0 0 112px;
+}
+
+.tb .tb-ack p {
+	font-weight: 600;
+	margin: 0 0 12px;
+}
+
+.tb .tb-ack-list {
+	list-style: none;
+	margin: 0 0 44px;
+	padding: 0;
+}
+
+.tb .tb-ack-list li {
+	position: relative;
+	padding: 6px 0 6px 24px;
+	color: #6E6E73;
+}
+
+.tb .tb-ack-list li::before {
+	content: "";
+	position: absolute;
+	left: 4px;
+	top: 16px;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: #F09352;
+}
+
+.tb .tb-ack-list a {
+	color: #1D1D1F;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	text-decoration-color: rgba(0,0,0,.25);
+}
+
+.tb .tb-ack-list a:hover {
+	color: #F09352;
+	text-decoration-color: currentColor;
+}
+
+.tb .tb-ack-cols {
+	columns: 2;
+	column-gap: 40px;
+}
+
+.tb .tb-ack-cols li {
+	break-inside: avoid;
+}
+
+@media (prefers-color-scheme:dark) {
+	.tb .tb-ack-list li {
+		color: #9A9AA0;
+	}
+	
+	.tb .tb-ack-list a {
+		color: #F5F5F7;
+		text-decoration-color: rgba(255,255,255,.3);
+	}
+}
+
+/* EULA page ---------------------------------------------------- */
+.tb-eula-text {
+	padding: 0 0 112px;
+}
+
+.tb .tb-eula-text p {
+	font-size: 1rem;
+	line-height: 1.7;
+	margin: 0 0 1em;
+}
+
+.tb .tb-eula-text .tb-eula-title {
+	font-size: 1.0625rem;
+	margin-bottom: 1.4em;
+}
+
+.tb .tb-eula-text h2 {
+	font-size: 1.25rem;
+	line-height: 1.3;
+	letter-spacing: -.01em;
+	margin: 2.2em 0 .6em;
+}
+
+.tb .tb-eula-text .tb-eula-item {
+	padding-left: 1.25em;
+	margin-bottom: .5em;
+}
+
+/* lawand.io homepage ------------------------------------------- */
+.tb-home-hero {
+	padding: 88px 0 48px;
+}
+
+.tb .tb-home-hero h1 {
+	margin-bottom: .25em;
+}
+
+.tb .tb-home-hero .tb-lead {
+	max-width: 52ch;
+}
+
+.tb-home-apps {
+	padding: 0 0 96px;
+}
+
+.tb-home-feature {
+	display: grid;
+	grid-template-columns: minmax(0,1fr) minmax(0,1.25fr);
+	gap: 48px;
+	align-items: center;
+	padding: 44px;
+	background: #F5F5F7;
+	border-radius: 20px;
+}
+
+.tb .tb-home-app {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	color: inherit;
+	text-decoration: none;
+	margin: 0 0 16px;
+}
+
+.tb .tb-home-app img {
+	width: 52px;
+	height: 52px;
+	flex: none;
+}
+
+.tb .tb-home-app h2 {
+	font-size: 2rem;
+	margin: 0;
+}
+
+.tb .tb-home-app:hover h2 {
+	color: #F09352;
+}
+
+.tb .tb-home-pitch {
+	font-size: 1.1875rem;
+	line-height: 1.45;
+	color: #6E6E73;
+	margin: 0 0 24px;
+	text-wrap: pretty;
+}
+
+.tb .tb-home-cta {
+	justify-content: flex-start;
+}
+
+.tb .tb-home-feature .tb-meta {
+	margin-top: 20px;
+}
+
+.tb .tb-nowrap {
+	white-space: nowrap;
+}
+
+.tb-home-shot {
+	display: block;
+}
+
+.tb .tb-home-shot img {
+	width: 100%;
+	border-radius: 6px;
+	box-shadow: 0 12px 40px rgba(0,0,0,.14);
+}
+
+.tb-home-card {
+	margin-top: 24px;
+	padding: 32px 44px;
+	border-radius: 20px;
+	box-shadow: inset 0 0 0 1px rgba(0,0,0,.10);
+}
+
+.tb .tb-home-card .tb-home-app img {
+	width: 44px;
+	height: 44px;
+}
+
+.tb .tb-home-card .tb-home-app h2 {
+	font-size: 1.5rem;
+}
+
+.tb .tb-home-card p {
+	max-width: 60ch;
+	color: #6E6E73;
+	margin: 0 0 14px;
+}
+
+.tb-home-about {
+	padding: 88px 0 96px;
+	border-top: 1px solid rgba(0,0,0,.10);
+}
+
+.tb-home-about-text {
+	max-width: 640px;
+}
+
+.tb .tb-home-about h2 {
+	font-size: 1.5rem;
+	margin: 0 0 .6em;
+}
+
+.tb .tb-home-about p {
+	color: #6E6E73;
+}
+
+.tb .tb-home-about a {
+	color: #1D1D1F;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.tb .tb-home-about a:hover {
+	color: #F09352;
+}
+
+@media (max-width:860px) {
+	.tb-home-feature {
+		grid-template-columns: 1fr;
+		gap: 32px;
+		padding: 28px 24px;
+	}
+	
+	.tb-home-card {
+		padding: 24px;
+	}
+}
+
+@media (max-width:640px) {
+	.tb-home-hero {
+		padding: 56px 0 32px;
+	}
+	
+	.tb .tb-home-app h2 {
+		font-size: 1.625rem;
+	}
+}
+
+@media (prefers-color-scheme:dark) {
+	.tb-home-feature {
+		background: #1F1F22;
+	}
+	
+	.tb .tb-home-pitch,.tb .tb-home-card p,.tb .tb-home-about p {
+		color: #9A9AA0;
+	}
+	
+	.tb .tb-home-shot img {
+		box-shadow: 0 12px 40px rgba(0,0,0,.5);
+	}
+	
+	.tb-home-card {
+		box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+	}
+	
+	.tb-home-about {
+		border-top-color: rgba(255,255,255,.12);
+	}
+	
+	.tb .tb-home-about a {
+		color: #F5F5F7;
+	}
+}
+
+/* Last Window Quits landing page ------------------------------- */
+/* The Q's tail makes this wordmark taller: 21px keeps its capitals 17px, and
+   the margin lines the capitals up with the icon. */
+.tb .tb-brand .tb-wm-lwq {
+	height: 21px;
+	width: auto;
+	margin-top: 4px;
+}
+
+/* The long wordmark must never be squeezed (the image would spill over the links),
+   so below 800px the nav keeps only the logo and the Download button. */
+.tb-nav:has(.tb-wm-lwq) .tb-brand {
+	flex-shrink: 0;
+}
+
+@media (max-width:800px) {
+	.tb-nav:has(.tb-wm-lwq) .tb-hide-sm {
+		display: none;
+	}
+}
+
+.tb-last-window-quits .tb-hero h1 {
+	max-width: 20ch;
+}
+
+.tb-lwq-grid {
+	display: grid;
+	grid-template-columns: repeat(2,minmax(0,1fr));
+	gap: 20px;
+	margin-top: 40px;
+}
+
+.tb-lwq-item {
+	padding: 28px 30px;
+	border-radius: 12px;
+	background: #F5F5F7;
+}
+
+.tb .tb-lwq-item h3 {
+	margin: 0 0 .45em;
+}
+
+.tb .tb-lwq-item p {
+	margin: 0;
+	color: #6E6E73;
+}
+
+.tb-last-window-quits .tb-more {
+	margin-top: 56px;
+}
+
+.tb-lwq-why {
+	display: grid;
+	grid-template-columns: minmax(0,1.1fr) minmax(0,1fr);
+	gap: 56px;
+	align-items: center;
+}
+
+.tb .tb-lwq-why p {
+	color: #6E6E73;
+	font-size: 1.0625rem;
+	line-height: 1.6;
+}
+
+.tb .tb-lwq-why .tb-lwq-sign {
+	color: #1D1D1F;
+	font-weight: 600;
+	margin: 0;
+}
+
+.tb .tb-lwq-why img {
+	width: 100%;
+	max-width: 426px;
+	justify-self: center;
+	border-radius: 6px;
+	box-shadow: 0 12px 40px rgba(0,0,0,.14);
+}
+
+.tb .tb-faq code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: .875rem;
+	background: #F5F5F7;
+	padding: 2px 6px;
+	border-radius: 6px;
+}
+
+.tb .tb-faq .tb-answer a {
+	color: #1D1D1F;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.tb .tb-faq .tb-answer a:hover {
+	color: #F09352;
+}
+
+.tb-lwq-get {
+	border-top: 1px solid rgba(0,0,0,.10);
+}
+
+.tb .tb-lwq-get .tb-meta a {
+	color: inherit;
+}
+
+.tb .tb-lwq-cross {
+	display: inline-flex;
+	align-items: center;
+	gap: 16px;
+	margin-top: 64px;
+	padding: 18px 24px;
+	border-radius: 16px;
+	box-shadow: inset 0 0 0 1px rgba(0,0,0,.10);
+	color: inherit;
+	text-decoration: none;
+	text-align: left;
+}
+
+.tb .tb-lwq-cross:hover {
+	box-shadow: inset 0 0 0 1px rgba(240,147,82,.6);
+}
+
+.tb .tb-lwq-cross img {
+	width: 44px;
+	height: 44px;
+	flex: none;
+}
+
+.tb .tb-lwq-cross strong {
+	display: block;
+	font-weight: 600;
+}
+
+.tb .tb-lwq-cross span span {
+	display: block;
+	font-size: .9375rem;
+	color: #6E6E73;
+}
+
+@media (max-width:640px) {
+	/* The long wordmark and the nav button don't both fit on a phone, so the nav
+	     button goes on every Last Window Quits page (any nav with its wordmark). */
+	.tb-nav:has(.tb-wm-lwq) .tb-btn {
+		display: none;
+	}
+	
+	.tb .tb-brand .tb-wm-lwq {
+		height: 18px;
+		margin-top: 3px;
+	}
+}
+
+@media (max-width:760px) {
+	.tb-lwq-grid {
+		grid-template-columns: 1fr;
+	}
+	
+	.tb-lwq-why {
+		grid-template-columns: 1fr;
+		gap: 32px;
+	}
+}
+
+@media (prefers-color-scheme:dark) {
+	.tb-lwq-item {
+		background: #1F1F22;
+	}
+	
+	.tb .tb-lwq-item p,.tb .tb-lwq-why p,.tb .tb-lwq-cross span span {
+		color: #9A9AA0;
+	}
+	
+	.tb .tb-lwq-why .tb-lwq-sign {
+		color: #F5F5F7;
+	}
+	
+	.tb .tb-lwq-why img {
+		box-shadow: 0 12px 40px rgba(0,0,0,.5);
+	}
+	
+	.tb .tb-faq code {
+		background: #1F1F22;
+	}
+	
+	.tb .tb-faq .tb-answer a {
+		color: #F5F5F7;
+	}
+	
+	.tb-lwq-get {
+		border-top-color: rgba(255,255,255,.12);
+	}
+	
+	.tb .tb-lwq-cross {
+		box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+	}
+}
+
+/* 404 page ----------------------------------------------------- */
+.tb-404 {
+	padding: 112px 0 128px;
+}
+
+.tb .tb-404 h1 {
+	margin-bottom: .3em;
+}
+
+.tb .tb-404 .tb-lead {
+	max-width: 44ch;
+}
+
+.tb-404-apps {
+	display: grid;
+	grid-template-columns: repeat(auto-fit,minmax(280px,1fr));
+	gap: 16px;
+	max-width: 1000px;
+	margin-top: 40px;
+}
+
+.tb .tb-404-app {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 20px 24px;
+	border-radius: 16px;
+	box-shadow: inset 0 0 0 1px rgba(0,0,0,.10);
+	color: inherit;
+	text-decoration: none;
+}
+
+.tb .tb-404-app:hover {
+	box-shadow: inset 0 0 0 1px rgba(240,147,82,.6);
+}
+
+.tb .tb-404-app img {
+	width: 48px;
+	height: 48px;
+	flex: none;
+}
+
+.tb .tb-404-app strong {
+	display: block;
+	font-weight: 600;
+}
+
+.tb .tb-404-app span span {
+	display: block;
+	font-size: .9375rem;
+	color: #6E6E73;
+}
+
+.tb .tb-404 .tb-meta {
+	margin-top: 40px;
+}
+
+.tb .tb-404 .tb-meta a {
+	color: inherit;
+}
+
+@media (max-width:640px) {
+	.tb-404 {
+		padding: 64px 0 88px;
+	}
+	
+	.tb-404-apps {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (prefers-color-scheme:dark) {
+	.tb .tb-404-app {
+		box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+	}
+	
+	.tb .tb-404-app span span {
+		color: #9A9AA0;
+	}
+}
+
+/* Tree of Tabs page -------------------------------------------- */
+/* No wordmark yet: the nav shows the name as text next to the icon. */
+.tb .tb-tot-name {
+	font-size: 1.0625rem;
+	font-weight: 600;
+	letter-spacing: -.01em;
+	color: #1D1D1F;
+	white-space: nowrap;
+}
+
+.tb-nav:has(.tb-tot-name) .tb-brand {
+	flex-shrink: 0;
+}
+
+.tb-tree-of-tabs .tb-hero h1 {
+	max-width: 18ch;
+}
+
+/* The demo GIF has its own grey frame and captions, and is only 800px wide. */
+.tb-tree-of-tabs .tb-hero-shot {
+	max-width: 848px;
+}
+
+.tb-tree-of-tabs .tb-hero-shot img {
+	border-radius: 12px;
+	box-shadow: 0 0 0 1px rgba(0,0,0,.06);
+}
+
+/* The screenshots are browser windows with rounded corners of their own. */
+.tb-tree-of-tabs .tb-row img {
+	aspect-ratio: auto;
+	border-radius: 10px;
+}
+
+.tb .tb-tot-credit {
+	margin: 40px 0 0;
+	font-size: .8125rem;
+	color: #6E6E73;
+}
+
+.tb-tot-how {
+	display: grid;
+	grid-template-columns: minmax(0,1fr) 440px;
+	gap: 64px;
+	align-items: center;
+}
+
+.tb .tb-tot-how .tb-video {
+	max-width: none;
+	margin: 0;
+}
+
+.tb .tb-steps a {
+	color: #1D1D1F;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.tb .tb-steps a:hover {
+	color: #F09352;
+}
+
+.tb .tb-steps code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: .8125rem;
+	background: #FFFFFF;
+	padding: 2px 6px;
+	border-radius: 6px;
+	word-break: break-word;
+}
+
+.tb-tot-privacy {
+	max-width: 720px;
+	margin: 0 auto;
+}
+
+.tb .tb-tot-privacy .tb-lead {
+	max-width: none;
+	color: #FFFFFF;
+}
+
+.tb .tb-tot-privacy p:not(.tb-lead) {
+	font-size: 1.0625rem;
+	line-height: 1.6;
+}
+
+.tb .tb-tot-privacy .tb-link {
+	font-weight: 600;
+}
+
+.tb-tot-get {
+	border-top: 1px solid rgba(0,0,0,.10);
+}
+
+/* The cross-link card is the Last Window Quits one (.tb-lwq-cross). */
+@media (max-width:860px) {
+	.tb-tot-how {
+		grid-template-columns: 1fr;
+		gap: 40px;
+	}
+}
+
+@media (max-width:640px) {
+	.tb-nav:has(.tb-tot-name) .tb-wrap {
+		gap: 16px;
+	}
+}
+
+@media (prefers-color-scheme:dark) {
+	.tb .tb-tot-name {
+		color: #F5F5F7;
+	}
+	
+	.tb-tree-of-tabs .tb-hero-shot img {
+		box-shadow: none;
+	}
+	
+	.tb .tb-tot-credit {
+		color: #9A9AA0;
+	}
+	
+	.tb .tb-steps a {
+		color: #F5F5F7;
+	}
+	
+	.tb .tb-steps code {
+		background: #161618;
+	}
+	
+	.tb-tot-get {
+		border-top-color: rgba(255,255,255,.12);
+	}
+}
+
+/* The homepage and 404 page mark Tree of Tabs as a Chrome extension, not a Mac app. */
+.tb .tb-home-app:has(.tb-home-tag) {
+	flex-wrap: wrap;
+}
+
+.tb .tb-home-tag {
+	display: inline-block;
+	font-size: .75rem;
+	font-weight: 600;
+	line-height: 1.4;
+	padding: 3px 10px;
+	border-radius: 999px;
+	background: #E6F4EA;
+	color: #188038;
+	white-space: nowrap;
+}
+
+@media (prefers-color-scheme:dark) {
+	.tb .tb-home-tag {
+		background: #1E3A28;
+		color: #81C995;
+	}
+}
+
+/* Impressum ---------------------------------------------------- */
+.tb-legal {
+	padding: 0 0 112px;
+}
+
+.tb .tb-legal p {
+	margin: 0 0 1.4em;
+}
+
+.tb .tb-legal a {
+	color: #1D1D1F;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	text-decoration-color: rgba(0,0,0,.3);
+}
+
+.tb .tb-legal a:hover {
+	color: #F09352;
+	text-decoration-color: currentColor;
+}
+
+@media (max-width:640px) {
+	.tb-legal {
+		padding-bottom: 80px;
+	}
+}
+
+@media (prefers-color-scheme:dark) {
+	.tb .tb-legal a {
+		color: #F5F5F7;
+		text-decoration-color: rgba(255,255,255,.3);
+	}
+	
+	.tb .tb-legal a:hover {
+		color: #F09352;
+		text-decoration-color: currentColor;
+	}
+}
+
+/* Impressum contact form. The template's Form block (Jetpack) sits between the
+   page's two .tb blocks; these rules only apply on a page that contains
+   .tb-impressum. The form keeps the text column's width and the site's
+   fields and button. */
+.wp-site-blocks:has(.tb-impressum) {
+	background: #FFFFFF;
+}
+
+.wp-site-blocks:has(.tb-impressum) .tb {
+	margin-top: 0;
+}
+
+.tb-impressum .tb-legal {
+	padding-bottom: 8px;
+}
+
+.tb .tb-legal h2 {
+	font-size: 1.5rem;
+	line-height: 1.2;
+	letter-spacing: -.015em;
+	margin: 56px 0 12px;
+}
+
+.wp-site-blocks:has(.tb-impressum) .jetpack-contact-form-container {
+	box-sizing: content-box;
+	max-width: 680px;
+	margin: 0 auto;
+	padding: 0 24px 112px;
+	color: #1D1D1F;
+	font-size: 17px;
+	line-height: 1.5;
+	font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.wp-site-blocks:has(.tb-impressum) .contact-form {
+	margin: 0;
+	padding: 0;
+}
+
+.wp-site-blocks:has(.tb-impressum) .contact-form .wp-block-jetpack-contact-form {
+	gap: 20px;
+}
+
+.wp-site-blocks:has(.tb-impressum) .contact-form .grunion-field-wrap {
+	margin: 0;
+	padding: 0;
+}
+
+.wp-site-blocks:has(.tb-impressum) .contact-form label {
+	display: block;
+	margin: 0 0 6px;
+	font-family: inherit;
+	font-size: .9375rem;
+	font-weight: 600;
+	color: inherit;
+}
+
+.wp-site-blocks:has(.tb-impressum) .contact-form .grunion-label-required {
+	font-weight: 400;
+	color: #6E6E73;
+}
+
+.wp-site-blocks:has(.tb-impressum) .contact-form input[type=text],
+.wp-site-blocks:has(.tb-impressum) .contact-form input[type=email],
+.wp-site-blocks:has(.tb-impressum) .contact-form textarea {
+	box-sizing: border-box;
+	width: 100%;
+	max-width: none;
+	margin: 0;
+	padding: 12px 14px;
+	font-family: inherit;
+	font-size: 17px;
+	line-height: 1.4;
+	color: #1D1D1F;
+	background: #FFFFFF;
+	border: 1px solid rgba(0,0,0,.18);
+	border-radius: 10px;
+	box-shadow: none;
+}
+
+.wp-site-blocks:has(.tb-impressum) .contact-form textarea {
+	height: 180px;
+	min-height: 120px;
+	resize: vertical;
+}
+
+.wp-site-blocks:has(.tb-impressum) .contact-form input:focus,
+.wp-site-blocks:has(.tb-impressum) .contact-form textarea:focus {
+	outline: 3px solid rgba(240,147,82,.35);
+	outline-offset: 0;
+	border-color: #F09352;
+}
+
+.wp-site-blocks:has(.tb-impressum) .contact-form .wp-block-button {
+	margin: 4px 0 0;
+}
+
+.wp-site-blocks:has(.tb-impressum) .contact-form button[type=submit] {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 52px;
+	margin: 0;
+	padding: 0 30px;
+	background: #F09352;
+	color: #2B1A0A;
+	font-family: inherit;
+	font-weight: 600;
+	font-size: 1.0625rem;
+	border: 0;
+	border-radius: 999px;
+	cursor: pointer;
+	transition: transform .15s ease, filter .15s ease;
+}
+
+.wp-site-blocks:has(.tb-impressum) .contact-form button[type=submit]:hover {
+	filter: brightness(1.05);
+	transform: translateY(-1px);
+}
+
+@media (max-width:640px) {
+	.tb .tb-legal h2 {
+		margin-top: 44px;
+	}
+	
+	.wp-site-blocks:has(.tb-impressum) .jetpack-contact-form-container {
+		padding: 0 16px 80px;
+	}
+}
+
+@media (prefers-reduced-motion:reduce) {
+	.wp-site-blocks:has(.tb-impressum) .contact-form button[type=submit] {
+		transition: none;
+	}
+	
+	.wp-site-blocks:has(.tb-impressum) .contact-form button[type=submit]:hover {
+		transform: none;
+	}
+}
+
+@media (prefers-color-scheme:dark) {
+	.wp-site-blocks:has(.tb-impressum) {
+		background: #161618;
+	}
+	
+	.wp-site-blocks:has(.tb-impressum) .jetpack-contact-form-container {
+		color: #F5F5F7;
+	}
+	
+	.wp-site-blocks:has(.tb-impressum) .contact-form .grunion-label-required {
+		color: #9A9AA0;
+	}
+	
+	.wp-site-blocks:has(.tb-impressum) .contact-form input[type=text],
+	  .wp-site-blocks:has(.tb-impressum) .contact-form input[type=email],
+	  .wp-site-blocks:has(.tb-impressum) .contact-form textarea {
+		color: #F5F5F7;
+		background: #1F1F22;
+		border-color: rgba(255,255,255,.18);
+	}
+}
+
+/* Privacy policy: the Impressum's link style (.tb-legal), plus tables, lists and paths */
+.tb .tb-policy p {
+	margin: 0 0 1em;
+}
+
+.tb .tb-policy ul {
+	margin: 0 0 1em;
+	padding-left: 1.25em;
+}
+
+.tb .tb-policy li {
+	font-size: 1.0625rem;
+	line-height: 1.6;
+	margin: 0 0 .5em;
+}
+
+.tb .tb-policy code {
+	font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+	font-size: .8125em;
+	overflow-wrap: anywhere;
+}
+
+.tb-policy-table {
+	margin: 24px 0 28px;
+	overflow-x: auto;
+}
+
+.tb .tb-policy-table .tb-path {
+	display: block;
+	margin-top: 4px;
+	color: #6E6E73;
+}
+
+.tb .tb-policy-files td:first-child {
+	width: 64%;
+}
+
+.tb .tb-policy-table a {
+	overflow-wrap: anywhere;
+}
+
+.tb .tb-policy-table table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: .9375rem;
+	line-height: 1.5;
+}
+
+.tb .tb-policy-table th,.tb .tb-policy-table td {
+	padding: 10px 12px 10px 0;
+	text-align: left;
+	vertical-align: top;
+	border-top: 1px solid rgba(0,0,0,.10);
+}
+
+.tb .tb-policy-table th {
+	border-top: 0;
+	font-weight: 600;
+	padding-top: 0;
+}
+
+.tb .tb-policy-table td {
+	color: #6E6E73;
+}
+
+.tb .tb-policy-table td:first-child {
+	color: #1D1D1F;
+}
+
+@media (max-width:640px) {
+	.tb .tb-policy-table table {
+		font-size: .875rem;
+	}
+	
+	.tb .tb-policy-table th,.tb .tb-policy-table td {
+		padding-right: 10px;
+	}
+}
+
+@media (prefers-color-scheme:dark) {
+	.tb .tb-policy-table th,.tb .tb-policy-table td {
+		border-top-color: rgba(255,255,255,.12);
+	}
+	
+	.tb .tb-policy-table th {
+		border-top: 0;
+	}
+	
+	.tb .tb-policy-table td {
+		color: #9A9AA0;
+	}
+	
+	.tb .tb-policy-table td:first-child {
+		color: #F5F5F7;
+	}
+	
+	.tb .tb-policy-table .tb-path {
+		color: #9A9AA0;
+	}
+}
+
+/* EULA 2 page: the privacy policy's styles (.tb-legal .tb-policy), plus the version line */
+.tb .tb-eula2-version {
+	margin-top: 2.4em;
+	font-size: .9375rem;
+	color: #6E6E73;
+}
+
+@media (prefers-color-scheme:dark) {
+	.tb .tb-eula2-version {
+		color: #9A9AA0;
+	}
+}
+
+/* site bar ----------------------------------------------------- */
+/* The thin lawand.io bar above each app's nav (div.tb-site), on every Taskbar,
+   Last Window Quits and Tree of Tabs page. It scrolls away; the app's nav
+   below it stays sticky. The current page's app is marked with aria-current. */
+.tb-site {
+	background: #F5F5F7;
+	border-bottom: 1px solid rgba(0,0,0,.06);
+}
+
+.tb-site .tb-wrap {
+	display: flex;
+	align-items: center;
+	gap: 24px;
+	height: 36px;
+}
+
+.tb .tb-site a {
+	font-size: .8125rem;
+	line-height: 1;
+	color: #6E6E73;
+	white-space: nowrap;
+	text-decoration: underline;
+	text-decoration-color: transparent;
+	text-underline-offset: 4px;
+	transition: text-decoration-color .2s ease, color .2s ease;
+}
+
+.tb .tb-site a:hover {
+	color: #1D1D1F;
+	text-decoration-color: currentColor;
+}
+
+.tb .tb-site a[aria-current] {
+	color: #1D1D1F;
+}
+
+.tb .tb-site .tb-site-home {
+	margin-right: auto;
+	font-weight: 600;
+	color: #1D1D1F;
+	letter-spacing: -.01em;
+}
+
+@media (max-width:640px) {
+	.tb-site .tb-wrap {
+		gap: 14px;
+	}
+}
+
+@media (max-width:360px) {
+	.tb-site .tb-wrap {
+		gap: 8px;
+	}
+	
+	.tb .tb-site a {
+		font-size: .75rem;
+	}
+}
+
+@media (prefers-reduced-motion:reduce) {
+	.tb .tb-site a {
+		transition: none;
+	}
+}
+
+@media (prefers-color-scheme:dark) {
+	.tb-site {
+		background: #1F1F22;
+		border-bottom-color: rgba(255,255,255,.08);
+	}
+	
+	.tb .tb-site a {
+		color: #9A9AA0;
+	}
+	
+	.tb .tb-site a:hover,
+	  .tb .tb-site a[aria-current],
+	  .tb .tb-site .tb-site-home {
+		color: #F5F5F7;
+	}
+}
+
+/* theme guard -------------------------------------------------- */
+/* Pages whose template wraps .tb in a Post Content block: undo the theme's
+   narrow content column and side padding. */
+.wp-block-post-content:has(.tb) {
+	padding: 0;
+	margin: 0;
+	max-width: none;
+}
+
+.wp-block-post-content .tb {
+	max-width: none;
+}
+
+/* The theme sets a font size on every paragraph on pages that use its
+   paragraph blocks. Paragraphs here inherit instead, and the lead keeps its
+   size because it is set with two classes. */
+.tb p {
+	font-size: inherit;
+}
+
+.tb .tb-lead {
+	font-size: 1.3125rem;
+}
+/*# sourceURL=global-styles-inline-css */
+</style>
+<link crossorigin='anonymous' rel='stylesheet' id='all-css-10-1' href='/_static/??-eJx9TdsKwjAM/SFr2GDoHsRv2Uqs0bQpa8r0740KOhV8O/cDc3ZekmJSiNVlroFSAS8xmuSYzmisfClrU1ZAkETJ2uUFnsZiU48YbSHXEcgyFyh6ZfyJLa4nHFmCwfD4fdN/pYDiWPygJOmDuAMPNN2r+7hrNm3Tbvuu7043viRcTg==&cssminify=yes' type='text/css' media='all' />
+<style id="jetpack-global-styles-frontend-style-inline-css">
+:root { --font-headings: unset; --font-base: unset; --font-headings-default: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif; --font-base-default: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Oxygen-Sans,Ubuntu,Cantarell,"Helvetica Neue",sans-serif;}
+/*# sourceURL=jetpack-global-styles-frontend-style-inline-css */
+</style>
+<link crossorigin='anonymous' rel='stylesheet' id='all-css-12-1' href='/_static/??-eJyNjcsKAjEMRX/IGh0cBxfip0inLW3GNCmmQfx7H7gRN+7ugcs5cGsuCPfEHaq5RpaRFZbUmw+XD4MaQ5VolBS0+GuKPsb7eyLndVBdwd+iM3KA2ZAiqAT05Eiy6Bf8KHtJ9RkvO8gks6fX4VSP2+mwn8Zh2IzLA38QSqM=&cssminify=yes' type='text/css' media='all' />
+<script id="jetpack-mu-wpcom-settings-js-before">
+var JETPACK_MU_WPCOM_SETTINGS = {"assetsUrl":"https://s1.wp.com/wp-content/mu-plugins/jetpack-mu-wpcom-plugin/sun/jetpack_vendor/automattic/jetpack-mu-wpcom/src/build/"};
+//# sourceURL=jetpack-mu-wpcom-settings-js-before
+</script>
+<script crossorigin='anonymous' type='text/javascript'  src='/wp-content/js/rlt-proxy.js?m=1720530689i'></script>
+<script id="rlt-proxy-js-after">
+	rltInitialize( {"token":null,"iframeOrigins":["https:\/\/widgets.wp.com"]} );
+//# sourceURL=rlt-proxy-js-after
+</script>
+<link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://lawandio.wordpress.com/xmlrpc.php?rsd" />
+<meta name="generator" content="WordPress.com" />
+<link rel="canonical" href="https://lawand.io/taskbar/" />
+<link rel='shortlink' href='https://wp.me/PeO2zg-a' />
+<link rel="alternate" type="application/json+oembed" href="https://public-api.wordpress.com/oembed/?format=json&amp;url=https%3A%2F%2Flawand.io%2Ftaskbar%2F&amp;for=wpcom-auto-discovery" /><link rel="alternate" type="application/xml+oembed" href="https://public-api.wordpress.com/oembed/?format=xml&amp;url=https%3A%2F%2Flawand.io%2Ftaskbar%2F&amp;for=wpcom-auto-discovery" />
+<!-- Jetpack Open Graph Tags -->
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Taskbar for macOS: Windows-style taskbar and Start menu" />
+<meta property="og:url" content="https://lawand.io/taskbar/" />
+<meta property="og:description" content="Windows-style taskbar for macOS. Every open window gets its own button along the bottom of your screen. One click to switch. Free, native, no account." />
+<meta property="article:published_time" content="2023-12-17T16:44:13+00:00" />
+<meta property="article:modified_time" content="2026-10-07T17:08:43+00:00" />
+<meta property="og:site_name" content="lawand.io" />
+<meta property="og:image" content="https://lawand.io/wp-content/uploads/2026/09/og-taskbar-1.png" />
+<meta property="og:image:width" content="1024" />
+<meta property="og:image:height" content="538" />
+<meta property="og:image:alt" content="" />
+<meta property="og:locale" content="en_US" />
+<meta property="article:publisher" content="https://www.facebook.com/WordPresscom" />
+<meta name="twitter:text:title" content="Taskbar for macOS: Windows-style taskbar and Start&nbsp;menu" />
+<meta name="twitter:image" content="https://lawand.io/wp-content/uploads/2026/09/og-taskbar-1.png?w=1200" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<!-- End Jetpack Open Graph Tags -->
+<link rel="search" type="application/opensearchdescription+xml" href="https://lawand.io/osd.xml" title="lawand.io" />
+<link rel="search" type="application/opensearchdescription+xml" href="https://s1.wp.com/opensearch.xml" title="WordPress.com" />
+<meta name="description" content="Windows-style taskbar for macOS. Every open window gets its own button along the bottom of your screen. One click to switch. Free, native, no account." />
+<style class="wp-fonts-local">
+@font-face{font-family:Manrope;font-style:normal;font-weight:400;font-display:fallback;src:url('https://s2.wp.com/wp-content/themes/pub/iotix/assets/fonts/manrope_normal_400.ttf') format('truetype');}
+@font-face{font-family:Manrope;font-style:normal;font-weight:700;font-display:fallback;src:url('https://s2.wp.com/wp-content/themes/pub/iotix/assets/fonts/manrope_normal_700.ttf') format('truetype');}
+@font-face{font-family:Manrope;font-style:italic;font-weight:700;font-display:fallback;src:url('https://s2.wp.com/wp-content/themes/pub/iotix/assets/fonts/manrope_italic_700.otf') format('opentype');}
+@font-face{font-family:Manrope;font-style:italic;font-weight:400;font-display:fallback;src:url('https://s2.wp.com/wp-content/themes/pub/iotix/assets/fonts/manrope_italic_400.otf') format('opentype');}
+@font-face{font-family:"Playfair Display";font-style:italic;font-weight:700;font-display:fallback;src:url('https://s2.wp.com/wp-content/themes/pub/iotix/assets/fonts/playfair-display_italic_700.ttf') format('truetype');}
+@font-face{font-family:"Playfair Display";font-style:normal;font-weight:700;font-display:fallback;src:url('https://s2.wp.com/wp-content/themes/pub/iotix/assets/fonts/playfair-display_normal_700.ttf') format('truetype');}
+@font-face{font-family:Figtree;font-style:normal;font-weight:400;font-display:fallback;src:url('https://s2.wp.com/wp-content/themes/pub/iotix/assets/fonts/figtree_normal_400.ttf') format('truetype');}
+@font-face{font-family:Figtree;font-style:italic;font-weight:400;font-display:fallback;src:url('https://s2.wp.com/wp-content/themes/pub/iotix/assets/fonts/figtree_italic_400.ttf') format('truetype');}
+@font-face{font-family:Figtree;font-style:normal;font-weight:600;font-display:fallback;src:url('https://s2.wp.com/wp-content/themes/pub/iotix/assets/fonts/figtree_normal_600.ttf') format('truetype');}
+@font-face{font-family:Figtree;font-style:italic;font-weight:600;font-display:fallback;src:url('https://s2.wp.com/wp-content/themes/pub/iotix/assets/fonts/figtree_italic_600.ttf') format('truetype');}
+@font-face{font-family:"IBM Plex Serif";font-style:normal;font-weight:400;font-display:fallback;src:url('https://s2.wp.com/wp-content/themes/pub/iotix/assets/fonts/ibm-plex-serif_normal_400.ttf') format('truetype');}
+@font-face{font-family:"IBM Plex Serif";font-style:italic;font-weight:400;font-display:fallback;src:url('https://s2.wp.com/wp-content/themes/pub/iotix/assets/fonts/ibm-plex-serif_italic_400.ttf') format('truetype');}
+@font-face{font-family:"IBM Plex Serif";font-style:normal;font-weight:600;font-display:fallback;src:url('https://s2.wp.com/wp-content/themes/pub/iotix/assets/fonts/ibm-plex-serif_normal_600.ttf') format('truetype');}
+@font-face{font-family:"IBM Plex Serif";font-style:italic;font-weight:600;font-display:fallback;src:url('https://s2.wp.com/wp-content/themes/pub/iotix/assets/fonts/ibm-plex-serif_italic_600.ttf') format('truetype');}
+</style>
+<link rel="icon" href="https://lawand.io/wp-content/uploads/2026/09/site-icon-512.png?w=32" sizes="32x32" />
+<link rel="icon" href="https://lawand.io/wp-content/uploads/2026/09/site-icon-512.png?w=192" sizes="192x192" />
+<link rel="apple-touch-icon" href="https://lawand.io/wp-content/uploads/2026/09/site-icon-512.png?w=180" />
+<meta name="msapplication-TileImage" content="https://lawand.io/wp-content/uploads/2026/09/site-icon-512.png?w=270" />
+</head>
+
+<body class="wp-singular page-template page-template-taskbar-page page page-id-10 page-parent wp-custom-logo wp-embed-responsive wp-theme-pubiotix is-block-theme customizer-styles-applied jetpack-reblog-enabled">
+
+<div class="wp-site-blocks"><div class="tb">
+
+<div class="tb-site" role="navigation" aria-label="lawand.io">
+  <div class="tb-wrap">
+    <a class="tb-site-home" href="/">lawand.io</a>
+    <a href="/taskbar/" aria-current="true">Taskbar</a>
+    <a href="/last-window-quits/">Last Window Quits</a>
+    <a href="/tree-of-tabs/">Tree of Tabs</a>
+  </div>
+</div>
+
+<header class="tb-nav">
+  <div class="tb-wrap">
+    <a class="tb-brand" href="/taskbar/">
+      <img class="tb-appicon" src="https://lawand.io/wp-content/uploads/2026/09/icon.png" alt="" width="128" height="128">
+      <img class="tb-only-light" src="https://lawand.io/wp-content/uploads/2026/10/wordmark-taskbar-on-light.png" alt="Taskbar" width="398" height="55">
+      <img class="tb-only-dark" src="https://lawand.io/wp-content/uploads/2026/10/wordmark-taskbar-on-dark.png" alt="Taskbar" width="398" height="55">
+    </a>
+    <a class="tb-hide-sm" href="#features">Features</a>
+    <a class="tb-hide-sm" href="#compare">Compare</a>
+    <a class="tb-hide-sm" href="/taskbar/release-notes/">Release notes</a>
+    <a class="tb-btn tb-btn-sm" href="https://www.dropbox.com/scl/fi/l3ze7rwn9xgecr7q69g8q/Taskbar-1.6.3.dmg?rlkey=91zfpqbqm9rp79258bx3d2yod&amp;st=2a04r064&amp;dl=1">Download</a>
+  </div>
+</header>
+
+<section class="tb-hero">
+  <div class="tb-wrap">
+    <h1>Windows-style taskbar for macOS</h1>
+    <p class="tb-lead">
+      Every window gets its own button. Click it and you’re there. No right-clicking
+      a Dock icon and guessing which “Untitled” is the one you wanted.
+    </p>
+
+    <div class="tb-cta-row">
+      <a class="tb-btn" href="https://www.dropbox.com/scl/fi/l3ze7rwn9xgecr7q69g8q/Taskbar-1.6.3.dmg?rlkey=91zfpqbqm9rp79258bx3d2yod&amp;st=2a04r064&amp;dl=1">Download for macOS</a>
+      <span class="tb-brew">
+        <code>brew install --cask taskbar</code>
+      </span>
+    </div>
+
+    <p class="tb-meta">Version 1.6.3 · macOS 10.13 or later · <a href="#pricing">Free until 19 December 2026</a></p>
+  </div>
+
+  <div class="tb-hero-shot">
+    <img class="tb-only-light" src="https://lawand.io/wp-content/uploads/2026/09/hero-light.jpg" alt="The Taskbar bar along the bottom of a Mac screen showing seven open windows, each with its own button and window title, with a hover thumbnail open above one of them." width="2464" height="440">
+      <img class="tb-only-dark" src="https://lawand.io/wp-content/uploads/2026/09/hero-dark.jpg" alt="The Taskbar bar along the bottom of a Mac screen showing seven open windows, each with its own button and window title, with a hover thumbnail open above one of them." width="2464" height="440">
+  </div>
+</section>
+
+<section class="tb-trust">
+  <div class="tb-wrap">
+    <span><strong>14,000+</strong> downloads</span>
+    <span><strong>4.8/5</strong> on <a href="https://mac.softpedia.com/get/System-Utilities/Lawand-Taskbar.shtml" target="_blank" rel="noopener">Softpedia</a></span>
+    <span><strong>4.6/5</strong> on <a href="https://taskbar.macupdate.com/" target="_blank" rel="noopener">MacUpdate</a></span>
+    <span>Available on <a href="https://formulae.brew.sh/cask/taskbar" target="_blank" rel="noopener">Homebrew</a></span>
+    <span>No account, no tracking</span>
+  </div>
+</section>
+
+<section class="tb-section tb-band" id="compare">
+  <div class="tb-wrap tb-center">
+    <h2>The Dock was never built for this</h2>
+    <p class="tb-lead">
+      macOS gives one icon to an app, however many windows it has open. Finding the
+      right window means right-clicking and reading a list. Taskbar gives every window
+      its own button, always visible. One click, and you’re in it.
+    </p>
+
+    <div class="tb-duo">
+      <figure>
+        <img src="https://lawand.io/wp-content/uploads/2023/12/1.gif" alt="Clicking a window button in Taskbar switches straight to that window." width="600" height="273" loading="lazy">
+        <figcaption>
+          <span class="tb-cap-t">Taskbar</span><br>
+          <span class="tb-cap-d">One click to any window.</span>
+        </figcaption>
+      </figure>
+      <figure>
+        <img src="https://lawand.io/wp-content/uploads/2023/12/2.gif" alt="Switching windows with the Dock requires a right click and choosing from a text menu." width="600" height="273" loading="lazy">
+        <figcaption>
+          <span class="tb-cap-t">The Dock</span><br>
+          <span class="tb-cap-d">Right click, read the menu, guess, click again.</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <p class="tb-compare-more">
+      Also looking at uBar?
+      <a class="tb-link" href="/taskbar/ubar-alternative-for-macos-taskbar-vs-ubar-comparison/">Taskbar and uBar, side by side.</a>
+    </p>
+  </div>
+</section>
+
+<section class="tb-section" id="features">
+  <div class="tb-wrap">
+
+    <div class="tb-row">
+      <div>
+        <h2>See before you switch</h2>
+        <p class="tb-lead">
+          Hover any window to preview it. Useful when six windows share one title and
+          the name alone won’t tell you which is which.
+        </p>
+      </div>
+      <div class="tb-row-media">
+        <img src="https://lawand.io/wp-content/uploads/2023/12/5.gif" alt="Hovering a window button shows a thumbnail preview of that window." width="600" height="273" loading="lazy">
+      </div>
+    </div>
+
+    <div class="tb-row">
+      <div>
+        <h2>Keep what you use in reach</h2>
+        <p class="tb-lead">
+          Pin the apps you use every day and they stay on the bar, running or not.
+          One click to launch, one click to come back.
+        </p>
+      </div>
+      <div class="tb-row-media">
+        <img src="https://lawand.io/wp-content/uploads/2023/12/6.gif" alt="Pinned application icons in Taskbar launching an app in one click." width="600" height="273" loading="lazy">
+      </div>
+    </div>
+
+    <div class="tb-row">
+      <div>
+        <h2>One desktop at a time</h2>
+        <p class="tb-lead">
+          Taskbar shows the windows in the space you’re actually in. Switch spaces and
+          it keeps up.
+        </p>
+      </div>
+      <div class="tb-row-media">
+        <img src="https://lawand.io/wp-content/uploads/2023/12/3-1.gif" alt="Taskbar updating its list of windows as the user switches between spaces." width="600" height="273" loading="lazy">
+      </div>
+    </div>
+
+    <div class="tb-row">
+      <div>
+        <h2>Put every window where you want it</h2>
+        <p class="tb-lead">
+          It works like the classic Windows taskbar: every window is its own
+          button, always. There’s no option to combine an app’s windows into a
+          single icon, since that’s what the Dock already does. Drag any button
+          anywhere along the bar, so the order matches how you work, not the
+          order things happened to open. Prefer each app’s windows next to each
+          other? That’s one checkbox.
+          If you came from Windows, it’s the setting you knew as
+          “never combine taskbar buttons.”
+        </p>
+      </div>
+      <div class="tb-row-media">
+        <img src="https://lawand.io/wp-content/uploads/2023/12/4.gif" alt="Dragging a window button along the taskbar to reorder it." width="600" height="273" loading="lazy">
+      </div>
+    </div>
+
+    <div class="tb-more">
+      <ul>
+        <li>Adjustable size, font size and transparency</li>
+        <li>Follows your system theme, or lock it to light or dark</li>
+        <li>Hide window titles and show icons only</li>
+        <li>Hide specific apps from the bar entirely</li>
+        <li>Automatically resize windows that overlap Taskbar</li>
+        <li>Window and app controls from the right-click menu</li>
+        <li>Click the focused window again to minimise it</li>
+        <li>Middle-click to close a window</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<section class="tb-section tb-tint" id="start-menu">
+  <div class="tb-wrap tb-center">
+    <h2>The Start menu, where your hand already goes</h2>
+    <p class="tb-lead">
+      Everything installed, in one alphabetical list, with search and the apps
+      you’ve used recently. Pin the ones you use most. It’s the button on the left
+      of the bar, exactly where you keep reaching for it.
+    </p>
+
+    <figure class="tb-portrait">
+      <img src="https://lawand.io/wp-content/uploads/2026/09/start-menu.png" width="900" height="1400" alt="The Taskbar Start menu open, showing a searchable alphabetical list of installed applications beside pinned and recently used apps." loading="lazy">
+    </figure>
+  </div>
+</section>
+
+<section class="tb-section" id="multi-monitor">
+  <div class="tb-wrap tb-center">
+    <p class="tb-eyebrow">The most requested feature</p>
+    <h2>A taskbar on every screen</h2>
+    <p class="tb-lead">
+      Connect a second display and a second bar appears on it, listing that
+      screen’s windows. Disconnect it and everything goes back where it was.
+      No chasing the Dock between monitors, no wondering which screen it landed
+      on this time.
+    </p>
+    <p class="tb-lead">
+      Up to five screens. Or have every bar list every window, whichever
+      screen it’s on. Pair that with showing the taskbar on your main
+      display only, and you’re back to one bar with everything in it.
+    </p>
+
+  </div>
+</section>
+
+<section class="tb-section tb-band">
+  <div class="tb-wrap tb-center">
+    <p class="tb-eyebrow">Switching from Windows?</p>
+    <h2>The Dock is the part nobody gets used to</h2>
+    <p class="tb-lead">
+      Taskbar puts back the one habit that doesn’t survive the move: a bar along the
+      bottom, one button per window, click to switch, click again to minimise.
+      Nothing else about your Mac changes.
+    </p>
+
+    <div class="tb-duo tb-duo-tight">
+      <div class="tb-band-quote">
+        <blockquote>
+          “Finally a worthy dock replacement! As a Windows user, this is
+          exactly what I’ve been looking for.”
+        </blockquote>
+        <cite>gavingt, <a href="https://taskbar.macupdate.com/" target="_blank" rel="noopener">MacUpdate</a></cite>
+      </div>
+      <div class="tb-band-quote">
+        <blockquote>
+          “Looks great. Feels great. Has the windows-feel that uBar lacks.”
+        </blockquote>
+        <cite>maximumarshmallow, <a href="https://alternativeto.net/software/taskbar-for-macos/about/" target="_blank" rel="noopener">AlternativeTo</a></cite>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tb-section">
+  <div class="tb-wrap tb-center">
+    <h2>Native, and quiet about it</h2>
+    <p class="tb-lead">
+      Written in Swift using Apple’s own frameworks, not a web app in a wrapper.
+      Signed and notarised by Apple. Taskbar connects to the internet for two
+      things only: checking for updates, and sending a crash report if you have
+      opted in. Both can be switched off.
+    </p>
+    <p class="tb-lead">
+      Supports macOS 10.13 through the current release, on both Intel and Apple Silicon.
+      One developer, shipping since 2024.
+    </p>
+
+    <div class="tb-notdo">
+      <h3>What Taskbar doesn’t do</h3>
+      <p>
+        It doesn’t sync anything, because there’s nothing to sync. It doesn’t want your
+        email address. There’s no account, no dashboard, no newsletter, and no AI.
+        It’s a bar with your windows on it.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="tb-section tb-tint">
+  <div class="tb-wrap">
+    <h2 class="tb-center">What people say</h2>
+
+    <div class="tb-quotes">
+      <div class="tb-quote">
+        <blockquote>
+          “I just love this app. After installing it this weekend, I couldn’t wait to
+          get back to work Monday morning and use it some more.”
+        </blockquote>
+        <cite>gycinci, <a href="https://taskbar.macupdate.com/" target="_blank" rel="noopener">MacUpdate</a></cite>
+      </div>
+      <div class="tb-quote">
+        <blockquote>
+          “Overall, this is probably the best way to add a Windows-like taskbar to
+          macOS. The app is well-built, with lots of room for personalization.”
+        </blockquote>
+        <cite>Catalin Chelariu, <a href="https://mac.softpedia.com/get/System-Utilities/Lawand-Taskbar.shtml" target="_blank" rel="noopener">Softpedia review</a>, 4.5/5</cite>
+      </div>
+      <div class="tb-quote">
+        <blockquote>
+          “After trying several applications I came across this one. It’s so much
+          more clear and convenient to use than the Dock, which is always on either
+          one of 3 screens and always overlaying or acting weird on my windows.”
+        </blockquote>
+        <cite>raymondhvh, <a href="https://taskbar.macupdate.com/" target="_blank" rel="noopener">MacUpdate</a></cite>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tb-section" id="pricing">
+  <div class="tb-wrap">
+    <div class="tb-price">
+      <h2>Free until 19 December 2026</h2>
+      <p class="tb-lead">
+        After that, Taskbar becomes a one-time $25 purchase, with a month to try it
+        first. Not a subscription: you buy it once and keep it. Everything you’ve set
+        up carries over; it arrives as an ordinary update, not a different app.
+      </p>
+    </div>
+  </div>
+</section>
+
+<section class="tb-section tb-tint">
+  <div class="tb-wrap">
+    <h2 class="tb-center">Questions</h2>
+
+    <div class="tb-faq">
+      <details open>
+        <summary>Why does Taskbar need Accessibility permission?</summary>
+        <div class="tb-answer"><p>It’s the only way macOS lets an app see the list of open windows and switch between them. Without it, Taskbar can’t do anything at all. It’s granted once, in System Settings, and Taskbar walks you through it on first launch.</p></div>
+      </details>
+      <details>
+        <summary>Will this make my Mac look like Windows?</summary>
+        <div class="tb-answer"><p>Only the bottom 40 pixels of it. Everything else stays where Apple left it.</p></div>
+      </details>
+      <details>
+        <summary>Why does macOS say Taskbar is recording my screen?</summary>
+        <div class="tb-answer"><p>Window thumbnails are screenshots, and macOS shows that indicator for any app allowed to take them. Taskbar records nothing and sends nothing. The permission is optional from the start: you can skip it during setup and never grant it. Everything except thumbnails works without it.</p></div>
+      </details>
+      <details>
+        <summary>What happens to the Dock?</summary>
+        <div class="tb-answer"><p>During setup, Taskbar moves it to the left or right of the screen and sets it to auto-hide, so the two don’t fight for the same space. After that it’s up to you: hide the Dock completely from Taskbar’s preferences, or change it back in System Settings.</p></div>
+      </details>
+      <details>
+        <summary>Does Taskbar collect data about me?</summary>
+        <div class="tb-answer"><p>No. There’s no account, no analytics and no advertising. It checks for updates, and sends a crash report only if you switch that on. Both are optional.</p></div>
+      </details>
+      <details>
+        <summary>Does it work with more than one monitor?</summary>
+        <div class="tb-answer"><p>Yes. One taskbar per screen, each showing that screen’s windows. You can also have every taskbar list the windows from all screens, and you can show the taskbar on your main display only. Switch on both and you get a single bar listing every window on every monitor.</p></div>
+      </details>
+      <details>
+        <summary>Which versions of macOS does it run on?</summary>
+        <div class="tb-answer"><p>macOS 10.13 High Sierra and later, on Intel and Apple Silicon.</p></div>
+      </details>
+      <details>
+        <summary>What does it cost?</summary>
+        <div class="tb-answer"><p>Nothing today. From 19 December 2026 it becomes a one-time $25 purchase with a one-month trial. No subscription.</p></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="tb-section tb-band" id="get">
+  <div class="tb-wrap tb-center">
+    <h2>Get Taskbar</h2>
+
+    <div class="tb-cta-row tb-cta-row-sp">
+      
+      <a class="tb-btn" href="https://www.dropbox.com/scl/fi/l3ze7rwn9xgecr7q69g8q/Taskbar-1.6.3.dmg?rlkey=91zfpqbqm9rp79258bx3d2yod&amp;st=2a04r064&amp;dl=1">Download for macOS</a>
+      <span class="tb-brew">
+        <code>brew install --cask taskbar</code>
+      </span>
+    </div>
+
+    <p class="tb-meta">
+      Version 1.6.3 · macOS 10.13 or later · <a href="#pricing">Free until 19 December 2026</a>
+    </p>
+
+    <a class="tb-sprite-link" href="https://www.dropbox.com/scl/fi/l3ze7rwn9xgecr7q69g8q/Taskbar-1.6.3.dmg?rlkey=91zfpqbqm9rp79258bx3d2yod&amp;st=2a04r064&amp;dl=1" aria-hidden="true" tabindex="-1">
+      <img class="tb-sprite" src="https://lawand.io/wp-content/uploads/2026/09/link.png" alt="" width="129" height="274" loading="lazy">
+    </a>
+  </div>
+</section>
+
+<footer class="tb-footer">
+  <div class="tb-wrap">
+    <div class="tb-footer-links">
+      <a href="/taskbar/release-notes/">Release notes</a>
+      <a href="/taskbar/intro/">Why I built Taskbar</a>
+      <a href="/taskbar/ubar-alternative-for-macos-taskbar-vs-ubar-comparison/">Taskbar vs uBar</a>
+      <a href="https://github.com/lawand-dot-io/taskbar/discussions/categories/feature-requests?discussions_q=is%3Aopen+category%3A%22Feature+requests%22+sort%3Atop" target="_blank" rel="noopener">Feature requests</a>
+      <a href="https://github.com/lawand-dot-io/taskbar/issues" target="_blank" rel="noopener">Bug reports</a>
+      <a href="/taskbar/permissions-help/">Permissions help</a>
+      <a href="/taskbar/acknowledgements/">Acknowledgements</a>
+      <a href="/taskbar/eula1/">EULA</a>
+    </div>
+    <div class="tb-fine">
+      <span>© 2023–2026 Lawand Dalatieh</span>
+      <a href="/impressum/">Impressum</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="mailto:info@lawand.io">info@lawand.io</a>
+      <a href="https://x.com/lawand_dot_io" target="_blank" rel="noopener">@lawand_dot_io</a>
+      <span>Made in Syria with love <img class="tb-flag" src="https://lawand.io/wp-content/uploads/2026/09/syria-flag.png" alt="" width="120" height="80"></span>
+    </div>
+  </div>
+</footer>
+
+</div>
+</div>
+<!-- wpcom_wp_footer -->
+<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/files/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/pub/iotix/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+<script id="grofiles-cards-js" src="//0.gravatar.com/js/hovercards/hovercards.min.js?ver=202650fffb5f6f8dc7a9c7ad08f16ba2e694fddff32cc1793b3fe3b32aaa232a52550e"></script>
+<script id="wpgroho-js-extra">
+var WPGroHo = {"my_hash":""};
+//# sourceURL=wpgroho-js-extra
+</script>
+<script crossorigin='anonymous' type='text/javascript'  src='/wp-content/mu-plugins/gravatar-hovercards/wpgroho.js?m=1795391107i'></script>
+
+	<script>
+		// Initialize and attach hovercards to all gravatars
+		( function() {
+			function init() {
+				if ( typeof Gravatar === 'undefined' ) {
+					return;
+				}
+
+				if ( typeof Gravatar.init !== 'function' ) {
+					return;
+				}
+
+				Gravatar.profile_cb = function ( hash, id ) {
+					WPGroHo.syncProfileData( hash, id );
+				};
+
+				Gravatar.my_hash = WPGroHo.my_hash;
+				Gravatar.init(
+					'body',
+					'#wp-admin-bar-my-account',
+					{
+						i18n: {
+							'Edit your profile →': 'Edit your profile →',
+							'View profile →': 'View profile →',
+							'Contact': 'Contact',
+							'Send money': 'Send money',
+							'Sorry, we are unable to load this Gravatar profile.': 'Sorry, we are unable to load this Gravatar profile.',
+							'Gravatar not found.': 'Gravatar not found.',
+							'Too Many Requests.': 'Too Many Requests.',
+							'Internal Server Error.': 'Internal Server Error.',
+							'Is this you?': 'Is this you?',
+							'Claim your free profile.': 'Claim your free profile.',
+							'Email': 'Email',
+							'Home Phone': 'Home Phone',
+							'Work Phone': 'Work Phone',
+							'Cell Phone': 'Cell Phone',
+							'Contact Form': 'Contact Form',
+							'Calendar': 'Calendar',
+						},
+					}
+				);
+			}
+
+			if ( document.readyState !== 'loading' ) {
+				init();
+			} else {
+				document.addEventListener( 'DOMContentLoaded', init );
+			}
+		} )();
+	</script>
+
+		<div style="display:none">
+	</div>
+<script id="comment-like-js-extra">
+var comment_like_text = {"loading":"Loading...","swipeUrl":"https://s2.wp.com/wp-content/mu-plugins/comment-likes/js/lib/swipe.js?m=1382645497i&amp;ver=20131008"};
+//# sourceURL=comment-like-js-extra
+</script>
+<script crossorigin='anonymous' type='text/javascript'  src='/_static/??-eJzTLy/QTc7PK0nNK9HPLdUtyClNz8wr1s/JzE4t1i8sTS1NzUjMS8lJLdLLKtbRx644OT83FyikC9GUhSYA1Gifa2tobmlsZmJgYmCcBQDiSSnq'></script>
+
+	<script type="text/javascript">
+		(function () {
+			var wpcom_reblog = {
+				source: 'toolbar',
+
+				toggle_reblog_box_flair: function (obj_id, post_id) {
+
+					// Go to site selector. This will redirect to their blog if they only have one.
+					const postEndpoint = `https://wordpress.com/post`;
+
+					// Ideally we would use the permalink here, but fortunately this will be replaced with the 
+					// post permalink in the editor.
+					const originalURL = `${ document.location.href }?page_id=${ post_id }`; 
+					
+					const url =
+						postEndpoint +
+						'?url=' +
+						encodeURIComponent( originalURL ) +
+						'&is_post_share=true' +
+						'&v=5';
+
+					const redirect = function () {
+						if (
+							! window.open( url, '_blank' )
+						) {
+							location.href = url;
+						}
+					};
+
+					if ( /Firefox/.test( navigator.userAgent ) ) {
+						setTimeout( redirect, 0 );
+					} else {
+						redirect();
+					}
+				},
+			};
+
+			window.wpcom_reblog = wpcom_reblog;
+		})();
+	</script>
+<script id="wp-emoji-settings" type="application/json">
+{"baseUrl":"https://s0.wp.com/wp-content/mu-plugins/wpcom-smileys/twemoji/2/72x72/","ext":".png","svgUrl":"https://s0.wp.com/wp-content/mu-plugins/wpcom-smileys/twemoji/2/svg/","svgExt":".svg","source":{"concatemoji":"/wp-includes/js/wp-emoji-release.min.js?m=1794848738i&ver=7.2-RC4-65917"}}
+</script>
+<script type="module">
+/*! This file is auto-generated */
+var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof HTMLScriptElement))throw new Error("Element missing: "+e);const o=JSON.parse(t.text),s=(window._wpemojiSettings=o,"wpEmojiSettingsSupports"),i=["flag","emoji"];function c(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(s,JSON.stringify(t))}catch(e){}}function p(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0);const r=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);return t.every((e,t)=>e===r[t])}function f(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var n=e.getImageData(16,16,1,1);for(let e=0;e<n.data.length;e++)if(0!==n.data[e])return!1;return!0}function u(e,t,n,r){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!r(e,"\ud83e\udec8")}}function l(e,t,n,r){let a;if(!(a=("undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):document.createElement("canvas")).getContext("2d",{willReadFrequently:!0})))throw new Error("Unable to obtain a 2D context for the emoji support tests.");a.textBaseline="top",a.font="600 32px Arial";const o={};return e.forEach(e=>{o[e]=t(a,e,n,r)}),o}function g(e){var t=document.createElement("script");t.src=e,t.defer=!0,document.head.appendChild(t)}o.supports={everything:!0,everythingExceptFlag:!0},new Promise(t=>{var e=function(){try{var e=sessionStorage.getItem(s);if(null===e)return null;var t=JSON.parse(e);if("object"==typeof t&&"number"==typeof t.timestamp&&(new Date).valueOf()<t.timestamp+604800&&"object"==typeof t.supportTests)return t.supportTests}catch(e){}return null}();if(e)t(e);else{if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&"function"==typeof URL.createObjectURL&&"undefined"!=typeof Blob)try{var n="postMessage("+l.toString()+"("+[JSON.stringify(i),u.toString(),p.toString(),f.toString()].join(",")+"));",r=new Blob([n],{type:"text/javascript"});const a=new Worker(URL.createObjectURL(r),{name:"wpTestEmojiSupports"});return void(a.onmessage=e=>{c(e.data),a.terminate(),t(e.data)})}catch(e){}e=l(i,u,p,f);c(e),t(e)}}).then(e=>{for(const a in e){var t=a,n=e[t];o.supports[t]=n,o.supports.everything=o.supports.everything&&n,"flag"!==t&&(o.supports.everythingExceptFlag=o.supports.everythingExceptFlag&&n)}var r;o.supports.everythingExceptFlag=o.supports.everythingExceptFlag&&!o.supports.flag,o.supports.everything||((r=o.source||{}).concatemoji?g(r.concatemoji):r.wpemoji&&r.twemoji&&(g(r.twemoji),g(r.wpemoji)))});
+//# sourceURL=/wp-includes/js/wp-emoji-loader.min.js
+</script>
+<script src="//stats.wp.com/w.js?72" defer></script> <script type="text/javascript">
+_tkq = window._tkq || [];
+_stq = window._stq || [];
+_tkq.push(['storeContext', {'blog_id':'218794978','blog_tz':'1','user_lang':'en','blog_lang':'en','user_id':'0'}]);
+		// Prevent sending pageview tracking from WP-Admin pages.
+		_stq.push(['view', {'blog':'218794978','v':'wpcom','tz':'1','user_id':'0','post':'10','subd':'lawandio'}]);
+		_stq.push(['extra', {'crypt':'UE5tW3cvZGRTTlFVNF1EX1pEL2N4MGdyaEx1RVpyMiVhOEJaaEcrRHBLLWs9Ny9RaTlFMUFRSHJWJklJJVBxN2xvRHhwai58R1txSERKeX4lcWUlSllqQzN0YkU0OF1kMTFxOGhrMTQ4SjFjTEVTXzVCOUJTVFdLW1JXfHxkZHhyLmZ1OCYuS1c4JlFEQXxITFgsVXJoVUZTNzVUOHJDQmNPLTd5NHY2bzBQRg=='}]);
+_stq.push([ 'clickTrackerInit', '218794978', '10' ]);
+</script>
+<noscript><img src="https://pixel.wp.com/b.gif?v=noscript" style="height:1px;width:1px;overflow:hidden;position:absolute;bottom:1px;" alt="" /></noscript>
+<meta id="bilmur" property="bilmur:data" content="" data-provider="wordpress.com" data-service="simple" data-site-tz="Europe/Berlin" data-custom-props="{&quot;logged_in&quot;:&quot;0&quot;,&quot;wptheme&quot;:&quot;pub\/iotix&quot;,&quot;wptheme_is_block&quot;:&quot;1&quot;}"   >
+		<script defer src="/wp-content/js/bilmur.min.js?i=24&amp;m=202650"></script> 	</body>
+</html>

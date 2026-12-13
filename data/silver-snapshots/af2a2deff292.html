@@ -1,0 +1,499 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="chrome=1">
+    <title>DepQBF Solver</title>
+    <link rel="stylesheet" href="stylesheets/styles.css">
+    <link rel="stylesheet" href="stylesheets/pygment_trac.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.7.1/jquery.min.js"></script>
+    <script src="javascripts/main.js"></script>
+    <!--[if lt IE 9]>
+      <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
+    <![endif]-->
+    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+
+  </head>
+  <body>
+
+      <header>
+        <h1>DepQBF</h1>
+        <p>A solver for quantified boolean formulae (QBF)</p>
+      </header>
+
+      <div id="banner">
+        <span id="logo"></span>
+
+        <a href="https://github.com/lonsing/depqbf" class="button fork"><strong>View On GitHub</strong></a>
+        <div class="downloads">
+          <span>Download the latest release:</span>
+          <ul>
+            <li><a href="https://github.com/lonsing/depqbf/archive/version-6.03.zip" class="button">ZIP</a></li>
+            <li><a href="https://github.com/lonsing/depqbf/archive/version-6.03.tar.gz" class="button">TAR</a></li>
+          </ul>
+        </div>
+      </div><!-- end banner -->
+
+    <div class="wrapper">
+      <nav>
+        <ul></ul>
+      </nav>
+      <section>
+
+<!-- CONTENT STARTS HERE -->
+
+
+<h2>News</h2>
+<ul>
+
+ <li>
+<b>2018-05-03: </b> In a related project, we developed the novel QBF preprocessor <a href="https://lonsing.github.io/qratpreplus/">QRATPre+</a> based on the QRAT+ proof system. A <a href="https://arxiv.org/pdf/1804.02908">paper</a> presenting QRAT+ will be published at <a href="http://ijcar2018.org/">IJCAR 2018</a>. 
+</li>
+
+
+<li>
+2017-08-02: Source code of DepQBF 6.03 released (minor maintenance
+  release).
+</li>
+
+
+
+<li>
+2017-06-08: New <b>system description of DepQBF</b> accepted
+  at <a href="http://www.cade-26.info/">CADE 2017</a>: <em><a href="https://doi.org/10.1007/978-3-319-63046-5_23">DepQBF 6.0: A Search-Based
+    QBF Solver Beyond Traditional QCDCL</a></em>. This new system
+description describes version 6.0 (or later) of DepQBF and supersedes the old
+system description published in JSAT, 2010. A preprint of the proceedings
+version with appendix is available (<a href="https://arxiv.org/pdf/1702.08256">PDF</a>).
+</li>
+
+
+<li>
+2017-03-27: Source code of DepQBF 6.02 released. In this release Bloqqer
+is replaced by the QBF solver <a href="https://github.com/lonsing/nenofex">Nenofex</a>. This replacement was necessary since
+Bloqqer is not reentrant, which may cause problems when creating multiple
+instances of DepQBF.
+</li>
+
+<li>
+2017-02-28: Source code of DepQBF 6.01 released. This release fixes a
+memory error and allows for the compilation without using
+the preprocessor Bloqqer as a library. To compile without Bloqqer, run
+'./compile.sh nobloqqer' in the DepQBF directory.
+</li>
+
+<li>2017-02-20: Source code of DepQBF 6.0 released. This release implements conflict-driven clause and solution-driven cube
+learning (QCDCL) with generalized axioms. To this end, DepQBF applies
+the SAT solver PicoSAT and the QBF preprocessor Bloqqer as oracles to
+check the satisfiability of formulas that arise in the context of
+axiom applications. The approach is described in our SAT 2016
+  paper. <p><b><font color="red">PLEASE NOTE:</font></b> The installation
+    process has changed. Run the script 'compile.sh' instead of 'make'. See
+    also the README file that is part of the distribution.</p></li>
+
+<li>2016-09-09: Source code of DepQBF 5.01 released. This release fixes
+  a bug in the generation of QDIMACS output.</li>
+<li>2016-08-12: DepQBF achieved a 3rd place in the Prenex CNF track and a 3rd
+place in the 2QBF track of the <a href="http://www.qbflib.org/qbfeval16.php">QBFEVAL'16</a> competition.
+</li>
+<li>2015-12-15: <a href="http://fmv.jku.at/qbf16/">QBF Workshop 2016</a>
+  affiliated to <a href="http://sat2016.labri.fr/">SAT 2016</a>.
+</li>
+<li>2015-10-26: Source code of DepQBF 5.0 released. This release includes blocked clause elimination (QBCE) both as a pre- and inprocessing technique and as a novel dynamic variant for cube learning. The approach is described in our LPAR 2015 paper. See also the notes on preprocessing below.</li>
+<li>2015-06-09: Source code of DepQBF 4.01 released.</li>
+<li>2015-02-19: Source code of DepQBF 4.0 released, including a novel API
+    for incremental solving.</li>
+<li>2015-02-19: <a href="http://fmv.jku.at/qbf15/">QBF Workshop 2015</a>
+  affiliated to <a href="http://www.cs.utexas.edu/~marijn/sat15/">SAT 2015</a>.</li>
+<li>2015-01-26: <a href="http://fmv.jku.at/quantify15/">QUANTIFY Workshop 2015</a>
+  affiliated to <a href="http://conference.mi.fu-berlin.de/cade-25/home">CADE 2015</a>.</li>
+<li>2014-09-30: Source code of DepQBF 3.04 released.</li>
+<li>2014-07-17: DepQBF wins four medals:
+<ul>
+<li>
+Kurt Gödel Society silver medal at the <a href="http://vsl2014.at/olympics/">FLoC Olympic Games 2014</a>.
+</li>
+<li>
+Silver medal in the CNF Track of the <a href="http://qbf.satisfiability.org/gallery/">QBF Gallery 2014</a>.
+</li>
+<li>
+Silver medal in the Preprocessing Track of the <a href="http://qbf.satisfiability.org/gallery/">QBF Gallery 2014</a>.
+</li>
+<li>
+Bronze medal in the Applications Track of the <a href="http://qbf.satisfiability.org/gallery/">QBF Gallery 2014</a>.
+</li>
+</ul>
+</li>
+<li>2014-05-09: Source code of DepQBF 3.03 released, including DepQBF4J.</li>
+<li>2014-04-23: Source code of DepQBF 3.02 released.</li>
+<li>2014-04-15: Source code of DepQBF 3.01 released.</li>
+<li>2014-02-12: Source code of DepQBF 3.0 released.</li>
+<li>2014-02-12: DepQBF at the <a href="http://fmv.jku.at/rerise14/">ReRiSE'14
+    Winter School</a>.</li>
+<li>2014-02-12: <a href="http://qbf.satisfiability.org/gallery/">QBF
+    Gallery 2014</a> affiliated to <a href="http://baldur.iti.kit.edu/sat2014/">SAT 2014</a>.</li>
+<li>2014-02-12: <a href="http://vsl2014.at/pages/QBF-index.html">QBF Workshop 2014</a>
+  affiliated to <a href="http://baldur.iti.kit.edu/sat2014/">SAT 2014</a>.</li>
+<li>2014-02-12: <a href="http://vsl2014.at/pages/QUANTIFY-index.html">QUANTIFY Workshop 2014</a>
+  affiliated to <a href="http://cs.nyu.edu/ijcar2014/">IJCAR 2014</a>.</li>
+<li>2013-08-28: Source code of DepQBF 2.0 released.</li>
+<li>2013-01-18: <a href="http://www.kr.tuwien.ac.at/events/qbfgallery2013/">QBF
+    Gallery 2013</a>
+  affiliated to <a href="http://sat2013.cs.helsinki.fi/">SAT 2013</a>.</li>
+<li>2013-01-17: <a href="http://fmv.jku.at/qbf2013/">QBF Workshop 2013</a>
+  affiliated to <a href="http://sat2013.cs.helsinki.fi/">SAT 2013</a>.</li>
+<li>2012-09-05: Added information on certificates.</li>
+<li>2012-07-18: Source code of DepQBF 1.0 released.</li>
+<li>2010-03-02: Source code of DepQBF 0.1 released.</li>
+</ul>
+
+
+<h2>Source Code</h2>
+
+<p>DepQBF is released
+  under <a href="http://www.gnu.org/licenses/gpl-3.0-standalone.html">GNU
+    GPLv3</a>. Source code is available
+  from GitHub
+  at <a href="https://github.com/lonsing/depqbf">https://github.com/lonsing/depqbf</a>. Alternatively,
+  source code can be downloaded here.</p>
+
+<h3>Latest release</h3>
+
+<ul>
+<li>
+Version 6.03 (<a href="https://github.com/lonsing/depqbf/archive/version-6.03.tar.gz">source code</a>), see the
+<a href="README.txt">README</a> file for release notes.
+</li>
+</ul>
+
+<h3>Previous versions</h3>
+
+<p><em>These versions are considered <b>deprecated</b> and are provided only for
+    documentation. For practical applications, please always use the latest
+  release above (unless stated otherwise).</em></p>
+
+<ul>
+<li>
+Version 6.02 (<a href="https://github.com/lonsing/depqbf/archive/version-6.02.tar.gz">source code</a>).
+</li>
+<li>
+Version 6.01 (<a href="https://github.com/lonsing/depqbf/archive/version-6.01.tar.gz">source code</a>).
+</li>
+<li>
+Version 6.0 (<a href="https://github.com/lonsing/depqbf/archive/version-6.0.tar.gz">source code</a>).
+</li>
+<li>
+Version 5.01 (<a href="https://github.com/lonsing/depqbf/archive/version-5.01.tar.gz">source code</a>).
+</li>
+<li>
+Version 5.0 (<a href="https://github.com/lonsing/depqbf/archive/version-5.0.tar.gz">source code</a>).
+</li>
+<li>
+Version 4.01 (<a href="https://github.com/lonsing/depqbf/archive/version-4.01.tar.gz">source code</a>).
+</li>
+<li>
+Version 4.0 (<a href="https://github.com/lonsing/depqbf/archive/version-4.0.tar.gz">source code</a>).
+</li>
+<li>
+Version 3.04 (<a href="https://github.com/lonsing/depqbf/archive/version-3.04.tar.gz">source code</a>).
+</li>
+<li>
+Version 3.03 (<a href="https://github.com/lonsing/depqbf/archive/version-3.03.tar.gz">source code</a>).
+</li>
+<li>
+Version 3.02 (<a href="https://github.com/lonsing/depqbf/archive/version-3.02.tar.gz">source code</a>).
+</li>
+<li>
+Version 3.01 (<a href="https://github.com/lonsing/depqbf/archive/version-3.01.tar.gz">source code</a>).
+</li>
+<li>
+Version 3.0 (<a href="https://github.com/lonsing/depqbf/archive/version-3.0.tar.gz">source code</a>).
+</li>
+<li>
+Version 2.0 (<a href="https://github.com/lonsing/depqbf/archive/version-2.0.tar.gz">source code</a>).
+</li>
+<li>
+Version 1.0 (<a href="https://github.com/lonsing/depqbf/archive/version-1.0.tar.gz">source code</a>).
+</li>
+</ul>
+
+
+<h2>General Information</h2>
+
+<p>DepQBF is a search-based solver for quantified boolean formulae (QBF) in
+prenex conjunctive normal form. It is based on the DPLL algorithm for QBF,
+called QDPLL, with conflict-driven clause and solution-driven cube
+  learning.</p> 
+
+<p>By
+analyzing the syntactic structure of a formula, DepQBF tries to identify
+independent variables. In general, information on independent variables can be
+represented in the formal framework of dependency schemes.  DepQBF computes the
+so-called "standard dependency scheme" of a given formula. In addition to other
+benefits, information on independent variables often increases the freedom for
+decision making and clause learning. See also the JSAT system description of
+DepQBF for references and a brief outline of the idea.</p>
+
+<p>In addition to the use of advanced dependency schemes, DepQBF also supports
+  solving with respect to the linear ordering of the quantifier prefix in the
+  given formula.</p>
+
+
+<h2>Incremental Solving</h2>
+
+<p> Since version 3.0, DepQBF comes with an API which allows for incremental solving
+  based on a clause stack. Clauses can be added to and removed from the
+  current formula by push and pop operations. Incremental solving can be
+  beneficial in applications where a sequence of closely related formulae must
+  be solved. This way, the solver does not have to solve each formula from
+  scratch but tries to reuse information learned from previously solved
+  formulae. </p>
+
+<p>
+Version 4.0 (or later) provides an API for incremental solving by clause groups. A clause
+group is a set of clauses which is incrementally added to and deleted from the
+formula. The clause group API generalizes the push/pop API and is suitable for
+incremental applications where the underlying formula is modified in a non-uniform
+way. The design of the clause group API is inspired by the SAT
+solver <a href="https://www.princeton.edu/~chaff/zchaff.html">zChaff</a>. Implementation
+details and an overview of the API can be found in the following tool paper:
+</p>
+
+<p>
+Florian Lonsing and Uwe Egly: 
+<em>Incrementally Computing Minimal Unsatisfiable Cores of QBFs via a Clause Group Solver API.</em> 
+6-page tool paper, proceedings of <a href="http://www.cs.utexas.edu/~marijn/sat15/">SAT 2015</a>, LNCS, Springer. Preprint of
+  proceedings version with appendix (<a href="http://arxiv.org/abs/1502.02484">PDF</a>).
+</p>
+
+
+<h3>Unsatisfiable Cores</h3>
+
+<p>
+The clause group API of DepQBF version 4.0 (or later) allows for a convenient
+extraction of unsatisfiable cores of QBFs.
+</p>
+
+<h3>Notes on API Usage</h3>
+
+<p>Please see the <a href="README.txt">README</a> file for important guidelines on incremental solving and API usage.</p>
+
+<h2>Solving under Assumptions</h2>
+
+<p> Since version 3.0, assumptions can be added through the API of
+DepQBF. Assumptions are fixed variable assignments from the leftmost quantifier
+block of a QBF. In forthcoming calls, the solver tries to solve the formula
+under the assignments given by the added assumptions. Solving under assumptions
+is commonly used in workflows based on incremental SAT solving. In DepQBF,
+assumptions can be used as an alternative to the push and pop operations to
+support incremental QBF solving.</p>
+
+<p><b>For performance reasons, however, it is recommended to use either the
+  push/pop API or the clause group API for incremental solving.</b></p>
+
+
+<h2>API Examples</h2>
+
+<p>
+  The <a href="https://github.com/lonsing/depqbf/archive/version-4.0.tar.gz">latest
+    release</a> comes with <a href="https://github.com/lonsing/depqbf/blob/master/examples/">examples</a> which illustrate the use of the API of DepQBF for
+  incremental solving and solving under assumptions. Please see the
+<a href="README.txt">README</a> file of the latest release for further
+information.</p>
+
+<ul>
+<li>Example: <a href="https://github.com/lonsing/depqbf/blob/master/examples/basic-api-example2.c">basic use, push/pop API</a></li>
+<li>Example: <a href="https://github.com/lonsing/depqbf/blob/master/examples/basic-clause-groups-api-example.c">clause
+    group API</a></li>
+</ul>
+
+<p> The slides presented at the <a href="http://fmv.jku.at/rerise14/">ReRiSE'14
+    Winter School</a> give an overview of the API of
+  DepQBF: <a href="./depqbf-in-practice.pdf">slides</a>.</p>
+
+
+
+<h2>DepQBF4J: A Java Interface of DepQBF</h2>
+
+<p>DepQBF4J enables Java applications to use DepQBF as a library. It provides a
+wrapper for the API functions of DepQBF which is implemented using the Java
+Native Interface (JNI). Using DepQBF as a library within other programs avoids
+I/O overhead and allows for a tighter integration of DepQBF in QBF-based
+workflows.</p>
+
+<p>The purpose of DepQBF4J is to make QBF solving more accessible to users who
+prefer Java over C and who are interested in using QBF as a modeling language
+for their applications.</p>
+
+<p>The <a href="https://github.com/lonsing/depqbf/archive/version-4.0.tar.gz">latest
+release</a> of DepQBF (version 3.03 or later) includes DepQBF4J in a subdirectory, including Java code
+examples. You can browse the code of DepQBF4J <a href="https://github.com/lonsing/depqbf/tree/master/DepQBF4J-0.2">here</a>.</p>
+
+
+
+<h2>Long-Distance Resolution</h2>
+
+<p>Traditional Q-resolution as introduced in <em>H. Kleine Büning, M.Karpinski, A. Flögel: Resolution for Quantified Boolean
+    Formulas. Inf. Comput. 117(1): 12-18 (1995)</em> explicitly rules out the generation of tautological
+  resolvents. In contrast to that, long-distance resolution admits certain
+  tautological resolvents. It was first implemented in the QBF solver
+  <a href="http://www.princeton.edu/~chaff/quaffle.html"><em>quaffle</em></a> and is now also available in DepQBF.</p>
+
+
+
+<h2>Preprocessing</h2>
+
+<p>
+Version 5.0 of DepQBF (or any later version) includes blocked clause elimination (QBCE) as a pre- and inprocessing
+technique and as a novel dynamic approach (enabled by default) where QBCE is
+interleaved with the search process. The QBCE variants are currently available
+only in non-incremental mode.
+</p>
+
+<p>
+It is recommended to run DepQBF in its default configuration, which has dynamic QBCE enabled. Alternatively, QBCE pre- and inprocessing may be enabled via command line arguments. Depending on your application, preprocessors such as <a href="http://fmv.jku.at/bloqqer/">Bloqqer</a>
+or <a href="http://fmv.jku.at/qxbf/">QxBF</a>, for
+example, may improve the performance of DepQBF further.
+</p>
+
+<p>
+<b><font color="red">HOWEVER:</font></b> depending on the given instance, preprocessing by Bloqqer may be
+harmful to the performance of DepQBF version 5.0 in its default configuration
+(using dynamic QBCE).
+</p>
+
+<h2>Proofs and Certificates</h2>
+
+<p>Since version 1.0, DepQBF is able to produce clause/term resolution proofs of
+  (un)satisfiability for a given formula. Given a resolution proof, it is
+  possible to obtain a set of Skolem/Herbrand functions by an approach
+  introduced in the paper <em>V. Balabanov and J. R. Jiang: Resolution Proofs and
+    Skolem Functions in QBF Evaluation and Applications. CAV 2011.</em> This
+  set of functions is a certificate of (un)satisfiability of the formula.</p> 
+
+<p>The framework <a href="http://fmv.jku.at/qbfcert/">QBFcert</a> provides a
+  set of tools for resolution proof extraction and checking, certificate extraction and
+  certificate validation.</p>
+
+<p>Lists of instances from <a href="http://www.qbflib.org/index_eval.php">QBFEVAL'08</a> and <a href="http://www.qbflib.org/index_eval.php">QBFEVAL'10</a> which have been certified
+  using DepQBF and QBFcert are available from
+  the <a href="http://fmv.jku.at/qbfcert/">QBFcert webpage</a>.</p>
+
+
+<h2>Contact</h2>
+
+<p>For comments, questions and bug reports etc. related to DepQBF, please
+contact <a href="http://www.kr.tuwien.ac.at/staff/lonsing/">Florian Lonsing</a>.</p>
+
+<h2>Publications</h2>
+
+<ul>
+
+<li>
+<b>New system description</b> to appear at CADE 2017: <a href="https://doi.org/10.1007/978-3-319-63046-5_23">F. Lonsing and U. Egly: DepQBF 6.0: A Search-Based QBF Solver Beyond
+Traditional QCDCL.</a> In <i>Proc.&nbsp;26th International Conference on Automated
+Deduction (<a href="http://www.cade-26.info/">CADE-26</a>), LNCS,
+Springer, 2017</i>, to appear. Preprint of proceedings version with appendix
+(<a href="https://arxiv.org/pdf/1702.08256">PDF</a>).
+</li>
+
+
+
+<li>
+Paper at SAT 2016 on QCDCL with generalized axioms: F. Lonsing, U. Egly, and M. Seidl: 
+<a href="http://dx.doi.org/10.1007/978-3-319-40970-2_27">Q-Resolution with Generalized Axioms</a>. In <i>Proc.&nbsp;19th
+Intl.&nbsp;Conf.&nbsp;on Theory and Applications of Satisfiability
+Testing (<a href="http://sat2016.labri.fr/">SAT 2016</a>), LNCS,
+    Springer, 2016</i>. Preprint of
+  proceedings version with appendix (<a href="http://arxiv.org/pdf/1604.05994">PDF</a>).
+</li>
+
+<li>
+Paper at LPAR 2015 on dynamic blocked clause elimination (QBCE): F. Lonsing, F. Bacchus, A. Biere, U. Egly, and M. Seidl: Enhancing Search-Based QBF Solving by Dynamic Blocked Clause Elimination. In <i>Proc.&nbsp;20th International Conference on Logic for
+    Programming, Artificial Intelligence and Reasoning (<a href="http://www.lpar-20.org/">LPAR 2015</a>), LNCS,
+    Springer, 2015</i>. To appear. Preprint of proceedings version (<a href="http://www.kr.tuwien.ac.at/staff/lonsing/papers/LonsingBBES-LPAR2015.pdf">PDF</a>).
+</li>
+
+<li>
+Tool paper at SAT 2015 on clause groups and minimal unsatisfiable cores: <em>Florian Lonsing and Uwe Egly: 
+Incrementally Computing Minimal Unsatisfiable Cores of QBFs via a Clause Group Solver API.</em> 
+Proc. <a href="http://www.cs.utexas.edu/~marijn/sat15/">SAT 2015</a>. Preprint of
+  proceedings version with appendix (<a href="http://arxiv.org/abs/1502.02484">PDF</a>).
+</li>
+
+
+<li>Paper at AISC 2014 on conformant planning as an application of incremental
+  solving: <em><a href="http://link.springer.com/chapter/10.1007%2F978-3-319-13770-4_11">U. Egly, M. Kronegger, F. Lonsing, and A. Pfandler: Conformant Planning
+    as a Case Study of Incremental QBF Solving.</a> <i>Proc.&nbsp;12th
+      International Conference on Artificial Intelligence and Symbolic
+      Computation (AISC), volume 8884 of Lecture Notes in Artificial
+      Intelligence (LNAI), Springer, 2014. <a href="http://arxiv.org/abs/1405.7253">Preprint</a>.</em></li>
+
+<li> Paper at CP 2014 on incremental QBF solving: <em> Florian Lonsing and Uwe
+    Egly. <a href="http://dx.doi.org/10.1007/978-3-319-10428-7_38">Incremental QBF
+      Solving.</a> In Proceedings of the 20th International Conference on Principles and Practice of
+Constraint Programming, LNCS, Springer, 2014. (<a href="http://arxiv.org/abs/1402.2410">Preprint</a>).</em> </li>
+
+<li> Extended abstract at ICMS 2014 on incremental QBF solving: <a href="http://link.springer.com/chapter/10.1007%2F978-3-662-44199-2_48"><em> Florian Lonsing and Uwe
+    Egly. Incremental QBF
+      Solving by DepQBF. In Proceedings of the 4th International Congress on
+    Mathematical Software (ICMS 2014), LNCS, Springer 2014.</em></a> </li>
+
+<li>Paper at LPAR'13 on long-distance resolution implemented in
+  DepQBF
+  3.0: <a href="http://dx.doi.org/10.1007/978-3-642-45221-5_21"><em>U. Egly, F. Lonsing, and M. Widl. Long-Distance Resolution:
+Proof Generation and Strategy Extraction in Search-Based QBF Solving. In
+Proc. LPAR 2013.
+</em></a></li>
+<li>Paper at SAT'13 on QPUP-based clause and cube learning implemented in
+  DepQBF 2.0: <a href="http://link.springer.com/chapter/10.1007%2F978-3-642-39071-5_9"><em>F. Lonsing, U. Egly, and A. Van Gelder. Efficient Clause Learning
+  for Quantified Boolean Formulas via QBF Pseudo Unit Propagation. SAT
+      2013.</em></a></li>
+<li> System description published in
+  JSAT: <a href="http://jsat.ewi.tudelft.nl/content/volume7/JSAT7_6_Lonsing.pdf">PDF</a></li>
+<li>Slides of related talk
+  at Pragmatics of SAT 2010
+    workshop: <a href="http://www.kr.tuwien.ac.at/staff/lonsing/talks/Lonsing-POS10-talk.pdf">PDF</a>.</li>
+<li>Tool paper at SAT'12 on QBF certification: <a href="http://dx.doi.org/10.1007/978-3-642-31612-8_33"><em>A. Niemetz,
+      M. Preiner, F. Lonsing, M. Seidl and A. Biere: Resolution-Based
+      Certificate Extraction for QBF (Tool Presentation). SAT
+      2012.</em></a></li>
+<li><a href="http://www.kr.tuwien.ac.at/staff/lonsing/diss/">Dissertation</a>
+  by Florian Lonsing.</li>
+</ul>
+
+
+
+
+<!-- CONTENT END HERE -->
+
+      </section>
+      <footer>
+        <p>Project maintained by <a href="https://github.com/lonsing">lonsing</a></p>
+        <p><small>Hosted on GitHub Pages &mdash; Theme by <a href="http://twitter.com/#!/michigangraham">mattgraham</a></small></p>
+      </footer>
+    </div>
+    <!--[if !IE]><script>fixScale(document);</script><!--<![endif]-->
+    
+
+
+<!-- Start of StatCounter Code for Default Guide -->
+<script type="text/javascript">
+var sc_project=8265355; 
+var sc_invisible=1; 
+var sc_security="8dd3c056"; 
+</script>
+<script type="text/javascript"
+src="http://www.statcounter.com/counter/counter.js"></script>
+<noscript><div class="statcounter"><a title="hit counter for
+tumblr" href="http://statcounter.com/tumblr/"
+target="_blank"><img class="statcounter"
+src="http://c.statcounter.com/8265355/0/8dd3c056/1/"
+alt="hit counter for tumblr"></a></div></noscript>
+<!-- End of StatCounter Code for Default Guide -->
+
+
+
+
+  </body>
+</html>

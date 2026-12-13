@@ -1,0 +1,285 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+<!-- header_content.php -->
+
+	    <script type="application/ld+json">
+    {
+      "@context" : "https://schema.org",
+      "@type" : "WebSite",
+      "name" : "Apps by Thomas Tempelmann",
+      "alternateName" : "Apps by TT",
+      "url" : "https://apps.tempel.org/"
+    }
+	</script>
+
+	<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+	<meta content="text/html; charset=UTF-8" http-equiv="Content-Type">
+	<meta name=viewport content="width=device-width, initial-scale=1">
+	<title>Prefs Editor</title>
+	<script type="text/javascript">
+		function sendEmail () {
+			self.location = 'mailto:tempelmann@gmail.com?subject=Apps%20page';
+		}
+	</script>
+	<link type="text/plain" rel="author" href="//apps.tempel.org/humans.txt">
+	<link rel="stylesheet" type="text/css" href="//apps.tempel.org/css/default.css?v=6">
+  	<script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/jquery/1.5/jquery.min.js"></script>
+  	<script type="text/javascript" src="//ajax.googleapis.com/ajax/libs/jqueryui/1.8/jquery-ui.min.js"></script>
+  	
+  	<script type="text/javascript" >
+		$(document).ready(function(){
+			$(".toggle_container").hide();
+			$(".trigger").click(function(){
+				$(this).toggleClass("active").next().slideToggle("fast");
+			});
+			$('.hide-all').click(function() {
+				$('.toggle_container').hide();
+				$('.trigger').removeClass("active");
+			});
+			$('.show-all').click(function() {
+				$('.toggle_container').show();
+				$('.trigger').addClass("active");
+			});
+
+			// open any anchor section.
+						function openFromHash(hash) {
+				if (!hash) return;
+				var $target = $(hash);
+				if (!$target.length) return;
+				var $trigger = $target.hasClass('trigger')
+					? $target
+					: $target.closest('.toggle_container').prev('.trigger');
+				if ($trigger.length) {
+					$trigger
+						.addClass('active')
+						.next('.toggle_container')
+						.slideDown('fast');
+					$('html, body').animate({	// scroll to the trigger
+						scrollTop: $trigger.offset().top - 20
+					}, 400);
+				}
+			}
+			openFromHash(window.location.hash);	// Open section on initial page load
+			$('a[href^="#"]').click(function () { // Open section when clicking anchor links
+				openFromHash(this.hash);
+			});
+
+					});
+	</script>
+
+<!-- header_close.php -->
+</head>
+<body lang="en" onload="setup_copy_buttons_in_pre()">
+
+  	<script type="text/javascript" >
+  		// https://www.roboleary.net/2022/01/13/copy-code-to-clipboard-blog.html
+  		// needs to be in the body so that it runs only after the html is loaded(?)
+		const copyButtonLabel = " Copy ";
+		const installButtonLabel = " Install ";
+  		async function setup_copy_buttons_in_pre() {
+			let blocks = document.querySelectorAll("pre");
+			blocks.forEach((block) => {
+				// Add "Install" button if a filename is provided in the div before the code block
+				showInstallButton = true;
+				let filename = block.previousElementSibling?.attributes["value"];
+				if (filename && showInstallButton) {
+					let button2 = document.createElement("button");
+					button2.innerText = installButtonLabel;
+					block.insertBefore(button2, block.firstChild);
+					button2.addEventListener("click", async () => {
+						await installCode(block,button2,filename.value);
+					});
+				} else if (navigator.clipboard) {
+					// Add Copy button only if browser supports Clipboard API
+					let button = document.createElement("button");
+					button.innerText = copyButtonLabel;
+					block.insertBefore(button, block.firstChild); // insert at start so the text button is more obvious in case it's accidentally selected
+					button.addEventListener("click", async () => {
+						await copyCode(block,button);
+					});
+				}
+			});
+		}
+		async function copyCode(block,button) {
+			let code = block.querySelector("code");
+			let text;
+			if (code) {
+				text = code.innerText;
+			} else {
+				text = Array.from(block.childNodes)
+					.slice(1)
+					.filter(n => n.nodeType === Node.TEXT_NODE)
+					.map(n => n.textContent)
+					.join('');
+			}
+			await navigator.clipboard.writeText(text);
+			button.innerText = "Done";
+			setTimeout(()=> {
+				button.innerText = copyButtonLabel;
+			},700)
+		}
+		async function installCode(block,button,filename) {
+			let code = block.querySelector("code");
+			let text = code.innerText;
+			let encoded_script = encodeURIComponent(text);
+			window.open('fafapp://installmatchscript/1/'+encodeURIComponent(filename)+'/'+encoded_script,'_self');
+		}
+	</script>
+<div id="header">
+	<h1 class="pagetitle"><a href="//apps.tempel.org/">Apps</a></h1>
+	<h2 class="pagesubtitle">by Thomas Tempelmann</h2>
+	<ul translate="no" id="mainmenu">
+		<li><a href="//apps.tempel.org/" class="">Home</a></li>
+		<li class="hideOnMobile"><a href="//findanyfile.app/" class="">Find Any File</a></li>
+		<li class="hideOnMobile"><a href="//apps.tempel.org/PrefsEditor/" class="active">Prefs Editor</a></li>
+		<li class="hideOnMobile"><a href="//apps.tempel.org/WhatsOpen/" class="">What's Open</a></li>
+	</ul>
+	<ul id="submenu">
+	</ul>
+</div>
+<div id="main_container">
+<div id="main">
+
+	<!--
+	<div class="right">
+	  <div class="keybox bg-y">
+		<strong>Have you purchased FAF in the Mac App Store?</strong>
+		<p>If you have purchased FAF in the App Store, you can download and use the version from this website just the same, and you do not have to purchase it again.</p>
+	  </div>
+	</div>
+	-->
+
+	<h1>Mac OS X Prefs Editor - A GUI for the 'defaults' command</h1>
+
+	<p>(a.k.a. the <i>Registry Editor for macOS</i>)</p>
+
+	<p style="margin-top:2em">Go directly <a href="#download">to the Download button</a>.</p>
+
+<h2 style="margin-top:1em">Quick Introduction</h2>
+	
+	<p>Prefs Editor can edit application and system preferences in a simple, tabular format.</p>
+	
+	<p>First, choose which preferences <i>domain</i> you want to edit:</p>
+	
+		<img src="imgs/choose-domain.png" width="489" height="272" alt="Choosing the prefs domain">
+	
+	<p>If the list is long, enter part of the app's name into the Filter field to limit the list to matching names. Alternatively, you can drag and drop the plist file from the Preferences folder or the Application into this window or onto the Dock icon.</p>
+	
+	<p>(Note: You can also open the user's <i>globals</i> domain from the File menu. Hold down the option (⌥) key to open the globals-host).</p>
+	
+	<p>Once you have opened a preference, you'll see a list of key-value pairs, like this:</p>
+	
+		<img src="imgs/opened-finder.png" width="631" height="418" alt="Prefs values of Finder">
+	
+	<p>You can now click on the values in the rightmost column to edit them, add new values by clicking on the <b>[+]</b> button at the bottom-left (or by pressing the <i>Return</i> key) or delete one or more items by selecting them and using the <b>[-]</b> button. You can also Copy &amp; Paste. You can <i>Undo</i> (cmd+Z) all modifications as well.</p>
+	
+	<p>Of course, you should know what you're doing, or at least be instructed, as messing with the wrong values can cause the app that owns these preference to malfunction. If you messed it up, first try to <i>Undo</i> your changes using the Edit / Undo menu command. If that doesn't help, you can also delete them all (type cmd+A, then the Delete key), then restart the related app to have it reset all its prefs to its defaults as if it was just launched for the first time.</p>
+	
+	<p>Some apps play along nicely and will notice changes to their preferences immediately. Other apps will need to be restarted manually for changes to take effect - the latter may also reset your changes if they're running while you're making changes. If in doubt, quit the app before using Prefs Editor on their preferences.</p>
+
+<h2>Examples</h2>
+	
+	<h3 id="example-finder" class="trigger">Click here to see instructions on adding a Quit menu to Finder as an example of using this tool.</h3>
+	<div class="toggle_container">
+
+		<p>Start by opening Finder's preferences. Launch Prefs Editor (if it's already running, type cmd+shift+O to open the domains chooser), then type "finder" into the top-right search field:</p>
+		<img src="imgs/choose-finder.png" width="482" height="270" alt="Choosing Finder">
+		<p>Select <b>com.apple.finder</b> and open it.</p>
+		<p>In the new window showing Finder's preferences, click the <b>[+]</b> button at the lower left or press the <i>Return</i> key. In the next dialog, enter <b>QuitMenuItem</b> (case matters!) for the Key and select <b>Boolean</b> for the Type (or press <i>cmd+5</i>):</p>
+		<img src="imgs/add-quitmenuitem.png" width="631" height="223" alt="Adding a key">
+		<p>You have now added a new key named "QuitMenuItem" of type Boolean with the value YES to Finder preferences.</p>
+		<p><i>(This particular key was found by others that dug deeper into the operations of Finder. It's what we call an undocumented or secret preference key. Many apps have such keys for handling special cases that would be supplied only when needed, e.g. by their support team.)</i></p>
+		<p>Now relaunch Finder to have it recognize our modification. The easiest way is to log out and in again. A quicker way is to <i>right-click</i> (or <i>ctrl-click</i>) on Finder in the Dock while holding down the <i>option</i> (⌥) key. This will show an additional "Relaunch" option in the menu:</p>
+		<img src="imgs/relaunch-finder.png" width="187" height="141" alt="Relaunching Finder">
+		<p>Once Finder has relaunched, check its File menu and a new Quit menu item should appear:</p>
+		<img src="imgs/finder-quit-1.png" width="206" height="249" alt="Finder with Quit menu">
+		<p>Let's do one more improvement: We'd like to change the keyboard shortcut for Finder's Quit command from ⌘Q to ⌘⌥Q to prevent accidentally quitting Finder. The normal way to change such shortcuts is to open the <i>Keyboard</i> Control Panel from the <i>System Preferences</i> app, and then add a new shortcut under <i>Shortcuts</i> / <i>App Shortcuts</i>. But we'll do this using the Prefs Editor now to show how to add keys to Array and Dictionary entries.</p>
+		<p>Let's go back to viewing Finder's preferences in Prefs Editor and add another entry named <b>NSUserKeyEquivalents</b>, which is the key for defining new keyboard shortcuts in an app (this works with any app), and set its type to Dictionary (if the Add button remains disabled, it means there is already a key with this name, so you can skip this step):</p>
+		<img src="imgs/add-dict.png" width="583" height="139" alt="Adding dictionary key">
+		<p>The just-added entry is now selected. Press the <i>cursor-right</i> key to open its triangle. Only if the triangle is opened (pointing down) can new entries be added to this item as children:</p>
+		<img src="imgs/open-folder.png" width="162" height="30" alt="Opening dictionary entry">
+		<p>Add another entry named <b>Quit Finder</b>, which is the title of the Quit menu item, and set its type to String:</p>
+		<img src="imgs/add-quitfinder.png" width="583" height="139" alt="Adding another key">
+		<p>The final step is to add the new shortcut code for the <b>Quit Finder</b> entry. Enter @~q as seen here:</p>
+		<img src="imgs/set-value.png" width="578" height="42" alt="Setting a key's value">
+		<p>Now you're done. Relaunch Finder once again and verify that its Quit command now shows ⌘⌥Q:</p>
+		<img src="imgs/finder-quit-2.png" width="206" height="46" alt="Finder with alt-Quit menu">
+		
+	</div>
+
+
+<h2>Alternatives</h2>
+	
+	<ul>
+		<li><a target="_blank" href="http://www.bresink.com/osx/PrefEdit.html">PrefEdit</a> is an alternative, offering similar capabilities.</li>
+		<li><a target="_blank" href="https://manytricks.com/preferee">Preferee</a> lets you edit the preferences as text in either the classic plist and in JSON text format.</li>
+	</ul>
+
+
+<h2>Further reading</h2>
+	
+	<p><a href="https://www.mothsoftware.com/index.php">Mail Archiver X</a> author Beatrix Willius explains <a href="https://www.mothsoftware.com/blog_page.php?permalink=prefs-editor-delete-or-edit-your-preferences-files">Pref Editor's features</a> from another person's point of view.</p>
+	
+	<p>Tech blogger Howard Oakley explains <a href="https://eclecticlight.co/2023/08/02/preferences-property-lists-and-their-use/">the Mac preferences system</a> in more detail, showing how to view and edit them with and without Prefs Editor.</p>
+
+
+<h2>Background Information (Technical)</h2>
+	
+	<p>Mac OS X 10.8 introduced a caching system for app preferences ("cfprefsd"). While this probably increases performances for apps, it makes it harder for developers to manipulate preference values quickly for testing, because making changes directly to the plist files in the ~/Library/Preferences folder does not work any more with editors such as "Property List Editor.app" and the similar editor in Xcode. As of now (Dec 14, 2013), the only way to edit such preferences is by using the "defaults" command, which is rather difficult to use once it comes to editing dict or array entries.</p>
+
+	<p>Therefore, I've written a tool that works like the plist editor in Xcode but uses the CFPreferences functions to modify the values instead of editing the plist files directly.</p>
+	
+	<p>If you've worked with "Property List Editor" or Xcode, you should find yourself right at home with my tool. It even supports Copy &amp; Paste in the same way.</p>
+	
+	<p>It even has one feature that Xcode's editor doesn't: You can delete all entries at once with Select All, then delete.</p>
+	
+	<p>Also note that due to the use of the CFPreferences API, any changes you make are immediately committed to the preferences as seen by other apps, just like when you use the "defaults" command. For the same reason, changes made to the prefs by other apps (or with the "defaults" tool) will be seen in this tool after a modification, by re-activating the app or by using the "Sync" command from the menu. Hence, there is no Save command - updates are instant.</p>
+
+	<p><b>If you are an app developer</b> and want to make your app more responsive to changes with Prefs Editor, please consider invoking <i>CFPreferencesAppSynchronize</i> or <i>[NSUserDefaults.standardUserDefaults synchronize]</i> whenever your app gets reactivated (i.e. in the NSApplicationDelegate's <i>applicationWillBecomeActive:</i> handler). This ensures that any changes to your prefs will be loaded back into your app's defaults cache.</p>
+
+<a id="download"></a>
+<h2>Download</h2>
+	
+	<p>Current version: 1.4.2, requires Mac OS X 10.10 or later (<a target="_blank" href="//apps.tempel.org/PrefsEditor/releasenotes/all.html">Release Notes</a>)</p>
+
+	<div class="button" style="margin:2em">
+<a href="//files.tempel.org/Various/OSX_Prefs_Editor/PrefsEditor.zip"><span>Download latest stable version of Prefs Editor.app</span></a>
+	</div>
+
+	<p>Using OS X 10.6, 10.7, 10.8 or 10.9? <a href="//files.tempel.org/Various/OSX_Prefs_Editor/PrefsEditor-1.2.4_OSX_10.6-10.9.zip">Download version 1.2.4 for Mac OS 10.6 - 10.9.</a></p>
+	
+	<p>You may also download the <a target="_blank" href="//xojo.com">Xojo</a> source code (outdated): <a href="//files.tempel.org/Various/OSX_Prefs_Editor/PrefsEditor-1.1.4.zip">Download version 1.1.4 with project file</a></p>
+
+<!--
+<a id="beta"></a>
+<h3>Beta Releases</h3>
+	<p><a href="//files.tempel.org/Various/OSX_Prefs_Editor/PrefsEditor-1.4b2.zip">Version 1.4b2</a> (<a target="_blank" href="//apps.tempel.org/PrefsEditor/releasenotes/beta.html">Release Notes</a>)</p>
+-->
+
+<h2>Known Issues &amp; Limitations:</h2>
+	
+	<ul>
+	<li>Can only edit actual application preferences, not general plist files (to edit plist files use Xcode, <a target="_blank" href="http://www.bresink.com/osx/PrefEdit.html">PrefEdit</a> or <a href="https://www.barebones.com/products/bbedit/">BBEdit</a>).</li>
+	<li>Dragging rows to move or copy them is not supported. Use Cut &amp; Paste as a work-around.</li>
+	</ul>
+	
+<h2>Acknowledgements</h2>
+	
+	<p>Editing sandboxed prefs was made possible with help from <a target="_blank" href="https://twitter.com/_karsten_/status/414364872957526016">@_karsten_</a></p>
+	<p>This project uses quite a lot of Xojo code written by Charles Yeomans, the UndoToolkit by Scott Forbes and some <a target="_blank" href="http://www.monkeybreadsoftware.de/xojo/plugins.shtml">MBS plugins</a>.</p>
+	<p><a href="http://blog.timac.org">Alexandre Colucci</a> from Elgato Systems made a few good suggestions that went into 1.0.3.</p>
+	<p>Steve from <a href="//www.irradiatedsoftware.com">Irradiated Software</a> encouraged and helped me releasing version 1.2.</p>
+
+</div>
+</div> <!-- end of id="main_container" -->
+
+<div id="footer"><small>Maintained by and &copy; 2005-2026 Thomas Tempelmann</small>
+ – <small><a href="/privacy-policy.html">Privacy Policy</a></small>
+ – <small>Contact via <a href="mailto:tempelmann@gmail.com?subject=Prefs Editor">Email</a></small>
+ – <small>Contact via <a rel="me" href="https://iosdev.space/@tempelorg">Mastodon</a></small>
+</div>
+
+</body>
+</html>

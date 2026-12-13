@@ -1,0 +1,366 @@
+<!DOCTYPE html><html lang="en"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="description" content="aGrUM is a graphical user interface for the pyAgrum library, designed to visualize and interact with probabilistic graphical models."><meta name="robots" content="index, follow"><meta name="author" content="pyAgrum Team"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="canonical" href="https://pyagrum.gitlab.io/agrum/"><!-- Open Graph Tags --><meta property="og:title" content="aGrUM - A graphical interface for pyAgrum"><meta property="og:description" content="aGrUM is a graphical user interface for the pyAgrum library, designed to visualize and interact with probabilistic graphical models."><meta property="og:image" content="https://pyagrum.gitlab.io/og/og-agrum.png"><meta property="og:url" content="https://pyagrum.gitlab.io/agrum/"><meta property="og:type" content="website"><!-- Twitter Card Tags --><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="aGrUM - A graphical interface for pyAgrum"><meta name="twitter:description" content="aGrUM is a graphical user interface for the pyAgrum library, designed to visualize and interact with probabilistic graphical models."><meta name="twitter:image" content="https://pyagrum.gitlab.io/og/og-agrum.png"><title>aGrUM - A graphical interface for pyAgrum</title><script>
+	window.StarlightThemeProvider = (() => {
+		const storedTheme =
+			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
+		const theme =
+			storedTheme ||
+			(window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+		document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+		return {
+			updatePickers(theme = storedTheme || 'auto') {
+				document.querySelectorAll('starlight-theme-select').forEach((picker) => {
+					const select = picker.querySelector('select');
+					if (select) select.value = theme;
+					/** @type {HTMLTemplateElement | null} */
+					const tmpl = document.querySelector(`#theme-icons`);
+					const newIcon = tmpl && tmpl.content.querySelector('.' + theme);
+					if (newIcon) {
+						const oldIcon = picker.querySelector('svg.label-icon');
+						if (oldIcon) {
+							oldIcon.replaceChildren(...newIcon.cloneNode(true).childNodes);
+						}
+					}
+				});
+			},
+		};
+	})();
+</script><template id="theme-icons"><svg aria-hidden="true" class="light astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z"/></svg><svg aria-hidden="true" class="dark astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z"/></svg><svg aria-hidden="true" class="auto astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg></template><!-- Google tag (gtag.js) --><!-- G-J6JL8NQP91: Readthedocs --><script async src="https://www.googletagmanager.com/gtag/js?id=G-J6JL8NQP91"></script> <script type="text/javascript">
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-J6JL8NQP91');
+</script> <!-- End Google Analytics --><script type="application/ld+json">
+  {
+    "@context": "http://schema.org",
+    "@type": "Blog",
+    "name": " aGrUM/pyAgrum ",
+    "url": "https://pyagrum.gitlab.io/blog",
+    "image": "",
+    "description": ""
+  }
+</script> <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"><script type="module">new URLSearchParams(location.search).get("reset_notifs")==="1"&&(localStorage.removeItem("nofi_hidden_timestamp"),localStorage.removeItem("survey_popup_hidden_timestamp"));</script><link rel="stylesheet" href="/_astro/ThemeProvider.CZS4rBTL.css">
+<link rel="stylesheet" href="/_astro/Layout.BmfuPek0.css">
+<style>.agrum-section{margin:0 auto;padding:0 1.5rem;color:var(--sl-color-text-invert)}.content-wrapper h2{font-size:2.25rem}.content-wrapper .hero-section+h2{margin-top:0!important}.content-wrapper h2#installation{display:none}.content-wrapper h2#installation~*{display:none}p,li{font-size:1rem;line-height:1.6;color:var(--sl-color-gray-3)}p{margin:1rem 0}a{color:var(--color-text-link);text-decoration:none;transition:var(--transition)}a:hover{color:var(--sl-color-accent);text-decoration:underline}.intro{display:flex;flex-direction:column;gap:1rem}.features-list{list-style:none;padding:0;display:grid;gap:.75rem}.features-list li{display:flex;align-items:center;gap:.5rem}.models-table{width:100%;border-collapse:collapse;background:var(--bg-table);border-radius:8px;overflow:hidden;box-shadow:var(--shadow-invert)}th,td{padding:1rem;text-align:left;border-bottom:1px solid var(--border-color-invert)}th{color:var(--sl-color-white);font-weight:600}.model-icon{width:18px;height:18px;margin-right:.5rem;vertical-align:middle;color:var(--color-text-link)}.legend{font-size:1rem;color:var(--sl-color-gray-3);margin-top:.5rem}.links-grid{list-style:none}.links-grid li{display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem}.links-grid svg{width:18px;height:18px;color:var(--sl-color-accent)}.tabs{display:flex;gap:.5rem;margin-bottom:1rem}.tab{padding:.75rem 1.5rem;background:var(--bg-btn-secondary);color:var(--sl-color-gray-3);border:1px solid var(--border-color-invert);border-radius:6px;cursor:pointer;transition:var(--transition);font-size:1rem;font-weight:500}.tab:hover{background:var(--hover-btn-secondary);color:var(--sl-color-accent)}.tab.active{background:var(--sl-color-accent);color:#fff;border-color:var(--sl-color-accent)}.tab-content{display:none;background:var(--bg-table);padding:1.5rem;border-radius:8px;box-shadow:var(--shadow-invert)}.tab-content.active{display:block}.tab-content li::marker{color:var(--sl-color-accent);font-size:1.25rem}.agrum-section .main-section ul li,.agrum-section .main-section ol li{margin:0 20px}.agrum-section .main-section ul>li::marker{color:var(--sl-color-accent);font-size:1.25rem}.tab-content li:before{content:"";width:6px;height:6px;background:var(--sl-color-accent);border-radius:50%}.tab-content h3{font-size:1.25rem;font-weight:600;color:var(--sl-color-white);margin:1rem 0 .5rem}.tab-content code{background-color:transparent;padding:0}.astro-code{border-radius:6px;padding:1rem;font-size:.9rem;background:var(--bg-secondary);margin:1rem 0}.agrum-section .main-section .meta-list li{margin:0}@media(max-width:600px){h1{font-size:2rem}h2{font-size:1.25rem}th,td{padding:.75rem}}@media(max-width:368px){.tabs{gap:.5rem}.tab{padding:.5rem 1rem;text-align:center}}@media(max-width:320px){.tabs{flex-direction:column}.tab{width:100%}}
+</style>
+<link rel="stylesheet" href="/_astro/FooterCustom.9IlatlwW.css">
+<link rel="stylesheet" href="/_astro/Analytics.COLVhU5Y.css">
+<link rel="stylesheet" href="/_astro/Code.DFv086Rb.css"><script type="module" src="/_astro/page.B_tncCx8.js"></script><link rel="stylesheet" href="/_astro/Release._IPLtLVH.css"></head> <body> <header class="header-no-sidebar-wrapper" data-pagefind-ignore> <div class="header-no-sidebar"> <div class="sl-flex header-left"> <div class="title-wrapper sl-flex"> <a href="/" class="site-title"> <img src="/images/logoAgrum.png" alt="aGrUM logo" class="site-logo"> <span class="site-title">aGrUM</span> </a> <div class="version-badge version-badge-hidden-350"> <a href="https://gitlab.com/agrumery/aGrUM" target="_blank"> <span class="version-value" title="aGrUM/pyAgrum 3.5.1">3.5.1</span> </a> </div> <div class="version-badge version-badge-hidden"> <a href="/license" target="_blank"> <img src="https://img.shields.io/badge/LGPLv3-MIT-blue" alt="license" loading="eager" decoding="async" width="82" height="20"> </a> </div> </div> <nav class="nav-menu sl-flex print:hidden"> <ul class="nav-links"> <li class> <a href="/" class="dropdown-toggle"> pyAgrum </a>  </li><li class> <a href="https://phw.perso.lip6.fr/aGrUM/docs/last/doxygen/" class="dropdown-toggle" target="_blank" rel="noopener noreferrer"> Docs </a>  </li><li class="dropdown"> <button class="dropdown-toggle" aria-expanded="false"> Updates <svg aria-hidden="true" class="caret astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.2rem;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </button> <ul class="dropdown-menu"> <li> <a href="/blog">Blog</a> </li><li> <a href="/news">News</a> </li><li> <a href="/stats">Stats</a> </li> </ul> </li><li class="dropdown"> <button class="dropdown-toggle" aria-expanded="false"> Ecosystem <svg aria-hidden="true" class="caret astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.2rem;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </button> <ul class="dropdown-menu"> <li> <a href="/bibliography">Bibliography</a> </li><li> <a href="/around-the-web">Around the web</a> </li> </ul> </li><li class="dropdown"> <button class="dropdown-toggle" aria-expanded="false"> Community <svg aria-hidden="true" class="caret astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.2rem;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </button> <ul class="dropdown-menu"> <li> <a href="/community">Community</a> </li><li> <a href="/contributor">Contributors</a> </li><li> <a href="/contributing">Contributing</a> </li><li> <a href="/support">Support</a> </li><li> <a href="/faq">FAQ</a> </li> </ul> </li><li class="dropdown"> <button class="dropdown-toggle" aria-expanded="false"> About <svg aria-hidden="true" class="caret astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.2rem;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </button> <ul class="dropdown-menu"> <li> <a href="/about">About us</a> </li><li> <a href="/publication">Publications</a> </li><li> <a href="/license">License</a> </li> </ul> </li> </ul> </nav> </div> <div class="search-bar sl-flex print:hidden"> <site-search class=" astro-wb5cstn4" data-translations="{&quot;placeholder&quot;:&quot;Search&quot;}" data-strip-trailing-slash="false"> <button data-open-modal disabled aria-label="Search" aria-keyshortcuts="Control+K" class="astro-wb5cstn4"> <svg aria-hidden="true" class="astro-wb5cstn4 astro-patnjmll" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21.71 20.29 18 16.61A9 9 0 1 0 16.61 18l3.68 3.68a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.39ZM11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14Z"/></svg> <span class="sl-hidden md:sl-block astro-wb5cstn4" aria-hidden="true">Search</span> <kbd class="sl-hidden md:sl-flex astro-wb5cstn4" style="display: none;"> <kbd class="astro-wb5cstn4">Ctrl</kbd><kbd class="astro-wb5cstn4">K</kbd> </kbd> </button> <dialog style="padding:0" aria-label="Search" class="astro-wb5cstn4"> <div class="dialog-frame sl-flex astro-wb5cstn4"> <button data-close-modal class="sl-flex md:sl-hidden astro-wb5cstn4"> Cancel </button> <div class="search-container astro-wb5cstn4"> <div id="starlight__search" class="astro-wb5cstn4"></div> </div> </div> </dialog> </site-search> <script>
+  // This inline script remains unchanged.
+  (() => {
+    const openBtn = document.querySelector('button[data-open-modal]');
+    const shortcut = openBtn?.querySelector('kbd');
+    if (!openBtn || !(shortcut instanceof HTMLElement)) return;
+    const platformKey = shortcut.querySelector('kbd');
+    if (platformKey && /(Mac|iPhone|iPod|iPad)/i.test(navigator.platform)) {
+      platformKey.textContent = '⌘';
+      openBtn.setAttribute('aria-keyshortcuts', 'Meta+K');
+    }
+    shortcut.style.display = '';
+  })();
+</script> <script type="module" src="/_astro/SearchCustom.astro_astro_type_script_index_0_lang.2-uFg5Np.js"></script>  <starlight-menu-button class="print:hidden astro-jif73yzw"> <button aria-expanded="false" aria-label="Menu" aria-controls="starlight__sidebar" class="sl-flex md:sl-hidden astro-jif73yzw"> <svg aria-hidden="true" class="open-menu astro-jif73yzw astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M3 8h18a1 1 0 1 0 0-2H3a1 1 0 0 0 0 2Zm18 8H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Zm0-5H3a1 1 0 0 0 0 2h18a1 1 0 0 0 0-2Z"/></svg> <svg aria-hidden="true" class="close-menu astro-jif73yzw astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="m13.41 12 6.3-6.29a1.004 1.004 0 1 0-1.42-1.42L12 10.59l-6.29-6.3a1.004 1.004 0 0 0-1.42 1.42l6.3 6.29-6.3 6.29a1 1 0 0 0 0 1.42.998.998 0 0 0 1.42 0l6.29-6.3 6.29 6.3a.999.999 0 0 0 1.42 0 1 1 0 0 0 0-1.42L13.41 12Z"/></svg> </button> </starlight-menu-button> <script type="module">class s extends HTMLElement{constructor(){super(),this.btn=this.querySelector("button"),this.btn.addEventListener("click",()=>this.toggleExpanded());const t=this.closest("nav");t&&t.addEventListener("keyup",e=>this.closeOnEscape(e))}setExpanded(t){this.setAttribute("aria-expanded",String(t)),document.body.toggleAttribute("data-mobile-menu-expanded",t)}toggleExpanded(){this.setExpanded(this.getAttribute("aria-expanded")!=="true")}closeOnEscape(t){t.code==="Escape"&&(this.setExpanded(!1),this.btn.focus())}}customElements.define("starlight-menu-button",s);</script>  <div class="header-wrapper"> <div class="header-mobile-nav"> <nav class="header-nav-menu"> <ul class="header-nav-links"> <li> <a href="/" class="top-level-link"> <span>pyAgrum</span> </a> </li><li> <a href="https://phw.perso.lip6.fr/aGrUM/docs/last/doxygen/" class="top-level-link" target="_blank" rel="noopener noreferrer"> <span>Docs</span> </a> </li><li> <details> <summary> <div class="group-label"> <span>Updates</span> </div> <svg aria-hidden="true" class="caret astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <ul class="home-sub-nav-links"> <li> <a href="/blog">Blog</a> </li><li> <a href="/news">News</a> </li><li> <a href="/stats">Stats</a> </li> </ul> </details> </li><li> <details> <summary> <div class="group-label"> <span>Ecosystem</span> </div> <svg aria-hidden="true" class="caret astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <ul class="home-sub-nav-links"> <li> <a href="/bibliography">Bibliography</a> </li><li> <a href="/around-the-web">Around the web</a> </li> </ul> </details> </li><li> <details> <summary> <div class="group-label"> <span>Community</span> </div> <svg aria-hidden="true" class="caret astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <ul class="home-sub-nav-links"> <li> <a href="/community">Community</a> </li><li> <a href="/contributor">Contributors</a> </li><li> <a href="/contributing">Contributing</a> </li><li> <a href="/support">Support</a> </li><li> <a href="/faq">FAQ</a> </li> </ul> </details> </li><li> <details> <summary> <div class="group-label"> <span>About</span> </div> <svg aria-hidden="true" class="caret astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.25rem;"><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg> </summary> <ul class="home-sub-nav-links"> <li> <a href="/about">About us</a> </li><li> <a href="/publication">Publications</a> </li><li> <a href="/license">License</a> </li> </ul> </details> </li> </ul> </nav> </div> <div class="home-mobile-social"> <div class="home-mobile-social-container"> <a href="https://www.linkedin.com/company/pyagrum" rel="me" class="sl-flex astro-wy4te6ga"><span class="sr-only astro-wy4te6ga">Linkedin</span><svg aria-hidden="true" class="astro-wy4te6ga astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M20.47 2H3.53a1.45 1.45 0 0 0-1.47 1.43v17.14A1.45 1.45 0 0 0 3.53 22h16.94a1.45 1.45 0 0 0 1.47-1.43V3.43A1.45 1.45 0 0 0 20.47 2ZM8.09 18.74h-3v-9h3v9ZM6.59 8.48a1.56 1.56 0 0 1 0-3.12 1.57 1.57 0 1 1 0 3.12Zm12.32 10.26h-3v-4.83c0-1.21-.43-2-1.52-2A1.65 1.65 0 0 0 12.85 13a2 2 0 0 0-.1.73v5h-3v-9h3V11a3 3 0 0 1 2.71-1.5c2 0 3.45 1.29 3.45 4.06v5.18Z"/></svg></a><a href="https://discord.gg/SPeU9tX" rel="me" class="sl-flex astro-wy4te6ga"><span class="sr-only astro-wy4te6ga">Discord</span><svg aria-hidden="true" class="astro-wy4te6ga astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.93-1.51 13.78 13.78 0 0 0-.64 1.28 18.27 18.27 0 0 0-5.5 0 12.64 12.64 0 0 0-.64-1.28h-.05A19.74 19.74 0 0 0 3.64 4.4 20.26 20.26 0 0 0 .11 18.09l.02.02a19.9 19.9 0 0 0 6.04 3.03l.04-.02a14.24 14.24 0 0 0 1.23-2.03.08.08 0 0 0-.05-.07 13.1 13.1 0 0 1-1.9-.92.08.08 0 0 1 .02-.1 10.2 10.2 0 0 0 .41-.31h.04a14.2 14.2 0 0 0 12.1 0l.04.01a9.63 9.63 0 0 0 .4.32.08.08 0 0 1-.03.1 12.29 12.29 0 0 1-1.9.91.08.08 0 0 0-.02.1 15.97 15.97 0 0 0 1.27 2.01h.04a19.84 19.84 0 0 0 6.03-3.05v-.03a20.12 20.12 0 0 0-3.57-13.69ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.22 0 2.18 1.1 2.16 2.42 0 1.34-.94 2.42-2.16 2.42Z"/></svg></a> <div class="version-badge version-badge-mobile"> <a href="https://gitlab.com/agrumery/aGrUM" target="_blank" title="Enjoying pyAgrum? Give it a star on GitLab!"> <img alt="GitLab stars" src="https://img.shields.io/gitlab/stars/agrumery%2FaGrUM?style=flat&amp;logo=gitlab&amp;label=stars&amp;color=fca121" width="77" height="20" loading="eager"> </a> </div> <div class="version-badge version-badge-mobile"> <a href="https://github.com/agrumery/aGrUM" target="_blank" title="Enjoying pyAgrum? Give it a star on GitHub!"> <img alt="GitHub stars" src="https://img.shields.io/github/stars/agrumery/aGrUM?style=flat&amp;logo=github&amp;label=stars&amp;color=fca121" width="77" height="20" loading="eager"> </a> </div> </div> <starlight-theme-select>  <label style="--sl-select-width: 6.25em" class="astro-4yphtoen"> <span class="sr-only astro-4yphtoen">Select theme</span> <svg aria-hidden="true" class="icon label-icon astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg> <select autocomplete="off" class="astro-4yphtoen"> <option value="dark" class="astro-4yphtoen">Dark</option><option value="light" class="astro-4yphtoen">Light</option><option value="auto" selected class="astro-4yphtoen">Auto</option> </select> <svg aria-hidden="true" class="icon caret astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </label> </starlight-theme-select>  <script>
+	StarlightThemeProvider.updatePickers();
+</script> <script type="module">const r="starlight-theme",o=e=>e==="auto"||e==="dark"||e==="light"?e:"auto",c=()=>o(typeof localStorage<"u"&&localStorage.getItem(r));function n(e){typeof localStorage<"u"&&localStorage.setItem(r,e==="light"||e==="dark"?e:"")}const l=()=>matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";function t(e){StarlightThemeProvider.updatePickers(e),document.documentElement.dataset.theme=e==="auto"?l():e,n(e)}matchMedia("(prefers-color-scheme: light)").addEventListener("change",()=>{c()==="auto"&&t("auto")});class s extends HTMLElement{constructor(){super(),t(c()),this.querySelector("select")?.addEventListener("change",a=>{a.currentTarget instanceof HTMLSelectElement&&t(o(a.currentTarget.value))})}}customElements.define("starlight-theme-select",s);</script> </div> <div class="version-mobile-group"> <div class="version-badge version-badge-mobile"> <a href="https://gitlab.com/agrumery/aGrUM" target="_blank"> <span class="version-value" title="aGrUM/pyAgrum 3.5.1">3.5.1</span> </a> </div> <div class="version-badge version-badge-mobile"> <a href="/license" target="_blank"> <img src="https://img.shields.io/badge/LGPLv3-MIT-blue" alt="license" loading="eager" decoding="async" width="82" height="20"> </a> </div> </div> </div> </div> <div class="sl-hidden md:sl-flex print:hidden right-group"> <div class="sl-flex social-icons"> <a href="https://www.linkedin.com/company/pyagrum" rel="me" class="sl-flex astro-wy4te6ga"><span class="sr-only astro-wy4te6ga">Linkedin</span><svg aria-hidden="true" class="astro-wy4te6ga astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M20.47 2H3.53a1.45 1.45 0 0 0-1.47 1.43v17.14A1.45 1.45 0 0 0 3.53 22h16.94a1.45 1.45 0 0 0 1.47-1.43V3.43A1.45 1.45 0 0 0 20.47 2ZM8.09 18.74h-3v-9h3v9ZM6.59 8.48a1.56 1.56 0 0 1 0-3.12 1.57 1.57 0 1 1 0 3.12Zm12.32 10.26h-3v-4.83c0-1.21-.43-2-1.52-2A1.65 1.65 0 0 0 12.85 13a2 2 0 0 0-.1.73v5h-3v-9h3V11a3 3 0 0 1 2.71-1.5c2 0 3.45 1.29 3.45 4.06v5.18Z"/></svg></a><a href="https://discord.gg/SPeU9tX" rel="me" class="sl-flex astro-wy4te6ga"><span class="sr-only astro-wy4te6ga">Discord</span><svg aria-hidden="true" class="astro-wy4te6ga astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.93-1.51 13.78 13.78 0 0 0-.64 1.28 18.27 18.27 0 0 0-5.5 0 12.64 12.64 0 0 0-.64-1.28h-.05A19.74 19.74 0 0 0 3.64 4.4 20.26 20.26 0 0 0 .11 18.09l.02.02a19.9 19.9 0 0 0 6.04 3.03l.04-.02a14.24 14.24 0 0 0 1.23-2.03.08.08 0 0 0-.05-.07 13.1 13.1 0 0 1-1.9-.92.08.08 0 0 1 .02-.1 10.2 10.2 0 0 0 .41-.31h.04a14.2 14.2 0 0 0 12.1 0l.04.01a9.63 9.63 0 0 0 .4.32.08.08 0 0 1-.03.1 12.29 12.29 0 0 1-1.9.91.08.08 0 0 0-.02.1 15.97 15.97 0 0 0 1.27 2.01h.04a19.84 19.84 0 0 0 6.03-3.05v-.03a20.12 20.12 0 0 0-3.57-13.69ZM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.08-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.22 0 2.18 1.1 2.16 2.42 0 1.34-.94 2.42-2.16 2.42Z"/></svg></a> <div class="version-badge version-badge-hidden"> <a href="https://gitlab.com/agrumery/aGrUM" target="_blank" title="Enjoying pyAgrum? Give it a star on GitLab!"> <img alt="GitLab stars" src="https://img.shields.io/gitlab/stars/agrumery%2FaGrUM?style=flat&amp;logo=gitlab&amp;label=stars&amp;color=fca121" width="77" height="20" loading="eager"> </a> </div> <div class="version-badge version-badge-hidden"> <a href="https://github.com/agrumery/aGrUM" target="_blank" title="Enjoying pyAgrum? Give it a star on GitHub!"> <img alt="GitHub stars" src="https://img.shields.io/github/stars/agrumery/aGrUM?style=flat&amp;logo=github&amp;label=stars&amp;color=fca121" width="77" height="20" loading="eager"> </a> </div> </div> <starlight-theme-select>  <label style="--sl-select-width: 6.25em" class="astro-4yphtoen"> <span class="sr-only astro-4yphtoen">Select theme</span> <svg aria-hidden="true" class="icon label-icon astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg> <select autocomplete="off" class="astro-4yphtoen"> <option value="dark" class="astro-4yphtoen">Dark</option><option value="light" class="astro-4yphtoen">Light</option><option value="auto" selected class="astro-4yphtoen">Auto</option> </select> <svg aria-hidden="true" class="icon caret astro-4yphtoen astro-c6vsoqas" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;"><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg> </label> </starlight-theme-select>  <script>
+	StarlightThemeProvider.updatePickers();
+</script>  </div> </div> </header> <script type="module" src="/_astro/HeaderNoSidebar.astro_astro_type_script_index_0_lang.D82p4aJD.js"></script> <main class="main-custom" data-pagefind-body> <section class="agrum-section "> <div class="main-section">  <div class="content-wrapper"> <section class="hero-section astro-hy5oobnp"> <div class="main-section astro-hy5oobnp"> <div class="hero-left astro-hy5oobnp"> <h1 class="astro-hy5oobnp">aGrUM: C++ Library for Probabilistic Graphical Models</h1> <p class="astro-hy5oobnp">aGrUM is a C++ library for graphical models. It is designed for easily building applications using graphical models such as Bayesian networks, influence diagrams, credal networks, Markov random fields, decision trees, GAI networks, (Factored) Markov decision processes, etc.</p> <span class="astro-hy5oobnp"><img src="/images/logoAgrum.png" alt="logo" class="astro-hy5oobnp"></span> <div class="hero-actions astro-hy5oobnp"> <a class="primary-btn link-button astro-hy5oobnp" href="/getting-started">Get Started <svg aria-hidden="true" class="astro-yksr7wys astro-yhezm4cv astro-hy5oobnp" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z" class="astro-hy5oobnp"></path></svg> </a> <a class="secondary-btn link-button astro-hy5oobnp" target="_blank" rel="noopener"> </a> <a class="secondary-btn link-button astro-hy5oobnp" href="https://agrum.gitlab.io/">Read the Agrum docs <svg aria-hidden="true" class="astro-yksr7wys astro-yhezm4cv astro-hy5oobnp" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;"><path d="M19.33 10.18a1 1 0 0 1-.77 0 1 1 0 0 1-.62-.93l.01-1.83-8.2 8.2a1 1 0 0 1-1.41-1.42l8.2-8.2H14.7a1 1 0 0 1 0-2h4.25a1 1 0 0 1 1 1v4.25a1 1 0 0 1-.62.93Z" class="astro-hy5oobnp"></path><path d="M11 4a1 1 0 1 1 0 2H7a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-4a1 1 0 1 1 2 0v4a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h4Z" class="astro-hy5oobnp"></path></svg> </a> </div> </div> <div class="hero-right astro-hy5oobnp"> <div class="carousel-container astro-wfe7xcno"> <!-- Slider main container --><astro-swiper data-options="{&quot;loop&quot;:true,&quot;navigation&quot;:{&quot;nextEl&quot;:&quot;.swiper-button-next&quot;,&quot;prevEl&quot;:&quot;.swiper-button-prev&quot;},&quot;pagination&quot;:{&quot;el&quot;:&quot;.swiper-hero-pagination&quot;,&quot;clickable&quot;:true,&quot;dynamicBullets&quot;:true},&quot;autoplay&quot;:{&quot;delay&quot;:3000,&quot;disableOnInteraction&quot;:false,&quot;waitForTransition&quot;:false}}" data-linktothumbuniqueclass data-uniqueclass="swiper-hero-main" class="swiper swiper-hero-main astro-wfe7xcno">  <div class="swiper-wrapper astro-wfe7xcno"> <div class="swiper-slide swiper-hero-slide astro-wfe7xcno" data-index="0">  <img src="/images/carousel/agrum/1-home.png" alt="aGrum" loading="eager" decoding="async" width="500" height="465" class="image-item astro-wfe7xcno">  </div><div class="swiper-slide swiper-hero-slide astro-wfe7xcno" data-index="1">  <img src="/images/carousel/agrum/2-sessionCLion.png" alt="aGrum dev with CLion" loading="lazy" decoding="async" width="500" height="465" class="image-item astro-wfe7xcno">  </div><div class="swiper-slide swiper-hero-slide astro-wfe7xcno" data-index="2">  <img src="/images/carousel/agrum/3-docDoxygne.png" alt="doxygen documentation of aGrum" loading="lazy" decoding="async" width="500" height="465" class="image-item astro-wfe7xcno">  </div><div class="swiper-slide swiper-hero-slide astro-wfe7xcno" data-index="3">  <img src="/images/carousel/agrum/4-GraphicalModelHierarchy.png" alt="(part of) the graphical model hierarchy in aGrum" loading="lazy" decoding="async" width="500" height="465" class="image-item astro-wfe7xcno">  </div><div class="swiper-slide swiper-hero-slide astro-wfe7xcno" data-index="4">  <img src="/images/carousel/agrum/5-InferenceHierarchy.png" alt="(part of) the inference hierarchy in aGrum" loading="lazy" decoding="async" width="500" height="465" class="image-item astro-wfe7xcno">  </div> </div> <div class="swiper-button-prev astro-wfe7xcno">  </div> <div class="swiper-button-next astro-wfe7xcno">  </div>  </astro-swiper> <script type="module" src="/_astro/Swiper.astro_astro_type_script_index_0_lang.DZW73Pz-.js"></script> <div class="swiper-pagination swiper-hero-pagination astro-wfe7xcno">  </div> </div> <div class="image-modal not-content astro-wfe7xcno" id="imageModal"> <div class="modal-swiper-container astro-wfe7xcno"> <span class="close-button astro-wfe7xcno" id="closeModalBtn">&times;</span> <!-- Slider main container --><astro-swiper data-options="{&quot;loop&quot;:true,&quot;keyboard&quot;:{&quot;enabled&quot;:true},&quot;navigation&quot;:{&quot;nextEl&quot;:&quot;.swiper-button-next&quot;,&quot;prevEl&quot;:&quot;.swiper-button-prev&quot;}}" data-linktothumbuniqueclass data-uniqueclass="swiper-modal" class="swiper swiper-modal astro-wfe7xcno">  <div class="swiper-wrapper astro-wfe7xcno"> <div class="swiper-slide astro-wfe7xcno">  <img src="/images/carousel/agrum/1-home.png" alt="aGrum" loading="lazy" decoding="async" width="1200" height="800" class="astro-wfe7xcno"> <figcaption class="modal-caption astro-wfe7xcno">aGrum</figcaption>  </div><div class="swiper-slide astro-wfe7xcno">  <img src="/images/carousel/agrum/2-sessionCLion.png" alt="aGrum dev with CLion" loading="lazy" decoding="async" width="1200" height="800" class="astro-wfe7xcno"> <figcaption class="modal-caption astro-wfe7xcno">aGrum dev with CLion</figcaption>  </div><div class="swiper-slide astro-wfe7xcno">  <img src="/images/carousel/agrum/3-docDoxygne.png" alt="doxygen documentation of aGrum" loading="lazy" decoding="async" width="1200" height="800" class="astro-wfe7xcno"> <figcaption class="modal-caption astro-wfe7xcno">doxygen documentation of aGrum</figcaption>  </div><div class="swiper-slide astro-wfe7xcno">  <img src="/images/carousel/agrum/4-GraphicalModelHierarchy.png" alt="(part of) the graphical model hierarchy in aGrum" loading="lazy" decoding="async" width="1200" height="800" class="astro-wfe7xcno"> <figcaption class="modal-caption astro-wfe7xcno">(part of) the graphical model hierarchy in aGrum</figcaption>  </div><div class="swiper-slide astro-wfe7xcno">  <img src="/images/carousel/agrum/5-InferenceHierarchy.png" alt="(part of) the inference hierarchy in aGrum" loading="lazy" decoding="async" width="1200" height="800" class="astro-wfe7xcno"> <figcaption class="modal-caption astro-wfe7xcno">(part of) the inference hierarchy in aGrum</figcaption>  </div> </div> <div class="swiper-button-prev astro-wfe7xcno">  </div> <div class="swiper-button-next astro-wfe7xcno">  </div>  </astro-swiper>  </div> </div>  <script type="module">document.addEventListener("DOMContentLoaded",()=>{const t=document.getElementById("imageModal"),s=document.getElementById("closeModalBtn"),c=document.querySelectorAll(".swiper-hero-main .swiper-hero-slide"),o=document.querySelector("header");if(!t||!s||c.length===0)return;const i=document.querySelector(".swiper-hero-main")?.swiper,n=document.querySelector(".swiper-modal")?.swiper;i&&n&&n.on("slideChange",()=>{const e=n.realIndex;i.slideToLoop(e,400)});const l=e=>{document.body.style.overflow="hidden",t.classList.add("active"),n.slideToLoop(e,0),o&&(o.style.zIndex="0")},d=()=>{document.body.style.overflow="",t.classList.remove("active"),o&&(o.style.zIndex="1000")};c.forEach(e=>{e.addEventListener("click",()=>{const a=parseInt(e.dataset.index||"0",10);l(a)})}),s.addEventListener("click",d),t.addEventListener("click",e=>{e.target===t&&d()}),document.addEventListener("keydown",e=>{e.key==="Escape"&&t.classList.contains("active")&&d()})});</script> </div> </div> </section>
+<h2 id="features">Features</h2>
+<ul>
+<li>Dedicated data structures</li>
+<li>Lightweight directed/undirected graphs</li>
+<li>Extensible multidimensional matrix</li>
+<li>Bayesian Network algorithms</li>
+<li>Research tools (random generation, introspection)</li>
+<li>Integration tools (listeners, multiple formats)</li>
+</ul>
+<p>aGrUM is (L)GPL, cross-platform (Linux, Windows, Mac), and hosted on
+<a href="https://gitlab.com/agrumery/aGrUM">Gitlab</a>.</p>
+<h2 id="models-functionalities">Models &amp; Functionalities</h2>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>Model</th><th>Domain</th><th>Features</th></tr></thead><tbody><tr><td>Bayesian Network</td><td>Input/Output</td><td>bif, bifxml, dsl, net, uai, <strong>o3prm</strong> formats</td></tr><tr><td></td><td><strong>Parallelized</strong> Exact Inference</td><td>Variable Elimination, Shafer-Shenoy, Lazy Propagation, Marginal &amp; <strong>Joint Targets</strong>, <strong>Optimized Relevance Reasoning</strong>, <strong>Incremental Inference</strong></td></tr><tr><td></td><td>Approximated Inference</td><td>Gibbs Sampling, Weighted Sampling, Importance Sampling, Loopy Belief Propagation, <strong>Gibbs, Weighted, Importance LoopySampling</strong></td></tr><tr><td></td><td><strong>Parallelized</strong> Parameter Learning</td><td>Pure max-Likelihood, Laplace, Dirichlet, Multiple Score, Parametric EM for missing values</td></tr><tr><td></td><td><strong>Parallelized</strong> Structural Learning</td><td>Score-based: Greedy Hill-Climbing, Local Search with Tabu-list, K2; Information-based: 3off2, miic; <strong>Graphical Constraints</strong></td></tr><tr><td></td><td>Algorithms</td><td>Exact &amp; <strong>Approximated</strong> distance/divergence (KL, Bhattacharya, Hellinger), Mutual Information, Entropy, Simulation, Markov Blanket, Essential Graph</td></tr><tr><td>Markov Network</td><td>Input/Output</td><td>uai</td></tr><tr><td></td><td><strong>Parallelized</strong> Inference</td><td>Shafer-Shenoy</td></tr><tr><td>Influence Diagram</td><td>Input/Output</td><td>bifxml</td></tr><tr><td></td><td>Inference</td><td>Junction Trees</td></tr><tr><td>Probabilistic Relational Model</td><td>Input/Output</td><td><strong>O3PRM language parser</strong></td></tr><tr><td></td><td>Exact Inference</td><td><strong>Structured Variable Elimination</strong> (SVE)</td></tr><tr><td>Credal Networks</td><td><strong>Parallelized</strong> Approximated Inference</td><td>GL2U, <strong>MC Sampling</strong></td></tr><tr><td>FMDP</td><td>Input</td><td>-</td></tr><tr><td></td><td>Planning</td><td>SVI, SPUDD</td></tr><tr><td></td><td>Multi-Valued Decision Diagram</td><td><strong>SPUnDD</strong></td></tr></tbody></table>
+<p><strong>Legend</strong>: <strong>Original features</strong> in aGrUM.</p>
+<section class="release-section  astro-ho2bebwz"> <div class="main-section astro-ho2bebwz"> <h2 class="release-title astro-ho2bebwz">Latest Releases</h2> <div class="right-column astro-ho2bebwz"> <div class="release-item astro-ho2bebwz"> <h3 class="astro-ho2bebwz"> <a href="/news/3.5.1" class="astro-ho2bebwz">aGrUM/pyAgrum 3.5.1 released</a> </h3> <time class="release-date astro-ho2bebwz" datetime="2026-12-10"> December 10, 2026 </time> <p class="release-description astro-ho2bebwz"><ul>
+<li>pyAgrum
+ ...</li>
+</ul>
+</p> </div><div class="release-item astro-ho2bebwz"> <h3 class="astro-ho2bebwz"> <a href="/news/3.5.0" class="astro-ho2bebwz">aGrUM/pyAgrum 3.5.0 released</a> </h3> <time class="release-date astro-ho2bebwz" datetime="2026-12-04"> December 4, 2026 </time> <p class="release-description astro-ho2bebwz"><p>Started as a bug-fix release, 3.5.0 brings several significant changes, none of them with a large impact
+on existing code. ...</p>
+</p> </div><div class="release-item astro-ho2bebwz"> <h3 class="astro-ho2bebwz"> <a href="/news/3.4.0" class="astro-ho2bebwz">aGrUM/pyAgrum 3.4.0 released</a> </h3> <time class="release-date astro-ho2bebwz" datetime="2026-11-22"> November 22, 2026 </time> <p class="release-description astro-ho2bebwz"><ul>
+<li>pyAgrum
+ ...</li>
+</ul>
+</p> </div> </div> </div> </section>
+<h2 id="installation">Installation</h2>
+<h3 id="linux">linux</h3>
+<h4 id="quick-install">Quick Install</h4>
+<div class="expressive-code"><link rel="stylesheet" href="/_astro/ec.4c0k7.css"/><script type="module" src="/_astro/ec.0vx5m.js"></script><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#6F42C1;--1:#B392F0">git</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">clone</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">https://gitlab.com/agrumery/aGrUM.git</span></div></div><div class="ec-line"><div class="code"><span style="--0:#005CC5;--1:#79B8FF">cd</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">aGrUM</span></div></div><div class="ec-line"><div class="code"><span style="--0:#6F42C1;--1:#B392F0">python</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">act</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">install</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">release</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">aGrUM</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#005CC5;--1:#79B8FF">--static</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#005CC5;--1:#79B8FF">-d</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">INSTALL_PATH</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="git clone https://gitlab.com/agrumery/aGrUM.gitcd aGrUMpython act install release aGrUM --static -d INSTALL_PATH"><div></div></button></div></figure></div>
+<p>Depending on where you want to install aGrUM, you might need to run the last command as root.</p>
+<h4 id="requirements">Requirements</h4>
+<ul>
+<li>C++20 compiler</li>
+<li>Python&gt;=3.10</li>
+<li>Git</li>
+</ul>
+<h3 id="windows">windows</h3>
+<h4 id="quick-install">Quick Install</h4>
+<ul>
+<li>Clone <strong>aGrUM</strong> on your computer.</li>
+<li>Be sure to have CMake, Python, and MSBuild in your PATH environment variable.</li>
+<li>Open a command prompt in the <strong>aGrUM</strong> root directory and run:</li>
+</ul>
+<div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#6F42C1;--1:#B392F0">python</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">act</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">install</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">release</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#005CC5;--1:#79B8FF">--windows=mvsc19</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#005CC5;--1:#79B8FF">-d</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">INSTALL_PATH</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="python act install release --windows=mvsc19 -d INSTALL_PATH"><div></div></button></div></figure></div>
+<h4 id="requirements">Requirements</h4>
+<ul>
+<li>Visual Studio 2015/17/19/22, 32 or 64 bits, or MinGW64:</li>
+</ul>
+<div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#24292E;--1:#E1E4E8">--windows</span><span style="--0:#BF3441;--1:#F97583">=</span><span style="--0:#032F62;--1:#9ECBFF">mvsc22</span><span style="--0:#BF3441;--1:#F97583">|</span><span style="--0:#6F42C1;--1:#B392F0">mvsc22_32</span><span style="--0:#BF3441;--1:#F97583">|</span><span style="--0:#6F42C1;--1:#B392F0">mvsc19</span><span style="--0:#BF3441;--1:#F97583">|</span><span style="--0:#6F42C1;--1:#B392F0">mvsc19_32</span><span style="--0:#BF3441;--1:#F97583">|</span><span style="--0:#6F42C1;--1:#B392F0">mvsc17</span><span style="--0:#BF3441;--1:#F97583">|</span><span style="--0:#6F42C1;--1:#B392F0">mvsc17_32</span><span style="--0:#BF3441;--1:#F97583">|</span><span style="--0:#6F42C1;--1:#B392F0">mvsc15</span><span style="--0:#BF3441;--1:#F97583">|</span><span style="--0:#6F42C1;--1:#B392F0">mvsc15_32</span><span style="--0:#BF3441;--1:#F97583">|</span><span style="--0:#6F42C1;--1:#B392F0">mingw64</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="--windows=mvsc22|mvsc22_32|mvsc19|mvsc19_32|mvsc17|mvsc17_32|mvsc15|mvsc15_32|mingw64"><div></div></button></div></figure></div>
+<ul>
+<li>CMake</li>
+<li>Python</li>
+</ul>
+<h4 id="alternatives">Alternatives</h4>
+<p>You should be able to build aGrUM using the MinGW toolchain or Cygwin:</p>
+<div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#24292E;--1:#E1E4E8">--windows</span><span style="--0:#BF3441;--1:#F97583">=</span><span style="--0:#032F62;--1:#9ECBFF">mingw64</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="--windows=mingw64"><div></div></button></div></figure></div>
+<h3 id="macos">macos</h3>
+<h4 id="homebrew">Homebrew</h4>
+<ul>
+<li>Install
+<a href="https://github.com/Homebrew/homebrew/blob/master/share/doc/homebrew/Installation.md#installation">Homebrew</a>.
+Be careful of the requirements (in particular, Xcode and Command Line Tools for Xcode).</li>
+<li>Install needed Homebrew packages:</li>
+</ul>
+<div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#6F42C1;--1:#B392F0">brew</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">install</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">bash</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">coreutils</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">git</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">cmake</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="brew install bash coreutils git cmake"><div></div></button></div></figure></div>
+<h4 id="environment">Environment</h4>
+<p>Then set your environment. For example, if you installed gcc-4.9 using Homebrew:</p>
+<div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#BF3441;--1:#F97583">export</span><span style="--0:#24292E;--1:#E1E4E8"> CC</span><span style="--0:#BF3441;--1:#F97583">=</span><span style="--0:#24292E;--1:#E1E4E8">$(</span><span style="--0:#005CC5;--1:#79B8FF">which</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">clang</span><span style="--0:#24292E;--1:#E1E4E8">)</span></div></div><div class="ec-line"><div class="code"><span style="--0:#BF3441;--1:#F97583">export</span><span style="--0:#24292E;--1:#E1E4E8"> CXX</span><span style="--0:#BF3441;--1:#F97583">=</span><span style="--0:#24292E;--1:#E1E4E8">$(</span><span style="--0:#005CC5;--1:#79B8FF">which</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">clang++</span><span style="--0:#24292E;--1:#E1E4E8">)</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="export CC=$(which clang)export CXX=$(which clang++)"><div></div></button></div></figure></div>
+<h4 id="agrum-compilation">aGrUM Compilation</h4>
+<p>Now the installation is the same as for Linux:</p>
+<div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="bash"><code><div class="ec-line"><div class="code"><span style="--0:#6F42C1;--1:#B392F0">git</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">clone</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">https://gitlab.com/agrumery/aGrUM.git</span></div></div><div class="ec-line"><div class="code"><span style="--0:#005CC5;--1:#79B8FF">cd</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">aGrUM</span></div></div><div class="ec-line"><div class="code"><span style="--0:#6F42C1;--1:#B392F0">python</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">act</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">install</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">release</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">aGrUM</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#005CC5;--1:#79B8FF">--static</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#005CC5;--1:#79B8FF">-d</span><span style="--0:#24292E;--1:#E1E4E8"> </span><span style="--0:#032F62;--1:#9ECBFF">INSTALL_PATH</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="git clone https://gitlab.com/agrumery/aGrUM.gitcd aGrUMpython act install release aGrUM --static -d INSTALL_PATH"><div></div></button></div></figure></div> </div> <h2>Installation</h2> <div class="tabs"> <button class="tab active" data-tab="tab-linux"> Linux </button><button class="tab " data-tab="tab-windows"> Windows </button><button class="tab " data-tab="tab-macos"> MacOS </button> </div> <div class="tab-content-container"> <div class="tab-content active" id="tab-linux"> <div><h4>Quick Install</h4>
+</div><pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">git</span><span style="color:#9ECBFF"> clone</span><span style="color:#9ECBFF"> https://gitlab.com/agrumery/aGrUM.git</span></span>
+<span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> aGrUM</span></span>
+<span class="line"><span style="color:#B392F0">python</span><span style="color:#9ECBFF"> act</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> release</span><span style="color:#9ECBFF"> aGrUM</span><span style="color:#79B8FF"> --static</span><span style="color:#79B8FF"> -d</span><span style="color:#9ECBFF"> INSTALL_PATH</span></span></code></pre><div><p>Depending on where you want to install aGrUM, you might need to run the last command as root.</p>
+<h4>Requirements</h4>
+<ul>
+<li>C++20 compiler</li>
+<li>Python&gt;=3.10</li>
+<li>Git</li>
+</ul>
+</div> </div><div class="tab-content " id="tab-windows"> <div><h4>Quick Install</h4>
+<ul>
+<li>Clone <strong>aGrUM</strong> on your computer.</li>
+<li>Be sure to have CMake, Python, and MSBuild in your PATH environment variable.</li>
+<li>Open a command prompt in the <strong>aGrUM</strong> root directory and run:</li>
+</ul>
+</div><pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">python</span><span style="color:#9ECBFF"> act</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> release</span><span style="color:#79B8FF"> --windows=mvsc19</span><span style="color:#79B8FF"> -d</span><span style="color:#9ECBFF"> INSTALL_PATH</span></span></code></pre><div><h4>Requirements</h4>
+<ul>
+<li>Visual Studio 2015/17/19/22, 32 or 64 bits, or MinGW64:</li>
+</ul>
+</div><pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#E1E4E8">--windows</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">mvsc22</span><span style="color:#F97583">|</span><span style="color:#B392F0">mvsc22_32</span><span style="color:#F97583">|</span><span style="color:#B392F0">mvsc19</span><span style="color:#F97583">|</span><span style="color:#B392F0">mvsc19_32</span><span style="color:#F97583">|</span><span style="color:#B392F0">mvsc17</span><span style="color:#F97583">|</span><span style="color:#B392F0">mvsc17_32</span><span style="color:#F97583">|</span><span style="color:#B392F0">mvsc15</span><span style="color:#F97583">|</span><span style="color:#B392F0">mvsc15_32</span><span style="color:#F97583">|</span><span style="color:#B392F0">mingw64</span></span></code></pre><div><ul>
+<li>CMake</li>
+<li>Python</li>
+</ul>
+<h4>Alternatives</h4>
+<p>You should be able to build aGrUM using the MinGW toolchain or Cygwin:</p>
+</div><pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#E1E4E8">--windows</span><span style="color:#F97583">=</span><span style="color:#9ECBFF">mingw64</span></span></code></pre><div></div> </div><div class="tab-content " id="tab-macos"> <div><h4>Homebrew</h4>
+<ul>
+<li>Install
+<a href="https://github.com/Homebrew/homebrew/blob/master/share/doc/homebrew/Installation.md#installation">Homebrew</a>.
+Be careful of the requirements (in particular, Xcode and Command Line Tools for Xcode).</li>
+<li>Install needed Homebrew packages:</li>
+</ul>
+</div><pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">brew</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> bash</span><span style="color:#9ECBFF"> coreutils</span><span style="color:#9ECBFF"> git</span><span style="color:#9ECBFF"> cmake</span></span></code></pre><div><h4>Environment</h4>
+<p>Then set your environment. For example, if you installed gcc-4.9 using Homebrew:</p>
+</div><pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> CC</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">$(</span><span style="color:#79B8FF">which</span><span style="color:#9ECBFF"> clang</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> CXX</span><span style="color:#F97583">=</span><span style="color:#E1E4E8">$(</span><span style="color:#79B8FF">which</span><span style="color:#9ECBFF"> clang++</span><span style="color:#E1E4E8">)</span></span></code></pre><div><h4>aGrUM Compilation</h4>
+<p>Now the installation is the same as for Linux:</p>
+</div><pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">git</span><span style="color:#9ECBFF"> clone</span><span style="color:#9ECBFF"> https://gitlab.com/agrumery/aGrUM.git</span></span>
+<span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> aGrUM</span></span>
+<span class="line"><span style="color:#B392F0">python</span><span style="color:#9ECBFF"> act</span><span style="color:#9ECBFF"> install</span><span style="color:#9ECBFF"> release</span><span style="color:#9ECBFF"> aGrUM</span><span style="color:#79B8FF"> --static</span><span style="color:#79B8FF"> -d</span><span style="color:#9ECBFF"> INSTALL_PATH</span></span></code></pre> </div> </div> <script type="module">document.querySelectorAll(".tab").forEach(e=>{e.addEventListener("click",()=>{document.querySelectorAll(".tab").forEach(t=>{t.classList.remove("active")}),document.querySelectorAll(".tab-content").forEach(t=>{t.classList.remove("active")}),e.classList.add("active");const a=e.dataset.tab||"",c=document.getElementById(a);c&&c.classList.add("active")})});</script>  </div> </section> </main> <script type="module">(function(){const o=document.getElementById("nofi-template");if(!o)return;const s=(o.dataset.priority||"high")==="low",i=o.dataset.target||"",l="nofi_hidden_timestamp",c="nofi_scroll_low_dismissed",u=36e5;if((()=>{const t=localStorage.getItem(l);return!!(t&&Date.now()-parseInt(t,10)<u||s&&sessionStorage.getItem(c)==="true")})())return;const e=o.content.firstElementChild?.cloneNode(!0);if(!e)return;const n=document.querySelector("header");n?.parentNode?n.parentNode.insertBefore(e,n.nextSibling):document.body.appendChild(e);const r=t=>{e.classList.add("zoom-out"),setTimeout(()=>{e.remove(),t?.()},300)};e.querySelector(".noti-close")?.addEventListener("click",t=>{t.stopPropagation(),r(()=>{localStorage.setItem(l,Date.now().toString())})}),i&&(e.style.cursor="pointer",e.addEventListener("click",t=>{t.target.closest("a")||(window.location.href=i)}));let a=!1;const d=()=>{a||(a=!0,r(s?()=>{sessionStorage.setItem(c,"true")}:()=>{}),window.removeEventListener("scroll",d))};window.addEventListener("scroll",d)})();</script> <button id="scroll-to-top-f14gb5sje" class="scroll-to-top scroll-to-top--md scroll-to-top--primary scroll-to-top--bottom-right  astro-73562bqz" aria-label="Scroll to top" type="button"> <svg class="scroll-to-top__icon astro-73562bqz" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7" class="astro-73562bqz"></path> </svg> </button> <script>(function(){const threshold = 300;
+const componentId = "scroll-to-top-f14gb5sje";
+
+  class ScrollToTop {
+    constructor() {
+      this.button = document.getElementById(componentId);
+      this.threshold = threshold;
+      this.isVisible = false;
+      this.ticking = false;
+
+      this.init();
+    }
+
+    init() {
+      if (!this.button) return;
+
+      // Bind methods to preserve context
+      this.handleScroll = this.handleScroll.bind(this);
+      this.handleClick = this.handleClick.bind(this);
+      this.updateVisibility = this.updateVisibility.bind(this);
+
+      // Add event listeners
+      this.button.addEventListener("click", this.handleClick);
+      window.addEventListener("scroll", this.handleScroll, { passive: true });
+
+      // Initial check
+      this.updateVisibility();
+    }
+
+    handleScroll() {
+      if (!this.ticking) {
+        requestAnimationFrame(this.updateVisibility);
+        this.ticking = true;
+      }
+    }
+
+    updateVisibility() {
+      const scrollTop =
+        window.pageYOffset || document.documentElement.scrollTop;
+      const shouldShow = scrollTop > this.threshold;
+
+      if (shouldShow !== this.isVisible) {
+        this.isVisible = shouldShow;
+        this.toggleButton(shouldShow);
+      }
+
+      this.ticking = false;
+    }
+
+    toggleButton(show) {
+      if (!this.button) return;
+
+      if (show) {
+        this.button.classList.add("scroll-to-top--visible");
+        this.button.classList.remove("scroll-to-top--hidden");
+      } else {
+        this.button.classList.add("scroll-to-top--hidden");
+        this.button.classList.remove("scroll-to-top--visible");
+      }
+    }
+
+    handleClick(e) {
+      e.preventDefault();
+
+      // Smooth scroll to top
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth",
+      });
+
+      // Optional: Add haptic feedback for mobile devices
+      if ("vibrate" in navigator) {
+        navigator.vibrate(50);
+      }
+
+      // Blur the button to remove focus
+      this.button.blur();
+    }
+
+    destroy() {
+      if (this.button) {
+        this.button.removeEventListener("click", this.handleClick);
+        window.removeEventListener("scroll", this.handleScroll);
+      }
+    }
+  }
+
+  // Initialize when DOM is ready
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => {
+      new ScrollToTop();
+    });
+  } else {
+    new ScrollToTop();
+  }
+
+  // Handle page navigation (for SPAs)
+  document.addEventListener("astro:page-load", () => {
+    new ScrollToTop();
+  });
+})();</script> <script type="module">document.addEventListener("DOMContentLoaded",()=>{const t=document.querySelector(".scroll-to-top"),e=document.querySelector("header");t&&e&&e.parentNode&&e.parentNode.insertBefore(t,e.nextSibling)});</script> <footer class="footer astro-rcmp46we" data-pagefind-ignore> <div class="footer-container astro-rcmp46we"> <!-- Brand Section --> <div class="footer-brand astro-rcmp46we"> <h2 class="brand-title astro-rcmp46we">Stay Connected</h2> <p class="brand-subtitle astro-rcmp46we">Join our community to get the latest updates, share your projects, and connect with other users.</p> <!-- Social Links --> <div class="social-links astro-rcmp46we"> <a href="https://gitlab.com/agrumery/aGrUM" class="social-link astro-rcmp46we" target="_blank" rel="noopener noreferrer" aria-label="GitLab"> <img src="/community/gitlab.svg" alt="GitLab" class="astro-rcmp46we"> </a><a href="#" class="social-link astro-rcmp46we" target="_blank" rel="noopener noreferrer" aria-label="Email"> <img src="/community/gmail.svg" alt="Email" class="astro-rcmp46we"> </a><a href="https://www.linkedin.com/company/pyagrum" class="social-link astro-rcmp46we" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"> <img src="/community/linkedin.svg" alt="LinkedIn" class="astro-rcmp46we"> </a> </div> </div> <!-- Navigation Sections --> <nav class="footer-nav astro-rcmp46we" aria-label="Footer navigation"> <div class="nav-section astro-rcmp46we"> <h3 class="nav-title astro-rcmp46we">Documentation</h3> <ul class="nav-list astro-rcmp46we"> <li class="astro-rcmp46we"> <a href="/installation" class="nav-link astro-rcmp46we" target="_blank" rel="noopener noreferrer" aria-label="Installation"> Installation </a> </li><li class="astro-rcmp46we"> <a href="/tutorials" class="nav-link astro-rcmp46we" target="_blank" rel="noopener noreferrer" aria-label="Tutorials"> Tutorials </a> </li><li class="astro-rcmp46we"> <a href="/reference" class="nav-link astro-rcmp46we" target="_blank" rel="noopener noreferrer" aria-label="References"> References </a> </li> </ul> </div><div class="nav-section astro-rcmp46we"> <h3 class="nav-title astro-rcmp46we">Community</h3> <ul class="nav-list astro-rcmp46we"> <li class="astro-rcmp46we"> <a href="/publication" class="nav-link astro-rcmp46we" target="_blank" rel="noopener noreferrer" aria-label="Publications"> Publications </a> </li><li class="astro-rcmp46we"> <a href="/contributor" class="nav-link astro-rcmp46we" target="_blank" rel="noopener noreferrer" aria-label="Contributors"> Contributors </a> </li><li class="astro-rcmp46we"> <a href="/community" class="nav-link astro-rcmp46we" target="_blank" rel="noopener noreferrer" aria-label="Community"> Community </a> </li> </ul> </div><div class="nav-section astro-rcmp46we"> <h3 class="nav-title astro-rcmp46we">Support</h3> <ul class="nav-list astro-rcmp46we"> <li class="astro-rcmp46we"> <a href="/faq" class="nav-link astro-rcmp46we" target="_blank" rel="noopener noreferrer" aria-label="FAQ"> FAQ </a> </li><li class="astro-rcmp46we"> <a href="/support" class="nav-link astro-rcmp46we" target="_blank" rel="noopener noreferrer" aria-label="Support"> Support </a> </li><li class="astro-rcmp46we"> <a href="/license" class="nav-link astro-rcmp46we" target="_blank" rel="noopener noreferrer" aria-label="License"> License </a> </li> </ul> </div><div class="nav-section astro-rcmp46we"> <h3 class="nav-title astro-rcmp46we">More</h3> <ul class="nav-list astro-rcmp46we"> <li class="astro-rcmp46we"> <a href="/news" class="nav-link astro-rcmp46we" target="_blank" rel="noopener noreferrer" aria-label="News"> News </a> </li><li class="astro-rcmp46we"> <a href="/blog" class="nav-link astro-rcmp46we" target="_blank" rel="noopener noreferrer" aria-label="Blogs"> Blogs </a> </li><li class="astro-rcmp46we"> <a href="/about" class="nav-link astro-rcmp46we" target="_blank" rel="noopener noreferrer" aria-label="About Us"> About Us </a> </li> </ul> </div> </nav> </div> <!-- Copyright Section --> <div class="footer-bottom astro-rcmp46we"> <div class="footer-container astro-rcmp46we"> <div class="image-wrapper astro-rcmp46we"><a href="/license" class="astro-rcmp46we"><img src="/images/LGPLV3+MIT.png" alt="MIT logo" loading="lazy" class="astro-rcmp46we"></a></div> <p class="copyright astro-rcmp46we">aGrUM/pyAgrum is released under two open-source licenses: the GNU Lesser General Public License (LGPL) V3 and the MIT License. This dual-licensing approach reflects our commitment to flexibility, inclusivity, and meeting the diverse needs of our user community (<a href="/license">view license details</a>). If you wish to integrate the aGrUM library into your product with another licence, please <a href=mailto:info@agrum.org aria-label="Contact aGrUM team for licensing inquiries">contact our licensing team</a>.</p> </div> <div class="footer-container astro-rcmp46we"> <div class="logo-list astro-rcmp46we"> <div class="logo-item astro-rcmp46we"> <a href="https://www.lip6.fr/" target="_blank" class="astro-rcmp46we"><img src="/images/logo/lip6.svg" alt="Lip6 Logo" loading="lazy" class="astro-rcmp46we"></a> </div><div class="logo-item astro-rcmp46we"> <a href="https://www.sorbonne-universite.fr/" target="_blank" class="astro-rcmp46we"><img src="/images/logo/su.svg" alt="Sorbonne Logo" loading="lazy" class="astro-rcmp46we"></a> </div><div class="logo-item astro-rcmp46we"> <a href="https://www.lis-lab.fr/" target="_blank" class="astro-rcmp46we"><img src="/images/logo/lis.png" alt="Laboratoire Logo" loading="lazy" class="astro-rcmp46we"></a> </div><div class="logo-item astro-rcmp46we"> <a href="https://www.univ-amu.fr" target="_blank" class="astro-rcmp46we"><img src="/images/logo/amu.png" alt="Aix Marseille University Logo" loading="lazy" class="astro-rcmp46we"></a> </div><div class="logo-item astro-rcmp46we"> <a href="https://www.cnrsinnovation.com/" target="_blank" class="astro-rcmp46we"><img src="/images/logo/cnrs.png" alt="CNRS Logo" loading="lazy" class="astro-rcmp46we"></a> </div> </div> </div> </div> </footer> </body></html>

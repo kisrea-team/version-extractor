@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XD83WKV7CC"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-XD83WKV7CC');
+</script>
+	<title>FreshPorts -- sysutils/wait_on: Enable shell scripts to monitor for changes on directories and files</title>
+	<link rel="stylesheet" href="/css/freshports.css?v=504dea0f" type="text/css">
+
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+
+	<script>document.documentElement.classList.add('js');</script>
+
+	<meta name="description" content="The wait_on command allows shell scripts to access the facilities provided by
+kqueue(3). This allows scripts to detect files being added to directories, data
+appended to files and many other things - all without polling.">
+	<meta name="keywords"    content="FreeBSD, index, applications, ports">
+
+	<link rel="SHORTCUT ICON" href="/favicon.ico">
+
+	<link rel="alternate" type="application/rss+xml" title="FreshPorts - The Place For Ports" href="https://www.freshports.org/--/feeds/commits.php">
+	<link rel="alternate" type="application/atom+xml" title="FreshPorts - The Place For Ports (Atom)" href="https://www.freshports.org/--/feeds/commits.php?format=atom">
+
+	<link rel="search" type="application/opensearchdescription+xml" href="https://www.freshports.org/opensearch.php" title="FreshPorts">
+
+	<link rel="apple-touch-icon" sizes="57x57" href="/images/apple-icon-57x57.png">
+	<link rel="apple-touch-icon" sizes="60x60" href="/images/apple-icon-60x60.png">
+	<link rel="apple-touch-icon" sizes="72x72" href="/images/apple-icon-72x72.png">
+	<link rel="apple-touch-icon" sizes="76x76" href="/images/apple-icon-76x76.png">
+	<link rel="apple-touch-icon" sizes="114x114" href="/images/apple-icon-114x114.png">
+	<link rel="apple-touch-icon" sizes="120x120" href="/images/apple-icon-120x120.png">
+	<link rel="apple-touch-icon" sizes="144x144" href="/images/apple-icon-144x144.png">
+	<link rel="apple-touch-icon" sizes="152x152" href="/images/apple-icon-152x152.png">
+	<link rel="apple-touch-icon" sizes="180x180" href="/images/apple-icon-180x180.png">
+	<link rel="icon" type="image/png" sizes="192x192"  href="/images/android-icon-192x192.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+	<link rel="icon" type="image/png" sizes="96x96" href="/images/favicon-96x96.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
+	<link rel="manifest" href="/manifest.json">
+	<meta name="msapplication-TileColor" content="#ffffff">
+	<meta name="msapplication-TileImage" content="/images/ms-icon-144x144.png">
+	<meta name="theme-color" content="#ffffff">
+	<meta name="robots" content="nofollow">
+</head>
+
+<BODY>
+<script>
+var sheet = document.createElement('style')
+sheet.innerHTML = ".more {display: none;}";
+document.body.appendChild(sheet);
+</script>
+
+<header class="site-header">
+	<div class="site-header-main"><span class="logo"><a href="/"><img id="fp-logo" src="/images/freshports.jpg" alt="FreshPorts -- The Place For Ports" title="FreshPorts -- The Place For Ports" width="512" height="110"></a></span><div class="header-notes"><span class="amazon">As an Amazon Associate I earn from qualifying purchases.<br>Want a good read? Try <a target="_blank" rel="noopener noreferrer" href="https://www.amazon.com/gp/product/B07PVTBWX7/ref=as_li_tl?ie=UTF8&amp;camp=1789&amp;creative=9325&amp;creativeASIN=B07PVTBWX7&amp;linkCode=as2&amp;tag=thfrdi0c-20&amp;linkId=a5cb3ac309f59900d44401e24a169f05">FreeBSD Mastery: Jails (IT Mastery Book 15)</a><br>Want a good monitor light? See my <a href="https://dan.langille.org/2023/12/30/blatant-self-interest-monitor-light/">photos</a></span></div><span class="timezone">All times are UTC</span><span class="header-badges"><img src="/images/notbug.gif" width="56" height="50" alt="notbug" title="notbug"></span></div>	<div class="site-header-aside sans nowrap hcentered"><img src="/images/ukraine.png" width="133" height="100" alt="Ukraine" title="Ukraine"></div><div class="header-tools">
+	<form action="/search.php" class="header-search" role="search">
+	<input name="query" type="search" placeholder="Search ports" aria-label="Search ports" autocorrect="off" autocapitalize="none" spellcheck="false">
+	<input type="submit" value="go">
+	<INPUT NAME="num"             TYPE="hidden" value="10">
+	<INPUT NAME="stype"           TYPE="hidden" value="name">
+	<INPUT NAME="method"          TYPE="hidden" value="match">
+	<INPUT NAME="deleted"         TYPE="hidden" value="excludedeleted">
+	<INPUT NAME="start"           TYPE="hidden" value="1">
+  	<INPUT NAME="casesensitivity" TYPE="hidden" value="caseinsensitive" >
+	<a href="/search.php" title="Advanced Searching options">more...</a>
+	</form>
+<form class="language-picker" action="/language.php" method="post"><label for="language-picker">Language</label> <select name="lang" id="language-picker"><option value="en" lang="en" selected>English</option><option value="de_DE" lang="de-DE">Deutsch</option><option value="es_ES" lang="es-ES">Español</option><option value="fr_CA" lang="fr-CA">Français (Canada)</option><option value="it_IT" lang="it-IT">Italiano</option><option value="pt_BR" lang="pt-BR">Português (Brasil)</option><option value="ru_RU" lang="ru-RU">Русский</option><option value="tr_TR" lang="tr-TR">Türkçe</option><option value="zh_CN" lang="zh-CN">简体中文</option></select> <input type="submit" value="Change"></form><form class="fontsize-picker" action="/fontsize.php" method="post"><label for="fontsize-picker">Text size</label> <select name="fontsize" id="fontsize-picker"><option value="smallest">Smallest</option><option value="small">Small</option><option value="normal" selected>Normal</option><option value="large">Large</option><option value="larger">Larger</option><option value="largest">Largest</option></select> <input type="submit" value="Change"></form></div>
+	<a class="menu-link" href="#sidebar">Menu</a>
+	<a class="menu-button" href="#sidebar" title="Open the menu" data-close-label="Close" data-close-title="Close the menu">&#9776; Menu</a>
+</header>
+<table class="announcements fullwidth borderless cellpadding4">
+<tr>
+<td>The database update is complete and commit processing is current again. Port pages now also list ports which need this port only when an option is changed from the default. <a href="https://news.freshports.org/2026/12/06/what-changed-on-freshports-in-november-and-early-december/">Details</a>.</td></tr>
+<tr>
+<td>New feature, ready for testing: optional <b>two-factor authentication</b> for logins, using any authenticator app. Try it on <a href="https://dev.freshports.org/">dev.freshports.org</a>: log in, click on <b>Customize</b>, then <b>Turn on two-factor authentication</b>. Problems, ideas, and a choice still to be made about the QR code, are in <a href="https://github.com/FreshPorts/freshports/issues/749">issue #749</a>.</td></tr>
+<tr>
+<td>The old /backend/ feeds now redirect to the new <a href="https://www.freshports.org/--/feeds/">RSS 2.0 and Atom feeds</a>. Please update your subscriptions to the new addresses; the redirects will not be there forever. The JavaScript, mbox and OPML feeds have been retired. <a href="https://news.freshports.org/2026/11/01/freshports-has-new-rss-and-atom-feeds/">Details</a>.</td></tr>
+</table>
+
+
+	<table class="layout fullwidth borderless">
+
+	<tr><td class="content">
+
+			<table class="maincontent fullwidth bordered">
+	<tr>
+		<td class="accent" colspan="1"><span>Port details</span></td>
+	</tr>
+
+	<tr><td class="content">
+
+			<dl class="port-description">
+<dt> <span class="element-details">wait_on</span> <span class="fp_description_short">Enable shell scripts to monitor for changes on directories and files</span><br>
+</dt>
+<dt><b> <a href="#history">1.1.2_1</a></b> <a href="/sysutils/" title="The category for this port">sysutils</a> <a class="watchlist-count" href="/faq.php#watchlistcount"><span class="watchlist-count" role="img" title="on this many watch lists" aria-label="on this many watch lists">&Sigma;</span></a>=6 <a href="/search.php?stype=depends_all&amp;method=match&amp;query=sysutils/wait_on"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for ports that depend on this port" title="search for ports that depend on this port" width="17" height="17"></picture></a> <a href="https://bugs.freebsd.org/bugzilla/buglist.cgi?component=Individual%20Port%28s%29&amp;product=Ports%20%26%20Packages&amp;query_format=advanced&amp;resolution=---&amp;short_desc=sysutils%2Fwait_on&amp;short_desc_type=allwordssubstr"  rel="nofollow noopener noreferrer"><picture><source srcset="/images/bugs-find-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/bugs-find.svg" alt="Find issues related to this port" title="Find issues related to this port" width="16" height="16"></picture></a> <a href="https://bugs.freebsd.org/bugzilla/enter_bug.cgi?component=Individual%20Port%28s%29&amp;product=Ports%20%26%20Packages&amp;short_desc=sysutils%2Fwait_on"  rel="noopener noreferrer nofollow"><picture><source srcset="/images/bugs-report-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/bugs-report.svg" alt="Report an issue related to this port" title="Report an issue related to this port" width="16" height="16"></picture></a> <a href="https://repology.org/tools/project-by?repo=freebsd&amp;name_type=srcname&amp;target_page=project_versions&amp;name=sysutils/wait_on" rel="noopener noreferrer"><img class="icon" src="/images/repology.png" alt="View this port on Repology." title="View this port on Repology." width="16" height="16"></a> <a href="https://portsfallout.com/fallout?port=sysutils%2Fwait_on%24" rel="noopener noreferrer"><picture><source srcset="/images/fallout-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon fallout" src="/images/fallout.svg" alt="pkg-fallout" title="pkg-fallout" width="16" height="16"></picture></a> <span class="tooltip">1.1.2_1<span class="tooltiptext tooltip-top">Version of this port present on the latest quarterly branch.</span></span></dt><dt><b>Maintainer:</b> <a href="mailto:jcpierri@gmail.com?subject=FreeBSD%20Port:%20sysutils/wait_on" title="email the maintainer">jcpierri@gmail.com</a> <a href="/search.php?stype=maintainer&amp;method=exact&amp;query=jcpierri%40gmail.com"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for ports maintained by this maintainer" title="search for ports maintained by this maintainer" width="17" height="17"></picture></a></dt><dt><b>Port Added:</b> 2002-05-25 11:34:40</dt>
+<dt><b>Last Update:</b> 2024-03-21 08:57:58</dt>
+<dt><b>Commit Hash:</b> <a href="https://cgit.freebsd.org/ports/commit/?id=78d0d94a0b9020ff7a86783383af35f1d4cb4ba0" class="hash">78d0d94</a></dt>
+<dt><b>People watching this port, also watch:</b> <a href="/devel/gmake/" TITLE="GNU version of 'make' utility">gmake</a>, <a href="/graphics/png/" TITLE="Library for manipulating PNG images">png</a>, <a href="/archivers/unzip/" TITLE="List, test, and extract compressed files from a ZIP archive">unzip</a>, <a href="/ftp/curl/" TITLE="Command line tool and library for transferring data with URLs">curl</a>, <a href="/devel/bison/" TITLE="Parser generator from FSF, (mostly) compatible with Yacc">bison</a></dt><dt><b>License:</b> BSD3CLAUSE</dt>
+<dt class="www">WWW: </dt><dd class="www-description"><a href="https://github.com/jcpierri/wait_on" title="Homepage for this port">https://github.com/jcpierri/wait_on</a></dd><dt class="description" id="description">Description: <a class="anchor-link" href="#description" title="Link to this section" aria-label="Link to this section">#</a></dt><dd class="port-description">The wait_on command allows shell scripts to access the facilities provided by
+kqueue(3). This allows scripts to detect files being added to directories, data
+appended to files and many other things - all without polling.</dd><dt><a href="https://github.com/jcpierri/wait_on" title="Homepage for this port"><img class="icon" src="/images/home.svg" alt="Homepage" title="Homepage" width="24" height="24"></a>&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://cgit.freebsd.org/ports/tree/sysutils/wait_on"><img class="icon" src="/images/git.png" alt="cgit" title="cgit" width="22" height="22"></a> &#166; <a href="https://codeberg.org/freebsd/freebsd-ports/src/branch/main/sysutils/wait_on"><img class="icon" src="/images/codeberg.svg" alt="Codeberg" title="Codeberg" width="22" height="22"></a> &#166; <a href="https://github.com/freebsd/freebsd-ports/tree/main/sysutils/wait_on"><img class="icon" src="/images/github.svg" alt="GitHub" title="GitHub" width="22" height="22"></a> &#166; <a href="https://gitlab.com/freebsd/freebsd-ports/-/tree/main/sysutils/wait_on"><img class="icon" src="/images/gitlab.svg" alt="GitLab" title="GitLab" width="22" height="22"></a> &#166; <a href="https://svnweb.freebsd.org/ports/head/sysutils/wait_on/"><img class="icon" src="/images/subversion.png" alt="SVNWeb" title="SVNWeb" width="32" height="32"></a></dt>
+<dt id="man" class="man"><b>Manual pages:</b> <a class="anchor-link" href="#man" title="Link to this section" aria-label="Link to this section">#</a></dt><dd class="man">
+<ul class="man">
+<li class="man"><a class="man" href="https://man.freebsd.org/cgi/man.cgi?query=wait_on&amp;sektion=1&amp;manpath=freebsd-ports">wait_on(1)</a></li>
+</ul></dd>
+<dt id="pkg-plist" class="pkg-plist"><b>pkg-plist:</b> as obtained via: <code class="code">make generate-plist</code> <a class="anchor-link" href="#pkg-plist" title="Link to this section" aria-label="Link to this section">#</a></dt><dd class="pkg-plist"><a href="#" id="configureplist-Extra-show" class="showLink" onclick="showHide('configureplist-Extra');return false;">Expand this list (5 items)</a></dd><dd id="configureplist-Extra" class="more pkg-plist"><a href="#" id="configureplist-Extra-hide" class="hideLink" onclick="showHide('configureplist-Extra');return false;">Collapse this list.</a>
+<ol class="configure" id="configureplist">
+<li>bin/wait_on</li>
+<li>share/man/man1/wait_on.1.gz</li>
+<li>/usr/local/share/licenses/wait_on-1.1.2_1/catalog.mk</li>
+<li>/usr/local/share/licenses/wait_on-1.1.2_1/LICENSE</li>
+<li>/usr/local/share/licenses/wait_on-1.1.2_1/BSD3CLAUSE</li>
+</ol><a href="#" class="hideLink" onclick="showHide('configureplist-Extra');return false;">Collapse this list.</a></dd><dt><b>USE_RC_SUBR (Service Scripts)</b></dt><dd><ul>
+<li class="use_rc_subr">no SUBR information found for this port</li>
+</ul>
+</dd><dt class="pkg-plist"><b>Dependency lines</b>:</dt><dd class="pkg-plist">
+<ul class="pkg-plist"><li class="file">wait_on>0:sysutils/wait_on</li></ul></dd><dt id="add"><b>To install <a href="/faq.php#port" title="what is a port?">the port</a>:</b> <a class="anchor-link" href="#add" title="Link to this section" aria-label="Link to this section">#</a></dt><dd> <kbd class="code">cd /usr/ports/sysutils/wait_on/ && make install clean</kbd></dd><dt><b>To add the <a href="/faq.php#package" title="what is a package?">package</a>, run one of these commands:</b></dt><dd><ul><li><kbd class="code">pkg install sysutils/wait_on</kbd></li><li><kbd class="code">pkg install wait_on</kbd></li></ul>NOTE: If this package has multiple flavors (see below), then use one of them instead of the name specified above.</dd><dt class="pkgname"><b>PKGNAME:</b> <span class="pkgname">wait_on</span></dt><dt class="flavors" id="flavors"><b>Flavors:</b> <a class="anchor-link" href="#flavors" title="Link to this section" aria-label="Link to this section">#</a></dt><dd>there is no flavor information for this port.</dd><dt id="distinfo"><b>distinfo:</b> <a class="anchor-link" href="#distinfo" title="Link to this section" aria-label="Link to this section">#</a></dt><dd class="distinfo">TIMESTAMP = 1534810907
+SHA256 (jcpierri-wait_on-1.1-2-g2fb6f24_GH0.tar.gz) = 3bcf8ed213e6a6d7bbae9b38e5b7c8ad43640ae0da1bcb33ae234e0eed93592e
+SIZE (jcpierri-wait_on-1.1-2-g2fb6f24_GH0.tar.gz) = 7555</dd></dl>
+<dl class="port-description">
+<dt id="packages" class="h3"><hr><b>Packages</b> (timestamps in pop-ups are UTC): <a class="anchor-link" href="#packages" title="Link to this section" aria-label="Link to this section">#</a></dt><dd><div class="scrollmenu"><table class="packages"><caption>wait_on</caption><tr><th>ABI</th><th>aarch64</th><th>amd64</th><th>armv6</th><th>armv7</th><th>i386</th></tr><tr><td>FreeBSD:14:latest</td><td tabindex="-1" class="version " data-title="2026-12-08 01:23 &#8211; repo build date
+2026-12-10 09:00 &#8211; last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">1.1.2_1</td><td tabindex="-1" class="version " data-title="2026-12-11 20:37 &#8211; repo build date
+2026-12-13 04:00 &#8211; last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">1.1.2_1</td><td tabindex="-1" class="version noversion" data-title="repo not found - no repo build date
+nil - last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">-</td><td tabindex="-1" class="version " data-title="2025-09-23 04:15 &#8211; repo build date
+2025-09-23 22:00 &#8211; last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">1.1.2_1</td><td tabindex="-1" class="version " data-title="2026-12-12 15:00 &#8211; repo build date
+2026-12-12 23:00 &#8211; last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">1.1.2_1</td></tr><tr><td>FreeBSD:14:quarterly</td><td tabindex="-1" class="version " data-title="2026-12-09 03:09 &#8211; repo build date
+2026-12-10 09:00 &#8211; last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">1.1.2_1</td><td tabindex="-1" class="version " data-title="2026-12-12 05:43 &#8211; repo build date
+2026-12-13 04:01 &#8211; last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">1.1.2_1</td><td tabindex="-1" class="version noversion" data-title="repo not found - no repo build date
+nil - last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">-</td><td tabindex="-1" class="version " data-title="2025-09-03 11:10 &#8211; repo build date
+2025-09-04 02:00 &#8211; last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">1.1.2_1</td><td tabindex="-1" class="version " data-title="2026-12-12 02:41 &#8211; repo build date
+2026-12-12 05:06 &#8211; last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">1.1.2_1</td></tr><tr><td>FreeBSD:15:latest</td><td tabindex="-1" class="version " data-title="2026-12-08 01:17 &#8211; repo build date
+2026-12-09 15:00 &#8211; last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">1.1.2_1</td><td tabindex="-1" class="version " data-title="2026-12-12 09:10 &#8211; repo build date
+2026-12-13 14:00 &#8211; last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">1.1.2_1</td><td tabindex="-1" class="version " data-title="n/a">n/a</td><td tabindex="-1" class="version " data-title="2025-09-26 05:58 &#8211; repo build date
+2025-09-26 22:00 &#8211; last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">1.1.2_1</td><td tabindex="-1" class="version " data-title="n/a">n/a</td></tr><tr><td>FreeBSD:15:quarterly</td><td tabindex="-1" class="version " data-title="2026-12-05 05:42 &#8211; repo build date
+2026-12-06 12:01 &#8211; last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">1.1.2_1</td><td tabindex="-1" class="version " data-title="2026-12-12 09:03 &#8211; repo build date
+2026-12-13 14:01 &#8211; last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">1.1.2_1</td><td tabindex="-1" class="version " data-title="n/a">n/a</td><td tabindex="-1" class="version noversion" data-title="repo not found - no repo build date
+nil - last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">-</td><td tabindex="-1" class="version " data-title="n/a">n/a</td></tr><tr class="abi-current"><td>FreeBSD:16:latest <span class="abi-label abi-label-current" title="FreeBSD 16 is -CURRENT, the development branch">CURRENT</span></td><td tabindex="-1" class="version " data-title="2026-11-20 02:31 &#8211; repo build date
+2026-11-20 21:00 &#8211; last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">1.1.2_1</td><td tabindex="-1" class="version " data-title="2026-12-10 07:15 &#8211; repo build date
+2026-12-11 12:00 &#8211; last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">1.1.2_1</td><td tabindex="-1" class="version " data-title="n/a">n/a</td><td tabindex="-1" class="version noversion" data-title="repo not found - no repo build date
+nil - last time FreshPorts imported a new release of this repo
+2026-12-13 14:00 &#8211; last checked by FreshPorts">-</td><td tabindex="-1" class="version " data-title="n/a">n/a</td></tr></table></div></dd></dl>
+<dl class="port-description">
+<dt class="h3" id="dependencies">This port has no dependencies. <a class="anchor-link" href="#dependencies" title="Link to this section" aria-label="Link to this section">#</a></dt><dt class="h3" id="requiredby">There are no ports dependent upon this port <a class="anchor-link" href="#requiredby" title="Link to this section" aria-label="Link to this section">#</a></dt><dt id="config"><hr>
+<b>Configuration Options</b>: <a class="anchor-link" href="#config" title="Link to this section" aria-label="Link to this section">#</a></dt>
+<dd class="config">     No options to configure</dd><dt id="options"><b>Options name</b>: <a class="anchor-link" href="#options" title="Link to this section" aria-label="Link to this section">#</a></dt>
+<dd class="options">sysutils_wait_on</dd><dt id="uses"><b>USES:</b> <a class="anchor-link" href="#uses" title="Link to this section" aria-label="Link to this section">#</a></dt>
+<dd class="uses">uidfix</dd>
+<dt id="message"><b>pkg-message:</b> <a class="anchor-link" href="#message" title="Link to this section" aria-label="Link to this section">#</a></dt><dd>FreshPorts was unable to extract/find any pkg message</dd><dt id="sites"><b>Master Sites:</b> <a class="anchor-link" href="#sites" title="Link to this section" aria-label="Link to this section">#</a></dt>
+<dd><a href="#" id="mastersites-Extra-show" class="showLink" onclick="showHide('mastersites-Extra');return false;">Expand this list (1 items)</a><dd id="mastersites-Extra" class="more mastersites"><a href="#" id="mastersites-Extra-hide" class="hideLink" onclick="showHide('mastersites-Extra');return false;">Collapse this list.</a><ol class="mastersites" id="mastersites">
+<li><a href="https://codeload.github.com/jcpierri/wait_on/tar.gz/1.1-2-g2fb6f24?dummy=/" REL="NOFOLLOW">https://codeload.github.com/jcpierri/wait_on/tar.gz/1.1-2-g2fb6f24?dummy=/</a></li>
+</ol><a href="#" class="hideLink" onclick="showHide('mastersites-Extra');return false;">Collapse this list.</a></dd></dl>
+</TD></tr>
+</table>
+
+<p id="history">Number of commits found: 24 <a class="anchor-link" href="#history" title="Link to this section" aria-label="Link to this section">#</a></p><table class="commit-list fullwidth bordered">
+<tr>
+<td class="accent" colspan="3"><span>Commit History - (may be incomplete: for full details, see links to repositories near top of page)</span></td>
+<tr><th>Commit</th><th>Credits</th><th>Log message</th></tr>
+<tr><td class="commit-details"><span class="element-details">1.1.2_1</span><br>21 Mar 2024 08:57:58<br><a href="https://cgit.freebsd.org/ports/commit/?id=78d0d94a0b9020ff7a86783383af35f1d4cb4ba0"><img class="icon" src="/images/git.png" alt="commit hash: 78d0d94a0b9020ff7a86783383af35f1d4cb4ba0" title="commit hash: 78d0d94a0b9020ff7a86783383af35f1d4cb4ba0" width="22" height="22"></a><a href="https://codeberg.org/FreeBSD/freebsd-ports/commit/78d0d94a0b9020ff7a86783383af35f1d4cb4ba0"><img class="icon" src="/images/codeberg.svg" alt="commit hash: 78d0d94a0b9020ff7a86783383af35f1d4cb4ba0" title="commit hash: 78d0d94a0b9020ff7a86783383af35f1d4cb4ba0" width="22" height="22"></a><a href="https://github.com/FreeBSD/freebsd-ports/commit/78d0d94a0b9020ff7a86783383af35f1d4cb4ba0"><img class="icon" src="/images/github.svg" alt="commit hash: 78d0d94a0b9020ff7a86783383af35f1d4cb4ba0" title="commit hash: 78d0d94a0b9020ff7a86783383af35f1d4cb4ba0" width="22" height="22"></a><a href="https://gitlab.com/FreeBSD/freebsd-ports/commit/78d0d94a0b9020ff7a86783383af35f1d4cb4ba0"><img class="icon" src="/images/gitlab.svg" alt="commit hash: 78d0d94a0b9020ff7a86783383af35f1d4cb4ba0" title="commit hash: 78d0d94a0b9020ff7a86783383af35f1d4cb4ba0" width="22" height="22"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=78d0d94a0b9020ff7a86783383af35f1d4cb4ba0"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:naddy@FreeBSD.org" title="authored by this person">Christian Weisgerber</a>&nbsp;(naddy)&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=naddy"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">sysutils/*: Move man pages to share/man
+
+Approved by:	portmgr (blanket)</pre></td>
+</tr>
+<tr><td class="commit-details">07 Sep 2022 21:58:51<br><a href="https://cgit.freebsd.org/ports/commit/?id=fb16dfecae4a6efac9f3a78e0b759fb7a3c53de4"><img class="icon" src="/images/git.png" alt="commit hash: fb16dfecae4a6efac9f3a78e0b759fb7a3c53de4" title="commit hash: fb16dfecae4a6efac9f3a78e0b759fb7a3c53de4" width="22" height="22"></a><a href="https://codeberg.org/FreeBSD/freebsd-ports/commit/fb16dfecae4a6efac9f3a78e0b759fb7a3c53de4"><img class="icon" src="/images/codeberg.svg" alt="commit hash: fb16dfecae4a6efac9f3a78e0b759fb7a3c53de4" title="commit hash: fb16dfecae4a6efac9f3a78e0b759fb7a3c53de4" width="22" height="22"></a><a href="https://github.com/FreeBSD/freebsd-ports/commit/fb16dfecae4a6efac9f3a78e0b759fb7a3c53de4"><img class="icon" src="/images/github.svg" alt="commit hash: fb16dfecae4a6efac9f3a78e0b759fb7a3c53de4" title="commit hash: fb16dfecae4a6efac9f3a78e0b759fb7a3c53de4" width="22" height="22"></a><a href="https://gitlab.com/FreeBSD/freebsd-ports/commit/fb16dfecae4a6efac9f3a78e0b759fb7a3c53de4"><img class="icon" src="/images/gitlab.svg" alt="commit hash: fb16dfecae4a6efac9f3a78e0b759fb7a3c53de4" title="commit hash: fb16dfecae4a6efac9f3a78e0b759fb7a3c53de4" width="22" height="22"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=fb16dfecae4a6efac9f3a78e0b759fb7a3c53de4"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:se@FreeBSD.org" title="authored by this person">Stefan Eßer</a>&nbsp;(se)&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=se"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">Remove WWW entries moved into port Makefiles
+
+Commit b7f05445c00f has added WWW entries to port Makefiles based on
+WWW: lines in pkg-descr files.
+
+This commit removes the WWW: lines of moved-over URLs from these
+pkg-descr files.
+
+Approved by:		portmgr (tcberner)</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1.2</span><br>07 Sep 2022 21:10:59<br><a href="https://cgit.freebsd.org/ports/commit/?id=b7f05445c00f2625aa19b4154ebcbce5ed2daa52"><img class="icon" src="/images/git.png" alt="commit hash: b7f05445c00f2625aa19b4154ebcbce5ed2daa52" title="commit hash: b7f05445c00f2625aa19b4154ebcbce5ed2daa52" width="22" height="22"></a><a href="https://codeberg.org/FreeBSD/freebsd-ports/commit/b7f05445c00f2625aa19b4154ebcbce5ed2daa52"><img class="icon" src="/images/codeberg.svg" alt="commit hash: b7f05445c00f2625aa19b4154ebcbce5ed2daa52" title="commit hash: b7f05445c00f2625aa19b4154ebcbce5ed2daa52" width="22" height="22"></a><a href="https://github.com/FreeBSD/freebsd-ports/commit/b7f05445c00f2625aa19b4154ebcbce5ed2daa52"><img class="icon" src="/images/github.svg" alt="commit hash: b7f05445c00f2625aa19b4154ebcbce5ed2daa52" title="commit hash: b7f05445c00f2625aa19b4154ebcbce5ed2daa52" width="22" height="22"></a><a href="https://gitlab.com/FreeBSD/freebsd-ports/commit/b7f05445c00f2625aa19b4154ebcbce5ed2daa52"><img class="icon" src="/images/gitlab.svg" alt="commit hash: b7f05445c00f2625aa19b4154ebcbce5ed2daa52" title="commit hash: b7f05445c00f2625aa19b4154ebcbce5ed2daa52" width="22" height="22"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=b7f05445c00f2625aa19b4154ebcbce5ed2daa52"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:se@FreeBSD.org" title="authored by this person">Stefan Eßer</a>&nbsp;(se)&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=se"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">Add WWW entries to port Makefiles
+
+It has been common practice to have one or more URLs at the end of the
+ports&apos; pkg-descr files, one per line and prefixed with &quot;WWW:&quot;. These
+URLs should point at a project website or other relevant resources.
+
+Access to these URLs required processing of the pkg-descr files, and
+they have often become stale over time. If more than one such URL was
+present in a pkg-descr file, only the first one was tarnsfered into
+the port INDEX, but for many ports only the last line did contain the
+port specific URL to further information.
+
+There have been several proposals to make a project URL available as
+a macro in the ports&apos; Makefiles, over time.
+</pre>(Only the first 15 lines of the commit message are shown above <a href="/commit.php?message_id=b7f05445c00f2625aa19b4154ebcbce5ed2daa52"><img class="icon" src="/images/play.gif" alt="View all of this commit message" title="View all of this commit message" width="13" height="13"></a>)</td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1.2</span><br>20 Jul 2022 14:23:05<br><a href="https://cgit.freebsd.org/ports/commit/?id=ea7123695aad83707eba8adaf42b29dac7f296e4"><img class="icon" src="/images/git.png" alt="commit hash: ea7123695aad83707eba8adaf42b29dac7f296e4" title="commit hash: ea7123695aad83707eba8adaf42b29dac7f296e4" width="22" height="22"></a><a href="https://codeberg.org/FreeBSD/freebsd-ports/commit/ea7123695aad83707eba8adaf42b29dac7f296e4"><img class="icon" src="/images/codeberg.svg" alt="commit hash: ea7123695aad83707eba8adaf42b29dac7f296e4" title="commit hash: ea7123695aad83707eba8adaf42b29dac7f296e4" width="22" height="22"></a><a href="https://github.com/FreeBSD/freebsd-ports/commit/ea7123695aad83707eba8adaf42b29dac7f296e4"><img class="icon" src="/images/github.svg" alt="commit hash: ea7123695aad83707eba8adaf42b29dac7f296e4" title="commit hash: ea7123695aad83707eba8adaf42b29dac7f296e4" width="22" height="22"></a><a href="https://gitlab.com/FreeBSD/freebsd-ports/commit/ea7123695aad83707eba8adaf42b29dac7f296e4"><img class="icon" src="/images/gitlab.svg" alt="commit hash: ea7123695aad83707eba8adaf42b29dac7f296e4" title="commit hash: ea7123695aad83707eba8adaf42b29dac7f296e4" width="22" height="22"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=ea7123695aad83707eba8adaf42b29dac7f296e4"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:tcberner@FreeBSD.org" title="authored by this person">Tobias C. Berner</a>&nbsp;(tcberner)&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=tcberner"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">sysutils: remove &apos;Created by&apos; lines
+
+A big Thank You to the original contributors of these ports:
+
+  *  &lt;<a href="mailto:jsmith@resonatingmedia.com">jsmith@resonatingmedia.com</a>&gt;
+  *  Aaron Dalton &lt;<a href="mailto:aaron@FreeBSD.org">aaron@FreeBSD.org</a>&gt;
+  *  Aaron Landwehr &lt;<a href="mailto:aaron@snaphat.com">aaron@snaphat.com</a>&gt;
+  *  Adam Weinberger &lt;<a href="mailto:adamw@FreeBSD.org">adamw@FreeBSD.org</a>&gt;
+  *  Adrian Chadd
+  *  Adrian Chadd &lt;<a href="mailto:adrian@FreeBSD.org">adrian@FreeBSD.org</a>&gt;
+  *  Akinori MUSHA aka knu &lt;<a href="mailto:knu@idaemons.org">knu@idaemons.org</a>&gt;
+  *  Alan Eldridge &lt;<a href="mailto:alane@FreeBSD.org">alane@FreeBSD.org</a>&gt;
+  *  Alan Eldridge &lt;<a href="mailto:alane@geeksrus.net">alane@geeksrus.net</a>&gt;
+  *  Aldis Berjoza &lt;<a href="mailto:aldis@bsdroot.lv">aldis@bsdroot.lv</a>&gt;
+  *  Alex Deiter &lt;<a href="mailto:alex.deiter@gmail.com">alex.deiter@gmail.com</a>&gt;</pre>(Only the first 15 lines of the commit message are shown above <a href="/commit.php?message_id=ea7123695aad83707eba8adaf42b29dac7f296e4"><img class="icon" src="/images/play.gif" alt="View all of this commit message" title="View all of this commit message" width="13" height="13"></a>)</td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1.2</span><br>06 Apr 2021 14:31:07<br><a href="https://cgit.freebsd.org/ports/commit/?id=305f148f482daf30dcf728039d03d019f88344eb"><img class="icon" src="/images/git.png" alt="commit hash: 305f148f482daf30dcf728039d03d019f88344eb" title="commit hash: 305f148f482daf30dcf728039d03d019f88344eb" width="22" height="22"></a><a href="https://codeberg.org/FreeBSD/freebsd-ports/commit/305f148f482daf30dcf728039d03d019f88344eb"><img class="icon" src="/images/codeberg.svg" alt="commit hash: 305f148f482daf30dcf728039d03d019f88344eb" title="commit hash: 305f148f482daf30dcf728039d03d019f88344eb" width="22" height="22"></a><a href="https://github.com/FreeBSD/freebsd-ports/commit/305f148f482daf30dcf728039d03d019f88344eb"><img class="icon" src="/images/github.svg" alt="commit hash: 305f148f482daf30dcf728039d03d019f88344eb" title="commit hash: 305f148f482daf30dcf728039d03d019f88344eb" width="22" height="22"></a><a href="https://gitlab.com/FreeBSD/freebsd-ports/commit/305f148f482daf30dcf728039d03d019f88344eb"><img class="icon" src="/images/gitlab.svg" alt="commit hash: 305f148f482daf30dcf728039d03d019f88344eb" title="commit hash: 305f148f482daf30dcf728039d03d019f88344eb" width="22" height="22"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=305f148f482daf30dcf728039d03d019f88344eb"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:mat@FreeBSD.org" title="authored by this person">Mathieu Arnold</a>&nbsp;(mat)&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=mat"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">Remove # $FreeBSD$ from Makefiles.</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1.2</span><br>21 Aug 2018 04:28:28<br><a href="https://svnweb.freebsd.org/changeset/ports/477700" rel="noopener noreferrer"><img class="icon" src="/images/subversion.png" alt="Revision:477700" title="Revision:477700" width="32" height="32"></a><a href="https://cgit.freebsd.org/ports/commit/?id=20fec41cb71475fd04c894a16a3b155c0e7ea81d"><img class="icon" src="/images/git.png" alt="commit hash: 20fec41cb71475fd04c894a16a3b155c0e7ea81d" title="commit hash: 20fec41cb71475fd04c894a16a3b155c0e7ea81d" width="22" height="22"></a><a href="https://codeberg.org/FreeBSD/freebsd-ports/commit/20fec41cb71475fd04c894a16a3b155c0e7ea81d"><img class="icon" src="/images/codeberg.svg" alt="commit hash: 20fec41cb71475fd04c894a16a3b155c0e7ea81d" title="commit hash: 20fec41cb71475fd04c894a16a3b155c0e7ea81d" width="22" height="22"></a><a href="https://github.com/FreeBSD/freebsd-ports/commit/20fec41cb71475fd04c894a16a3b155c0e7ea81d"><img class="icon" src="/images/github.svg" alt="commit hash: 20fec41cb71475fd04c894a16a3b155c0e7ea81d" title="commit hash: 20fec41cb71475fd04c894a16a3b155c0e7ea81d" width="22" height="22"></a><a href="https://gitlab.com/FreeBSD/freebsd-ports/commit/20fec41cb71475fd04c894a16a3b155c0e7ea81d"><img class="icon" src="/images/gitlab.svg" alt="commit hash: 20fec41cb71475fd04c894a16a3b155c0e7ea81d" title="commit hash: 20fec41cb71475fd04c894a16a3b155c0e7ea81d" width="22" height="22"></a><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=201808210428.w7L4SS2d055729@repo.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=201808210428.w7L4SS2d055729@repo.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:yuri@FreeBSD.org" title="committed by this person">yuri</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=yuri"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">sysutils/wait_on: Update 1.1 -&gt; 1.1-2
+
+<a href="mailto:jcpierri@gmail.com">jcpierri@gmail.com</a> takes maintainership
+
+Port changes:
+* Code moved from the original CVS repository to the maintainer&apos;s repository on
+github
+* Update COMMENT
+* Add WWW
+
+PR:		<a href="http://bugs.FreeBSD.org/230311">230311</a>
+Submitted by:	Josmar &lt;<a href="mailto:jcpierri@gmail.com">jcpierri@gmail.com</a>&gt;</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1</span><br>15 Mar 2014 08:55:13<br><a href="https://svnweb.freebsd.org/changeset/ports/348299" rel="noopener noreferrer"><img class="icon" src="/images/subversion.png" alt="Revision:348299" title="Revision:348299" width="32" height="32"></a><a href="https://cgit.freebsd.org/ports/commit/?id=8714a6eaa69ce2d8ec9edf768878da8bd5a3a03b"><img class="icon" src="/images/git.png" alt="commit hash: 8714a6eaa69ce2d8ec9edf768878da8bd5a3a03b" title="commit hash: 8714a6eaa69ce2d8ec9edf768878da8bd5a3a03b" width="22" height="22"></a><a href="https://codeberg.org/FreeBSD/freebsd-ports/commit/8714a6eaa69ce2d8ec9edf768878da8bd5a3a03b"><img class="icon" src="/images/codeberg.svg" alt="commit hash: 8714a6eaa69ce2d8ec9edf768878da8bd5a3a03b" title="commit hash: 8714a6eaa69ce2d8ec9edf768878da8bd5a3a03b" width="22" height="22"></a><a href="https://github.com/FreeBSD/freebsd-ports/commit/8714a6eaa69ce2d8ec9edf768878da8bd5a3a03b"><img class="icon" src="/images/github.svg" alt="commit hash: 8714a6eaa69ce2d8ec9edf768878da8bd5a3a03b" title="commit hash: 8714a6eaa69ce2d8ec9edf768878da8bd5a3a03b" width="22" height="22"></a><a href="https://gitlab.com/FreeBSD/freebsd-ports/commit/8714a6eaa69ce2d8ec9edf768878da8bd5a3a03b"><img class="icon" src="/images/gitlab.svg" alt="commit hash: 8714a6eaa69ce2d8ec9edf768878da8bd5a3a03b" title="commit hash: 8714a6eaa69ce2d8ec9edf768878da8bd5a3a03b" width="22" height="22"></a><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=201403150855.s2F8tDZA078893@svn.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=201403150855.s2F8tDZA078893@svn.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:rene@FreeBSD.org" title="committed by this person">rene</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=rene"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">Resurrect sysutils/wait_on, it has a new home. [1]
+
+While here, fix packaging as user.
+Submitted by:	Ondra Knezour &lt;<a href="mailto:knezour@weboutsourcing.cz">knezour@weboutsourcing.cz</a>&gt;</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1</span><br>10 Mar 2014 11:50:27<br><a href="https://svnweb.freebsd.org/changeset/ports/347742" rel="noopener noreferrer"><img class="icon" src="/images/subversion.png" alt="Revision:347742" title="Revision:347742" width="32" height="32"></a><a href="https://cgit.freebsd.org/ports/commit/?id=c9a690d33c4a4230755b970dc91392f0bf295566"><img class="icon" src="/images/git.png" alt="commit hash: c9a690d33c4a4230755b970dc91392f0bf295566" title="commit hash: c9a690d33c4a4230755b970dc91392f0bf295566" width="22" height="22"></a><a href="https://codeberg.org/FreeBSD/freebsd-ports/commit/c9a690d33c4a4230755b970dc91392f0bf295566"><img class="icon" src="/images/codeberg.svg" alt="commit hash: c9a690d33c4a4230755b970dc91392f0bf295566" title="commit hash: c9a690d33c4a4230755b970dc91392f0bf295566" width="22" height="22"></a><a href="https://github.com/FreeBSD/freebsd-ports/commit/c9a690d33c4a4230755b970dc91392f0bf295566"><img class="icon" src="/images/github.svg" alt="commit hash: c9a690d33c4a4230755b970dc91392f0bf295566" title="commit hash: c9a690d33c4a4230755b970dc91392f0bf295566" width="22" height="22"></a><a href="https://gitlab.com/FreeBSD/freebsd-ports/commit/c9a690d33c4a4230755b970dc91392f0bf295566"><img class="icon" src="/images/gitlab.svg" alt="commit hash: c9a690d33c4a4230755b970dc91392f0bf295566" title="commit hash: c9a690d33c4a4230755b970dc91392f0bf295566" width="22" height="22"></a><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=201403101150.s2ABoRwO017882@svn.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=201403101150.s2ABoRwO017882@svn.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:rene@FreeBSD.org" title="committed by this person">rene</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=rene"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">Remove expired ports:
+2014-03-10 deskutils/libopensync-plugin-synce: No more public distfiles
+2014-03-10 irc/irchat-pj-xemacs21-mule: No more public distfiles
+2014-03-10 irc/pure-xemacs21-mule: No more public distfiles
+2014-03-10 lang/dice: No more public distfiles
+2014-03-10 irc/dcc: No more public distfiles
+2014-03-10 sysutils/backupme: No more public distfiles
+2014-03-10 net/freeswitch-curl-devel: No more public distfiles
+2014-03-10 misc/freeswitch-pizzademo-devel: No more public distfiles
+2014-03-10 emulators/cygne-sdl: No more public distfiles
+2014-03-10 mail/newmail: No more public distfiles
+2014-03-10 x11-toolkits/xscoop: No more public distfiles
+2014-03-10 security/didentd: No more public distfiles
+2014-03-10 sysutils/wait_on: No more public distfiles
+2014-03-10 net/freeswitch-sbc-devel: No more public distfiles</pre>(Only the first 15 lines of the commit message are shown above <a href="/commit.php?message_id=201403101150.s2ABoRwO017882@svn.freebsd.org"><img class="icon" src="/images/play.gif" alt="View all of this commit message" title="View all of this commit message" width="13" height="13"></a>)</td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1</span><br>10 Feb 2014 13:27:10<br><a href="https://svnweb.freebsd.org/changeset/ports/343630" rel="noopener noreferrer"><img class="icon" src="/images/subversion.png" alt="Revision:343630" title="Revision:343630" width="32" height="32"></a><a href="https://cgit.freebsd.org/ports/commit/?id=ce1c0bc3edd3be2b7ae477cb786ec973d23344d5"><img class="icon" src="/images/git.png" alt="commit hash: ce1c0bc3edd3be2b7ae477cb786ec973d23344d5" title="commit hash: ce1c0bc3edd3be2b7ae477cb786ec973d23344d5" width="22" height="22"></a><a href="https://codeberg.org/FreeBSD/freebsd-ports/commit/ce1c0bc3edd3be2b7ae477cb786ec973d23344d5"><img class="icon" src="/images/codeberg.svg" alt="commit hash: ce1c0bc3edd3be2b7ae477cb786ec973d23344d5" title="commit hash: ce1c0bc3edd3be2b7ae477cb786ec973d23344d5" width="22" height="22"></a><a href="https://github.com/FreeBSD/freebsd-ports/commit/ce1c0bc3edd3be2b7ae477cb786ec973d23344d5"><img class="icon" src="/images/github.svg" alt="commit hash: ce1c0bc3edd3be2b7ae477cb786ec973d23344d5" title="commit hash: ce1c0bc3edd3be2b7ae477cb786ec973d23344d5" width="22" height="22"></a><a href="https://gitlab.com/FreeBSD/freebsd-ports/commit/ce1c0bc3edd3be2b7ae477cb786ec973d23344d5"><img class="icon" src="/images/gitlab.svg" alt="commit hash: ce1c0bc3edd3be2b7ae477cb786ec973d23344d5" title="commit hash: ce1c0bc3edd3be2b7ae477cb786ec973d23344d5" width="22" height="22"></a><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=201402101327.s1ADRAYY025831@svn.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=201402101327.s1ADRAYY025831@svn.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:bapt@FreeBSD.org" title="committed by this person">bapt</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=bapt"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">Back to the futur</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1</span><br>10 Feb 2014 12:58:55<br><a href="https://svnweb.freebsd.org/changeset/ports/343626" rel="noopener noreferrer"><img class="icon" src="/images/subversion.png" alt="Revision:343626" title="Revision:343626" width="32" height="32"></a><a href="https://cgit.freebsd.org/ports/commit/?id=e6ef2c96d51dcd2db98bddebfb9c1b05b2b7387b"><img class="icon" src="/images/git.png" alt="commit hash: e6ef2c96d51dcd2db98bddebfb9c1b05b2b7387b" title="commit hash: e6ef2c96d51dcd2db98bddebfb9c1b05b2b7387b" width="22" height="22"></a><a href="https://codeberg.org/FreeBSD/freebsd-ports/commit/e6ef2c96d51dcd2db98bddebfb9c1b05b2b7387b"><img class="icon" src="/images/codeberg.svg" alt="commit hash: e6ef2c96d51dcd2db98bddebfb9c1b05b2b7387b" title="commit hash: e6ef2c96d51dcd2db98bddebfb9c1b05b2b7387b" width="22" height="22"></a><a href="https://github.com/FreeBSD/freebsd-ports/commit/e6ef2c96d51dcd2db98bddebfb9c1b05b2b7387b"><img class="icon" src="/images/github.svg" alt="commit hash: e6ef2c96d51dcd2db98bddebfb9c1b05b2b7387b" title="commit hash: e6ef2c96d51dcd2db98bddebfb9c1b05b2b7387b" width="22" height="22"></a><a href="https://gitlab.com/FreeBSD/freebsd-ports/commit/e6ef2c96d51dcd2db98bddebfb9c1b05b2b7387b"><img class="icon" src="/images/gitlab.svg" alt="commit hash: e6ef2c96d51dcd2db98bddebfb9c1b05b2b7387b" title="commit hash: e6ef2c96d51dcd2db98bddebfb9c1b05b2b7387b" width="22" height="22"></a><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=201402101258.s1ACwtBh012334@svn.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=201402101258.s1ACwtBh012334@svn.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:bapt@FreeBSD.org" title="committed by this person">bapt</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=bapt"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">Mark as deprecated unmaintained ports for which no public distfiles are
+available for part or all the needed distfiles.
+
+Reported by:	distillator</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1</span><br>16 Nov 2013 13:50:54<br><a href="https://svnweb.freebsd.org/changeset/ports/333997" rel="noopener noreferrer"><img class="icon" src="/images/subversion.png" alt="Revision:333997" title="Revision:333997" width="32" height="32"></a><a href="https://cgit.freebsd.org/ports/commit/?id=017f5737db086368c911f082a955d35a5f1e5b2b"><img class="icon" src="/images/git.png" alt="commit hash: 017f5737db086368c911f082a955d35a5f1e5b2b" title="commit hash: 017f5737db086368c911f082a955d35a5f1e5b2b" width="22" height="22"></a><a href="https://codeberg.org/FreeBSD/freebsd-ports/commit/017f5737db086368c911f082a955d35a5f1e5b2b"><img class="icon" src="/images/codeberg.svg" alt="commit hash: 017f5737db086368c911f082a955d35a5f1e5b2b" title="commit hash: 017f5737db086368c911f082a955d35a5f1e5b2b" width="22" height="22"></a><a href="https://github.com/FreeBSD/freebsd-ports/commit/017f5737db086368c911f082a955d35a5f1e5b2b"><img class="icon" src="/images/github.svg" alt="commit hash: 017f5737db086368c911f082a955d35a5f1e5b2b" title="commit hash: 017f5737db086368c911f082a955d35a5f1e5b2b" width="22" height="22"></a><a href="https://gitlab.com/FreeBSD/freebsd-ports/commit/017f5737db086368c911f082a955d35a5f1e5b2b"><img class="icon" src="/images/gitlab.svg" alt="commit hash: 017f5737db086368c911f082a955d35a5f1e5b2b" title="commit hash: 017f5737db086368c911f082a955d35a5f1e5b2b" width="22" height="22"></a><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=201311161350.rAGDos7C023759@svn.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=201311161350.rAGDos7C023759@svn.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:vanilla@FreeBSD.org" title="committed by this person">vanilla</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=vanilla"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">Support STAGEDIR.</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1</span><br>20 Sep 2013 23:06:00<br><a href="https://svnweb.freebsd.org/changeset/ports/327772" rel="noopener noreferrer"><img class="icon" src="/images/subversion.png" alt="Revision:327772" title="Revision:327772" width="32" height="32"></a><a href="https://cgit.freebsd.org/ports/commit/?id=83f65384c9041fa9a31c84b5e21b643fa2bf97c6"><img class="icon" src="/images/git.png" alt="commit hash: 83f65384c9041fa9a31c84b5e21b643fa2bf97c6" title="commit hash: 83f65384c9041fa9a31c84b5e21b643fa2bf97c6" width="22" height="22"></a><a href="https://codeberg.org/FreeBSD/freebsd-ports/commit/83f65384c9041fa9a31c84b5e21b643fa2bf97c6"><img class="icon" src="/images/codeberg.svg" alt="commit hash: 83f65384c9041fa9a31c84b5e21b643fa2bf97c6" title="commit hash: 83f65384c9041fa9a31c84b5e21b643fa2bf97c6" width="22" height="22"></a><a href="https://github.com/FreeBSD/freebsd-ports/commit/83f65384c9041fa9a31c84b5e21b643fa2bf97c6"><img class="icon" src="/images/github.svg" alt="commit hash: 83f65384c9041fa9a31c84b5e21b643fa2bf97c6" title="commit hash: 83f65384c9041fa9a31c84b5e21b643fa2bf97c6" width="22" height="22"></a><a href="https://gitlab.com/FreeBSD/freebsd-ports/commit/83f65384c9041fa9a31c84b5e21b643fa2bf97c6"><img class="icon" src="/images/gitlab.svg" alt="commit hash: 83f65384c9041fa9a31c84b5e21b643fa2bf97c6" title="commit hash: 83f65384c9041fa9a31c84b5e21b643fa2bf97c6" width="22" height="22"></a><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=201309202306.r8KN60aP002433@svn.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=201309202306.r8KN60aP002433@svn.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:bapt@FreeBSD.org" title="committed by this person">bapt</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=bapt"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">Add NO_STAGE all over the place in preparation for the staging support (cat:
+sysutils)</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1</span><br>25 Aug 2011 08:27:57<br><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=201108250827.p7P8Rvvv081990@repoman.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=201108250827.p7P8Rvvv081990@repoman.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:culot@FreeBSD.org" title="committed by this person">culot</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=culot"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">- Update MASTER_SITES
+- Undeprecate (distfile fetchable again)
+
+PR:             <a href="http://bugs.FreeBSD.org/160149">ports/160149</a>
+Submitted by:   Kato Tsuguru &lt;<a href="mailto:tkato432@yahoo.com">tkato432@yahoo.com</a>&gt;</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1</span><br>02 Aug 2011 17:04:00<br><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=201108021704.p72H406D045320@repoman.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=201108021704.p72H406D045320@repoman.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:bapt@FreeBSD.org" title="committed by this person">bapt</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=bapt"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">Deprecate some ports where I can&apos;t find distfiles and upstream</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1</span><br>19 Mar 2011 12:38:54<br><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=201103191238.p2JCctvv026253@repoman.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=201103191238.p2JCctvv026253@repoman.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:miwi@FreeBSD.org" title="committed by this person">miwi</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=miwi"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">- Get Rid MD5 support</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1</span><br>14 Jun 2006 08:15:13<br><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=200606140815.k5E8FDa9059236@repoman.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=200606140815.k5E8FDa9059236@repoman.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:linimon@FreeBSD.org" title="committed by this person">linimon</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=linimon"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">Reset <a href="mailto:andrew@ugh.net.au">andrew@ugh.net.au</a> due to multiple timeouts.</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1</span><br>08 Jun 2006 01:09:10<br><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=200606080109.k5819A4I006925@repoman.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=200606080109.k5819A4I006925@repoman.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:itetcu@FreeBSD.org" title="committed by this person">itetcu</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=itetcu"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">Fix MASTER_SITES
+
+PR:             <a href="http://bugs.FreeBSD.org/97797">ports/97797</a>
+Submitted by:   miwi
+Approved by:    maintainer-timeout, lawrance (mentor, implicit)</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1</span><br>24 Jan 2006 01:06:45<br><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=200601240106.k0O16jLC029328@repoman.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=200601240106.k0O16jLC029328@repoman.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:edwin@FreeBSD.org" title="committed by this person">edwin</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=edwin"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">SHA256ify
+
+Approved by: krion@</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1</span><br>27 Nov 2005 07:56:46<br><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=200511270756.jAR7uli7056538@repoman.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=200511270756.jAR7uli7056538@repoman.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:linimon@FreeBSD.org" title="committed by this person">linimon</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=linimon"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">Remove dead mastersite per distfile survey.</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1</span><br>19 Mar 2004 01:51:15<br><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=200403190151.i2J1pFne079824@repoman.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=200403190151.i2J1pFne079824@repoman.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:trevor@FreeBSD.org" title="committed by this person">trevor</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=trevor"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">Add size data, approved by maintainers.</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1</span><br>06 Feb 2004 13:12:53<br><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=200402061312.i16DCrEH020271@repoman.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=200402061312.i16DCrEH020271@repoman.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:trevor@FreeBSD.org" title="committed by this person">trevor</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=trevor"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">Use PLIST_FILES (bento-tested, marcus-reviewed).</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.1</span><br>01 Jun 2003 02:48:43<br><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=200306010248.h512mhx8078759@repoman.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=200306010248.h512mhx8078759@repoman.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:foxfair@FreeBSD.org" title="committed by this person">foxfair</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=foxfair"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">PR:             <a href="http://bugs.FreeBSD.org/52827">52827</a>
+[maintainer-update] Update wait_on to v1.1. This fixes a few bugs in relation
+to the handling of -i (which used to be -m).</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.0</span><br>21 Feb 2003 13:28:59<br><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=200302211328.h1LDSxMP067853@repoman.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=200302211328.h1LDSxMP067853@repoman.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:knu@FreeBSD.org" title="committed by this person">knu</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=knu"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">De-pkg-comment.</pre></td>
+</tr>
+<tr><td class="commit-details"><span class="element-details">1.0</span><br>25 May 2002 11:33:55<br><a href="https://www.freebsd.org/cgi/mid.cgi?db=mid&amp;id=200205251133.g4PBXta47948@freefall.freebsd.org" rel="noopener noreferrer"><img class="icon" src="/images/envelope10.gif" alt="Original commit" title="Original commit message" width="32" height="18"></a>&nbsp;<a href="/commit.php?category=sysutils&amp;port=wait_on&amp;files=yes&amp;message_id=200205251133.g4PBXta47948@freefall.freebsd.org"><img class="icon" src="/images/logs.gif" alt="files touched by this commit" title="files touched by this commit" width="17" height="20"></a></td>
+    <td class="commit-details"><a href="mailto:kris@FreeBSD.org" title="committed by this person">kris</a>&nbsp;<a href="/search.php?stype=committer&amp;method=exact&amp;query=kris"><picture><source srcset="/images/search-dark.svg" media="(prefers-color-scheme: dark)"><img class="icon" src="/images/search.svg" alt="search for other commits by this committer" title="search for other commits by this committer" width="17" height="17"></picture></a></td>
+    <td class="commit-details"><pre class="description">Add wait_on-1.0
+
+The wait_on command allows shell scripts to access the facilities provided by
+kqueue(3). This allows scripts to detect files being added to directories, data
+appended to files and many other things - all without polling.
+
+Submitted by:   Andrew Stevenson &lt;<a href="mailto:andrew@ugh.net.au">andrew@ugh.net.au</a>&gt;
+PR:             <a href="http://bugs.FreeBSD.org/34414">ports/34414</a></pre></td>
+</tr>
+</table>
+<p>Number of commits found: 24</p>
+		</TD>
+		<td class="sidebar">
+			
+  <table class="bordered" id="sidebar">
+        <tr>
+         <th class="accent">Login</th>
+        </tr>
+        <tr>
+
+         <td><a href="/login.php" title="Login to the website">User Login</a><br><a href="/new-user.php" title="Create an account">Create account</a><br>
+   </td>
+   </tr>
+   </table>
+
+<div class="sidebar-sponsors">
+
+<p><small>Servers and bandwidth provided by <br><a href="https://www.nyi.net/" rel="noopener noreferrer" TARGET="_blank">New York Internet</a>, <a href="https://www.truenas.com/"  rel="noopener noreferrer" TARGET="_blank">iXsystems</a>, and <a href="https://netactuate.com/rootbsd" rel="noopener noreferrer" TARGET="_blank">RootBSD</a></small></p>
+</div>	
+<table class="bordered">
+	<tr>
+		<th class="accent">This site</th>
+	</tr>
+	<tr>
+	<td>
+	<a href="/about.php" title="A bit of background on FreshPorts">What is FreshPorts?</a><br>
+	<a href="/authors.php" title="Who wrote this stuff?">About the authors</a><br>
+	<a href="https://github.com/FreshPorts/freshports/issues" title="Report a website problem">Issues</a><br>
+	<a href="/faq.php" title="Frequently Asked Questions">FAQ</a><br>
+	<a href="/how-big-is-it.php" title="How many pages are in this website?">How big is it?</a><br>
+	<a href="/security-policy.php" title="Are you a security researcher? Please read this.">Security Policy</a><br>
+	<a href="/privacy.php" title="Our privacy statement">Privacy</a><br>
+	<a href="https://news.freshports.org/" title="All the latest FreshPorts news" rel="noopener noreferrer">Blog</a><br>
+	<a href="/contact.php" title="Contact details">Contact</a><br>
+	</td>
+	</tr>
+</table>
+
+<br>
+<table class="bordered">
+	<tr>
+		<th class="accent">Latest Vulnerabilities</th>
+	</tr>
+	<tr><td>
+	<table class="fullwidth">
+<tr><td><a href="https://www.vuxml.org/freebsd/86dbbfc1-f6c2-11f1-8ead-93299b7f89e8.html">fluidsynth</a></td><td>Dec 13</td></tr>
+<tr><td><a href="https://www.vuxml.org/freebsd/01ed9906-f6f3-11f1-9eec-58d812477294.html">mailpit</a></td><td>Dec 13</td></tr>
+<tr><td><a href="https://www.vuxml.org/freebsd/d36fde7e-f6d7-11f1-abde-8447094a420f.html">weechat</a></td><td>Dec 13</td></tr>
+<tr><td><a href="https://www.vuxml.org/freebsd/be664767-f53f-11f1-b557-2cf05da270f3.html">gitlab</a></td><td>Dec 11</td></tr>
+<tr><td><a href="https://www.vuxml.org/freebsd/aa923e16-b6a9-431e-af5c-aaa15a927c4b.html">gstreamer1</a></td><td>Dec 11</td></tr>
+<tr><td><a href="https://www.vuxml.org/freebsd/aa923e16-b6a9-431e-af5c-aaa15a927c4b.html">gstreamer1-plugins</a></td><td>Dec 11</td></tr>
+<tr><td><a href="https://www.vuxml.org/freebsd/aa923e16-b6a9-431e-af5c-aaa15a927c4b.html">gstreamer1-plugins-bad</a></td><td>Dec 11</td></tr>
+<tr><td><a href="https://www.vuxml.org/freebsd/aa923e16-b6a9-431e-af5c-aaa15a927c4b.html">gstreamer1-plugins-good</a></td><td>Dec 11</td></tr>
+<tr><td><a href="https://www.vuxml.org/freebsd/aa923e16-b6a9-431e-af5c-aaa15a927c4b.html">gstreamer1-rtsp-server</a></td><td>Dec 11</td></tr>
+<tr><td><a href="https://www.vuxml.org/freebsd/0209e966-f57d-11f1-ba22-a0369f7f7be0.html">nginx</a></td><td>Dec 11</td></tr>
+<tr><td><a href="https://www.vuxml.org/freebsd/0209e966-f57d-11f1-ba22-a0369f7f7be0.html">nginx-devel</a></td><td>Dec 11</td></tr>
+<tr><td><a href="https://www.vuxml.org/freebsd/0209e966-f57d-11f1-ba22-a0369f7f7be0.html">nginx-full</a></td><td>Dec 11</td></tr>
+<tr><td><a href="https://www.vuxml.org/freebsd/0209e966-f57d-11f1-ba22-a0369f7f7be0.html">nginx-lite</a></td><td>Dec 11</td></tr>
+<tr><td><a href="https://www.vuxml.org/freebsd/0209e966-f57d-11f1-ba22-a0369f7f7be0.html">nginx-naxsi</a></td><td>Dec 11</td></tr>
+<tr><td><a href="https://www.vuxml.org/freebsd/1955b29f-f58a-11f1-bca9-74d4ddd549e7.html">py-orjson</a></td><td>Dec 11</td></tr>
+</table>
+<p>50 vulnerabilities affecting 591 ports have been reported in the past 14 days</p>
+
+	</td></tr>
+	<tr><td>
+		<p><sup>*</sup> - modified, not new</p><p><a href="/vuxml.php?all">All vulnerabilities</a></p>
+		<p>Last processed:<br>2026-12-13 13:02:45 UTC</p>
+	</td></tr>
+</table>
+<br>
+
+<table class="bordered">
+	<tr>
+		<th class="accent">Ports</th>
+	</tr>
+	<tr>
+	<td>
+
+	<a href="/" title="FreshPorts Home page">Home</a><br>
+	<a href="/categories.php" title="List of all Port categories">Categories</a><br>
+	<a href="/ports-deleted.php" title="All deleted ports">Deleted ports</a><br>
+	<a href="/sanity_test_failures.php" title="Things that didn't go quite right...">Sanity Test Failures</a><br>
+	<a href="/backend/newsfeeds.php" title="Newsfeeds for just about everything">Newsfeeds</a><br>
+	
+	</td>
+	</tr>
+</table><br>
+
+<table class="bordered">
+	<tr>
+		<th class="accent">Statistics</th>
+	</tr>
+	<tr>
+	<td>
+
+<a href="/graphs.php" title="Everyone loves statistics!">Graphs</a><br>
+<a href="/graphs2.php" title="Everyone loves statistics!">NEW Graphs (Javascript)</a><br><BR>Calculated hourly:<BR><TABLE>
+<TR><TD><A HREF="/categories.php" TITLE="Number of ports in the database">Port count</A></TD> <TD>35679</TD></TR>
+<TR><TD><A HREF="/ports-broken.php" TITLE="Broken ports">Broken</A></TD>     <TD>60</TD></TR>
+<TR><TD><A HREF="/ports-deprecated.php" TITLE="Ports that have been deprecated">Deprecated</A></TD>     <TD>524</TD></TR>
+<TR><TD><A HREF="/ports-ignore.php" TITLE="Ports that you should ignore">Ignore</A></TD>     <TD>192</TD></TR>
+<TR><TD><A HREF="/ports-forbidden.php" TITLE="Ports that are forbidden">Forbidden</A></TD>  <TD>0</TD></TR>
+<TR><TD><A HREF="/ports-restricted.php" TITLE="Ports that are restricted">Restricted</A></TD>  <TD>1</TD></TR>
+<TR><TD><A HREF="/ports-no-cdrom.php" TITLE="Ports that are marked as NO CDROM">No CDROM</A></TD>  <TD>1</TD></TR>
+<TR><TD><A HREF="/ports-vulnerable.php" TITLE="Ports that vulnerable to exploitation">Vulnerable</A></TD>  <TD>53</TD></TR>
+<TR><TD><A HREF="/ports-expired.php" TITLE="Ports that have expired">Expired</A></TD>  <TD>22</TD></TR>
+<TR><TD><A HREF="/ports-expiration-date.php" TITLE="Ports that have an expiration date set">Set to expire</A></TD>  <TD>377</TD></TR>
+<TR><TD><A HREF="/ports-interactive.php" TITLE="Ports that require interaction during installation">Interactive</A></TD>  <TD>0</TD></TR>
+<TR><TD><A HREF="/ports-new.php?interval=today" TITLE="Ports added in the last 24 hours">new 24 hours</A></TD>    <TD>12</TD></TR>
+<TR><TD><A HREF="/ports-new.php?interval=yesterday" TITLE="Ports added in the last 48 hours">new 48 hours</A></TD><TD>17</TD></TR>
+<TR><TD><A HREF="/ports-new.php?interval=week" TITLE="Ports added in the last 7 days">new 7 days</A></TD><TD>50</TD></TR>
+<TR><TD><A HREF="/ports-new.php?interval=fortnight" TITLE="Ports added in the last 14 days">new fortnight</A></TD><TD>91</TD></TR>
+<TR><TD><A HREF="/ports-new.php?interval=month" TITLE="Ports added in the last month">new month</A></TD><TD>221</TD></TR>
+</TABLE>
+
+
+	</td>
+	</tr>
+</table>
+
+
+		</td>
+	</tr>
+
+	</table>
+
+	<table class="footer fullwidth borderless">
+<tr><td>
+<HR>
+<table class="borderless">
+
+<tr><td>
+<table class="fullwidth">
+<tr>
+<td class="sponsors">
+<small>Servers and bandwidth provided by <br><a href="https://www.nyi.net/" rel="noopener noreferrer" TARGET="_blank">New York Internet</a>, <a href="https://www.truenas.com/"  rel="noopener noreferrer" TARGET="_blank">iXsystems</a>, and <a href="https://netactuate.com/rootbsd" rel="noopener noreferrer" TARGET="_blank">RootBSD</a></small>
+</td>
+<td class="ipv6-badge"></td>
+<td class="copyright">
+<small>
+Valid <a href="https://validator.w3.org/check?uri=https%3A%2F%2Fwww.freshports.org%2Fsysutils%2Fwait_on%2F" title="We like to keep our HTML valid" target="_blank" rel="nofollow noopener noreferrer">HTML</a>, <a href="https://jigsaw.w3.org/css-validator/validator?uri=https%3A%2F%2Fwww.freshports.org%2Fsysutils%2Fwait_on%2F" title="We like to have valid CSS" rel="nofollow noopener noreferrer">CSS</a>, and <a href="https://validator.w3.org/feed/check.cgi?url=https%3A%2F%2Fwww.freshports.org%2F--%2Ffeeds%2Fcommits.php" title="Valid RSS is good too" rel="noopener noreferrer">RSS</a>.
+</small>
+<small><a href="/legal.php" target="_top" title="This material is copyrighted">Copyright</a> &copy; 2000-2026 <a href="https://www.langille.org/" rel="noopener noreferrer">Dan Langille</a>. All rights reserved.</small>
+</td></tr>
+</table>
+</td></tr>
+</table>
+</td></tr>
+</table>
+<script src="/javascript/freshports.js?v=8c8d4d9f" defer></script>
+	</body>
+	</html>
+
+	

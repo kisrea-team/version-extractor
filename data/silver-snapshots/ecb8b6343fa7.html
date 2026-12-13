@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="zh-hk" class=" styleguide">
+
+		
+
+<head>
+<!--
+                     _
+           . -  ` : `   '.' ``  .            - '` ` .
+         ' ,gi$@$q  pggq   pggq .            ' pggq
+        + j@@@P*\7  @@@@   @@@@         _    : @@@@ !  ._  , .  _  - .
+     . .  @@@K      @@@@        ;  -` `_,_ ` . @@@@ ;/           ` _,,_ `
+     ; pgg@@@@gggq  @@@@   @@@@ .' ,iS@@@@@Si  @@@@  .6@@@P' !!!! j!!!!7 ;
+       @@@@@@@@@@@  @@@@   @@@@ ` j@@@P*"*+Y7  @@@@ .6@@@P   !!!!47*"*+;
+     `_   @@@@      @@@@   @@@@  .@@@7  .   `  @@@@.6@@@P  ` !!!!;  .    '
+       .  @@@@   '  @@@@   @@@@  :@@@!  !:     @@@@7@@@K  `; !!!!  '  ` '
+          @@@@   .  @@@@   @@@@  `%@@@.     .  @@@@`7@@@b  . !!!!  :
+       !  @@@@      @@@@   @@@@   \@@@$+,,+4b  @@@@ `7@@@b   !!!!
+          @@@@   :  @@@@   @@@@    `7%S@@hX!P' @@@@  `7@@@b  !!!!  .
+       :  """"      """"   """"  :.   `^"^`    """"   `""""" ''''
+        ` -  .   .       _._    `                 _._        _  . -
+                , ` ,glllllllllg,    `-: '    .~ . . . ~.  `
+                 ,jlllllllllllllllp,  .!'  .+. . . . . . .+. `.
+              ` jllllllllllllllllllll  `  +. . . . . . . . .+  .
+            .  jllllllllllllllllllllll   . . . . . . . . . . .
+              .l@@@@@@@lllllllllllllll. j. . . . . . . :::::::l `
+            ; ;@@@@@@@@@@@@@@@@@@@lllll :. . :::::::::::::::::: ;
+              :l@@@@@@@@@@@@@@@@@@@@@l; ::::::::::::::::::::::;
+            `  Y@@@@@@@@@@@@@@@@@@@@@P   :::::::::::::::::::::  '
+             -  Y@@@@@@@@@@@@@@@@@@@P  .  :::::::::::::::::::  .
+                 `*@@@@@@@@@@@@@@@*` `  `  `:::::::::::::::`
+                `.  `*%@@@@@@@%*`  .      `  `+:::::::::+`  '
+                    .    ```   _ '          - .   ```     -
+                       `  '                     `  '  `
+
+	You're reading. We're hiring.
+	https://www.flickr.com/jobs/
+-->
+	<title>Flickr: Tools</title>
+
+			<script src="https://cmp.osano.com/7gziei6ofI/24d43a7f-6295-487a-a771-0ce1dfba4dcf/osano.js?language=zh"></script>
+					
+	<script data-script-purpose="page_timing" nonce="36395f270a6472bee11aa684594f9740">
+	 var farm_timing = {}; farm_timing.page_start = new Date().getTime();
+	</script>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+	<meta http-equiv="x-dns-prefetch-control" content="on">
+	<link rel="dns-prefetch" href="//combo.staticflickr.com">
+			<link rel="dns-prefetch" href="//yui-s.yahooapis.com">
+		<link rel="dns-prefetch" href="//live.staticflickr.com">
+	<link rel="dns-prefetch" href="//api.flickr.com">
+	<link rel="dns-prefetch" href="//www.flickrpro.com">
+	<link rel="dns-prefetch" href="//www.flickrprints.com">
+	<meta name="description" content="攝影愛好者中最安全、最有包容性的全球社群。取得靈感以及與人連結和分享的最佳網站！">
+	<meta http-equiv="imagetoolbar" content="no">
+	<meta http-equiv="X-UA-Compatible" content="chrome=1">
+
+
+<meta name="robots" content="noarchive">
+
+	<meta name="viewport" content="width=1036">
+		<meta name="application-name" content="Flickr: Tools"/>
+	<script nonce="36395f270a6472bee11aa684594f9740">
+	
+	F = window.F || {};
+
+		
+		(function(F) {
+
+
+/*jslint white: false, undef: false, browser: true, eqeqeq: true, regexp: false, newcap: true, immed: true, onevar: false, plusplus: false */
+/*global F: false, YUI: false, window: false */ 
+
+	// ================================================================================
+	// Constants and variables.
+	// ================================================================================
+
+	// --------------------------------------------------------------------------------
+	// Constants.
+	// --------------------------------------------------------------------------------
+
+	var TIMEOUT = 10000, // 10 seconds
+		ACTIVATE_COOKIE_CONSENT_CLIENT_SIDE = true,
+		cookieConsentObjectName = "ccc",
+		cookieLevelBuckets = { // consent category buckets for cookie consent
+			"required": ["ccc","cookie_accid","cookie_epass","cookie_l10n","cookie_session","dcbn","ffs","ffs","flrb","flrbfd","flrbgdrp","flrbgmrp","flrbgrp","flrbp","flrbrst","flrbs","flrtags","flrbase","liqph","liqpw","localization","RT","rtna","sa","s_sq","vp","xb"],
+			"analytics": [],
+			"personalization": [],
+			"marketing": [],
+		},
+		// Level a category maps to when a context records no categories.
+		cookieCategoryLegacyLevel = { analytics: 1, personalization: 1, marketing: 2 };
+
+	// --------------------------------------------------------------------------------
+	// The two formats of the consent cookie.
+	// --------------------------------------------------------------------------------
+
+	// The cookie is written in an uncompressed format (the context object itself) or a compressed one (see
+	// `hermes-core/cookie-consent.d.ts` in the Hermes repo). Every reader accepts both. `WRITE_COMPRESSED`
+	// picks what is written.
+	var WRITE_COMPRESSED = true,
+		CONSENT_CATEGORIES = ['analytics', 'personalization', 'marketing'],
+		COMPRESSED_KEYS = ['cats', 'by', 'gdpr', 'zone', 'fresh', 'purge'],
+		UNCOMPRESSED_KEYS = ['needsConsent', 'managed', 'changed', 'freshServerContext', 'gdpr', 'jurisdiction', 'info'],
+		// The letter that stands for each category in `cats`.
+		CATEGORY_LETTERS = { analytics: 'a', personalization: 'p', marketing: 'm' };
+
+	function parseContext(json) {
+		var parsed = JSON.parse(json);
+
+		if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+			throw new TypeError('The consent context is not an object');
+		}
+
+		return parsed;
+	}
+
+	// Only the uncompressed format has an `info` key.
+	function isUncompressedContext(parsed) {
+		return Object.prototype.hasOwnProperty.call(parsed, 'info');
+	}
+
+	// Whether a flag in the cookie is on. The string "0" and an empty array count as off, the way
+	// PHP's `empty()` reads them, so every stack reads a hand-made value the same way.
+	function isFlagOn(value) {
+		return Boolean(value) && value !== '0' && !(Array.isArray(value) && value.length === 0);
+	}
+
+	function lettersFor(isGranted) {
+		return CONSENT_CATEGORIES.filter(isGranted).map(function (category) {
+			return CATEGORY_LETTERS[category];
+		}).join('');
+	}
+
+	// Osano's categories are independent, but the level is a number read with >= and <=, so any
+	// level also grants everything below it. Only report a level whose lower tier was granted too.
+	function consentLevelFromCategories(categories) {
+		var functional = Boolean(categories.analytics || categories.personalization);
+
+		if (functional && categories.marketing) {
+			return 2;
+		}
+
+		return functional ? 1 : 0;
+	}
+
+	// Parses the cookie's JSON into the uncompressed format, whichever format was written. Throws, like
+	// JSON.parse, when it is not JSON or not an object.
+	function decodeContext(json) {
+		var parsed = parseContext(json);
+
+		if (isUncompressedContext(parsed)) {
+			// Older code that only knows the uncompressed format can rewrite a compressed cookie and
+			// leave its keys beside `info`, which holds the decision.
+			['cats', 'by', 'zone', 'fresh', 'purge'].forEach(function (key) {
+				delete parsed[key];
+			});
+
+			return parsed;
+		}
+
+		var categories,
+			info = { cookieBlock: { level: 0, blockRan: isFlagOn(parsed.purge) ? 0 : 1 } },
+			context = { needsConsent: true, managed: 0, changed: 0 };
+
+		if (typeof parsed.cats === 'string') {
+			categories = {};
+
+			CONSENT_CATEGORIES.forEach(function (category) {
+				categories[category] = parsed.cats.indexOf(CATEGORY_LETTERS[category]) !== -1;
+			});
+
+			info.categories = categories;
+			info.cookieBlock.level = consentLevelFromCategories(categories);
+		}
+
+		if (typeof parsed.by === 'string' && parsed.by) {
+			info.source = parsed.by;
+		}
+
+		if (isFlagOn(parsed.fresh)) {
+			context.freshServerContext = true;
+		}
+
+		context.info = info;
+
+		if (typeof parsed.zone === 'string') {
+			context.gdpr = isFlagOn(parsed.gdpr);
+			context.jurisdiction = parsed.zone;
+		}
+
+		// Keys this code does not know are kept, so a newer writer's keys survive a rewrite.
+		Object.keys(parsed).forEach(function (key) {
+			if (COMPRESSED_KEYS.indexOf(key) === -1 && !Object.prototype.hasOwnProperty.call(context, key)) {
+				context[key] = parsed[key];
+			}
+		});
+
+		return context;
+	}
+
+	// Serializes a context for the cookie, in the format WRITE_COMPRESSED picks unless `compressed` says
+	// otherwise. The compressed format holds no level: reading works it out from `cats`, so a level with
+	// no categories is lost.
+	function encodeContext(context, compressed) {
+		if (!(compressed === undefined ? WRITE_COMPRESSED : compressed)) {
+			return JSON.stringify(context);
+		}
+
+		var info = context.info || {},
+			block = info.cookieBlock || {},
+			out = {};
+
+		Object.keys(context).forEach(function (key) {
+			if (UNCOMPRESSED_KEYS.indexOf(key) === -1 && COMPRESSED_KEYS.indexOf(key) === -1) {
+				out[key] = context[key];
+			}
+		});
+
+		if (info.categories) {
+			out.cats = lettersFor(function (category) {
+				return info.categories[category] === true;
+			});
+		}
+
+		if (typeof info.source === 'string' && info.source) {
+			out.by = info.source;
+		}
+
+		if (typeof context.jurisdiction === 'string') {
+			out.gdpr = isFlagOn(context.gdpr) ? 1 : 0;
+			out.zone = context.jurisdiction;
+		}
+
+		if (isFlagOn(context.freshServerContext)) {
+			out.fresh = 1;
+		}
+
+		if (!isFlagOn(block.blockRan) || isFlagOn(context.changed)) {
+			out.purge = 1;
+		}
+
+		return JSON.stringify(out);
+	}
+
+	// Whether the cookie holds the uncompressed format while this code writes the compressed one,
+	// so a reader should rewrite it. Never throws.
+	function needsMigration(json, compressed) {
+		if (!(compressed === undefined ? WRITE_COMPRESSED : compressed)) {
+			return false;
+		}
+
+		try {
+			return isUncompressedContext(parseContext(json));
+		} catch (err) {
+			return false;
+		}
+	}
+
+	// --------------------------------------------------------------------------------
+	// Variables.
+	// --------------------------------------------------------------------------------
+	
+	var pollers = { },
+		pollerCount = 0,
+		cachedEls = { },
+		testDiv = document.createElement('div'),
+		support = {
+		nativeTrim: typeof String.prototype.trim === 'function',
+		classList: 'classList' in testDiv
+		};
+
+	// ================================================================================
+	// Attach the public methods to the F object.
+	// ================================================================================
+
+	F.util = {
+
+		// ================================================================================
+		// Objects.
+		// ================================================================================
+
+		clone: function (o) {
+			if (o === null || typeof o !== 'object') {
+				return o;
+			}
+			var c = new o.constructor();
+			for (var k in o) {
+				c[k] = F.util.clone(o[k]);
+			}
+			return c;
+		},
+
+		// ================================================================================
+		// Strings.
+		// ================================================================================
+
+		trim: function (str) {
+			if (support.nativeTrim) {
+				return str.trim();
+			}
+			else {
+				return str.replace(/^\s+|\s+$/g, '');
+			}
+		},
+
+		// ================================================================================
+		// DOM.
+		// ================================================================================
+
+		// --------------------------------------------------------------------------------
+		// Cache references to elements, since we may need them repeatedly.
+		// --------------------------------------------------------------------------------
+
+		getElementById: function (id) {
+			if (!cachedEls[id]) {
+				cachedEls[id] = document.getElementById(id);
+			}
+			return cachedEls[id];
+		},
+
+		// --------------------------------------------------------------------------------
+		// Methods for adding, detecting, and removing classes.
+		// --------------------------------------------------------------------------------
+
+		hasClass: function (el, className) {
+			if (!el) {
+				return false;
+			}
+			if (support.classList) {
+				return el.classList.contains(className);
+			}
+			else {
+				var re = new RegExp('(?:^|\\s+)' + className + '(?:\\s+|$)');
+					return re.test(el.className);
+			}
+		},
+
+		addClass: function (el, className) {
+			if (!el) {
+				return;
+			}
+			if (support.classList) {
+				el.classList.add(className);
+			}
+			else if (!F.util.hasClass(el, className)) {
+				el.className = F.util.trim([el.className, className].join(' '));
+			}
+		},
+
+		removeClass: function (el, className) {
+			if (support.classList) {
+				el.classList.remove(className);
+			}
+			else if (className && F.util.hasClass(el, className)) {
+				el.className = F.util.trim(el.className.replace(new RegExp('(?:^|\\s+)' + className + '(?:\\s+|$)'), ' '));
+
+				if (F.util.hasClass(el, className) ) { // In case of multiple adjacent.
+					F.util.removeClass(el, className);
+				}
+			}
+		},
+
+		// --------------------------------------------------------------------------------
+		// Do something as soon as an element (with an ID) is available on the page.
+		// --------------------------------------------------------------------------------	
+
+		whenElementExists: function (id, callback, interval) {
+
+			var iterations = 0,
+				pollerId = id + pollerCount++;
+			
+			interval = interval || 10;
+
+			// Function used to check and call the callback.
+		
+			var checkElementAndCallback = function () {
+
+				var el = (id === 'body') ? document.body : F.util.getElementById(id);
+				if (el) {
+					clearInterval(pollers[pollerId]);
+					callback(el);
+					return true;
+				}
+				else if (++iterations * interval >= TIMEOUT) {
+					clearInterval(pollers[pollerId]);
+					return false;
+				}
+			};
+
+			// First check to see if it exists.
+
+			if (!checkElementAndCallback()) {
+
+				// Otherwise set up a poller.
+
+				pollers[pollerId] = setInterval(checkElementAndCallback, interval);
+			}
+		},
+
+		// ================================================================================
+		// Events.
+		// ================================================================================
+
+		addListener: function (el, type, fn, capture) {
+			if (el.addEventListener) {
+				el.addEventListener(type, fn, capture);
+			}
+			else if (el.attachEvent) {
+				el.attachEvent('on' + type, fn);
+			}
+		},	
+
+		// ================================================================================
+		// Cookies.
+		// ================================================================================
+
+		setCookie: function (name, value, days, path) {
+		
+			var date, 
+				expires = '', 
+				path = path || '/';
+			if (days) {
+				date = new Date();
+				date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+				expires = '; expires=' + date.toGMTString();
+			}
+			if (ACTIVATE_COOKIE_CONSENT_CLIENT_SIDE) {
+				var category = F.util.getCookieCategory(name),
+					consentContext = F.util.getCookieConsentContext();
+				if (F.util.isCategoryAllowed(category, consentContext)) {
+					document.cookie = name + '=' + value + expires + '; path=' + path + '; domain=.flickr.com';
+				}
+			} else {
+				document.cookie = name + '=' + value + expires + '; path=' + path + '; domain=.flickr.com';
+			}
+
+		},
+
+		getCookieCategory: function (cookieName) {
+			if (cookieLevelBuckets.required.indexOf(cookieName) !== -1) {
+				return 'required';
+			}
+
+			var categories = ['analytics', 'personalization', 'marketing'];
+			for (var i = 0; i < categories.length; i++) {
+				if (cookieLevelBuckets[categories[i]].indexOf(cookieName) !== -1) {
+					return categories[i];
+				}
+			}
+
+			return null;
+		},
+
+		// Only Osano records categories; a context without them answers from the numeric level.
+		isCategoryAllowed: function (category, consentContext) {
+			if (category === null || category === 'required') {
+				return true;
+			}
+
+			if (!cookieCategoryLegacyLevel[category]) {
+				return false;
+			}
+
+			var info = consentContext ? consentContext.info : null;
+
+			if (info && info.categories) {
+				return info.categories[category] === true;
+			}
+
+			var level = info && info.cookieBlock ? info.cookieBlock.level : 0;
+
+			return typeof level === 'number' && level >= cookieCategoryLegacyLevel[category];
+		},
+
+		getCookieConsentContext: function () {
+			var cookieContext = decodeURIComponent(F.util.getCookie(cookieConsentObjectName)),
+				path = '/',
+				newCookieContext = {
+					managed: 0, // Verifying whether user has given their consent
+					changed: 0, // Determines whether consent has been changed on the client, because the level will be set, but no removal action taken yet
+					info: {
+						cookieBlock: {
+							level: 0, // 0 = required only, 1 = functional, 2 = advertising
+							blockRan: 0, // Verifying whether the blocking of cookies/trackers occurred
+						},
+					},
+				};
+
+			if (cookieContext) {
+				try {
+					newCookieContext = decodeContext(cookieContext);
+				} catch (err) {
+					document.cookie = cookieConsentObjectName + '=' + encodeContext(newCookieContext) + '; expires=' + new Date((new Date()).getTime() + 24 * 60 * 60 * 1000 * 30) + '; path=' + path + '; domain=.flickr.com';
+				}
+
+				// A cookie in the uncompressed format is rewritten in the compressed one. Nothing about the
+				// decision changes, so there is no reload.
+				if (needsMigration(cookieContext)) {
+					document.cookie = cookieConsentObjectName + '=' + encodeContext(newCookieContext) + '; expires=' + new Date((new Date()).getTime() + 24 * 60 * 60 * 1000 * 30) + '; path=' + path + '; domain=.flickr.com';
+				}
+			} else { // Assume zero cookie load preferences, create cookie context
+				document.cookie = cookieConsentObjectName + '=' + encodeContext(newCookieContext) + '; expires=' + new Date((new Date()).getTime() + 24 * 60 * 60 * 1000 * 30) + '; path=' + path + '; domain=.flickr.com';
+			}
+			return newCookieContext;
+		},
+
+		getCookie: function (name) {
+
+			var i, 
+				cookies = ' ' + document.cookie + ';';
+
+			name = ' ' + name + '=';
+
+			if ((i = cookies.indexOf(name)) >= 0) {
+				i += name.length;
+				cookies = cookies.substring(i, cookies.indexOf(';', i));
+				return cookies;
+			}
+		},
+
+		removeCookie: function (name) {
+			return F.util.setCookie(name, '', 0);
+		}
+	};
+	
+	// ================================================================================
+	// Cleanup.
+	// ================================================================================
+	
+	testDiv = null;
+
+}(F));
+
+
+				
+(function(wipe_msg, root_url, bust_image_search, is_debug) {
+
+var w=window,d=document,top_loc=top.location,self_loc=self.location,referrer=d.referrer,flickr_regex=/^[A-Za-z]+:\/{2,3}(?:[0-9\-A-Za-z]+\.)*flickr\.(?:(?:com)|(?:net))(?::\d+)?(?:\/[^?#]*)?(?:\?[^#]*)?(?:#.*)?$/i,self_is_offline=(self_loc.protocol&&self_loc.protocol.indexOf('http')<0),self_is_flickr=flickr_regex.test(self_loc),self_url=self_is_flickr?self_loc.href:root_url+'/',photo_page_re_result=self_is_flickr&&/\/photos\/[^\/]+\/(\d+)/i.exec(self_loc.pathname),photo_id=photo_page_re_result&&parseInt(photo_page_re_result[1],10),frame_whitelist_regex=/^[A-Za-z]+:\/{2,3}(?:[0-9\-A-Za-z]+\.)*(?:(?:flickr\.(?:(?:com)|(?:net)))|(?:yahoo\.(?:(?:com)|(?:net)|(?:(?:com?\.)?[A-Za-z]{2})))|(?:creativecommons\.org)|(?:eyewonderlabs\.com)|(?:stumbleupon\.com)|(?:screenqueri\.es)|(?:su\.pr)|(?:bing\.com)|(?:bingj\.com)|(?:webcache\.googleusercontent\.com)|(?:google\.(?:(?:com)|(?:(?:com?\.)?[A-Za-z]{2}))))(?::\d+)?(?:\/[^?#]*)?(?:\?[^#]*)?(?:#.*)?$/i,self_whitelist_regex=/^[A-Za-z]+:\/{2,3}(?:[0-9\-A-Za-z]+\.)*(?:(?:flickr\.(?:(?:com)|(?:net)))|(?:yahoo\.(?:(?:com)|(?:net)|(?:(?:com?\.)?[A-Za-z]{2})))|(?:translate\.google\.com)|(?:translate\.googleusercontent\.com)|(?:web\.archive\.org))(?::\d+)?(?:\/[^?#]*)?(?:\?[^#]*)?(?:#.*)?$/i,image_search_regex=/^[A-Za-z]+:\/{2,3}(?:[0-9\-A-Za-z]+\.)*(?:(?:(?:google)|(?:bing))\.(?:(?:com)|(?:(?:com?\.)?[A-Za-z]{2})))(?::\d+)?(?:\/[^?#]*)?(?:\?[^#]*)?(?:#.*)?$/i,referrer_is_flickr=flickr_regex.test(referrer),referrer_is_whitelisted=frame_whitelist_regex.test(referrer),referrer_is_image_search=image_search_regex.test(referrer),faq_url=root_url+'/frame_redir.gne?source='+encodeURIComponent(referrer)+'&dest='+encodeURIComponent(root_url+'/help/blogging/#1392237'),redir_url=root_url+'/frame_redir.gne?source='+encodeURIComponent(referrer)+'&dest='+encodeURIComponent(self_url),should_bust,should_wipe,base;function redirect(){w.onerror=function(){return true;};if(typeof top_loc.replace==='function'){top_loc.replace(redir_url);}else{top_loc.href=redir_url;}} function wipe(){var logo_w,font_size,win_width,html,msg;w.onerror=function(){return true;};logo_w=162;font_size='12px';d.head.parentNode.removeChild(d.head);setInterval(function(){if(d&&d.body){if(d.body.lastChild&&d.body.lastChild.className&&d.body.lastChild.className==='wipe-msg'){}else{msg=wipe_msg.replace('{url}',redir_url).replace('{faq}',faq_url);if(typeof w.innerWidth==='number'){win_width=w.innerWidth;}else if(d.body.clientWidth){win_width=d.body.clientWidth;} if(win_width&&win_width<162){logo_w=win_width;font_size='10px';} html='<div class="wipe-msg" style="font-size:'+font_size+';text-align:left;"><div style="margin-bottom:3px;"><img alt="Flickr" width="'+logo_w+'" src="https://combo.staticflickr.com/pw/images/logo_home.png"></div><div style="padding-left:5px;line-height:1.2em;">'+msg+'</div></div>';d.body.style.margin='0';d.body.innerHTML=html;}}},200);} function get_frame_depth(){var win=self,frame_depth=0;while(win!==win.parent){frame_depth+=1;win=win.parent;} return frame_depth;} function debug(){if(is_debug){console.log(arguments);}} if(self_is_flickr&&self_loc===top_loc){}else if(self_is_offline){}else if(!self_is_flickr&&!self_whitelist_regex.test(self_loc)){should_wipe=true;}else if(bust_image_search&&photo_id&&referrer_is_image_search){should_bust=true;}else if(!referrer_is_whitelisted&&get_frame_depth()>0){should_wipe=true;}else if(!referrer_is_flickr&&get_frame_depth()>1){should_wipe=true;} if(is_debug){debug({self_is_flickr:self_is_flickr,top_loc:top_loc,self_loc:self_loc,referrer:referrer,self_is_offline:self_is_offline,self_is_flickr:self_is_flickr,self_url:self_url,photo_page_re_result:photo_page_re_result,photo_id:photo_id,referrer_is_flickr:referrer_is_flickr,referrer_is_whitelisted:referrer_is_whitelisted,referrer_is_image_search:referrer_is_image_search,self_is_whitelisted:self_whitelist_regex.test(self_loc),frame_depth:get_frame_depth(),faq_url:faq_url,redir_url:redir_url,should_bust:should_bust,should_wipe:should_wipe,base:base});}else{if(should_bust){setTimeout(function(){w.onbeforeunload=w.onunload=null;redirect();},1000);setTimeout(wipe,2000);redirect();}else if(should_wipe){wipe();}else if(referrer_is_whitelisted&&!referrer_is_flickr){base=document.createElement('base');base.target='_top';document.getElementsByTagName('head')[0].appendChild(base);}}
+
+}('抱歉，Flickr <a href="{faq}" target="_top">不允許嵌入到框架中</a>。<br><br>如果你希望檢視此內容，<a href="{url}" target="_top">請按一下此處</a>。', 'https://www.flickr.com', true, false));
+
+	
+		(function(F){var el,w,d,n,ua,ae,is_away_from_tab,de,disabled=false,assigned_events=false;w=window;d=w.document;n=w.navigator;ua=n&&n.userAgent;var supportsActiveElt=false;if('activeElement'in document){supportsActiveElt=true;} function doF(e,me){if(is_away_from_tab&&e.target===w){is_away_from_tab=false;}else{el=e.target||me;}} function doB(e){if(el!==w&&e.target===w){is_away_from_tab=true;}else{el=undefined;}} function get(){var nt,in_doc;if(supportsActiveElt){el=document.activeElement;}else if(el&&(nt=el.nodeType)){if(d.contains){if((ua&&ua.match(/Opera[\s\/]([^\s]*)/))||nt===1){in_doc=d.contains(el);}else{while(el){if(d===el){in_doc=true;} el=el.parentNode;}}}else if(d.compareDocumentPosition){if(d===el||!!(d.compareDocumentPosition(el)&16)){in_doc=true;}}else{var myEl=el;while(myEl){if(d===myEl){in_doc=true;} myEl=myEl.parentNode;}}} return in_doc?el:undefined;} function isInput(){var n=get(),nn;if(!n){return false;} nn=n.nodeName.toLowerCase();return(nn==='input'||nn==='textarea');} function instrumentInputs(){if(!assigned_events){var i,me,inputs=document.getElementsByTagName('input'),tas=document.getElementsByTagName('textarea'),nInputs=inputs.length,nTextAreas=tas.length;if(nInputs||nTextAreas){for(i=0;i<nTextAreas;i++){me=tas[i];tas[i].attachEvent('onfocusin',function(e){if(!disabled){doF(e,me);}});} for(i=0;i<nInputs;i++){me=inputs[i];inputs[i].attachEvent('onfocusin',function(e){if(!disabled){doF(e,me);}});} assigned_events=true;}}} function destroy(){disabled=true;if(de=w.removeEventListener){de('focus',doF,true);de('blur',doB,true);}else if(de=d.removeEvent){de('blur',doB);}} function dom_onready(onready_handler){if(typeof onready_handler==='undefined'){return false;} if(document.readyState==='complete'){onready_handler();}else{if(document.addEventListener){DOMContentLoaded=function(){document.removeEventListener('DOMContentLoaded',DOMContentLoaded,false);onready_handler();};}else if(document.attachEvent){DOMContentLoaded=function(){if(document.readyState==='complete'){document.detachEvent('onreadystatechange',DOMContentLoaded);onready_handler();}};} if(document.addEventListener){document.addEventListener('DOMContentLoaded',onready_handler,false);}else if(document.attachEvent){document.attachEvent('onreadystatechange',onready_handler);}}} if(ae=w.addEventListener){ae('focus',doF,true);ae('blur',doB,true);}else if(ae=d.attachEvent){dom_onready(instrumentInputs);ae('onfocusout',doB);} F.focus_tracker={get:get,isInput:isInput,destroy:destroy};}(F));
+		(function(){var mod='imageChecker',imgs={},i=0;function stamp(node){return node.id||(node.id=mod+'-'+new Date().getTime()+i++);} F[mod]={load:function(node){imgs[stamp(node)]=true;},error:function(node){imgs[stamp(node)]=false;},check:function(node){return imgs[stamp(node)];}};}());
+	
+	</script>
+
+
+							
+		
+		
+		
+		<script src="https://combo.staticflickr.com/g/combo/1/3.11.0?j/yui/3.11.0/yui/yui-.E.A.v7vakqy.85&amp;j/yui/3.11.0/.FN/.FN-.E.A.v7eRFVJ.85"></script>
+
+		
+			
+
+
+
+
+		
+		
+
+
+	<link rel="stylesheet" href="https://combo.staticflickr.com/g/combo/1/3.11.0?c/c_.X_nav_re.GW.BC.v6zqR2X.85&c/c_.J_.D.BC.v3mpPoc.85&c/c_.EM_.D.BC.v22eZUi.85&c/c_.EM_v2.BC.v2xL32R.85&c/c_osano_styling.BC.v6sreFe.85&" type="text/css">
+
+
+
+
+
+	
+
+
+
+
+
+
+
+
+<link rel="shortcut icon" href="https://combo.staticflickr.com/pw/favicon.ico">
+<link rel="icon" sizes="16x16 32x32" href="https://combo.staticflickr.com/pw/favicon.ico">
+
+<link rel="icon" href="https://combo.staticflickr.com/pw/images/favicons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="https://combo.staticflickr.com/pw/images/favicons/favicon-57.png" sizes="57x57">
+<link rel="icon" href="https://combo.staticflickr.com/pw/images/favicons/favicon-76.png" sizes="76x76">
+<link rel="icon" href="https://combo.staticflickr.com/pw/images/favicons/favicon-96.png" sizes="96x96">
+<link rel="icon" href="https://combo.staticflickr.com/pw/images/favicons/favicon-128.png" sizes="128x128">
+<link rel="icon" href="https://combo.staticflickr.com/pw/images/favicons/favicon-196.png" sizes="196x196">
+<link rel="icon" href="https://combo.staticflickr.com/pw/images/favicons/favicon-228.png" sizes="228x228">
+
+<link rel="shortcut icon" sizes="196x196" href="https://combo.staticflickr.com/pw/images/favicons/favicon-196.png">
+
+<link rel="apple-touch-icon-precomposed" href="https://combo.staticflickr.com/pw/images/favicons/favicon-120.png" sizes="120x120">
+<link rel="apple-touch-icon-precomposed" href="https://combo.staticflickr.com/pw/images/favicons/favicon-152.png" sizes="152x152">
+<link rel="apple-touch-icon-precomposed" href="https://combo.staticflickr.com/pw/images/favicons/favicon-180.png" sizes="180x180">
+
+<meta name="msapplication-TileColor" content="#FFFFFF">
+<meta name="msapplication-TileImage" content="https://combo.staticflickr.com/pw/images/favicons/favicon-144.png">
+
+	<link rel="search" type="application/opensearchdescription+xml" href="/opensearch.xml" title="Flickr">
+
+
+</head>
+
+
+
+	
+
+
+
+
+
+<body class="zeus zh-hk new-footer new-header super-liquid extras signed-out">
+
+<button type="button" disabled aria-hidden="true" style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0)"></button>
+<script nonce="36395f270a6472bee11aa684594f9740">(function(){var b=document.body,ua=typeof YUI==='function'&&YUI()&&YUI().UA,os=ua&&(ua.os?ua.os.replace(/\s/g,''):'')||(ua.ios?'ios':'')||(ua.android?'android':'');function make_class(browser){if(/Trident\/7/.test(window.navigator.userAgent)){if(browser==='ie'){return'ua-windows-ie ua-windows-ie-11';} else{return'';}} return(os&&ua[browser])?'ua-'+os+'-'+browser+' '+'ua-'+os+'-'+browser+'-'+Math.floor(ua[browser]):'';} b.className=[b.className,'js',make_class('webkit')||make_class('ie')||make_class('gecko')].join(' ');}());</script>
+	
+
+<script nonce="36395f270a6472bee11aa684594f9740">
+	/*jslint white: false, undef: false, browser: true, eqeqeq: true, regexp: false, newcap: true, immed: true, onevar: false, plusplus: false */
+/*global F: false, YUI: false, window: false */ 
+
+(function(F){var OFFSETS={GLOBAL_NAV:null,UNIVERSAL_HEADER:null};function alignToAnchor(anchor,preventDelay){var delay=(!preventDelay&&document.documentMode)?800:50;var elt=document.getElementById(anchor)||document.getElementsByName(anchor)[0];if(elt){setTimeout(function(){var destination=elt.offsetTop,origPosition=elt.style.position;if(F.util.hasClass(document.body,'header-underlap')){destination-=OFFSETS.GLOBAL_NAV;} if(F.util.hasClass(document.body,'with-eyebrow')){destination-=OFFSETS.UNIVERSAL_HEADER;} if(!origPosition){elt.style.position='relative';destination=Math.max(destination,elt.offsetTop-destination);elt.style.position=origPosition;} window.scrollTo(0,destination);},delay);}} function normalizeAnchor(){var anchor=document.location.hash;if(anchor[0]==='#'){anchor=anchor.replace('#','');} return anchor;} function handleEvent(elt,eventName,handler,useCapture){useCapture=useCapture||false;if(elt.addEventListener){elt.addEventListener(eventName,handler,useCapture);}else if(elt.attachEvent){elt.attachEvent('on'+eventName,handler);}} F.anchorRepositioner={init:function(){F.util.whenElementExists('global-nav',function(nav){OFFSETS.GLOBAL_NAV=nav.offsetHeight;});F.util.whenElementExists('eyebrow',function(eyebrow){OFFSETS.UNIVERSAL_HEADER=eyebrow.offsetHeight;});var pageLoadAnchor=normalizeAnchor();if(pageLoadAnchor){handleEvent(document,'DOMContentLoaded',function(){alignToAnchor(pageLoadAnchor);});} handleEvent(window,'hashchange',function(e){if(e.preventDefault){e.preventDefault();}else{e.returnValue=false;} var anchor=normalizeAnchor();alignToAnchor(anchor);},true);}};}(F));
+	F.anchorRepositioner.init();
+</script>
+
+
+<script nonce="36395f270a6472bee11aa684594f9740">
+			/*jslint white: false, undef: false, browser: true, eqeqeq: true, regexp: false, newcap: true, immed: true, onevar: false, plusplus: false */
+/*global F: false, YUI: false, window: false */
+
+(function(F) {
+	var useNewExplore =  false ,
+    	    useEyebrow = false,
+	    HEIGHT_TO_PHOTO_TOP = 49,
+    	    savingThrowAgainstTrailingCommas = true;
+ 
+            var NEW_PHOTO_HEIGHT;
+    var MIN_PAGE_WIDTH=1024,MIN_PAGE_HEIGHT=768,MIN_PHOTO_WIDTH=975,SCROLLBAR_GUTTER=26,PHOTO_INTERIOR_PADDING_TOP=0,PHOTO_INTERIOR_PADDING_SIDES=10,PHOTO_TITLE_HEIGHT=41,PHOTO_ATTRIBUTION_HEIGHT=NEW_PHOTO_HEIGHT||45;var bodyInitialized=false,subnavDefaultWidth=0;function verifyDimension(n){return(typeof n==='number'&&n>0);} function resizeCoverPhoto(subnav){var main=F.util.getElementById('main')||F.util.getElementById('Main');if(F.util.hasClass(document.body,'breakout')){subnav.style.left=0;subnav.style.width='auto';return;} if(!subnavDefaultWidth){subnavDefaultWidth=main.offsetWidth;} var clientWidth=document.body.clientWidth;if(clientWidth<975){return;} var offset=Math.ceil((clientWidth-subnavDefaultWidth)/2);subnav.style.left=(-1*offset)+'px';subnav.style.width=clientWidth+'px';} F.liquid={getDimensions:function(preventHighResolution){var doc=window.document,win=doc.defaultView||doc.parentWindow,mode=doc.compatMode,h=win.innerHeight,w=win.innerWidth,root=doc.documentElement,preventHighResolution=preventHighResolution||false,pixelRatio=preventHighResolution?1:(window.devicePixelRatio||1);if(mode){if(mode!=='CSS1Compat'){root=doc.body;} h=root.clientHeight;w=root.clientWidth;} h*=pixelRatio;w*=pixelRatio;if(verifyDimension(w)&&verifyDimension(h)){return{height:h,width:w,isHighResolution:(pixelRatio>1)};} return false;},getAvailableSpaceForPhoto:function(){var dimensions,pixelRatio=window.devicePixelRatio||1;dimensions=F.liquid.getDimensions()||{width:MIN_PAGE_WIDTH,height:MIN_PAGE_HEIGHT};return{w:Math.max(dimensions.width-(2*pixelRatio*PHOTO_INTERIOR_PADDING_SIDES),pixelRatio*MIN_PHOTO_WIDTH),h:dimensions.height-(pixelRatio*(HEIGHT_TO_PHOTO_TOP+PHOTO_INTERIOR_PADDING_TOP+PHOTO_TITLE_HEIGHT+PHOTO_ATTRIBUTION_HEIGHT))};},getAvailableSpaceForPhotoContainer:function(){var dimensions,pixelRatio=window.devicePixelRatio||1;dimensions=F.liquid.getDimensions()||{width:MIN_PAGE_WIDTH,height:MIN_PAGE_HEIGHT};dimensions.width/=pixelRatio;dimensions.height/=pixelRatio;return{w:dimensions.width,h:dimensions.height-HEIGHT_TO_PHOTO_TOP-PHOTO_ATTRIBUTION_HEIGHT};},resizePage:function(){var pageDimensions=F.liquid.getDimensions(true),pageWidth=pageDimensions.width,pageHeight=pageDimensions.height-HEIGHT_TO_PHOTO_TOP;F.util.setCookie('liqpw',pageWidth,365);F.util.setCookie('liqph',pageHeight,365);if(!bodyInitialized){F.util.whenElementExists('body',function(body){F.util.addClass(body,'liquid');bodyInitialized=true;});} F.util.whenElementExists('subnav-refresh',function(subnav){resizeCoverPhoto(subnav);});return pageWidth;}};}(F));
+		F.liquid.resizePage();
+	
+</script>
+
+
+
+<a name="top"></a>
+
+
+					
+	
+			
+						
+		
+						
+		
+		
+
+
+
+
+
+						
+			
+
+
+
+
+
+
+
+	
+	
+	
+	
+	
+	
+	
+	
+
+
+ 						
+
+
+
+<div id="global-nav" class="no-js gn-signed-out styleguide-global-nav">
+	<div id="gn-wrap" class="gn-wrap " >
+
+		<div class="logo new-logo">
+			<a href="/" data-track="Logo-main" title="Flickr 標誌。按一下會返回首頁">				<span class="refresh-logo-2013">Flickr 標誌。按一下會返回首頁</span>
+							</a>		</div>
+
+		
+		<div class="nav small-logo new-logo">
+						<ul class="top-nav">
+								<li class="toplink">
+					<a data-track="Signup-main" href="/signup" class="gn-link gn-signup sign-up-pixel-trigger"><span>註冊</span></a>
+				</li>
+				
+				
+				
+								<li class="gn-menu-parent toplink" data-context="explore">
+					<a data-track="Explore-main" class="gn-link explore" href="/explore"><span>發掘</span></a>
+					<div class="panel" id="explore-panel">
+						<div class="arrow"></div>
+						<div class="bd">
+							<ul>
+								<li class="gn-subnav-item"><a data-track="Explore-recent_photos" href="/explore">最新的相片</a></li>
+																	<li class="gn-subnav-item"><a data-track="Explore-trending_tags_click" href="/tags">熱門相片</a></li>
+																<li class="gn-subnav-item"><a data-track="Explore-events" href="/events">活動</a></li>
+								<li class="gn-subnav-item"><a data-track="Explore-the_commons" href="/commons">公眾相簿計畫</a></li>
+								<li class="gn-subnav-item"><a data-track="Explore-galleries" href="/galleries">Flickr 博覽館</a></li>
+								<li class="gn-subnav-item"><a data-track="Explore-world_map" href="/map">世界地圖</a></li>
+								<li class="gn-subnav-item"><a data-track="Explore-camera_finder" href="/cameras">相機搜尋器</a></li>
+								<li class="gn-subnav-item"><a data-track="Explore-flickr_blog" href="http://blog.flickr.net">Flickr Blog</a></li>
+							</ul>
+						</div>
+					</div>
+				</li>
+				
+								<li class="gn-menu-parent toplink">
+					<a data-track="Get-Pro-main" class="gn-link gn-pro-link" href="/account/upgrade/pro"><div class="gn-pro-text">✨ 取得 Pro</div></a>
+					<div class="panel" id="prints-panel">
+						<div class="arrow"></div>
+						<div class="bd">
+							<ul>
+								<li class="gn-subnav-item"><a href="/account/upgrade/pro">Pro 方案</a></li>
+								<li class="gn-subnav-item"><a href="/photos/me/stats">數據儀表板</a></li>
+								<li class="gn-subnav-item"><a href="/tools">取得 Auto-Uploadr</a></li>
+							</ul>
+						</div>
+					</div>
+				</li>
+							</ul>
+					</div>
+
+		<div class="tools with-upload-icon">
+
+									
+									<form action="/search/" method="get" role="search" class="nav-selecta bo-selecta-3">
+									<input type="text" placeholder="相片、用戶或群組" name="q" value="" id="gn-search-field" class="gn-search" autocomplete="off" aria-label="搜尋">
+				
+				<input type="submit" data-track="Search-search_icon" class="search-icon icon rapidnofollow" tabindex="-1" value="搜尋">
+			</form>
+			
+			<ul class="top-nav">
+								<li class="toplink upload-cta-link">
+					<a data-track="UploadCta-main" class="gn-link global-nav-upload" href="/upload">
+						<span>上傳</span>
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="m20.5 11h-7.5v-7.5c0-.276-.224-.5-.5-.5h-1c-.276 0-.5.224-.5.5v7.5h-7.5c-.276 0-.5.224-.5.5v1c0 .276.224.5.5.5h7.5v7.5c0 .276.224.5.5.5h1c.276 0 .5-.224.5-.5v-7.5h7.5c.276 0 .5-.224.5-.5v-1c0-.276-.224-.5-.5-.5z"/></svg>
+					</a>
+				</li>
+				<li class="toplink upload-icon-link upload-icon-swapped">
+					<a data-track="UploadIcon-main" class="gn-link global-nav-upload" href="/upload">
+						<i class="upload-icon" title="上傳">上傳</i>
+					</a>
+				</li>
+				
+				
+				
+				
+				
+				
+								<li class="toplink gn-signin">
+					<a data-track="Account-sign_in" href="/signin/" class="gn-link secondary"><span>登入</span></a>
+				</li>
+							</ul>
+		</div>
+	</div>
+</div>
+
+
+
+
+	
+
+
+	
+
+			
+
+	
+	
+			
+			
+			
+			
+	
+			
+	
+<div id="main" class="clearfix" role="main">
+		
+	
+
+
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<style type="text/css">
+
+body {
+	color:#818181;
+	font-family: 'Proxima Nova', 'HelveticaNeue', 'Helvetica Neue', 'Helvetica', 'Arial', 'Lucida Grande', 'sans-serif';
+	overflow-x: hidden;
+	overflow-y: scroll;
+	width:100%;
+	font-weight:500;
+	margin:0px;
+}
+#main {
+	width:100%;
+	margin-top: 0px;
+}
+button {
+	cursor: pointer;
+	font-family: 'Proxima Nova', 'HelveticaNeue', 'Helvetica Neue', 'Helvetica', 'Arial', 'Lucida Grande', 'sans-serif';
+}
+table {
+	border-spacing:0px;
+}
+.mobile_only {
+        display: none;
+}
+
+
+@media screen and (min-resolution: 2dppx) {
+	#ios_container {
+		background:url('https://combo.staticflickr.com/pw/images/ios_bg@2x.png') !important;
+		background-size: 1060px 440px !important;
+		background-repeat: no-repeat !important;
+	}
+	#android_container {
+		background:url('https://combo.staticflickr.com/pw/images/android_bg@2x.png') !important;
+		background-size: 1060px 440px !important;
+		background-repeat: no-repeat !important;
+	}
+
+}
+
+
+
+}
+
+<link href="{src='/css/iphone.css'}" rel="stylesheet" type="text/css" media="only screen and (max-device-width: 768px)">
+
+</style>
+	<div id="uploadr_container" class="desktop_only" style="background-image:url('https://combo.staticflickr.com/pw/images/uploadr_bg.jpg');background-size:cover;background-position:center;background-repeat: no-repeat;text-align:center;height:960px">
+		<div style="padding-top:22px"><img style="height:92px;" src="https://combo.staticflickr.com/pw/images/cloud.png"></div>
+			<div style="font-size:27px;color:white;padding-top:28px;padding-bottom:40px;">下載工具，提升你的 Flickr 體驗</div>
+
+			<hr style="width:920px;color:white">
+
+			<div style="height:10px"></div>
+		<div style="width:100%;text-align:center">
+		<div style="width:920px;display: inline-block;">
+		<table style="width:100%;border-spacing: 0;">
+			<tr>
+				<td style="white-space:nowrap;">
+					<img id="win_upload" src="https://combo.staticflickr.com/pw/images/windows_uploadr@2x.png" height="420" width="480">
+				</td>
+				<td style="white-space:nowrap;">
+					<img src="https://combo.staticflickr.com/pw/images/mac_uploadr@2x.png" height="420" width="400">
+				</td>
+			</tr>
+			<tr>
+				<td style="display:relative">
+					<table style="width:500px">
+						<tr>
+							<td style="align:center;vertical-align:top;">
+								<img src="https://combo.staticflickr.com/pw/images/uploadr_icon.png">
+							</td>
+							<td style="width:25px"></td>
+							<td style="align:center;">
+								<div style="text-align:left;font-size:14px;line-height:20px;color:white;">
+									<div style="font-size:20px;"> Flickr Uploadr</div>
+									<div style="height:20px"></div>
+									<div style="font-size:16px">
+										Flickr Pro 會員可安全快捷地備份電腦、硬碟、iPhoto、Dropbox 等儲存空間內的所有相片。
+									<div style="padding-top:10px">
+																		<a data-track="also_mac" id="oppositeOs" href="https://flickr.com/tools/downloadmac" style="color:white;font-size:16px;">同時適用於 Mac OS X 10.7 或以上版本。</a>
+																		</div>
+								</div>
+							</td>
+						</tr>
+					</table>
+				</td>
+				<td>
+					<div style="text-align:center;padding-top:20px;border-left: thin solid #ffffff;margin-left:110px;height:103px">
+											<button onclick="window.location.href='https://flickr.com/pro'" id="uploadrButton" type="button" style="background-color:#3399FF;border-radius: 5px;padding: 5px;border: 5px solid #3399FF;font-size:18px;color:white;font-weight:700;margin-top:17px;">登入 Flickr Pro 即可享用 Uploadr</button>
+										</div>
+				</td>
+			</tr>
+		</table>
+	</div>
+</div>
+		<div style="padding-top:50px;padding-bottom:50px">
+			<div style="font-size:14px;line-height:20px;color:white;width:100%;justify-content: center;display: flex;-webkit-justify-content:center;display: -webkit-flex;">
+			</div>
+		</div>
+	</div>
+	<div id="ios_container" class="desktop_only" style="background-color:white;background-image:url('https://combo.staticflickr.com/pw/images/ios_bg.png');background-repeat: no-repeat;background-position:center;padding-bottom:50px;padding-top:50px;text-align:left;height:440px">
+		<table style="width:100%;height:100%">
+			<tr style="height:2%"></tr>
+			<tr style="height:98%">
+				<td style="width:50%"></td>
+				<td style="width:50%">
+					<div style="color:black;font-size:14px;line-height:22px;width:300px;margin-left:140px;">
+						<div style="font-size:24px;">iOS 版 Flickr</div>
+						<div style="height:20px"></div>
+						<div style="margin-right:30px;"> 你的靈感泉源！Flickr 雲集億萬計的相片與群組。隨時隨地都可以上傳、存取、整理、編輯及分享你的相片。 </div>
+						<div style="height:20px"></div>
+						<button data-track="download_ios" type="button" onclick="window.open('https://itunes.apple.com/us/app/flickr/id328407587?ls=1&mt=8', '_blank');" style="background: #ccc url('https://combo.staticflickr.com/pw/images/app_store_button.png'); padding: 0.5em 1em; height:56px;width:160px;border:none"></button>
+					</div>
+				</td>
+			</tr>
+		</table>
+	</div>
+	<div id="android_container" class="desktop_only" style="background-color:white;background-image:url('https://combo.staticflickr.com/pw/images/android_bg.png');background-repeat: no-repeat;background-position:center;text-align:left;height:440px">
+		<table style="width:100%;height:100%">
+			<tr style="height:2%"></tr>
+			<tr style="height:98%">
+				<td style="width:50%"></td>
+				<td style="width:50%;">
+		<div style="color:black;font-size:14px;line-height:22px;text-align:left;width:300px;margin-left:140px">
+			<div style="font-size:24px;">Android 版 Flickr</div>
+			<div style="height:20px"></div>
+			<div style="margin-right:30px;">
+				發揮創意才能 - 編輯相片、加上濾鏡、裁剪圖片，還有更多！隨時隨地都可以上傳、存取、整理及分享你的相片。
+			</div>
+			<div style="height:20px"></div>
+			<button data-track="download_android" type="button" onclick="window.open('https://play.google.com/store/apps/details?id=com.flickr.android','_blank');" style="background: #ccc url('https://combo.staticflickr.com/pw/images/google_play_button.png'); padding: 0.5em 1em; height:56px;width:160px;border:none"></button>
+		</div>
+
+				</td>
+			</tr>
+		</table>
+	</div>
+	<div id="chrometab_container" class="desktop_only" style="background-image:url('https://combo.staticflickr.com/pw/images/flickr_tab_bg.jpg');background-size:cover;background-position:center;background-repeat: no-repeat;display: flex;justify-content: center;display: flex;-webkit-justify-content:center;display: -webkit-flex;height:480px;">
+			<table style="width:100%;height:100%">
+				<tr style="height:20%"></tr>
+				<tr style="height:80%">
+					<td style="width:50%"></td>
+					<td style="width:50%">
+						<div style="font-size:14px;line-height:22px;color:black;text-align:left;width:230px;margin-left:-400px" display="block">
+							<div style="color:black;font-size:24px;padding-bottom:10px;">Flickr 分頁</div>
+							<div style="margin-right:5px;">每次在瀏覽器開啟新分頁時，都可欣賞精美相片。</div>
+							<div style="height:20px"></div>
+							<button data-track="download_chrometab" type="button" style="background-color:#3399FF;border-radius: 5px;padding: 5px;border: 5px solid #3399FF;font-size:18px;color:white;font-weight:700" onclick="window.location.href='https://www.flickr.com/chrome'">安裝 Chrome 專用版</button>
+							<div style="height:5px"></div>
+			</div>
+					</td>
+				</tr>
+			</table>
+	</div>
+
+	<div id="weblinks_container" class="desktop_only" style="background-color:#f3f5f6;background-repeat: no-repeat;background-size: cover;color:black;font-size:14px;line-height:20px;">
+		<table style="width:100%">
+			<tr style="height:50px"></tr>
+			<tr>
+				<td style="width:20px"></td>
+				<td style="background-color:white;text-align:center;width:200px">
+					<div style="height:30px"></div>
+					<div style="margin-left:45px;margin-right:45px;">你知道嗎？你可以直接從  <a data-track="lightroom_link" target="_blank" style="text-decoration: none;" href="http://www.adobe.com/lightroom">Lightroom</a> 和 <a data-track="aperture_link" target="_blank" style="text-decoration: none;" href="http://www.apple.com/aperture/">Aperture</a>上傳相片至 Flickr。</div>
+					<div style="height:30px"></div>
+				</td>
+				<td style="width:10px"></td>
+				<td style="background-color:white;text-align:center;width:200px">
+					<div style="height:30px"></div>
+					<div>你亦可使用網頁上載工具。</div>
+					<div>立即開始使用： <a data-track="web_upload" style="text-decoration: none;" href="https://www.flickr.com/upload">flickr.com/upload</a></div>
+					<div style="height:30px"></div>
+				</td>
+				<td style="width:20px"></td>
+			</tr>
+			<tr style="height:50px"></tr>
+		</table>
+	</div>
+	<div id="m_uploadr_container" class="mobile_only" style="background:url('https://combo.staticflickr.com/pw/images/uploadr_bg.jpg');background-size:cover;background-position:center;background-repeat: no-repeat;text-align:center;width:100%;">
+		<div style="padding-top:22px"><img style="height:92px;" src="https://combo.staticflickr.com/pw/images/cloud.png"></div>
+		<div style="font-size:24px;color:white;padding-top:28px;padding-bottom:40px;">下載工具，提升你的 Flickr 體驗</div>
+		<hr style="width:100%;color:white">
+		<div style="height:10px"></div>
+		<table style="width:100%;border-spacing: 0;display: inline-block;">
+			<tr style="">
+				<td style="white-space:nowrap;text-align:center;">
+					<img style="height:auto;width:100%;" src="https://combo.staticflickr.com/pw/images/mac_uploadr@2x.png">
+				</td>
+			</tr>
+			<tr style="">
+				<td style="white-space:nowrap;text-align:center;">
+					<img  style="height:auto;width:100%;" src="https://combo.staticflickr.com/pw/images/windows_uploadr_mobile@2x.png">
+				</td>
+			</tr>
+			<tr>
+				<td style="text-align:center;color:white;">
+					<img style="padding-top:32px;" src="https://combo.staticflickr.com/pw/images/uploadr_icon.png">
+					<div style="height:22px"></div>
+					<div style="font-size:24px;"> Flickr Uploadr</div>
+					<div style="height:40px"></div>
+					<div style="font-size:16px;line-height:20px;margin-left:40px;margin-right:40px;">Flickr Pro 會員可安全快捷地備份電腦、硬碟、iPhoto、Dropbox 等儲存空間內的所有相片。</div>
+				</td>
+			</tr>
+			<tr style="height:112px"></tr>
+		</table>
+
+	</div>
+			<div id="m_chrometab_container" class="mobile_only" style="background:url('https://combo.staticflickr.com/pw/images/flickr_tab_bg_mobile.png');background-size:cover;background-position:center;background-repeat: no-repeat;text-align:center;width:100%;color:black;height:600px">
+		<table style="height:100%;width:100%;">
+			<tr style="height:50%">
+				<td style="text-align:center;">
+					<div style="color:black;font-size:24px;padding-bottom:40px;padding-top:46px;">Flickr 分頁</div>
+					<div style="font-size:16px;line-height:22px;color:black;text-align:center;" display="block">
+						<div style="line-height:30px;">Get a beautiful photo each time you open a new tab in your browser.</div>
+						<div style="height:32px"></div>
+						<button data-track="download_chrometab" type="button" style="background-color:#3399FF;border-radius: 5px;padding: 5px;border: 5px solid #3399FF;font-size:18px;color:white;font-weight:700;height:48px;" onclick="window.location.href='https://chrome.google.com/webstore/detail/flickr-tab/bhnpmdabjgpimmnbmhefncbghknfegog'">Send reminder to install</button>
+						<div style="height:5px"></div>
+			</div>
+				</td>
+			</tr>
+			<tr style="height:50%">
+			</tr>
+		</table>
+	</div>
+	<div id="m_weblinks_container_1" class="mobile_only" style="background-color:white;background-size:100% 100%;background-position:center;background-repeat: no-repeat;text-align:center;width:100%;color:black;line-height:24px;font-size:16px;">
+					<div style="height:30px"></div>
+					<p>
+					<div style="margin-left:5px;margin-right:5px;">
+						你知道嗎？你可以直接從  <a data-track="lightroom_link" target="_blank" style="text-decoration: none;" href="http://www.adobe.com/lightroom">Lightroom</a> 和 <a data-track="aperture_link" target="_blank" style="text-decoration: none;" href="http://www.apple.com/aperture/">Aperture</a>上傳相片至 Flickr。
+					</div>
+					</p>
+					<div style="height:30px"></div>
+	</div>
+	<hr class="mobile_only" style="width:100%;color:#f3f5f6">
+	<div id="m_weblinks_container_2" class="mobile_only" style="background-color:white;background-size:100% 100%;background-position:center;background-repeat: no-repeat;text-align:center;width:100%;color:black;line-height:24px;font-size:16px;">
+					<div style="height:30px"></div>
+					<p>
+					<div>你亦可使用網頁上載工具。</div>
+					<div>立即開始使用： <a data-track="web_upload" style="text-decoration: none;" href="https://www.flickr.com/upload">flickr.com/upload</a></div>
+				</p>
+					<div style="height:30px"></div>
+	</div>
+
+    	</div>
+
+
+
+			
+<style>html.styleguide body { padding-bottom: 0; }</style>
+<footer class="footv2" id="footv2">
+	<div class="footv2-container">
+		<div class="footv2-top">
+			<div class="footv2-brand">
+				<a class="footv2-wordmark" href="/" aria-label="Flickr"><svg class="footv2-icon footv2-flickr" aria-hidden="true" focusable="false" viewBox="0 0 102 32" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="m4.29897 15.102h-4.29897v-5.18215h4.42306v-1.31584c0-6.38013 2.96241-8.60401 8.80424-8.60401 1.584 0 2.8019.247718 3.7338.410207l-.4473 5.105693c-.607-.20631-1.2157-.33295-2.3143-.33295-1.8646 0-2.5933 1.31824-2.5933 3.42106v1.31584h5.1937v5.18215h-5.1937v16.2625h-7.30723zm15.42383 16.2625v-30.875435h7.3065v30.875435zm10.8867-24.94296v-5.437046h7.301v5.437046zm0 24.94376v-21.44545h7.301v21.44545zm27.1802-15.3139c-1.3397-.8204-2.6754-1.1899-4.4207-1.1899-3.1678 0-5.6015 2.2239-5.6015 5.9277 0 3.4114 2.8391 5.6345 6.0069 5.6345 1.6638 0 3.3276-.368 4.5457-1.0267l.1612 5.5151c-1.825.6165-4.0168.9486-5.9675.9486-6.9784 0-12.2947-4.1196-12.2947-11.199 0-7.1233 5.3163-11.23728 12.2947-11.23728 2.1934 0 4.1425.37437 5.8063 1.19638zm3.7348-15.562335h7.3056v18.444235h.0791l6.0876-9.01344h7.9941l-7.3436 9.84104 7.9514 11.6036h-8.8445l-5.845-10.62h-.0791v10.62h-7.3056z" fill="currentColor" fill-rule="evenodd"/><path clip-rule="evenodd" d="m101.528 15.4982c-.808-.2547-1.615-.2547-2.4639-.2547-3.3937 0-5.2935 2.5692-5.2935 6.8596v9.2506h-7.2659v-21.91025h6.6239v4.03735h.0771c1.254-2.7784 3.0728-4.54354 6.2227-4.54354.8476 0 1.7376.1237 2.4616.25391z" fill="currentColor" fill-rule="evenodd"/></svg></a>
+									<div class="footv2-ctas">
+						<a class="footv2-signup" href="/signup">註冊</a>
+					</div>
+							</div>
+			<div class="footv2-columns">
+				<div class="footv2-column footv2-stack">
+					<div class="footv2-group">
+						<h2 class="footv2-heading">語言</h2>
+						<div class="footv2-lang" id="footv2-lang">
+								<button type="button" class="footv2-lang-button" id="footv2-lang-button" aria-haspopup="menu" aria-expanded="false" aria-controls="footv2-lang-menu">
+									<span class="footv2-lang-current">
+																		繁體中文																																																																																										</span>
+									<svg class="footv2-icon footv2-caret" aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="m8.85325 18.85425-.707-.707c-.195-.196-.195-.512 0-.707l5.44-5.44-5.44-5.439c-.195-.196-.195-.512 0-.708l.707-.707c.196-.195.512-.195.707 0l6.147 6.147c.391.39.391 1.024 0 1.414l-6.147 6.147c-.195.195-.511.195-.707 0" fill-rule="evenodd" transform="matrix(0 1 -1 0 24 0)"/></svg>
+								</button>
+								<div class="footv2-menu" id="footv2-lang-menu" role="menu" aria-labelledby="footv2-lang-button" hidden>
+									<div class="footv2-menu-arrow"><div class="footv2-menu-arrow-tip"></div></div>
+									<div class="footv2-menu-list">
+								<a class="footv2-menu-item" role="menuitem" tabindex="-1" data-track="en-us" href="/change_language.gne?lang=en-us&amp;magic_cookie=e3456ce0598efc1787cd38447d6ad852">English</a>																<a class="footv2-menu-item" role="menuitem" tabindex="-1" data-track="de-de" href="/change_language.gne?lang=de-de&amp;magic_cookie=e3456ce0598efc1787cd38447d6ad852">Deutsch</a>								<a class="footv2-menu-item" role="menuitem" tabindex="-1" data-track="es-us" href="/change_language.gne?lang=es-us&amp;magic_cookie=e3456ce0598efc1787cd38447d6ad852">Espa&#241;ol</a>								<a class="footv2-menu-item" role="menuitem" tabindex="-1" data-track="fr-fr" href="/change_language.gne?lang=fr-fr&amp;magic_cookie=e3456ce0598efc1787cd38447d6ad852">Fran&#231;ais</a>								<a class="footv2-menu-item" role="menuitem" tabindex="-1" data-track="ko-kr" href="/change_language.gne?lang=ko-kr&amp;magic_cookie=e3456ce0598efc1787cd38447d6ad852">한글</a>								<a class="footv2-menu-item" role="menuitem" tabindex="-1" data-track="it-it" href="/change_language.gne?lang=it-it&amp;magic_cookie=e3456ce0598efc1787cd38447d6ad852">Italiano</a>								<a class="footv2-menu-item" role="menuitem" tabindex="-1" data-track="pt-br" href="/change_language.gne?lang=pt-br&amp;magic_cookie=e3456ce0598efc1787cd38447d6ad852">Portugu&#234;s</a>								<a class="footv2-menu-item" role="menuitem" tabindex="-1" data-track="vn-vn" href="/change_language.gne?lang=vn-vn&amp;magic_cookie=e3456ce0598efc1787cd38447d6ad852">Tiếng Việt</a>								<a class="footv2-menu-item" role="menuitem" tabindex="-1" data-track="id-id" href="/change_language.gne?lang=id-id&amp;magic_cookie=e3456ce0598efc1787cd38447d6ad852">Bahasa Indonesia</a>									</div>
+								</div>
+							</div>
+							<script type="text/javascript" nonce="36395f270a6472bee11aa684594f9740">
+
+(function () {
+	var root = document.getElementById('footv2-lang');
+	if (!root) { return; }
+	var button = document.getElementById('footv2-lang-button');
+	var menu = document.getElementById('footv2-lang-menu');
+	var arrow = menu.querySelector('.footv2-menu-arrow');
+	var list = menu.querySelector('.footv2-menu-list');
+	var items = Array.prototype.slice.call(menu.querySelectorAll('[role="menuitem"]'));
+
+	// same numbers Hermes's popover uses: arrow height 10 plus a 2px gap, arrow 32px in from the panel edge, 8px from the window edge
+	var GAP = 12;
+	var ARROW_INSET = 32;
+	var EDGE = 8;
+
+	function isOpen() { return !menu.hidden; }
+
+	function place() {
+		var b = button.getBoundingClientRect();
+		var wrap = root.getBoundingClientRect();
+		list.style.maxHeight = '';
+		var pw = menu.offsetWidth;
+		var ph = menu.offsetHeight;
+		var center = b.left + b.width / 2;
+		var left = Math.max(EDGE, Math.min(center + ARROW_INSET - pw, window.innerWidth - EDGE - pw));
+		var roomBelow = window.innerHeight - b.bottom - GAP - EDGE;
+		var roomAbove = b.top - GAP - EDGE;
+		// below if it fits, else above if it fits, else whichever side has more room, scrolling the rows to fit it (Hermes does the same)
+		var above = ph > roomBelow && (ph <= roomAbove || roomAbove > roomBelow);
+		var room = above ? roomAbove : roomBelow;
+		if (ph > room) {
+			list.style.maxHeight = Math.max(room, 120) + 'px';
+			ph = menu.offsetHeight;
+		}
+		var top = above ? b.top - GAP - ph : b.bottom + GAP;
+		menu.style.left = (left - wrap.left) + 'px';
+		menu.style.top = (top - wrap.top) + 'px';
+		menu.setAttribute('data-placement', above ? 'top' : 'bottom');
+		arrow.style.left = Math.max(16, Math.min(center - left, pw - 16)) + 'px';
+	}
+
+	function open(focusItem) {
+		menu.style.visibility = 'hidden';
+		menu.hidden = false;
+		place();
+		menu.style.visibility = '';
+		button.setAttribute('aria-expanded', 'true');
+		if (focusItem && items.length) { items[focusItem === 'last' ? items.length - 1 : 0].focus(); }
+	}
+
+	function close(returnFocus) {
+		if (!isOpen()) { return; }
+		menu.hidden = true;
+		button.setAttribute('aria-expanded', 'false');
+		if (returnFocus) { button.focus(); }
+	}
+
+	// Enter and Space on the button arrive as a click with no mouse (detail 0): put focus on the first
+	// language, as ArrowDown does, so Tab walks the choices and closes the menu on its way out.
+	// A mouse click leaves focus alone so no row looks highlighted.
+	button.addEventListener('click', function (e) {
+		if (isOpen()) { close(false); } else { open(e.detail === 0 ? 'first' : undefined); }
+	});
+
+	button.addEventListener('keydown', function (e) {
+		if (e.key === 'ArrowDown') { e.preventDefault(); open('first'); }
+		if (e.key === 'ArrowUp') { e.preventDefault(); open('last'); }
+	});
+
+	menu.addEventListener('keydown', function (e) {
+		var index = items.indexOf(document.activeElement);
+		if (e.key === 'ArrowDown') { e.preventDefault(); items[(index + 1) % items.length].focus(); }
+		else if (e.key === 'ArrowUp') { e.preventDefault(); items[(index - 1 + items.length) % items.length].focus(); }
+		else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
+		else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+		else if (e.key === 'Tab') { close(false); }
+	});
+
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape') { close(true); }
+	});
+
+	document.addEventListener('click', function (e) {
+		if (isOpen() && !root.contains(e.target)) { close(false); }
+	});
+
+	// the panel is placed against the window when it opens, so a scroll would leave it behind; Hermes closes it too
+	window.addEventListener('scroll', function () { close(false); }, { passive: true });
+	window.addEventListener('resize', function () { close(false); });
+})();
+
+							</script>
+					</div>
+					<nav class="footv2-group" aria-label="SmugMug Films">
+						<h2 class="footv2-heading">SmugMug Films</h2>
+						<a href="https://www.youtube.com/user/smugmug" target="_blank">YouTube頻道</a>
+					</nav>
+				</div>
+				<nav class="footv2-column" aria-label="Quick links">
+					<h2 class="footv2-heading">快速連結</h2>
+					<a href="/about">關於</a>
+					<a href="/jobs">工作機會</a>
+					<a href="//blog.flickr.net/en" target="_blank">Blog</a>
+					<a href="//flickrads.com?utm_source=flickr&amp;utm_campaign=footer" target="_blank">Advertise</a>
+					<a href="/services/developer">開發人員</a>
+					<a href="/help/cookies" class="osano-cookie-prefs-link">Cookie</a>					<a href="/help/guidelines">指南</a>
+					<a href="//flickrhelp.com/" target="_blank">服務中心</a>
+					<a href="/abuse">檢舉</a>
+				</nav>
+				<nav class="footv2-column" aria-label="Policies">
+					<h2 class="footv2-heading">政策</h2>
+					<a href="/help/legal">法律聲明</a>
+					<a href="/help/privacy">私隱政策</a>
+					<a href="/help/terms">服務條款</a>
+					<a href="/help/cookies" class="osano-do-not-sell-link">不要出售或分享我的個人信息</a>				</nav>
+			</div>
+		</div>
+		<div class="footv2-bottom">
+			<div class="footv2-legal">
+				<span class="footv2-small">&copy; 2026</span>
+				<a class="footv2-mark" href="https://www.awesome.co/" aria-label="Awesome"><svg class="footv2-icon footv2-awesome" aria-hidden="true" focusable="false" viewBox="0 0 100 28" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="m15.8494 0h-6.12007s-12.05337 22.2346-8.60744 28l6.68539-2.2648c1.21986-1.3077 2.93392-2.1389 4.84232-2.1886-.0001.0025-.0002.0049-.0003.0074h.1819v-.0049h.0884c0-.0014-.0001-.0029-.0001-.0043 1.9465.025 3.7253.8765 4.965 2.2249l6.5674 2.2303c3.446-5.7654-8.6025-28-8.6025-28zm-2.9299 23.5448c-.1043-2.4158.1243-4.6529.2832-6.2078.035-.3422.0666-.6513.0905-.9221.0443-.4726-.2261-.6843-.5063-.6843s-.5456.2117-.5063.6843c.0245.2988.0586.6445.0967 1.0298.1533 1.5502.37 3.7422.2723 6.1019.0603-.0016.1208-.0024.1816-.0024.0294 0 .0589.0002.0883.0006zm2.2368-9.1337-.8897-1.4524c.9979-4.82998-1.4305-7.24742-1.4305-7.24742h-.0147s-.8701.76807-1.3961 2.39282c-.5948 1.8414-.3785 3.4563-.2114 4.5247.0148.0985.0344.2068.0541.3151l-.8554 1.4623c-.1032.1723-.1327.3742-.0884.5711l.1179.5416c.4326-.1871 1.0373-.32 1.7255-.3742l.1327.2511h.9733l.1327-.2511c.703.0493 1.3125.1822 1.7549.3742l.0934-.5613c.0344-.1871-.0049-.384-.1032-.5465z" fill-rule="evenodd"/><path d="m49.4928 11.6785h1.1454v4.2638c0 .512-.0541 1.0044-.1672 1.4721-.113.4776-.3097.901-.5751 1.2703-.2704.3692-.6292.6696-1.0667.8911-.4375.2216-.9733.3299-1.6026.3299-.6292 0-1.165-.1132-1.6025-.3299-.4375-.2215-.7963-.5219-1.0667-.8911-.059-.0837-.118-.1724-.172-.261-.0541.0886-.1082.1773-.1721.261-.2704.3692-.6292.6696-1.0667.8911-.4375.2216-.9733.3299-1.6025.3299-.6293 0-1.1651-.1132-1.6026-.3299-.4375-.2215-.7963-.5219-1.0667-.8911-.2703-.3644-.4621-.7927-.5751-1.2703-.1131-.4677-.1672-.9601-.1672-1.4721v-4.2638h1.1454v4.0422c0 .32.0295.6696.0885 1.0389.0541.3545.1671.6942.3293.9995.1574.3003.3884.5465.6784.7434.29.192.6833.2905 1.17.2905.4866 0 .8799-.0985 1.1699-.2905s.5211-.4431.6784-.7434c.1622-.3053.2753-.6401.3293-.9995.0541-.3397.0787-.6647.0836-.97v-4.1111h1.1503v4.1111c0 .3053.0295.6303.0835.97.0541.3545.1672.6942.3294.9995.1573.3003.3883.5465.6784.7434.29.192.6833.2905 1.1699.2905.4867 0 .8799-.0985 1.17-.2905.29-.192.521-.4431.6783-.7434.1623-.3053.2753-.6401.3294-.9995.059-.3644.0885-.7139.0885-1.0389v-4.0422z"/><path d="m59.8108 13.9187c.1573.4431.2409.901.2409 1.3589v.7976h-6.5035c.0098.192.0491.4234.1179.6992.0787.3151.2311.6302.4474.9354.2163.3004.5063.5613.8701.7779.3588.2118.8307.325 1.4009.325.4965 0 .9832-.1231 1.4502-.3594.4621-.2364.8209-.5662 1.0667-.9749l.059-.0935.8848.7483-.0442.069c-.3982.6056-.8996 1.0487-1.4895 1.3096-.585.261-1.2388.3939-1.9417.3939-.5997 0-1.1552-.1034-1.6468-.3102s-.9192-.4972-1.2732-.8714c-.3539-.3742-.6292-.8173-.816-1.3245-.1868-.5071-.2851-1.0733-.2851-1.6887 0-.6155.0983-1.1472.29-1.6445.1918-.5022.472-.9453.8259-1.3145.3539-.3693.7767-.6647 1.2535-.8764.4817-.2117 1.0176-.3201 1.5976-.3201.5801 0 1.1454.1084 1.6075.3201.462.2117.8553.4972 1.1699.8468s.5555.7533.7128 1.1964zm-.9537 1.0635c-.0098-.2954-.0786-.581-.1966-.8419-.1327-.2905-.3195-.5515-.5505-.7681-.2311-.2215-.5113-.3988-.8259-.5268-.3195-.128-.6587-.192-1.0126-.192-.526 0-.9684.1083-1.3174.32-.3491.2166-.6342.4677-.8357.7484-.2065.2806-.3539.5613-.4375.8222-.0688.2166-.1032.3545-.118.4382h5.2992z"/><path d="m66.329 16.2672c.1966.2807.2998.6647.2998 1.1521 0 .3841-.0737.7336-.2212 1.0438-.1474.3102-.349.5761-.5948.7878s-.5456.3742-.8848.4874c-.3343.1133-.698.1674-1.0815.1674-.5063 0-.993-.0886-1.4452-.2708-.4572-.1822-.8308-.4628-1.1011-.8419l-.0393-.0542.9831-.8468.0442.0689c.1819.2757.4179.4776.703.6105.4424.2019.9143.2659 1.4059.1182.177-.0542.3343-.1329.4768-.2363.1426-.1034.2606-.2364.349-.3841.0885-.1477.1328-.3249.1328-.5268 0-.2806-.0836-.4874-.2606-.6351-.1819-.1526-.4178-.2806-.6882-.384-.2851-.1084-.5899-.2118-.9192-.3053-.3392-.0985-.6538-.2413-.9438-.4234-.2901-.1822-.5359-.4284-.7325-.7336-.1966-.3102-.2998-.7287-.2998-1.2457 0-.2363.054-.4874.1523-.7533.1033-.2658.2655-.512.4867-.7286.2212-.2216.5014-.4038.8406-.5515s.757-.2215 1.2338-.2215c.4326 0 .8505.059 1.2437.1772.4031.1231.757.3693 1.0569.7385l.0442.0542-.9733.8862-.0442-.0738c-.1229-.192-.3048-.3545-.5358-.4727-.2311-.1182-.4965-.1772-.7915-.1772-.2949 0-.521.0344-.7078.1083-.1868.0738-.3343.1674-.4424.2806-.1082.1133-.1868.2364-.2311.3644-.0442.1329-.0688.2511-.0688.3643 0 .3102.0885.5465.2605.709.1819.1674.413.3102.6882.4136.2753.1083.585.2068.9193.2954.3392.0886.6538.2166.9438.3742.29.1624.5358.384.7324.6597z"/><path d="m76.1164 15.7306c0 2.3042-1.868 4.1751-4.1686 4.1751-2.3005 0-4.1685-1.8709-4.1685-4.1751s1.868-4.1752 4.1685-4.1752c2.3006 0 4.1686 1.871 4.1686 4.1752zm-1.1061 0c0-1.6888-1.3714-3.0624-3.0625-3.0624-1.691 0-3.0625 1.3736-3.0625 3.0624 0 1.6887 1.3715 3.0673 3.0625 3.0673 1.6911 0 3.0625-1.3736 3.0625-3.0673z"/><path d="m78.466 19.7875h-1.1945v-4.2637c0-.5121.059-1.0044.177-1.4721.118-.4776.3195-.901.5997-1.2703s.6538-.6696 1.106-.8912c.4523-.2215 1.0127-.3298 1.6665-.3298s1.2142.1132 1.6664.3298c.4523.2216.8258.5219 1.106.8912.0639.0837.1229.1723.177.2609.0541-.0886.1131-.1772.177-.2609.2802-.3693.6538-.6696 1.106-.8912.4523-.2215 1.0127-.3298 1.6665-.3298.6537 0 1.2141.1132 1.6664.3298.4522.2216.8258.5219 1.106.8912.2802.3643.4818.7927.5997 1.2703.118.4677.177.96.177 1.4721v4.2637h-1.1945v-4.0422c0-.32-.0295-.6696-.0885-1.0388-.059-.3545-.172-.6942-.3441-.9995-.1671-.3003-.4031-.5465-.7079-.7434-.2998-.1921-.7078-.2905-1.2191-.2905-.5112 0-.9192.0984-1.2191.2905-.3047.192-.5407.4431-.7078.7434-.1721.3053-.2851.6401-.3441.9995-.0541.3397-.0836.6647-.0885.9699v4.1111h-1.1945v-4.1111c0-.3052-.0295-.6302-.0885-.9699-.059-.3545-.1721-.6942-.3441-.9995-.1672-.3003-.4031-.5465-.7079-.7434-.2998-.1921-.7079-.2905-1.2191-.2905s-.9192.0984-1.2191.2905c-.3048.192-.5407.4431-.7079.7434-.1671.3053-.2851.6401-.3441.9995-.0589.3643-.0884.7139-.0884 1.0388v4.0422z"/><path d="m98.94 13.9187c.1573.4431.2409.901.2409 1.3589v.7976h-6.5035c.0098.192.0491.4234.1179.6992.0787.3151.2311.6302.4474.9354.2163.3004.5063.5613.87.7779.3589.2118.8308.325 1.401.325.4965 0 .9832-.1231 1.4502-.3594.4621-.2364.8209-.5662 1.0716-.9749l.059-.0935.8848.7483-.0442.069c-.3982.6056-.8996 1.0487-1.4895 1.3096-.585.261-1.2388.3939-1.9417.3939-.6046 0-1.1552-.1034-1.6468-.3102-.4915-.2068-.9192-.4972-1.2731-.8714-.354-.3742-.6293-.8173-.8161-1.3245-.1868-.5071-.2802-1.0733-.2802-1.6887 0-.6155.0984-1.1472.2901-1.6445.1917-.5022.4719-.9453.8258-1.3145.354-.3693.7767-.6647 1.2535-.8764.4818-.2117 1.0176-.3201 1.5976-.3201.5801 0 1.1454.1084 1.6075.3201s.8553.4972 1.1699.8468.5555.7533.7128 1.1964zm-.9537 1.0635c-.0098-.2954-.0786-.581-.1966-.8419-.1327-.2905-.3195-.5515-.5505-.7681-.2311-.2215-.5064-.3988-.8259-.5268s-.6587-.192-1.0126-.192c-.526 0-.9684.1083-1.3174.32-.3491.2166-.6342.4677-.8357.7484-.2065.2806-.354.5613-.4375.8222-.0738.2166-.1033.3545-.118.4382h5.2992z"/><path d="m29.6331 17.5424c-.1573-.4431-.2408-.901-.2408-1.3589v-.7976h6.5035c-.0098-.192-.0492-.4234-.118-.6991-.0786-.3151-.231-.6302-.4473-.9355-.2163-.3003-.5063-.5612-.8701-.7779-.3589-.2117-.8308-.3249-1.401-.3249-.4965 0-.9831.1231-1.4501.3594-.4621.2363-.821.5662-1.0717.9748l-.0589.0936-.8849-.7484.0443-.0689c.3981-.6056.8995-1.0487 1.4894-1.3097.585-.2609 1.2388-.3939 1.9417-.3939.6047 0 1.1552.1034 1.6468.3102s.9193.4973 1.2732.8715.6292.8173.816 1.3244.2802 1.0733.2802 1.6888c0 .6154-.0983 1.1472-.29 1.6444-.1917.5022-.4719.9453-.8259 1.3146-.3539.3693-.7767.6647-1.2535.8764-.4817.2117-1.0175.32-1.5976.32s-1.1454-.1083-1.6074-.32c-.4621-.2117-.8554-.4973-1.17-.8469-.3146-.3495-.5555-.7533-.7128-1.1964zm.9537-1.0634c.0098.2954.0787.5809.1966.8419.1328.2905.3196.5514.5506.768.231.2216.5063.3988.8258.5269.3196.128.6587.192 1.0127.192.526 0 .9684-.1083 1.3174-.3201.349-.2166.6341-.4677.8357-.7483.2064-.2807.3539-.5613.4375-.8223.0737-.2166.1032-.3544.1179-.4381h-5.2991z"/></svg></a>
+				<span class="footv2-small">透過攝影與人聯繫。</span>
+			</div>
+			<div class="footv2-certifications">
+				<a class="footv2-mark" href="https://www.onepercentfortheplanet.org/" target="_blank" aria-label="1% For The Planet"><svg class="footv2-icon footv2-cert-opp" aria-hidden="true" focusable="false" viewBox="0 0 53 22" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><clipPath id="footv2-one-perc-for-the-planet-a"><path d="m0 0h53v22h-53z"/></clipPath><g clip-path="url(#footv2-one-perc-for-the-planet-a)"><path d="m15.931 9.35633c0-.27914-.227-.50575-.5057-.50575s-.5058.22706-.5058.50575.2271.50575.5058.50575.5057-.22706.5057-.50575z"/><path d="m21.999 10.6545c-.002-.0597-.0039-.1194-.0069-.1791-.0015-.0326-.0034-.0646-.0049-.0967-.003-.0557-.0069-.112-.0109-.1677-.0024-.0321-.0044-.0641-.0069-.0967-.0044-.0587-.0098-.1174-.0158-.1756-.0024-.02763-.0049-.05574-.0079-.08337-.0083-.08238-.0177-.16475-.0281-.24713 0-.00296-.0005-.00592-.001-.00888-.0108-.08485-.0227-.16871-.0355-.25306-.0044-.02762-.0089-.05525-.0133-.08336-.0089-.05673-.0182-.11346-.0281-.16969-.0054-.03207-.0114-.06413-.0173-.0957-.0098-.05278-.0197-.10507-.0301-.15785-.0064-.03206-.0128-.06413-.0197-.09619-.0113-.05426-.0232-.10852-.0355-.16229-.0064-.02861-.0128-.05772-.0192-.08633-.0173-.073-.0351-.14601-.0533-.21852-.003-.01233-.0059-.02467-.0094-.0365-.0197-.07646-.0404-.15292-.0621-.22889-.0084-.0291-.0168-.05821-.0257-.08731-.0148-.0513-.0301-.10211-.0454-.15341-.0098-.03305-.0207-.06561-.031-.09866-.0148-.04735-.0301-.09422-.0459-.14157-.0109-.03305-.0222-.06659-.0336-.09964-.0162-.04785-.033-.09521-.0503-.14306-.0113-.03107-.0222-.06215-.0335-.09323-.0217-.05919-.0444-.11839-.0676-.17758-.0118-.03009-.0232-.05969-.035-.08929-.0247-.06215-.0498-.1243-.076-.18547-.0133-.03206-.0276-.06413-.0414-.0957-.0188-.04341-.0375-.08682-.0572-.13022-.0153-.03453-.0311-.06906-.0474-.10359-.0187-.04045-.0375-.08041-.0562-.12037-.0168-.03502-.0336-.07004-.0503-.10506-.0193-.03947-.039-.07893-.0587-.1179-.0173-.03453-.0346-.06857-.0518-.1026-.0222-.04292-.0449-.08583-.0681-.12875-.0286-.05377-.0572-.10655-.0868-.15982-.0237-.04243-.0469-.08485-.071-.12678-.0207-.03601-.042-.07153-.0627-.10753-.0197-.03404-.0399-.06808-.0602-.10162-.0222-.037-.0448-.07399-.0675-.1105-.0198-.03206-.0395-.06363-.0597-.09569-.0237-.03749-.0474-.07449-.071-.11149-.0198-.03009-.0395-.06018-.0592-.09027-.0252-.03798-.0499-.07547-.0755-.11296-.0178-.02614-.036-.05229-.0543-.07843-.0552-.07991-.1114-.15884-.1692-.23727-.0143-.01924-.0281-.03897-.0424-.05821-.0296-.03996-.0602-.07942-.0902-.11937-.0183-.02368-.0365-.04785-.0548-.07153-.0306-.03897-.0612-.07794-.0922-.11642-.0188-.02318-.0375-.04636-.0563-.06955-.0315-.03897-.0636-.07794-.0962-.11691-.0172-.02072-.035-.04143-.0522-.06166-.0346-.04094-.0691-.08139-.1041-.12184-.0089-.01036-.0183-.02022-.0271-.03058-.1278-.14552-.26-.28759-.3952-.42571-.0138-.0143-.0276-.02861-.0419-.04291-.0394-.03996-.0794-.07992-.1198-.11938-.0158-.01529-.0311-.03058-.0469-.04587-.0409-.03996-.0824-.07942-.1238-.11839-.0133-.01233-.0266-.02467-.04-.037-.1001-.09323-.2017-.18449-.3053-.27426-.1036-.08929-.2086-.17709-.3157-.26293-.0084-.00641-.0163-.01331-.0246-.01973-.0494-.03897-.0987-.07794-.1485-.11641-.0114-.00888-.0232-.01776-.0345-.02664-.0504-.03848-.1012-.07646-.152-.11395-.0084-.00592-.0162-.01184-.0246-.01776-.1298-.09471-.2615-.18646-.3956-.27574-.1041-.06956-.2097-.13763-.3162-.20373-.002-.00099-.0035-.00197-.0054-.00345-.0582-.03601-.1174-.07153-.1766-.10655-.0074-.00444-.0148-.00839-.0217-.01283-.0592-.03453-.1184-.06906-.1781-.1026-.0034-.00197-.0069-.00395-.0104-.00592-.1978-.11148-.4-.21606-.6052-.31521-.1238-.05969-.2486-.118386-.3754-.173634-.0044-.001973-.0088-.003946-.0133-.00592-.0661-.02861-.1322-.057221-.1993-.084351h-.0009c-.2284-.094711-.4612-.180542-.6975-.259961-.1174-.039463-.2358-.077446-.3552-.112962-.0034-.000987-.0069-.001973-.0103-.00296-.0661-.019731-.1327-.038476-.1993-.056728-.0044-.00148-.0089-.002466-.0138-.003946-.9288-.254535-1.9065-.391668-2.9162-.391668-1.60802 0-3.13516.346286-4.51235.966838h-.00147c-.01974.008386-.03897.017758-.0587.026637-.0513.023185-.10211.047355-.15242.071035-.02565.01233-.0513.02466-.07695.03699-.06363.03108-.12726.06216-.18991.09422-.02071.01036-.04143.02171-.06215.03207-.04834.02515-.09668.05031-.14452.07645-.02516.01332-.05032.02714-.07547.04095-.06166.03354-.12283.06807-.18399.10309-.02121.01234-.04242.02467-.06363.037-.04587.02664-.09175.05377-.13713.08139-.02466.0148-.04883.0296-.07349.0444-.05969.0365-.11888.073-.17758.11049-.0217.01382-.0439.02812-.0656.04243-.04341.02811-.08682.05672-.12973.08533-.02368.01579-.04785.03207-.07152.04785-.05722.03897-.11395.07843-.17067.11839-.0222.01579-.0444.03206-.06659.04785-.04094.0296-.08188.05919-.12233.08928-.02318.01727-.04686.03453-.07004.0518-.05476.04143-.10902.08287-.16327.1248-.02269.01776-.04489.03552-.06758.05327-.03848.03059-.07695.06166-.11493.09274-.02269.01875-.04538.037-.06807.05574-.05229.04341-.10408.08731-.15538.13171-.02269.01973-.04538.03946-.06758.05919-.036.03157-.07201.06314-.10753.09521-.02219.02022-.04439.03995-.06659.06018-.04982.04538-.09865.09126-.14748.13713-.02269.02171-.04538.04341-.06758.06512-.03354.03255-.06708.06511-.10013.09767-.02171.02121-.04341.04291-.06511.06462-.04686.04686-.09323.09471-.1391.14256-.02269.02367-.04489.04735-.06758.07103-.03108.03305-.06166.0661-.09224.09915-.02121.02318-.04242.04587-.06363.06906-.0439.04883-.08731.09767-.13072.147-.02219.02565-.04439.05179-.06659.07744-.02811.03305-.05623.0666-.08434.09965-.02368.02861-.04736.05672-.07103.08533-.03799.04637-.07547.09324-.11296.1401-.0222.02811-.0439.05623-.0661.08435-.02565.03305-.0513.0661-.07645.09964-.02812.037-.05624.07449-.08386.11198-.03009.04094-.06018.08188-.08977.12332-.02171.03009-.04292.06018-.06413.09076-.02318.03305-.04636.0661-.06905.09965-.03009.0439-.06018.0883-.08978.13269-.02466.037-.04883.07399-.073.11099-.02121.03256-.04193.06511-.06264.09767-.02072.03256-.04095.06511-.06117.09816-.03107.04983-.06116.10014-.09175.15046-.02022.03403-.04044.06807-.06017.10211-.02023.03453-.04045.06955-.06018.10457-.01776.03157-.03552.06314-.05327.09471-.03108.05574-.06117.11198-.09126.16821-.01677.03157-.03354.06265-.04982.09471-.01923.037-.03847.074-.05722.11149-.01529.03009-.03008.06067-.04538.09125-.03008.06117-.05968.12234-.08878.184-.01381.0296-.02763.0587-.04144.08879-.018248.03946-.036005.07892-.053763.11839-.012825.02861-.025156.05771-.037981.08632-.028609.0661-.056725.1327-.084348.19929-.011345.02762-.02269.05574-.034035.08336-.016771.04144-.033049.08288-.049326.12481-.010359.02663-.020224.05376-.030582.0804-.02713.07153-.053273.14305-.078922.21557-.009372.02614-.018744.05228-.027623.07892-.015291.0439-.030089.08731-.044887.13122-.007892.02367-.015291.04784-.023183.07152-.025157.07695-.049327.1544-.07251.23234-.007399.02516-.014798.04982-.022197.07498-.013318.04587-.026636.09175-.039461.13762-.005426.02023-.010852.04045-.016277.06019-.022691.08287-.044394.16672-.065111.25058-.005919.02417-.011838.04835-.017758.07301-.011345.04785-.02269.0952-.033541.14305-.00296.01431-.00592.02861-.009372.04242-.020224.09126-.038968.18301-.057219.27526-.004439.02318-.008879.04686-.013318.07004-.009372.04933-.018251.09866-.027129.14848-.000494.00395-.00148.00839-.001973.01233-.017758.1031-.034036.20669-.048833.31077-.003453.02319-.006413.04588-.009866.06906-.0069053.05032-.0133177.10014-.0197302.15095-.0542588.44202-.0823748.89132-.0823748 1.34762 0 4.1125 2.25766 7.6977 5.60001 9.585.01973.0114.03946.0222.05919.0331.06659.037.13318.0735.20076.109.02614.0138.05278.0281.07892.0419.04045.0208.0804.0415.12134.0617.02516.0128.05032.0252.07597.0375.08434.0414.16869.0819.25403.1213.01134.005.02219.0104.03304.0153.04588.0212.09175.0415.13812.0617.01973.0089.03946.0173.05919.0256.15291.0666.3078.1298.46416.189.01134.0044.02269.0088.03453.0128.16919.0636.33986.1233.51299.1791h.00099c.23726.0764.47748.1445.72115.2047.84742.2091 1.73281.3211 2.64491.3211 3 0 5.7184-1.2011 7.7027-3.1481h.0005c.0701-.0696.1391-.1391.2077-.2097l.0079-.0079c.0681-.0705.1347-.1416.2008-.2136l.0029-.0034c.1337-.1465.2639-.2965.3897-.4499l.003-.0035c.0596-.073.1188-.147.1765-.2214.006-.0074.0114-.0148.0173-.0222.0557-.0721.1105-.1446.1643-.2181.0069-.0093.0138-.0192.0207-.0286.0532-.0735.106-.1475.1578-.222.0054-.0079.0109-.0157.0163-.0236.0533-.0775.1061-.1559.1573-.2348.0484-.0745.0957-.149.1426-.2245l.002-.0029c.0458-.0745.0907-.149.1346-.2245.0015-.0025.0025-.0044.004-.0069.0434-.074.0858-.149.1272-.2239.002-.0035.004-.0074.006-.0109.0409-.074.0804-.1485.1193-.2235.0025-.0049.0055-.0098.0079-.0152.038-.0735.0755-.1475.112-.222.0034-.0069.0069-.0133.0099-.0202.0355-.0726.07-.1461.104-.2196.004-.0083.0079-.0172.0119-.0256.033-.072.0651-.1445.0967-.2176.0044-.0103.0088-.0202.0133-.0305.0306-.0711.0602-.1431.0893-.2151.0049-.0123.0098-.0242.0148-.0365.0281-.0705.0552-.1416.0818-.2126.0055-.0138.0109-.0276.0158-.0415.0257-.0695.0503-.1395.075-.2096.0054-.0158.0113-.0316.0168-.0474.0236-.0685.0458-.1376.068-.2066.006-.0178.0119-.0356.0173-.0533.0212-.0671.0414-.1352.0612-.2028.0059-.0202.0118-.0399.0177-.0601.0188-.0661.037-.1322.0543-.1988.0059-.0222.0123-.0444.0182-.0666.0168-.0646.0326-.1302.0484-.1954.0059-.0241.0118-.0483.0177-.0725.0148-.0636.0286-.1277.0424-.1914.0055-.0261.0119-.0523.0173-.0784.0128-.0622.0247-.1253.0365-.1879.0054-.0282.0109-.0563.0163-.0844.0108-.0612.0207-.1228.0311-.1845.0049-.0301.0103-.0602.0148-.0903.0093-.0601.0172-.1208.0256-.1815.0045-.0316.0094-.0631.0133-.0952.0074-.0597.0143-.1194.0208-.179.0039-.0331.0078-.0661.0113-.0997.0059-.0592.0108-.1189.0163-.1786.0029-.034.0064-.0675.0089-.1016.0044-.0607.0078-.1223.0118-.1835.002-.033.0044-.0661.0064-.0991.0035-.0661.0054-.1322.0079-.1988.001-.0286.0025-.0568.0034-.0854.0025-.0952.0035-.1904.0035-.2856 0-.0878-.0015-.1756-.0035-.2629-.0004-.0281-.0019-.0562-.0024-.0839zm-8.7751 8.9082h-4.29388v-13.29108l-1.59965-.0148.00395-.61858.00937-1.53362 1.27459-1.13554.79711-.70984h3.80851zm1.0753-10.27563c0-.68221.5554-1.23765 1.2376-1.23765s1.2376.55494 1.2376 1.23765c0 .6827-.5554 1.23713-1.2376 1.23713s-1.2376-.55492-1.2376-1.23713zm.5016 4.00993 3.848-5.27077h.8957l-.2057.28167-2.667 3.6533-.9752 1.3358zm2.7238-1.2396c0-.6823.555-1.2377 1.2371-1.2377.6822 0 1.2371.5549 1.2371 1.2377 0 .6827-.5549 1.2376-1.2371 1.2376-.036 0-.072-.002-.1075-.0049-.1983-.0173-.3838-.0814-.5446-.1816-.3512-.2185-.5855-.6077-.5855-1.0511z"/><path d="m19.2184 12.1379c0-.2791-.2266-.5057-.5058-.5057-.2791 0-.5057.227-.5057.5057s.2271.5058.5057.5058c.2787 0 .5058-.2271.5058-.5058z"/><path d="m25.2494 8.74227h2.0923v-1.04704h-2.0923v-.77365h2.3138v-1.10549h-3.5402v4.55171h1.2264z"/><path d="m30.5911 10.6207c1.4485 0 2.5353-1.07585 2.5353-2.40206v-.01357c0-1.32671-1.0735-2.38898-2.5221-2.38898-1.4485 0-2.5353 1.07585-2.5353 2.40255v.01308c0 1.3262 1.073 2.38898 2.5221 2.38898zm-1.187-2.41563c0-.66662.4757-1.2342 1.187-1.2342.7112 0 1.2068.58065 1.2068 1.24727v.01307c0 .66662-.4762 1.23421-1.1936 1.23421-.7173 0-1.2002-.58066-1.2002-1.24728v-.01357z"/><path d="m34.9272 8.98942h.5674l.9411 1.37838h1.4953l-1.1145-1.5864c.5807-.24071.961-.70232.961-1.39771v-.01337c0-.44824-.1403-.7999-.4139-1.05993-.3137-.31203-.8074-.4943-1.5217-.4943h-2.2097v4.55121h1.295v-1.37837zm0-2.08071h.8475c.4337 0 .7007.18226.7007.53986v.01288c0 .33185-.2537.53987-.694.53987h-.8547v-1.09261z"/><path d="m40.7456 10.3678h1.1985v-3.44622h1.2973v-1.10549h-3.7931v1.10549h1.2973z"/><path d="m46.8137 7.5194h-1.5815v-1.70331h-1.2322v4.55171h1.2322v-1.72954h1.5815v1.72954h1.2323v-4.55171h-1.2323z"/><path d="m50.0869 9.29502v-.72214h2.2438v-.99454h-2.2438v-.68945h2.4772v-1.0728h-3.7595v4.55171h3.7931v-1.07278z"/><path d="m26.0769 11.3793h-2.0539v4.8046h1.328v-1.3729h.6572c1.1913 0 2.0608-.597 2.0608-1.7298v-.0136c0-1.064-.7809-1.6883-1.9926-1.6883zm.664 1.7639c0 .3778-.2877.6247-.7599.6247h-.63v-1.2699h.6232c.479 0 .7667.2196.7667.6315v.0132z"/><path d="m32.3678 15.0169h-2.4122v-3.6376h-1.3809v4.8046h3.7931z"/><path d="m34.6417 11.3793-2.021 4.8046h1.3835l.339-.852h1.8311l.3462.852h1.4105l-2.0205-4.8046h-1.2683zm.0878 2.9238.5358-1.356.529 1.356z"/><path d="m41.6665 13.9188-1.9831-2.5395h-1.2466v4.8046h1.322v-2.6356l2.059 2.6356h1.1707v-4.8046h-1.322z"/><path d="m45.2824 14.2892h2.2429v-1.0498h-2.2429v-.7278h2.477v-1.1323h-3.7594v4.8046h3.7931v-1.1328h-2.5107z"/><path d="m48.2989 12.5458h1.4701v3.6381h1.3586v-3.6381h1.4701v-1.1665h-4.2988z"/><path d="m52.0741 15.5956c0-.1183-.0947-.1703-.2277-.1703h-.2602v.5057h.154v-.1508h.0648l.1095.1508h.1775l-.1298-.1756c.0681-.0249.1119-.0799.1119-.1592zm-.2366.0716h-.0973v-.1206h.0973c.0534 0 .0827.0218.0827.0603 0 .0355-.0293.0603-.0827.0603z"/><path d="m51.8 15.2c-.2788 0-.5.2285-.5.4997v.0029c0 .2713.2183.4974.5.4974s.5-.2285.5-.4997v-.0029c0-.2713-.2183-.4968-.5-.4968zm.4162.4997c0 .2285-.181.4187-.4162.4187-.2351 0-.4162-.1879-.4162-.4164v-.0029c0-.2284.1811-.4193.4162-.4193.2352 0 .4162.188.4162.4164v.0029z"/></g></svg></a>
+				<a class="footv2-mark" href="https://www.greatplacetowork.com/certified-company/7051750" target="_blank" aria-label="Great Place To Work"><svg class="footv2-icon footv2-cert-gptw" aria-hidden="true" focusable="false" viewBox="0 0 19 32" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><clipPath id="footv2-great-place-to-work-mono-a"><path d="m0 0h18.8v32h-18.8z"/></clipPath><g clip-path="url(#footv2-great-place-to-work-mono-a)"><path clip-rule="evenodd" d="m1 26.3484 8.4 4.5162 8.4-4.5162v-25.3484h-16.8zm17.8-26.3484v26.9462l-9.4 5.0538-9.4-5.0538v-26.9462z" fill-rule="evenodd"/><path d="m17.7362 28.5957h-.1838v.4014h-.168v-.4014h-.1822v-.1617h.5342v.1617zm.7463.4014h-.168v-.2321l-.1271.226h-.0755l-.1271-.226v.2321h-.168v-.5631h.1428l.1902.3404.1901-.3404h.1429v.5631z"/><path clip-rule="evenodd" d="m0 0h18.8v18.7683h-18.8zm4.97459 3.56405v-.23197l-.00021.00043h-1.51066v.52412h.91227c-.1077.35662-.41751.57146-.87794.57146-.30981 0-.55933-.09039-.74878-.27502-.18516-.18485-.27977-.41682-.27977-.70469s.09054-.52412.27548-.70896c.18516-.18913.42181-.28359.71016-.28359.35723 0 .66704.17199.80907.41681l.50785-.29215c-.25811-.42538-.74879-.7004-1.31263-.7004-.44755 0-.82194.15036-1.12746.45536-.30123.30501-.45185.67877-.45185 1.11272s.15062.80342.45614 1.10843c.30552.30072.69278.45108 1.15772.45108.43468 0 .7919-.13322 1.06739-.39968.27548-.26623.41322-.61429.41322-1.04395zm.88918-.39521c.09805-.27502.3435-.41253.62155-.41253v.61879c-.15941-.02142-.30659.01286-.43339.10324-.1268.09018-.18816.23625-.18816.44252v1.02682h-.52737v-2.14832h.52737zm2.1193 1.33628c-.33127 0-.53359-.13322-.60675-.40396h1.62243c.01287-.08161.02146-.15464.02146-.22768 0-.32214-.1032-.5886-.30982-.80771-.20232-.21912-.46493-.32664-.77903-.32664-.33127 0-.60675.10752-.81765.32664-.21091.21483-.31861.48128-.31861.80771 0 .32642.1077.59716.3229.81199.21519.21462.49926.32214.85648.32214.41323 0 .72733-.15465.93824-.45965l-.44756-.25767c-.1077.14179-.27119.21483-.48209.21483zm-.0515-1.26757c.25382 0 .46901.14179.53359.43395h-1.09743c.06458-.27502.26691-.43395.56384-.43395zm3.09033-.43823h.5552v2.14832h-.5552v-.2536c-.1678.21055-.4001.31357-.7016.31357-.3014 0-.53358-.10752-.74019-.32663-.20233-.21912-.30552-.48986-.30552-.80771 0-.31786.10341-.58431.30552-.80343.20661-.21911.45179-.33092.74019-.33092s.5336.10303.7016.31357zm-.5982 1.67989c.1723 0 .3141-.0559.4261-.1675.1161-.11609.1721-.26216.1721-.43823 0-.17606-.056-.32214-.1721-.43395-.112-.11609-.2538-.17178-.4261-.17178s-.3141.05591-.42608.17178c-.11199.11181-.16778.25789-.16778.43395 0 .17607.056.32214.16778.43823.11178.1116.25378.1675.42608.1675zm2.4876-1.14714h.4863v-.53269h-.4863v-.60145l-.5553.1675v.43395h-.3744v.53269h.3744v.89359c0 .5886.2798.80771 1.0416.72182v-.5027c-.3186.01714-.4863.01285-.4863-.21912zm-9.51159 2.38542c.28836 0 .53359.09874.73162.29215.19803.19342.29694.43395.29694.71754s-.09891.52412-.29694.71753c-.19803.19342-.44326.29216-.73162.29216h-.52929v.98827h-.59388v-3.00765zm0 1.46506c.25382 0 .43898-.1977.43898-.45537s-.18495-.45537-.43898-.45537h-.52929v.91074zm1.433-1.43719h.55526v2.9798h-.55526zm2.78486.83144h.55526v2.14811h-.55526v-.25361c-.16778.21055-.40014.31358-.70158.31358-.30145 0-.53359-.10753-.7402-.32643-.20232-.21911-.30552-.48985-.30552-.80771 0-.31785.1032-.5843.30552-.80342.20661-.21911.45184-.33092.7402-.33092.28835 0 .53359.10302.70158.31357zm-.59817 1.67989c.17229 0 .3141-.05591.4261-.1675.11607-.11609.17207-.26217.17207-.43823s-.056-.32214-.17207-.43395c-.112-.11609-.25381-.17178-.4261-.17178-.17228 0-.3141.0559-.4261.17178-.11199.11181-.16777.25789-.16777.43395s.05599.32214.16777.43823c.11179.11159.25403.1675.4261.1675zm1.63123-.60574c0 .32214.1077.58859.3229.80771l.00021.00021c.21949.21912.49068.32664.81336.32664.4173 0 .7833-.21911.9726-.5586l-.4821-.27502c-.0861.17606-.2712.28358-.495.28358-.16799 0-.30574-.0559-.41323-.16321-.10749-.11181-.16348-.2536-.16348-.4211 0-.34377.24544-.58859.57671-.58859.2195 0 .4046.11181.4907.28787l.4776-.2793c-.1764-.33949-.5465-.55432-.96401-.55432-.32269 0-.59388.10731-.81336.32642-.2152.21912-.3229.48557-.3229.80771zm2.99537.22769c.0731.27073.2754.40396.6067.40396.2109 0 .3744-.07304.4821-.21483l.4476.25767c-.2109.305-.525.45965-.9383.45965-.3572 0-.6413-.10753-.8565-.32214-.2152-.21484-.3229-.48557-.3229-.812 0-.32642.1077-.59287.3187-.8077.2109-.21912.4863-.32664.8176-.32664.3141 0 .5767.10731.779.32664.2067.21911.3099.48556.3099.8077 0 .07304-.0086.14608-.0215.22769zm1.0888-.42967c-.0646-.29215-.2798-.43394-.5336-.43394-.2969 0-.4992.15892-.5638.43394zm-8.63815 2.73513v-.5389h-2.21653v.5389h.80929v2.3184h.59388v-2.3184zm.92528 2.3785c-.31839 0-.58958-.1076-.80907-.3267-.21948-.2191-.32719-.4898-.32719-.8077 0-.3178.10771-.5843.32719-.8034.21949-.2191.49068-.3309.80907-.3309.3184 0 .58959.1116.80907.3309.21949.2191.33149.4856.33149.8034 0 .3179-.11179.5886-.33149.8077-.21948.2191-.49067.3267-.80907.3267zm0-.5415c.16778 0 .30552-.0559.41752-.1675.11178-.1118.16778-.2536.16778-.4254s-.056-.3136-.16778-.4254c-.112-.1116-.24952-.1675-.41752-.1675-.16799 0-.30552.0559-.41751.1675-.10771.1118-.16349.2534-.16349.4254s.056.3136.16349.4254c.11178.1116.24952.1675.41751.1675zm-3.06009 1.4269.84361 3.0077h.67562l.56363-1.9851.56813 1.9851h.67583l.8434-3.0077h-.62391l-.57671 2.23-.63271-2.23h-.50785l-.62841 2.23-.57672-2.23zm5.25505 3.0678c-.31839 0-.58959-.1075-.80907-.3266-.21949-.2191-.32719-.4899-.32719-.8077 0-.3179.1077-.5843.32719-.8034.21948-.2192.49068-.331.80907-.331s.58959.1116.80907.331c.21949.2191.33148.4855.33148.8034 0 .3178-.11178.5886-.33148.8077-.21948.2191-.49068.3266-.80907.3266zm0-.5414c.16778 0 .30552-.0559.41752-.1675.11178-.1118.16777-.2534.16777-.4254s-.05599-.3136-.16777-.4254c-.112-.1116-.24953-.1675-.41752-.1675s-.30552.0559-.41752.1675c-.1077.1118-.16348.2534-.16348.4254s.05599.3136.16348.4254c.11178.1116.24953.1675.41752.1675zm2.74143-1.7101c-.29264 0-.55096.1375-.65416.4126h-.00022v-.3695h-.55526v2.1483h.55526v-1.0268c0-.2063.06458-.3524.19803-.4425.13345-.0904.28836-.1247.45635-.1033zm2.39308 2.1914h-.6456l-.7833-.9754v.9754h-.555v-3.0077h.555v1.8046l.7402-.9452h.6627l-.8648 1.0613zm.6892-.8731c-.2718 0-.4866.2166-.4866.4858 0 .2735.2148.4815.4866.4815.2719 0 .4866-.2144.4866-.4836 0-.2693-.2147-.4837-.4866-.4837zm0 .0789c.2322 0 .3989.1662.3989.4048s-.1751.4048-.3989.4048c-.2237 0-.399-.1643-.399-.4027s.1669-.4069.399-.4069zm.0022.1597h-.1689v.4792h.1052v-.1859h.0504l.1163.1859h.1096l-.1272-.2035c.057-.0176.0987-.057.0987-.1291v-.0022c0-.0983-.0723-.1444-.1841-.1444zm.0811.151c0 .0461-.0286.0701-.0833.0701h-.0613v-.1401h.0613c.0526 0 .0833.0176.0833.0679z" fill-rule="evenodd"/><path d="m2.05531 21.7337c0-.761.56517-1.3513 1.3536-1.3513.47611 0 .89629.2414 1.1193.6126l-.4425.2562c-.12643-.2302-.37929-.3714-.6768-.3714-.50948 0-.84412.3526-.84412.8539 0 .5014.33464.8502.84412.8502.29751 0 .55413-.141.6768-.3676l.4425.2562c-.21949.3714-.63967.6126-1.1193.6126-.78843 0-1.3536-.5941-1.3536-1.3514z"/><path d="m5.6588 22.6506c.18588 0 .33464-.0779.41642-.1856l.38681.2229c-.17484.2524-.45379.3972-.81075.3972-.62487 0-1.01896-.427-1.01896-.9802s.39785-.9802.98183-.9802c.55037 0 .94094.4345.94094.9802 0 .0706-.00752.1337-.01857.1968h-1.40201c.06698.2452.27143.3491.52429.3491zm.41642-.7203c-.05946-.2672-.26038-.3749-.46107-.3749-.25662 0-.43146.1375-.48716.3749z"/><path d="m7.84195 21.1395v.5346c-.2491-.0298-.56518.0817-.56518.4716v.8873h-.47963v-1.8565h.47963v.3193c.09659-.2524.33089-.3563.56518-.3563z"/><path d="m8.87195 21.6371v.7723c0 .2006.145.2041.42019.1893v.4345c-.67304.0744-.90006-.1225-.90006-.6238v-.7723h-.32359v-.4603h.32359v-.3749l.47964-.1448v.5199h.42018v.4603h-.42018z"/><path d="m9.59341 20.6607c0-.1596.13395-.2971.29375-.2971.15984 0 .29754.1375.29754.2971 0 .1595-.134.2932-.29754.2932-.16356 0-.29375-.1337-.29375-.2932zm.05569.5161h.4796v1.8564h-.4796z"/><path d="m11.1813 21.1582v.0186h.3943v.4603h-.3943v1.3959h-.4796v-1.3959h-.2677v-.4603h.2677v-.0186c0-.5123.2827-.8131.8739-.7758v.4603c-.2491-.0185-.3943.0631-.3943.3155z"/><path d="m11.821 20.6607c0-.1596.1339-.2971.2937-.2971s.2975.1375.2975.2971c0 .1595-.1339.2932-.2975.2932-.1635 0-.2937-.1337-.2937-.2932zm.0557.5161h.4796v1.8564h-.4796z"/><path d="m13.6803 22.6506c.1859 0 .3346-.0779.4164-.1856l.3868.2229c-.1748.2524-.4538.3972-.8107.3972-.6249 0-1.019-.427-1.019-.9802s.3979-.9802.9818-.9802c.5504 0 .941.4345.941.9802 0 .0706-.0075.1337-.0186.1968h-1.402c.067.2452.2714.3491.5243.3491zm.4164-.7203c-.0594-.2672-.2604-.3749-.4611-.3749-.2566 0-.4314.1375-.4871.3749z"/><path d="m16.7447 20.4343v2.5989h-.4796v-.2191c-.134.1708-.3309.271-.6026.271-.4984 0-.9073-.427-.9073-.9802s.4091-.9802.9073-.9802c.2714 0 .4686.1002.6026.271v-.9617h.4796zm-.4796 1.6706c0-.3118-.2195-.5234-.5133-.5234-.2937 0-.517.2116-.517.5234s.2195.5234.517.5234.5133-.2116.5133-.5234z"/><path d="m7.7807 27.6573h.23776v.6367c0 .101.00294.1665.00883.1965.01018.0481.03427.0868.07229.1162.03856.0289.09103.0433.15743.0433.06747 0 .11835-.0136.15262-.0409.03427-.0278.05488-.0617.06184-.1018.00697-.0401.01045-.1067.01045-.1997v-.6503h.23775v.6175c0 .1411-.00643.2408-.01928.299-.01285.0583-.03668.1075-.07148.1476-.03428.0401-.08033.0722-.13816.0962-.05783.0235-.13333.0353-.22651.0353-.11245 0-.19786-.0128-.25623-.0385-.05783-.0262-.10361-.0599-.13735-.101-.03373-.0417-.05595-.0853-.06666-.1307-.01553-.0674-.0233-.1668-.0233-.2983z"/><path d="m8.91084 28.4504.23132-.0225c.01393.0775.04204.1345.08434.1708.04284.0364.10041.0545.1727.0545.07657 0 .13413-.016.17269-.0481.03909-.0326.05863-.0705.05863-.1138 0-.0278-.0083-.0514-.0249-.0706-.01606-.0198-.04444-.0369-.08514-.0513-.02784-.0096-.0913-.0268-.19036-.0513-.12745-.0316-.21687-.0703-.26828-.1163-.07229-.0647-.10843-.1436-.10843-.2366 0-.0598.01687-.1157.0506-.1676.03427-.0523.08327-.0922.14699-.1194.06426-.0273.14164-.0409.23213-.0409.14779 0 .25891.0323.33334.097.07497.0647.11432.151.11807.259l-.23775.0104c-.01018-.0604-.03213-.1037-.06587-.1299-.0332-.0267-.08326-.0401-.1502-.0401-.06908 0-.12316.0142-.16225.0425-.02517.0182-.03775.0425-.03775.073 0 .0278.01178.0516.03534.0714.02999.0251.10281.0513.21848.0785.11566.0273.20107.0556.25623.085.05569.0289.09906.0687.13012.1195.03159.0503.04739.1125.04739.1869 0 .0673-.01874.1304-.05623.1892-.03748.0588-.09049.1026-.15904.1315-.06854.0283-.15395.0425-.25622.0425-.14887 0-.26319-.0342-.34298-.1026-.07979-.069-.12744-.1692-.14297-.3007z"/><path d="m11.1301 28.8329h-.2586l-.1028-.2671h-.4707l-.0972.2671h-.2522l.4586-1.1756h.2514zm-.4377-.4651-.1623-.4362-.159.4362z"/><path d="m16.2673 25.6678.2251-.0233c.0065.0508.0255.0911.0571.1211.0316.0293.0681.044.1093.044.0472 0 .0871-.0189.1198-.0569.0327-.0385.0491-.0962.0491-.1731 0-.0722-.0164-.1261-.0491-.1619-.0321-.0364-.0742-.0546-.1262-.0546-.0648 0-.123.0286-.1744.0858l-.1833-.0264.1157-.6117h.5973v.2109h-.426l-.0354.1996c.0504-.0252.1018-.0377.1543-.0377.1003 0 .1852.0363.2549.109s.1045.167.1045.283c0 .0967-.0281.183-.0844.2589-.0767.1037-.183.1555-.3192.1555-.1088 0-.1975-.0291-.2661-.0874-.0686-.0582-.1096-.1365-.123-.2348z"/><path d="m16.1106 25.7607v.2093h-.7919c.0086-.0791.0343-.1539.0772-.2245.0428-.0711.1275-.1651.254-.2822.1018-.0945.1643-.1587.1873-.1923.0311-.0465.0467-.0925.0467-.1379 0-.0502-.0137-.0887-.041-.1154-.0268-.0273-.0641-.0409-.1118-.0409-.0472 0-.0847.0141-.1125.0425-.0279.0283-.044.0753-.0483.141l-.2251-.0224c.0134-.124.0555-.213.1262-.2669.0708-.054.1592-.081.2653-.081.1163 0 .2077.0313.2742.0938.0664.0625.0997.1403.0997.2333 0 .0529-.0097.1034-.029.1515-.0187.0475-.0488.0975-.09.1499-.0274.0347-.0767.0847-.1479.1499-.0713.0652-.1166.1084-.1359.1298-.0188.0214-.034.0422-.0458.0625z"/><path d="m14.813 24.79c.1142 0 .2034.0406.2677.1218.0767.0962.115.2558.115.4786 0 .2223-.0386.3821-.1158.4794-.0638.0801-.1527.1202-.2669.1202-.1147 0-.2071-.0438-.2773-.1315-.0702-.0881-.1053-.245-.1053-.4705 0-.2212.0385-.3805.1157-.4778.0638-.0801.1528-.1202.2669-.1202zm0 .1868c-.0273 0-.0517.0088-.0731.0264-.0215.0171-.0381.0481-.0499.093-.0155.0583-.0233.1563-.0233.2942s.007.2327.0209.2846c.0139.0513.0314.0855.0523.1026.0214.0171.0458.0256.0731.0256.0274 0 .0517-.0085.0732-.0256.0214-.0177.038-.0489.0498-.0938.0156-.0577.0233-.1555.0233-.2934s-.0069-.2325-.0209-.2838c-.0139-.0518-.0316-.0863-.053-.1034-.0209-.0176-.045-.0264-.0724-.0264z"/><path d="m14.2776 25.7607v.2093h-.7919c.0086-.0791.0343-.1539.0772-.2245.0429-.0711.1276-.1651.2541-.2822.1018-.0945.1642-.1587.1873-.1923.0311-.0465.0466-.0925.0466-.1379 0-.0502-.0137-.0887-.041-.1154-.0268-.0273-.064-.0409-.1117-.0409-.0472 0-.0847.0141-.1126.0425-.0279.0283-.0439.0753-.0482.141l-.2251-.0224c.0134-.124.0554-.213.1262-.2669.0707-.054.1592-.081.2653-.081.1163 0 .2077.0313.2741.0938.0665.0625.0997.1403.0997.2333 0 .0529-.0096.1034-.0289.1515-.0188.0475-.0488.0975-.0901.1499-.0273.0347-.0766.0847-.1479.1499s-.1166.1084-.1359.1298c-.0187.0214-.034.0422-.0458.0625z"/><path d="m11.9189 25.9699v-1.1752h.2315l.4824.7848v-.7848h.221v1.1752h-.2387l-.4751-.7664v.7664z"/><path d="m11.7895 25.9699h-.2589l-.1029-.267h-.4711l-.0973.267h-.2524l.459-1.1752h.2516zm-.4382-.465-.1624-.436-.1592.436z"/><path d="m10.2355 24.7947h.2371v.7439c0 .0973-.0086.1721-.0257.2245-.0231.0684-.0649.1234-.1254.1651-.0606.0411-.1404.0617-.2396.0617-.11629 0-.2058-.0323-.2685-.097-.06271-.0652-.09433-.1606-.09487-.2861l.2243-.0257c.00268.0673.01259.1149.02974.1427.02573.0422.06483.0633.11733.0633.0531 0 .0906-.015.1126-.0449.022-.0304.033-.0932.033-.1884z"/><path d="m9.23457 25.6565v-.2252h.44377v.2252z"/><path d="m8.73854 25.97v-.2365h-.48235v-.1972l.5113-.7463h.18972v.7455h.14632v.198h-.14632v.2365zm0-.4345v-.4016l-.27092.4016z"/><path d="m8.14203 25.7607v.2093h-.79187c.00858-.0791.0343-.1539.07718-.2245.04287-.0711.12755-.1651.25404-.2822.10183-.0945.16427-.1587.18731-.1923.03109-.0465.04663-.0925.04663-.1379 0-.0502-.01366-.0887-.041-.1154-.0268-.0273-.06404-.0409-.11174-.0409-.04717 0-.08468.0141-.11255.0425-.02787.0283-.04395.0753-.04824.141l-.2251-.0224c.0134-.124.05547-.213.12622-.2669.07074-.054.15917-.081.26529-.081.1163 0 .20768.0313.27414.0938s.09969.1403.09969.2333c0 .0529-.00965.1034-.02894.1515-.01876.0475-.04877.0975-.09004.1499-.02734.0347-.07664.0847-.14792.1499-.07129.0652-.11657.1084-.13587.1298-.01876.0214-.03403.0422-.04582.0625z"/><path d="m6.84449 24.79c.11416 0 .20339.0406.26771.1218.07664.0962.11496.2558.11496.4786 0 .2223-.03859.3821-.11577.4794-.06377.0801-.15274.1202-.2669.1202-.11469 0-.20715-.0438-.27735-.1315-.07021-.0881-.10532-.245-.10532-.4705 0-.2212.03859-.3805.11577-.4778.06377-.0801.15274-.1202.2669-.1202zm0 .1868c-.02733 0-.05172.0088-.07316.0264-.02144.0171-.03805.0481-.04984.093-.01554.0583-.02331.1563-.02331.2942s.00696.2327.0209.2846c.01393.0513.03135.0855.05225.1026.02144.0171.04583.0256.07316.0256s.05172-.0085.07316-.0256c.02144-.0177.03805-.0489.04984-.0938.01554-.0577.02332-.1555.02332-.2934s-.00697-.2325-.02091-.2838c-.01393-.0518-.03162-.0863-.05306-.1034-.0209-.0176-.04502-.0264-.07235-.0264z"/><path d="m6.30907 25.7607v.2093h-.79186c.00857-.0791.0343-.1539.07717-.2245.04288-.0711.12756-.1651.25404-.2822.10183-.0945.16427-.1587.18732-.1923.03108-.0465.04663-.0925.04663-.1379 0-.0502-.01367-.0887-.041-.1154-.0268-.0273-.06405-.0409-.11175-.0409-.04716 0-.08468.0141-.11255.0425-.02787.0283-.04395.0753-.04824.141l-.22509-.0224c.01339-.124.05547-.213.12621-.2669.07075-.054.15918-.081.2653-.081.1163 0 .20768.0313.27414.0938s.09968.1403.09968.2333c0 .0529-.00964.1034-.02894.1515-.01876.0475-.04877.0975-.09004.1499-.02733.0347-.07664.0847-.14792.1499s-.11657.1084-.13586.1298c-.01876.0214-.03404.0422-.04583.0625z"/><path d="m3.95035 25.9699v-1.1752h.23153l.48236.7848v-.7848h.22108v1.1752h-.23877l-.47512-.7664v.7664z"/><path d="m3.82092 25.9699h-.25887l-.1029-.267h-.4711l-.09728.267h-.25243l.45904-1.1752h.25163zm-.43814-.465-.1624-.436-.15917.436z"/><path d="m2.26693 24.7947h.23715v.7439c0 .0973-.00857.1721-.02572.2245-.02305.0684-.06485.1234-.12541.1651-.06057.0411-.14042.0617-.23957.0617-.11631 0-.20581-.0323-.26852-.097-.0627-.0652-.09432-.1606-.09486-.2861l.2243-.0257c.00268.0673.01259.1149.02974.1427.02573.0422.06485.0633.11737.0633.05306 0 .09058-.015.11255-.0449.02198-.0304.03297-.0932.03297-.1884z"/></g></svg></a>
+				<a class="footv2-mark" href="https://www.climateneutral.org/brand/flickr" target="_blank" aria-label="Climate Neutral"><svg class="footv2-icon footv2-cert-cn" aria-hidden="true" focusable="false" viewBox="0 0 50 24" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><clipPath id="footv2-climate-neutral-mono-a"><path d="m0 0h50v23.24h-50z"/></clipPath><g clip-path="url(#footv2-climate-neutral-mono-a)"><path d="m44.36 12.73v.65h-1.99v-3.27h.69v2.62z"/><path d="m41.07 5.76h2.38v.63h-1.64v.66h1.61v.63h-1.61v.72h1.64v.63h-2.38z"/><path d="m37.88 5.76h2.68v.64h-.97v2.63h-.75v-2.63h-.97z"/><path d="m32.62 10.75v-.64h2.49v.64h-.89v2.63h-.7v-2.63z"/><path d="m30.56 5.76h1.02v.01l.79 1.98.79-1.99h1.03v3.27h-.75v-2.25l-.9 2.25h-.34v-.02l-.9-2.24v2.26h-.75z"/><path d="m30.66 12.79c.44 0 .69-.27.69-.74v-1.94h.7v1.95c0 .87-.51 1.37-1.39 1.37s-1.4-.5-1.4-1.36v-1.96h.7v1.93c0 .48.25.74.7.74z"/><path d="m29.75 5.76h-.75v3.27h.75z"/><path d="m26.4 5.76h.75v2.63h1.4v.64h-2.15z"/><path d="m26.38 10.11h2.22v.63h-1.53v.66h1.5v.63h-1.5v.72h1.53v.63h-2.22z"/><path d="m19.6 8.01c.11.27.11.56 0 .83s-.33.48-.6.59l-2.48 1-.03-.06c-.11-.27-.11-.56 0-.83s.33-.48.6-.59l2.48-1z"/><path d="m17.64 5.51.05.05c.21.2.32.48.32.77s-.12.56-.32.77l-1.89 1.86-.05-.05c-.1-.1-.18-.22-.24-.35s-.08-.27-.08-.41.03-.28.08-.41c.06-.13.14-.25.24-.35l1.89-1.86z"/><path d="m13.92 6.45 1.03-2.43.07.03c.27.11.48.32.59.59s.11.56 0 .83l-1.03 2.43-.06-.03c-.27-.11-.48-.32-.6-.59-.11-.27-.11-.56 0-.83z"/><path d="m6.43 6.29c.1-.1.22-.18.36-.24.13-.05.28-.08.42-.08s.29.03.42.08.26.13.36.24l1.89 1.86-.05.05c-.1.1-.22.18-.36.24-.13.05-.28.08-.42.08s-.29-.03-.42-.08-.26-.13-.36-.24l-1.89-1.86z"/><path d="m4.88 8.91c.06-.13.14-.25.24-.35s.22-.18.36-.23c.13-.05.28-.08.42-.08s.29.03.42.08l2.48 1.01-.03.06c-.06.13-.14.25-.24.35s-.22.18-.36.23c-.13.05-.28.08-.42.08-.15 0-.29-.03-.43-.08l-2.47-1.01.02-.06z"/><path d="m4.46 11.97c0-.29.12-.56.32-.77.21-.2.49-.32.78-.32h2.67v.07c0 .29-.12.56-.32.77-.21.2-.49.32-.78.32h-2.67z"/><path d="m5.26 14.92c-.11-.27-.11-.56 0-.83s.33-.48.6-.59l2.48-1 .03.06c.11.27.11.56 0 .83s-.33.48-.6.59l-2.48.98-.03-.05z"/><path d="m7.21 17.4-.05-.05c-.1-.1-.18-.22-.24-.35s-.08-.27-.08-.41.03-.28.08-.41c.06-.13.14-.25.24-.35l1.89-1.86.05.05c.21.2.32.48.32.77s-.12.56-.32.77l-1.89 1.86z"/><path d="m10.93 16.48-1.03 2.42-.06-.03c-.13-.05-.26-.13-.36-.24-.1-.1-.18-.22-.24-.35s-.08-.27-.08-.42c0-.14.03-.28.09-.41l1.03-2.43.06.03c.27.11.48.32.6.59.11.27.11.56 0 .83z"/><path d="m11.31 7.45c-.13.05-.28.08-.42.08-.15 0-.29-.03-.43-.08-.13-.05-.26-.14-.36-.24s-.18-.22-.24-.35l-1.01-2.43.06-.03c.27-.11.57-.11.84 0s.48.32.6.59l1.02 2.43-.07.02z"/><path d="m13.01 19.28h-.07c-.29 0-.57-.11-.78-.32-.21-.2-.32-.48-.32-.77v-2.63h.07c.29 0 .57.11.78.32.21.2.32.48.32.77z"/><path d="m13.01 7.34h-.07c-.29 0-.57-.12-.77-.32-.21-.2-.32-.47-.32-.76v-2.63h.07c.29 0 .57.11.78.32.21.2.32.48.32.77v2.63z"/><path d="m15.93 18.5c-.13.05-.28.08-.42.08-.15 0-.29-.03-.42-.08s-.26-.13-.36-.23-.18-.22-.24-.35l-1-2.44.06-.03c.13-.05.28-.08.42-.08s.29.03.42.09.25.14.36.24c.1.1.18.22.24.35l1.02 2.43z"/><path d="m18.43 16.63c-.1.1-.22.18-.36.24-.13.05-.28.08-.42.08s-.29-.03-.42-.08-.26-.13-.36-.24l-1.89-1.86.05-.05c.1-.1.22-.18.36-.24.13-.05.28-.08.42-.08s.29.03.42.08.26.13.36.24l1.89 1.85z"/><path d="m19.98 14c-.08.2-.23.37-.41.49s-.39.18-.61.18c-.14 0-.28-.03-.41-.08l-2.48-1.01.03-.06c.11-.27.33-.48.6-.58.27-.11.57-.11.84 0l2.47 1.01-.03.06z"/><path d="m20.39 10.94c0 .29-.11.56-.32.77-.21.2-.49.32-.78.32h-2.68v-.06c0-.29.12-.56.32-.77.21-.2.49-.32.78-.32h2.68z"/><path d="m24.39 5.71c.29-.01.58.06.83.2s.46.35.6.6v.02l-.64.31v-.02c-.08-.14-.19-.26-.33-.34s-.3-.12-.46-.12c-.14 0-.27.03-.39.08s-.24.13-.33.23-.17.21-.21.34c-.05.13-.07.26-.06.39 0 .13.01.27.06.39.05.13.12.24.21.34s.21.18.33.23.26.08.4.08c.16 0 .32-.04.46-.12s.25-.2.33-.34v-.02l.64.3v.02c-.15.25-.35.46-.61.6-.25.14-.54.21-.83.2-.23 0-.46-.03-.68-.11s-.41-.21-.58-.36c-.16-.16-.29-.35-.38-.56s-.13-.44-.12-.66c0-.23.04-.45.12-.66.09-.21.22-.4.38-.56.17-.16.36-.28.58-.36s.45-.12.68-.11z"/><path d="m22.83 10.11h.7l1.39 2.05v-2.05h.7v3.27h-.66l-1.45-2.13v2.13h-.69z"/><path d="m24.7 18.3c-.07.11-.17.21-.29.27s-.26.1-.39.09c-.24 0-.46-.09-.63-.26-.17-.16-.26-.39-.26-.62s.09-.46.26-.62.4-.26.63-.26c.14 0 .27.03.39.09s.22.16.29.27l.04.06-.31.16-.03-.05c-.04-.06-.1-.11-.16-.15-.07-.04-.14-.05-.21-.05-.13.02-.26.08-.35.18s-.14.23-.14.36.05.26.14.36.21.17.35.18c.07 0 .15-.02.21-.05.07-.04.12-.09.16-.15l.03-.05.31.17-.04.04z"/><path d="m26.75 17.26h-.84v.34h.82v.33h-.82v.37h.84v.33h-1.2v-1.7h1.2z"/><path d="m31.07 17.26h-.5v1.37h-.36v-1.37h-.5v-.33h1.36z"/><path d="m32.27 16.93h-.36v1.7h.36z"/><path d="m34.43 17.26h-.84v.34h.82v.33h-.82v.7h-.36v-1.7h1.2z"/><path d="m35.64 16.93h-.36v1.7h.36z"/><path d="m37.79 17.26h-.83v.34h.82v.33h-.82v.37h.83v.33h-1.19v-1.7h1.19z"/><path d="m44.4 15.37h-10.64-10.65v-.4h21.29z"/><path d="m35.93 5.76h.91l1.3 3.27h-.81l-.21-.55h-1.46l-.21.55h-.82l1.29-3.27zm.46.67-.53 1.41h1.05z"/><path d="m38.22 13.38h-.79l-.61-1.16h-.45v1.16h-.69v-3.26h1.46c.14 0 .28.02.42.07.13.05.25.13.35.23s.18.22.22.35c.05.13.07.27.06.41 0 .58-.34.88-.67.97l.69 1.24zm-1.18-2.64h-.67v.85h.67c.12 0 .23-.05.31-.13s.13-.19.13-.3-.05-.22-.13-.3-.19-.13-.31-.13z"/><path d="m40.66 10.13 1.2 3.25h-.75l-.19-.55h-1.35l-.19.55h-.75l1.2-3.26h.83zm.05 2.07-.48-1.41-.49 1.41z"/><path d="m28.59 18.63-.37-.61h-.2v.61h-.36v-1.7h.73c.08 0 .15 0 .22.03s.14.07.19.12.1.11.12.18c.03.07.04.14.04.22 0 .11-.03.22-.09.31-.07.09-.16.16-.27.19l.42.65zm-.25-1.38h-.34v.43h.34s.06 0 .09-.01c.03 0 .06-.03.08-.05s.04-.05.05-.07c.01-.03.02-.06.02-.09s0-.06-.02-.09c-.01-.03-.03-.05-.05-.07s-.05-.04-.08-.05c-.03 0-.06-.01-.09-.01z"/><path d="m39.32 18.63h-.63v-1.7h.63c.23 0 .45.09.61.25s.25.38.25.6-.09.44-.25.6-.38.25-.61.25zm0-1.37h-.27v1.04h.27c.07 0 .14 0 .21-.03s.12-.06.17-.11.09-.11.11-.17.04-.13.03-.2c0-.07 0-.14-.03-.2-.02-.07-.06-.12-.11-.17s-.11-.09-.17-.11c-.07-.02-.14-.04-.21-.03z"/><path d="m50 23.24h-50v-23.24h50zm-49.45-.56h48.9v-22.13h-48.9z"/></g></svg></a>
+				<a class="footv2-mark" href="https://www.conservationalliance.com/" target="_blank" aria-label="The Conservation Alliance"><svg class="footv2-icon footv2-cert-ca" aria-hidden="true" focusable="false" viewBox="0 0 60 22" xmlns="http://www.w3.org/2000/svg"><path d="m6.53461 15.8777c.02968-.0037.00742-.0074 0 0z"/><path d="m17.4647 11.8544-.7095-1.2503-.479-.84185v-.2651l-.5853-1.12132.1667-.19345-.1135-.25077.0816-.32959-.3406-.54812-.0106-.31168-.1029-.20061-.188-.47647-.2412.51229.0532.19704-.3867.79172.0461.32959-.1384.35109.1632.19703-.1632.36541-1.0252-1.17147-.9082-.92786-.4647-.24361-.2945-.73082-.4008-.24003-.4009-.45139-.4257.45139-.2661.2042-1.1423 1.42941-.24124.14688-.45054.9422-.15964-.31885.13126-.36541-.24123-1.09624.09933-.3475-.25897-.55886-.05322-.41199-.15964-.58394-.37959 1.20729.07096.32959-.27671.77382.1348.17912-.18802.51229.0816.21854-.26607.695.08159.32958-.26607.65918-.25187-.95294v-.43706l.14545-.25794-.3725-1.13923.20221-.03224-.04611-.25436-.39733-1.20729-.40088 1.42582.13481.10031-.41152 1.40075.11707.13614-.77337 2.42171.18448.1039-.41862.9566v.1325c.90463-.0931 3.35245-.3117 6.37498-.3117 3.0935-.0036 5.6477.2365 6.5311.3296z"/><path d="m16.7764 12.922c-.674-.0967.3158-.7272.6457-.9279-.1809-.0179-.4328-.043-.7414-.0716-1.1743-.1039-3.2106-.2436-5.7436-.2436-2.6358 0-4.6721.1433-5.77184.2436-.26607.0251-.47538.0466-.62792.0609v.1146s.03902.0896.16673.2759c.03193.043.06386.0895.10643.1433.03548.0466.07805.1003.12416.154.07805.0968 7.46404.0144.06386.2257-.05676 0-.10643.1075-.19157.1433-.149.0609-.31928.0967-.32283.1612 0 .0323.04612.0968.11353.1756.07095.086.1348.2902.25542.2902 2.53651 0 .03193.0322.18447.2221.0816.1039.10998.1863.02484.1934-.80885.0538.01064.0896.15964.1971.06031.0429.12771.0895.18802.1361.18802.1397.33702.2973.13126.2938-1.05008-.0215-.20576.0501-.11707.1038.02128.0144.05321.0789.08869.172.02838.0752.37959.1863-.28736.2759-.0674.0107.93656.154.45409.2364-.41506.0717-1.02879.2257-.15609.2687.11352.0072 1.36227.1612.32283.1612-.04257 0-.18447.0179-.24124.0215-.17028.0107.09224.2364-.06385.2364-.59954 0 .32637.1971.25897.2042-.10288.0144.07805.2651-.00355.2974-.00709.0036-.11352.0573-.12061.0573-.19157.0251.32992-.0072.19511.1326-.04966.0501-.3583.1146.02129.1325.04612.0036-.32993.0573-.25188.0573.01419 0 .35121.1039.36895.1039.13835 0-.18448-.2185.0674-.2794.12062-.0287.02483-.1791.10288-.1899.26252-.043.3654-.2364.298-.2508-.70242-.1325-.01065-.2221.03547-.2507.47183-.3081.11352-.2329.03548-.2902-.01774-.0143-.02129-.0215-.01774-.0287-.02129.0036-.0745.0072-.18802.0036-.12417-.0036.05676-.2364-.06741-.2543-.37249-.0609.18448-.172.23414-.2508.05322-.0824-.12771-.215-.05676-.2365.20221-.0537.4399.0681.447-.0752 0-.0107-.18448-.0215-.18448-.0358 0-.1003-.44699-.0502-.46828-.1684-.00709-.0394.20576-.0143.1561-.0896-.10998-.1683-.34057-.2006-.12417-.2436.06031-.0107.15255-.0179.28735-.0179.44345.0072.34057-.0609.20576-.1254-.10997-.0537-.24478-.1039-.12416-.1039.10288 0 .14545-.068.16673-.154.03193-.1433-1.42967-.3081.0071-.3296.15609-.0036-.56406.1111.28735.1111 5.26458 0 .37959.0573.15255.0895-.15255.0215-.27316.0645-.27671.1003-.00355.0574.15609.1326.30509.1756.10288.0322.12416.2078-.28381.2615-.12416.0179-.17738.0681-.18447.1361-.0071.0681.20221.0609.27316.1326.08869.0895.05322.2472.18093.2543.36185.0824.02483.1075-.0816.1648-.05321.0287-.04257.2257.19867.2114.17383.0287.12416.1218-.01065.172-.13835.0501.20576.0931-.1348.1325-.06031.0072.21285.1218-.10643.1433-.00709.0717.02483.1469.11352.1541.04257.0537.17738.0716.21995.1182.06031.0645.04967.1648.04967.1648s.42925.1791.12061.2328c-.04611.0072-.10642.0144-.18802.0144-.11707 0-.32992.1863 0 .1863.21286 0 .10288.111.12772.1325.15609.1326.08869.2723-.06031.2723-.47538 0-.05676.0716.20576.1719.08869.0359.06385.1362.10997.1397.09224.0072.13481-.2651.23414-.2722.19512-.0144.12062-.1182-.0745-.1684-.38668-.0931-.10643-.2758.05322-.3081.07804-.0179-1.08201-.111.16318-.1934.0816-.0036.03193-.3081.07805-.3296.11352-.0574-.47537-.2938.19512-.2938.15609 0 .1348-.1182-.26607-.1182-.26962 0-.27671-.0645-.0816-.0896.24124-.0286-.24123-.3976.2306-.3797.08869.0036.30863-.0466.17383-.0573-.52859-.043-.0816-.2687-.2235-.3117s-1.44386-.2974.15964-.24c1.19553.0429.15609.1612.45409.1755.46828.0251 1.21328.0036 1.22388.043.032.1182-1.28419.1612-1.42609.1719-.22705.018.08159.2257.21995.2687.13126.043 1.37294.1111.22349.1541-.56761.0215 1.55025.3833.5215.4836-1.03235.1039.12416.1971.24478.2257.47537.1541-.34766.2759.18447.3009.5676 0-.13126.1326-.0355.1326.6776.0322 1.4049.0179.6031.1755-.4896.0968-.4328.1863-.1632.1899.3867.0072.4648.2185.5428.2293.1029.0143.0603-.1362.1206-.1541.2058-.0644.0355-.3081.2271-.3618 0 0 1.0323-.1469.4008-.1827-.6314-.0358 1.859-.5087.2945-.5481s.4647-.1827.4647-.1827.7947-.2221.3158-.2401c-4.61543-.1827.564-.1683.6421-.2257.0851-.068-.5109-.1468-.3087-.2651.071-.0394.486-.0824.5605-.0859.3371-.0215.4116-.1577.1632-.1756-.5498-.043-.3867-.2507.0674-.3761.0852-.0215-2.8061-.1469-1.1742-.1899.0709-.0036-.3264-.1648.1561-.1648.8266 0-.2235.1505 1.5183.1505.667 0-.5676.1898.1632.2722s.1313.0574-.1632.1469c-.2944.0896-.1135.2185.1419.2651.2519.0466.1171.2293-.0461.2472-.1809.0215.2484.2866.0923.2794-.2945-.0143.2412.3046.2944.3153.1029.0215.1526.1397-.0532.1469-.1277.0036.0106.1648.1383.2866.0781.0752.1029.1612.1561.1397.0533-.0215-.149-.197-.0709-.197.2093 0 .0213-.1971.2057-.2007.369-.0071-.1064-.1039.1029-.1504.2093-.0466-.2057-.2436.0107-.2329.2164.0108-.1561-.326.3405-.412.4967-.0859-.0816-.2472-.0816-.2472s-2.4903-.1898.1136-.1898c.2909 0-.33-.1433-.1668-.1433.667-.0144-.3512-.1899.2342-.1899.2589 0 .266-.1039.3263-.1111.3122-.0215.4648-.1576-.2412-.1576-1.3694-.0036-.0497-.3941.2696-.3833.3193.0107-.1454-.0788 0-.197.0568-.0466-13.9632-.2365.4577-.2365.3157.0036.5144-.3188.0283-.3869z"/><path d="m20.6398 18.0306-.3938 1.3076h-.8621l1.4652-4.6142h1.0642l1.4829 4.6142h-.894l-.415-1.3076zm1.309-.6377-.3583-1.1356c-.0887-.2794-.1632-.5947-.2306-.8634h-.0142c-.0674.2651-.1348.5875-.2164.8634l-.3512 1.1356z"/><path d="m24.613 14.4768h-.8408v4.8614h.8408z"/><path d="m26.1598 14.4768h-.8408v4.8614h.8408z"/><path d="m27.7526 15.0715c0 .2543-.1845.4514-.4754.4514-.2767 0-.4611-.1971-.4611-.4514 0-.2615.188-.4586.4682-.4586.2838 0 .4612.2006.4683.4586zm-.8904.9314h.8407v3.3353h-.8407z"/><path d="m30.9632 18.5357c0 .301.0142.5947.0461.8025h-.7521l-.0532-.369h-.0213c-.2022.2615-.5499.4443-.9756.4443-.6634 0-1.0359-.4873-1.0359-.9924 0-.8419.7379-1.2646 1.9583-1.261v-.0538c0-.2185-.0887-.5803-.6705-.5803-.3264 0-.6634.1039-.8869.2472l-.1632-.5482c.2448-.1504.6705-.2937 1.192-.2937 1.0572 0 1.3623.6771 1.3623 1.4043zm-.8124-.8275c-.5889-.0143-1.153.1146-1.153.6233 0 .3296.2093.4801.4754.4801.3335 0 .5747-.2185.6492-.4586.0213-.0609.0284-.1289.0284-.1863z"/><path d="m31.6088 16.9953c0-.3833-.0071-.7058-.0284-.9924h.7308l.0391.5016h.0213c.1419-.2615.5002-.5768 1.05-.5768.5747 0 1.1743.3762 1.1743 1.4294v1.9775h-.8337v-1.8808c0-.48-.1774-.8418-.6315-.8418-.3334 0-.564.24-.6492.4943-.0284.0753-.0354.1792-.0354.2723v1.956h-.8373z"/><path d="m37.7142 19.2343c-.1774.0824-.5215.1791-.9366.1791-1.0288 0-1.7028-.6699-1.7028-1.7052 0-.9995.6776-1.7805 1.8376-1.7805.3051 0 .6173.0681.8053.1576l-.149.6305c-.1348-.0609-.3334-.1289-.6314-.1289-.6386 0-1.0182.4729-1.0111 1.0819 0 .6842.4399 1.0747 1.0111 1.0747.2909 0 .4966-.0609.6563-.1289z"/><path d="m38.6649 17.9052c.0213.6019.4896.8634 1.0182.8634.3867 0 .6634-.0537.9153-.1505l.1206.5804c-.2838.1146-.6776.2114-1.153.2114-1.0713 0-1.7028-.67-1.7028-1.691 0-.9242.557-1.7948 1.6141-1.7948 1.0785 0 1.4226.8885 1.4226 1.6229 0 .1576-.0142.2794-.0284.3546h-2.2066zm1.451-.5875c.0071-.3081-.1277-.8132-.6847-.8132-.5144 0-.7308.4729-.7663.8132z"/><path d="m22.8997 13.1155c-.1951.1038-.6315.2113-1.1778.2113-1.451 0-2.3308-.9243-2.3308-2.3286 0-1.51896 1.043-2.43608 2.4408-2.43608.5498 0 .9401.11464 1.1103.2042l-.1844.66993c-.2164-.09673-.5144-.17913-.894-.17913-.9295 0-1.6.58753-1.6 1.69808 0 1.0139.5889 1.6623 1.5929 1.6623.3406 0 .6918-.0681.9082-.172z"/><path d="m26.4081 11.5571c0 1.2252-.855 1.7733-1.6957 1.7733-.9366 0-1.6532-.652-1.6532-1.7196 0-1.0962.713-1.76615 1.7064-1.76615.9862 0 1.6425.69855 1.6425 1.71245zm-2.4869.0322c0 .6449.3122 1.1285.8195 1.1285.4754 0 .8053-.4729.8053-1.1428 0-.5195-.2306-1.1142-.7982-1.1142-.5889 0-.8266.5768-.8266 1.1285z"/><path d="m26.8977 10.9122c0-.3833-.0071-.7057-.0284-.99232h.7308l.039.50152h.0213c.1419-.2615.5002-.57675 1.0501-.57675.5747 0 1.1707.37615 1.1707 1.42945v1.9811h-.8337v-1.8808c0-.4801-.1774-.8419-.6315-.8419-.3335 0-.564.24-.6492.4908-.0284.0752-.0355.1791-.0355.2758v1.9561h-.8407v-2.343z"/><path d="m30.502 12.4814c.1916.1146.5499.24.8479.24.3654 0 .5286-.1505.5286-.369 0-.2257-.1349-.3404-.5428-.4872-.6421-.2257-.9153-.5804-.9082-.9709 0-.5875.4825-1.04607 1.2487-1.04607.3654 0 .6847.09673.8763.19707l-.1632.5947c-.1419-.0824-.408-.1899-.6989-.1899-.298 0-.4612.1433-.4612.3475 0 .2114.1561.3152.5748.4657.5959.2185.8727.5266.8797 1.021 0 .6019-.4682 1.0461-1.3409 1.0461-.4009 0-.7592-.1039-1.004-.24z"/><path d="m33.7622 11.8222c.0213.6018.4896.8634 1.0182.8634.3866 0 .6633-.0538.9152-.1505l.1206.5804c-.2838.1182-.6775.2113-1.1529.2113-1.0714 0-1.7029-.6699-1.7029-1.6909 0-.9243.557-1.79483 1.6142-1.79483 1.0785 0 1.4226.88843 1.4226 1.62283 0 .1577-.0142.2795-.0284.3547h-2.2066zm1.451-.5875c.007-.3081-.1278-.8133-.6847-.8133-.5144 0-.7308.4729-.7663.8133z"/><path d="m36.4761 10.9946c0-.4514-.0071-.7738-.0284-1.07472h.7237l.0284.63772h.0284c.1632-.4729.5498-.71295.9011-.71295.0816 0 .1277.00717.1951.0215v.79535c-.0674-.0144-.1419-.0287-.2448-.0287-.4009 0-.6705.2615-.745.6377-.0142.0752-.0284.1648-.0284.2615v1.7232h-.8337v-2.2606z"/><path d="m39.3674 9.91988.5356 1.69092c.0958.2938.1632.5625.2235.8347h.0213c.0603-.2722.1348-.5338.2235-.8347l.5215-1.69092h.8798l-1.2594 3.33532h-.8195l-1.2274-3.33173h.9011z"/><path d="m44.6071 12.4527c0 .3009.0142.5947.0461.7989h-.752l-.0533-.369h-.0212c-.2023.2615-.5499.4442-.9756.4442-.6634 0-1.0359-.4872-1.0359-.9923 0-.8419.7379-1.2646 1.9582-1.2611v-.0537c0-.2185-.0886-.5804-.6704-.5804-.3264 0-.6634.1039-.8869.2472l-.1632-.5481c.2448-.15045.6705-.29375 1.192-.29375 1.0571 0 1.3622.67705 1.3622 1.40435zm-.8124-.8276c-.5889-.0143-1.1529.1147-1.1529.6234 0 .3296.2093.48.4753.48.3335 0 .5747-.2185.6492-.4585.0213-.0609.0284-.129.0284-.1863z"/><path d="m46.1326 9.06367v.85621h.7946v.63052h-.7946v1.4724c0 .4048.11.6162.4257.6162.1561 0 .2306-.0143.3264-.0394l.0141.6448c-.1206.0466-.337.0896-.603.0896-.3051 0-.5641-.1111-.7202-.2794-.1774-.1935-.259-.4944-.259-.9315v-1.5655h-.4753v-.63055h.4753v-.61619z"/><path d="m48.2469 8.98844c0 .25435-.1845.45139-.4754.45139-.2767 0-.4611-.19704-.4611-.45139 0-.26152.1915-.45856.4682-.45856.2874 0 .4612.20062.4683.45856zm-.8869.93144h.8408v3.33532h-.8408z"/><path d="m52.0357 11.5571c0 1.2252-.855 1.7733-1.6957 1.7733-.9366 0-1.6532-.652-1.6532-1.7196 0-1.0962.7131-1.76615 1.7099-1.76615.9827 0 1.639.69855 1.639 1.71245zm-2.4868.0322c0 .6449.3122 1.1285.8195 1.1285.4753 0 .8053-.4729.8053-1.1428 0-.5195-.2306-1.1142-.7982-1.1142-.5889 0-.8266.5768-.8266 1.1285z"/><path d="m52.5253 10.9122c0-.3833-.0071-.7057-.0284-.99232h.7308l.039.50152h.0213c.1419-.2615.5002-.57675 1.0501-.57675.5747 0 1.1742.37615 1.1742 1.42945v1.9811h-.8336v-1.8808c0-.4801-.1774-.8419-.6315-.8419-.3335 0-.5641.24-.6492.4908-.0284.0752-.0355.1791-.0355.2758v1.9561h-.8408v-2.343z"/><path d="m23.0734 2.59013h.8407v1.98469h.0142c.1029-.15762.2448-.29376.4116-.38332.1631-.09673.3583-.15046.5711-.15046.5641 0 1.153.37616 1.153 1.44373v1.9632h-.8337v-1.87005c0-.48722-.1774-.84905-.6386-.84905-.3263 0-.5569.21853-.6456.47289-.0284.06807-.0355.15763-.0355.25435v1.99186h-.8408v-4.85784z"/><path d="m27.3446 6.01856c.0213.60186.4896.86338 1.0182.86338.3867 0 .6634-.05374.9153-.15046l.1206.58036c-.2838.11822-.6776.21136-1.153.21136-1.0713 0-1.7028-.66992-1.7028-1.69092 0-.92428.557-1.79483 1.6141-1.79483 1.0785 0 1.4226.88846 1.4226 1.62287 0 .15763-.0142.27943-.0284.35466h-2.2066zm1.451-.59111c.0071-.30809-.1277-.81322-.6847-.81322-.5144 0-.7308.47289-.7663.81322z"/><path d="m20.6895 3.53949h-1.302v-.70575h3.4482v.70575h-1.3126v3.90848h-.8336z"/></svg></a>
+				<a class="footv2-mark" href="https://www.tugboatinstitute.com/certified-evergreen/" target="_blank" aria-label="Certified Evergreen"><svg class="footv2-icon footv2-cert-ce" aria-hidden="true" focusable="false" viewBox="0 0 30 32" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><clipPath id="footv2-certified-evergreen-mono-a"><path d="m0 0h29.4736v32h-29.4736z"/></clipPath><g clip-path="url(#footv2-certified-evergreen-mono-a)"><path d="m21.8463 25.7108h-16.05756v-19.53668h16.05756zm-12.94775-16.19136v12.97986h9.87005v-2.5425h-7.0707v-2.6762h6.2678v-2.6763h-6.2892v-2.5424h7.0921v-2.54246z"/><path d="m3.79627 3.21686c-.23819 0-.45764-.04014-.6597-.11909-.20206-.08029-.37601-.19269-.52455-.33721-.14719-.14452-.26227-.31446-.34523-.50983-.08297-.19537-.12445-.40947-.12445-.64096 0-.2315.04148-.4456.12445-.640965.08296-.195367.19938-.365309.34791-.509827s.32383-.256921.52589-.337209c.20205-.0802873.42151-.11909299.65969-.11909299.23819 0 .44426.03880569.64632.11507899.20206.076273.372.191352.50983.345237l-.21277.212763c-.1298-.132475-.27297-.22882-.42954-.28636-.15656-.058878-.32516-.088316-.50581-.088316-.19001 0-.36531.032115-.52856.097683s-.30375.156561-.42419.275654c-.12043.119094-.2141.256921-.28234.416154-.06825.15924-.1017.33186-.1017.52187 0 .19002.03345.36398.1017.52187.06824.1579.16191.29707.28234.41616.12044.1191.26228.21143.42419.27566.16325.06423.33855.09768.52856.09768.19002 0 .34925-.03078.50581-.09099.15657-.06022.29974-.15656.42954-.28904l.21277.21276c-.13917.15389-.30911.26897-.50983.34792-.20206.07895-.41884.11775-.65033.11775z"/><path d="m5.98277 2.89972h1.90148v.28904h-2.23601v-3.161998h2.16777v.289036h-1.83458v2.583922zm-.03613-1.45856h1.67132v.28502h-1.67132z"/><path d="m8.64832 3.18876v-3.161998h1.1829c.26758 0 .49778.0428201.69178.12846.1927.085641.3413.208748.4456.370662.1044.160575.1553.355942.1553.584766 0 .22882-.0522.41482-.1553.57539-.1043.16058-.2529.28502-.4456.37066s-.4228.12846-.69178.12846h-.99824l.14853-.15388v1.15614h-.33453zm.33453-1.12938-.14853-.1579h.98888c.3158 0 .5567-.06958.7199-.20741.1646-.13917.2462-.33319.2462-.58209 0-.248888-.0816-.448269-.2462-.587434-.1646-.137827-.4041-.20741-.7199-.20741h-.98888l.14853-.157899zm1.82525 1.12938-.81362-1.14678h.36132l.8176 1.14678z"/><path d="m12.4607 3.18876v-2.872962h-1.1107v-.289036h2.5572v.289036h-1.1107v2.872962h-.3345z"/><path d="m14.417 3.18876v-3.161998h.3345v3.161998z"/><path d="m16.0937 3.18876h-.3346v-3.161998h2.1678v.289036h-1.8346v2.872962zm-.0362-1.63118h1.6714v.28904h-1.6714z"/><path d="m18.596 3.18876v-3.161998h.3345v3.161998z"/><path d="m20.2713 2.89972h1.9015v.28904h-2.236v-3.161998h2.1677v.289036h-1.8345v2.583922zm-.0361-1.45856h1.6713v.28502h-1.6713z"/><path d="m22.9369 3.18876v-3.161998h1.1534c.3372 0 .633.0669064.8872.200719.2542.133813.4523.319813.5941.558.1419.238189.2128.512499.2128.821609s-.0709.58476-.2128.82161c-.1418.23819-.3399.42419-.5941.558s-.55.20072-.8872.20072h-1.1534zm.3345-.28904h.8015c.2797 0 .5232-.05486.7293-.16459.2061-.10972.3667-.26227.4817-.4563.1138-.19403.1713-.41749.1713-.6704s-.0575-.48039-.1713-.673079c-.115-.19269-.2743-.343899-.4817-.453625-.2061-.109727-.4496-.16459-.7293-.16459h-.8015z"/><path d="m.710546 31.3162h1.682024v.5741h-2.39257v-3.0911h2.33637v.5741h-1.625824zm-.053525-1.2766h1.487999v.5607h-1.486661v-.5607z"/><path d="m3.83775 31.8903-1.33812-3.0911h.77745l1.16551 2.7378h-.45497l1.18291-2.7378h.71055l-1.33813 3.0911h-.70653z"/><path d="m6.84052 31.3162h1.68202v.5741h-2.39391v-3.0911h2.33637v.5741h-1.62448zm-.05353-1.2766h1.488v.5607h-1.488z"/><path d="m9.08321 31.8903v-3.0911h1.33809c.277 0 .5152.0442.7159.1351.2008.0897.3546.2182.463.3868s.1633.3666.1633.5968c0 .2301-.0549.4322-.1633.5981s-.2636.2931-.463.38c-.2007.087-.4389.1298-.7159.1298h-.94468l.32651-.3091v1.1749h-.71992zm.71992-1.0946-.32651-.3399h.90588c.2182 0 .3827-.0468.4951-.1418.1124-.0937.1673-.2262.1673-.3975 0-.1712-.0562-.3024-.1673-.3947-.1124-.0923-.2769-.1392-.4951-.1392h-.90588l.32651-.3399zm1.24977 1.0946-.7774-1.1214h.7681l.7774 1.1214z"/><path d="m13.8122 31.9425c-.2449 0-.4697-.0388-.6758-.1178-.2061-.0776-.384-.1887-.5339-.3332s-.2676-.3131-.3506-.5071c-.0843-.1941-.1258-.4082-.1258-.641s.0415-.4456.1258-.641c.0843-.1953.2021-.3639.3559-.5071.1539-.1432.3332-.2556.5393-.3332s.4322-.1178.6798-.1178c.2743 0 .5205.0455.74.1365.2194.091.4041.2235.554.3974l-.455.4242c-.1151-.1204-.2382-.2101-.3707-.2676-.1324-.0575-.2783-.0856-.4375-.0856-.1472 0-.2824.0241-.4068.0722-.1245.0482-.2302.1178-.3198.2048-.0897.0883-.1593.1927-.2075.3131-.0481.1204-.0722.2542-.0722.4014s.0241.273.0722.3948c.0482.1217.1178.2275.2075.3158.0896.0883.1953.1579.3184.2074.1218.0495.257.0749.4041.0749.1472 0 .2784-.0241.4135-.0709.1338-.0468.2636-.1245.3908-.2342l.4068.5165c-.1713.1298-.3667.2275-.5875.2931-.2208.0669-.4416.099-.6624.099zm1.2498-1.8145v1.4211l-.653-.1058v-.7814h-.5179v-.5353h1.1709z"/><path d="m15.715 31.8903v-3.0911h1.3381c.277 0 .5152.0442.7159.1351.2007.0897.3546.2182.463.3868.1084.1672.1633.3666.1633.5968 0 .2301-.0549.4322-.1633.5981s-.2636.2931-.463.38c-.2007.087-.4389.1298-.7159.1298h-.9447l.3265-.3091v1.1749h-.7199zm.7199-1.0946-.3265-.3399h.9059c.2181 0 .3827-.0468.4951-.1418.1124-.0937.1673-.2262.1673-.3975 0-.1712-.0562-.3024-.1673-.3947-.1124-.0923-.277-.1392-.4951-.1392h-.9059l.3265-.3399zm1.2498 1.0946-.7774-1.1214h.768l.7775 1.1214z"/><path d="m19.6638 31.3162h1.682v.5741h-2.3939v-3.0911h2.3364v.5741h-1.6245zm-.0535-1.2766h1.488v.5607h-1.488z"/><path d="m22.617 31.3162h1.6821v.5741h-2.3939v-3.0911h2.3363v.5741h-1.6245zm-.0535-1.2766h1.488v.5607h-1.488z"/><path d="m24.8611 31.8903v-3.0911h.5914l1.8239 2.2253h-.2877v-2.2253h.7065v3.0911h-.5914l-1.8239-2.2253h.2864v2.2253h-.7066z"/><path d="m28.4687 31.5986v-.6504h.2957c.0602 0 .1111.0094.1539.0295.0428.02.0763.0468.1004.0829.0227.0362.0347.079.0347.1285s-.012.0923-.0347.1285c-.0228.0347-.0562.0628-.1004.0816-.0428.0187-.095.0281-.1539.0281h-.1954l.083-.0776v.2515h-.1847zm.1846-.2289-.0829-.0856h.1846c.0388 0 .0669-.008.087-.0254s.0295-.0402.0295-.0709c0-.0308-.0094-.0522-.0295-.0696s-.0482-.0255-.087-.0255h-.1846l.0829-.0843zm.2168.2289-.1619-.2369h.1954l.1632.2369z"/><path d="m28.7376 30.7288c.2958 0 .5353.2395.5353.5352 0 .2958-.2395.5353-.5353.5353-.2957 0-.5352-.2395-.5352-.5353 0-.2957.2395-.5352.5352-.5352zm0-.2007c-.4067 0-.7359.3291-.7359.7359s.3292.736.7359.736c.4068 0 .736-.3292.736-.736s-.3292-.7359-.736-.7359z"/></g></svg></a>
+			</div>
+		</div>
+	</div>
+</footer>
+	
+<div id="global-dialog-background"></div>
+
+
+
+
+
+
+
+
+
+
+<div id="page-gen"><!-- page generated by aws-www-live (in us-east-1) at 06:25:15 12/13/26 in 1797171915499ms --></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+	
+
+
+		<script nonce="36395f270a6472bee11aa684594f9740">
+	(function() {
+				
+	
+		
+	
+F.intl = 'zh-hk';
+
+var yconf = {"flickr":{"is_secure":true,"flags":{"enable_grease":true,"enable_advanced_gestures":true,"enable_advanced_gestures_lightbox":true,"enable_desktop_lightbox_retina_images":true,"enable_fave_keyboard_shortcut":true,"enable_sets_keyboard_shortcut":true,"enable_faves_manage":true,"enable_galleries_context":true,"enable_groups_keyboard_shortcut":true,"enable_gallery_keyboard_shortcut":true,"enable_addperson_keyboard_shortcut":true,"enable_tags_keyboard_shortcut":true,"enable_comments_keyboard_shortcut":true,"enable_sitekey_fetcher":true,"enable_keyboard_shortcut_legend":true,"enable_keyboard_shortcut_legend_keyboard_layouts":true,"enable_keyboard_shortcuts":true,"enable_faves_page_flanal":true,"enable_facebook_2":true,"enable_touch_lightbox_searchified":true,"enable_tag_selecta_photogne":true,"enable_tag_selecta_uploadr":true,"enable_exif_thumbs":true,"enable_justified_search":true,"enable_retina_justified":true,"enable_jsfail_detection":true,"enable_farm_timing_sampling":true,"enable_high_res_pref":true,"enable_liquid_everything":true,"enable_justified_explore":true,"enable_account_order_redesign":true,"enable_global_nav":true,"enable_photopage_perf":true,"enable_homerun_navtiming_beacon":true,"enable_2013_photo_page":true,"enable_2013_photo_page_extras":true,"enable_ken_burns":true,"enable_ken_burns_face":true,"enable_hermes_sihp_deferred_sidebar":true,"enable_refresh_sihp_feed_ads":true,"enable_justified_inline_ads":true,"enable_justified_view_inline_commenting":true,"enable_justified_groups":true,"enable_sihp_viewcount":true,"enable_photostream_viewcount":true,"enable_n_to_ldrb_ads":true,"enable_follow_theme":true,"enable_group_post_beta":true,"enable_ads_on_login_page":1,"enable_playr":true,"enable_set_to_album_change":true,"enable_https_api":true,"enable_client_fullpath_api":true,"enable_simple_client_side_utf8_escaping":true,"enable_global_nav_restyle":true,"enable_feed_reskin":true,"enable_global_nav_upload_icon":true,"show_pro_upsell_banner":true,"enable_jubilee_urls":true,"enable_cookie_consent":true,"enable_osano_cmp":true,"requires_cookie_consent":true,"row_banner_dismissed":"dcbn","enable_interstitial_post_upload_page":false,"enable_cc4_licenses":true},"formatting":{"decimalSeparator":"."},"farm_samples":{"f1":4,"f2":5,"f3":15,"f4":20,"f5":20,"f6":20,"f7":20,"f8":70,"f9":20,"f10":20},"is_zeus":true,"justified_row_height":330,"lang":"zh-hk","photo_root":"https:\/\/farm.staticflickr.com\/","site_root":"https:\/\/www.flickr.com","images_root":"https:\/\/combo.staticflickr.com\/pw\/images","intl_images_root":"https:\/\/combo.staticflickr.com\/pw\/images\/zh-hk","int2lang":{"1":"en-us","2":"fr-fr","3":"es-us","4":"de-de","5":"it-it","6":"pt-br","7":"ko-kr","9":"zh-hk","13":"vn-vn","14":"id-id"},"search":{"textsearch_enabled":true,"search_scope":"all"},"photos":[],"contact_limit":100000,"server_timestamp":1797171915,"magic_cookie":"e3456ce0598efc1787cd38447d6ad852","filmstrips":{"preload_page_count":2,"photos_per_page":4,"container":"#sidebar"},"notes":{"can_add_note":false,"can_add_person":false,"ratio":"0.000000","count":"0.000000","max_count":100},"video_player_version":"2968162862","lightbox":{"enable":false,"enable_faves":true,"enable_comments":true,"enable_favorites_count":true,"node_prune_threshold":50,"node_prune_amount":10,"position_preload_limit":10,"position_preload_threshold":5,"image_preload_limit":2,"hd_default":false,"video_autoplay":true,"enable_mobile_lightbox":true,"enable_mobile_lightbox_pinch_zoom":true,"enable_fullscreen":true,"spaceid":792600515,"biggering_2013":true},"max_photo_ids_per_api_call":20,"flickr_api_uri_direct":"https:\/\/www.flickr.com\/services\/rest\/","host_ip":"127.0.0.1","radjax_endpoint":"http:\/\/y-flickr.yahoo.com\/ad","static_domain":"staticflickr.com","user":{"user_ok":false,"useragent_fully_supported":true,"useragent_reboot_supported":true},"sharing":[],"nav_selecta":{"additional_sections":[{"name":"\u4f7f\u7528\u689d\u6b3e","sectionType":"text","url":"\/help\/terms\/"},{"name":"\u500b\u4eba\u96b1\u79c1\u6b0a","sectionType":"text","url":"\/help\/privacy\/"},{"name":"\u7248\u6b0a\/IP \u653f\u7b56","sectionType":"text","url":"\/help\/guidelines"}]},"people":{"api_url":"","can_only_add_self":true},"tags":{"api_url":""},"iphone_app_store_url":"https:\/\/itunes.apple.com\/app\/flickr\/id328407587"},"flickrAPI":{"flickr_api_uri":"https:\/\/www.flickr.com\/services\/rest","api_key":"82765cc76a8c929de442dd0048ff8cd6","auth_hash":"e3456ce0598efc1787cd38447d6ad852","auth_token":"","secret":"aeb0a695065309bf"},"flickrMap":{"generatedInYconf":true,"protomaps_host":"https:\/\/maps.flickr.com","protomaps_build":"20240520","enable_alternate_tiles_plugin":1},"cookieConsent":{"cookie_level_buckets":{"required":["ccc","cookie_accid","cookie_epass","cookie_l10n","cookie_session","dcbn","ffs","ffs","flrb","flrbfd","flrbgdrp","flrbgmrp","flrbgrp","flrbp","flrbrst","flrbs","flrtags","flrbase","liqph","liqpw","localization","RT","rtna","sa","s_sq","vp","xb"],"analytics":[],"personalization":[],"marketing":[]},"consent_context_name":"ccc","row_banner_dismissed":"dcbn","consent_context_expiration_days":30},"yui2":"2.5.2","loadOptional":false,"combine":true,"root":"","base":"https:\/\/combo.staticflickr.com\/g\/combo\/1\/3.11.0?","comboBase":"https:\/\/combo.staticflickr.com\/g\/combo\/1\/3.11.0?","workerBase":"\/combo\/1\/3.11.0?","maxURLLength":1999,"dev":false,"debug":false,"modules":{"account-manage":{"path":"j\/.IR-manage.A.v4iwWf.85","requires":["flickr-dialog","io-base","sprintf","yui-base"],"ext":false},"account-order-transjax":{"path":"j\/.IR-.JM-.C-.DC.A.v2PRwgd.85","requires":["transjax-base","yui-base"],"ext":false},"account-rules":{"path":"j\/.IR-rules.A.v7vKkB2.85","requires":["dd-constrain","dd-drop","dd-proxy","event","flickr-dialog-confirmation","gallery-flickr-api","node","yui-base"],"ext":false},"actions-menu-css":{"path":"c\/c_.IS-.BB.BC.v4BYcLb.85","type":"css","ext":false},"ad-masker":{"path":"j\/ad-masker.A.v5inFXJ.85","requires":["node","page-context","yui-base"],"ext":false},"add-to-dialog-css":{"path":"c\/c_.KQ.W-.D.BC.vWK4Rn.85","type":"css","ext":false},"addressbook":{"path":"j\/.HE.A.v47oE1T.85","requires":["better-throttle","event","gallery-flickr-api","io","node","yui-base"],"ext":false},"autocomplete-2-5-1":{"path":"j\/.CM\/.BA_2.5.1-.D.A.v5GDkpR.85","requires":["yui2-datasource","yui2-dom","yui2-event","yui2-yahoo"],"ext":false},"autosuggest":{"path":"j\/autosuggest.A.v3kuGA1.85","requires":["promise","oop","base","querystring-stringify-simple","text-accentfold","template-base","handlebars-base","autocomplete","io","node","yui-base"],"ext":false},"batchr-photo-privacy":{"path":"j\/batchr-.B-privacy.A.v3bx26a.85","requires":["batchr-photo-privacy-transjax","flickr-dialog","gallery-flickr-api","yui-base"],"ext":false},"batchr-photo-privacy-transjax":{"path":"j\/batchr-.B-privacy-.C-.DC.A.v4c984Z.85","requires":["transjax-base","yui-base"],"ext":false},"beehive-contact-suggestions":{"path":"j\/.IT-.FF-.IL.A.vRNngj.85","requires":["anim","beehive-contact-suggestions-transjax","contact-changer","gallery-flickr-api","node","yui-base"],"ext":false},"beehive-contact-suggestions-transjax":{"path":"j\/.IT-.FF-.IL-.C-.DC.A.v6R6zDe.85","requires":["transjax-base","yui-base"],"ext":false},"better-throttle":{"path":"j\/.EH-.EB.A.v3dFsZT.85","requires":["yui-base","yui-later"],"ext":false},"bitmap-text":{"path":"j\/.Z-.DK-.D.A.v3EhfJR.85","requires":["yui-base"],"ext":false},"bitmap-type-silkscreen":{"path":"j\/.Z-.DJ-.BJ.A.v7pK5iT.85","requires":["yui-base"],"ext":false},"boomerang":{"path":"j\/.JK.A.vWzrBh.85","requires":["yui-base"],"ext":false},"box-host":{"path":"j\/box-.DG.A.v3Jk7wt.85","requires":["event-mousedrag","math","node","yui-base"],"ext":false},"bo-selecta":{"path":"j\/.HO-.D.A.v5MaJ9E.85","requires":["anim","autocomplete-2-5-1","bo-selecta-css","bo-selecta-transjax","event","event-custom","gallery-flickr-api","io-base","node","string-filters","yui-base"],"ext":false},"bo-selecta-3":{"path":"j\/.HO-3.A.v48RZAm.85","requires":["anim","autocomplete","bo-selecta-3-css","bo-selecta-global-search-datasource","bo-selecta-transjax","datasource-function","event","event-custom","gallery-flickr-api","image-fader","io-base","node","string-filters","widget","yui-base"],"optional":["contact-changer"],"ext":false},"bo-selecta-css":{"path":"c\/c_.HO-.D.BC.v5BkTTN.85","type":"css","ext":false},"bo-selecta-3-css":{"path":"c\/c_.HO-3.BC.v6yaHJR.85","type":"css","ext":false},"bo-selecta-global-search-datasource":{"path":"j\/.HO-.X-.CA-.BYsource.A.v4k2G6F.85","requires":["bo-selecta-transjax","datasource-local","gallery-flickr-api","yui-base"],"ext":false},"bo-selecta-transjax":{"path":"j\/.HO-.C-.DC.A.voRNLK.85","requires":["transjax-base","yui-base"],"ext":false},"cache-simple":{"path":"j\/.EJ-.GK.A.v748vUT.85","requires":["yui-base"],"ext":false},"ccv":{"path":"j\/ccv.A.vWpcxU.85","requires":["yui-base"],"ext":false},"circle-fill-graph":{"path":"j\/circle-fill-graph.A.vpF39.85","requires":["anim","event","node","page-context","yui-base"],"ext":false},"contact-changer":{"path":"j\/.FF-.FG-.D.A.v2GtqfR.85","requires":["contact-changer-css","contact-changer-transjax","refresh-sihp-transjax","event-custom","event-delegate","gallery-flickr-api","global-dialog","io-base","yui-base"],"ext":false},"contact-changer-css":{"path":"c\/c_.FF-.FG-.D.BC.v6ykU8G.85","type":"css","ext":false},"contact-changer-transjax":{"path":"j\/.FF-.FG-.C-.DC.A.v5UxBPa.85","requires":["transjax-base","yui-base"],"ext":false},"context-data":{"path":"j\/.H-.BY.A.v2oXYfv.85","requires":["event-custom","gallery-flickr-api","photo-data","urls","yui-base"],"ext":false},"cookie-banner-reg":{"path":"j\/.CK-banner-reg.A.v6jSJ1D.85","requires":["yui-base"],"ext":false},"cookie-catcher":{"path":"j\/.CK-catcher.A.v74Eaor.85","requires":["cookie"],"ext":false},"cookie-crusher":{"path":"j\/.CK-crusher.A.v3BbQ6B.85","requires":["cookie"],"ext":false},"dataview":{"path":"j\/.BY.JB.A.v2w7JsG.85","requires":["yui-base"],"ext":false},"date-widgets":{"path":"j\/.HB-.EZs.A.v6SUySQ.85","requires":["yui-base"],"optional":["datatype-date","event","gallery-calendar","node"],"ext":false},"defer-images":{"path":"j\/.GI-.GC.A.v5ewVDt.85","requires":["node-visibility","retry-image-on-error","yui-base"],"ext":false},"dejaview":{"path":"j\/.BZ-.D.A.v6xpj6D.85","requires":["cookie","yui-base"],"ext":false},"discussion-comments":{"path":"j\/discussion-.LGs.A.v67a5j8.85","requires":["event","node","yui-base"],"ext":false},"donut-progress-ui":{"path":"j\/donut.ID-ui.A.v6zpk8.85","requires":["yui-base"],"ext":false},"dynamic-messaging":{"path":"j\/dynamic-messaging.A.v57VzXc.85","requires":["io-form","gallery-flickr-api","message-primary-email-transjax","transjax-base","yui-base"],"ext":false},"editr":{"path":"j\/.GZr.A.v55BQKW.85","requires":["boomerang","editr-data-privileges","editr-edit-panel","editr-errors","editr-file-picker","editr-grid","editr-progress","editr-publish-dialog","editr-toolbar","editr-upload-queue","event-base","feature-tour","health-check","gallery-popover","page-context","polyfills-placeholder","yui-base"],"optional":["editr-photo-picker","flickr-dialog"],"ext":false},"editr-data-base":{"path":"j\/.KA.BL.A.v2CZadi.85","requires":["array-extras","event-custom","yui-base"],"ext":false},"editr-data-groups":{"path":"j\/.KA.DMs.A.v3DMivd.85","requires":["editr-data-photos","editr-data-base","type-cast","yui-base"],"ext":false},"editr-data-people":{"path":"j\/.KA.L.A.v6fsenS.85","requires":["editr-data-base","type-cast","yui-base"],"ext":false},"editr-data-photos":{"path":"j\/.KA.EC.A.v42bjqY.85","requires":["editr-data-base","type-cast","yui-base"],"ext":false},"editr-data-privileges":{"path":"j\/.KAprivileges.A.v3NiN4A.85","requires":["editr-data-base","escape","type-cast","yui-base"],"ext":false},"editr-data-sets":{"path":"j\/.KA.KF.A.v5foLz1.85","requires":["editr-data-photos","editr-data-base","escape","type-cast","yui-base"],"ext":false},"editr-edit-panel":{"path":"j\/.GZr-.GZ.IC.A.v5N8Zgb.85","requires":["better-throttle","editr-data-photos","editr-edit-panel-tooltip","editr-edit-panel-groups","editr-edit-panel-owner-settings","editr-edit-panel-people","editr-edit-panel-sets","editr-edit-panel-tags","editr-edit-panel-title-description","editr-edit-panel-transjax","editr-grid","event-base","substitute","string-filters","yui-base"],"ext":false},"editr-edit-panel-component":{"path":"j\/.JZ.JY.A.v7uqRCA.85","requires":["event-base","keyboard-shortcut-manager","yui-base"],"ext":false},"editr-edit-panel-groups":{"path":"j\/.JZ.DMs.A.v4opN6L.85","requires":["editr-data-photos","editr-data-groups","editr-edit-panel-tooltip","editr-edit-panel-transjax","event-base","flickr-dialog","keyboard-shortcut-manager","string-filters","yui-base"],"ext":false},"editr-edit-panel-location":{"path":"j\/.JZ.BR.A.v4G4KB1.85","requires":["editr-data-photos","editr-edit-panel-component","editr-edit-panel-transjax","yui-base"],"ext":false},"editr-edit-panel-owner-settings":{"path":"j\/.JZ.BK-.FR.A.v3tLLx4.85","requires":["editr-data-photos","editr-data-privileges","editr-edit-panel-component","editr-edit-panel-transjax","yui-base"],"optional":["date-widgets"],"ext":false},"editr-edit-panel-people":{"path":"j\/.JZ.L.A.vwdVzw.85","requires":["bo-selecta-3","editr-data-people","editr-data-photos","editr-edit-panel-component","editr-edit-panel-transjax","event-base","flickr-dialog","photo-keyboard-shortcuts-transjax","photo-people-transjax","string-filters","yui-base"],"ext":false},"editr-edit-panel-sets":{"path":"j\/.JZ.KF.A.v2iFPhY.85","requires":["editr-data-photos","editr-data-sets","editr-edit-panel-tooltip","editr-edit-panel-transjax","event-base","flickr-dialog","keyboard-shortcut-manager","string-filters","yui-base"],"ext":false},"editr-edit-panel-tags":{"path":"j\/.JZ.KD.A.v75mgtC.85","requires":["editr-data-photos","editr-edit-panel-transjax","event-base","event-mouseenter","event-mouseleave","tag-selecta","yui-base"],"ext":false},"editr-edit-panel-title-description":{"path":"j\/.JZ.KB-.KC.A.vB18kz.85","requires":["better-throttle","editr-data-photos","editr-edit-panel-transjax","event-base","focus-tracker","yui-base"],"ext":false},"editr-edit-panel-tooltip":{"path":"j\/.JZ.JT.A.v5cgrEc.85","requires":["editr-edit-panel-tooltip-css","editr-edit-panel-tooltip-transjax","escape","event-base","gallery-popover","yui-base"],"ext":false},"editr-edit-panel-tooltip-css":{"path":"c\/c_.JZ.JT.BC.v2SNBpa.85","type":"css","ext":false},"editr-edit-panel-tooltip-transjax":{"path":"j\/.JZ.JT-.C-.DC.A.v7pWS19.85","requires":["transjax-base","yui-base"],"ext":false},"editr-edit-panel-transjax":{"path":"j\/.JZ.C-.DC.A.v66B782.85","requires":["transjax-base","yui-base"],"ext":false},"editr-errors":{"path":"j\/.GZr-.JPs.A.vKZsf7.85","requires":["editr-data-photos","yui-base"],"ext":false},"editr-exif":{"path":"j\/.GZr-.GO.A.v51a9Ys.85","requires":["editr-data-photos","exif-thumbnail-extractor","datatype-xml","worker","yui-base"],"ext":false},"editr-file-picker":{"path":"j\/.GZr-.KG.A.v6TcHfQ.85","requires":["datatype","editr-data-photos","editr-exif","editr-file-picker-transjax","editr-progress","flickr-dialog","gallery-flickr-api","health-check","md5","string-filters","uploader","yui-base","murmurhash"],"ext":false},"editr-file-picker-transjax":{"path":"j\/.GZr-.KG-.C-.DC.A.v2GnoQQ.85","requires":["transjax-base","yui-base"],"ext":false},"editr-grid":{"path":"j\/.KJ.A.v2Bvaoj.85","requires":["editr-data-photos","editr-grid-external-events","editr-grid-form-handler","editr-grid-item","editr-grid-key-monitor","editr-grid-marquee","editr-grid-progress-handler","editr-grid-selection","editr-grid-selection-ui","editr-grid-transjax","editr-grid-user-messaging","event-custom","editr-zoom","editr-errors","flickr-dialog","focus-tracker","gallery-popover","menus","yui-base"],"optional":["editr-upload-queue"],"ext":false},"editr-grid-external-events":{"path":"j\/.KJ-.KK-.Gs.A.v3K23hq.85","requires":["editr-grid","yui-base"],"ext":false},"editr-grid-form-handler":{"path":"j\/.KJ-.KL.A.v4pRwj1.85","requires":["editr-grid","yui-base"],"ext":false},"editr-grid-item":{"path":"j\/.KJ-item.A.v75a3qM.85","requires":["editr-grid","yui-base"],"ext":false},"editr-grid-key-monitor":{"path":"j\/.KJ-.KM.A.v7krecv.85","requires":["editr-grid","keyboard-shortcut-manager","yui-base"],"ext":false},"editr-grid-marquee":{"path":"j\/.KJ-marquee.A.v6KD7Zj.85","requires":["editr-grid","yui-base"],"ext":false},"editr-grid-progress-handler":{"path":"j\/.KJ.ID-handler.A.v2uYNGH.85","requires":["editr-grid","editr-publish-dialog","transjax-base","yui-base"],"ext":false},"editr-grid-selection":{"path":"j\/.KJ-.KN.A.v4P1rA8.85","requires":["editr-grid","yui-base"],"ext":false},"editr-grid-selection-ui":{"path":"j\/.KJ-.KN-ui.A.v42T4nq.85","requires":["editr-grid","transjax-base","yui-base"],"ext":false},"editr-grid-transjax":{"path":"j\/.KJ-.C-.DC.A.v667DNw.85","requires":["transjax-base","yui-base"],"ext":false},"editr-grid-user-messaging":{"path":"j\/.KJ-.KO.A.v3fn2sR.85","requires":["editr-grid","editr-errors","yui-base"],"ext":false},"editr-photo-picker":{"path":"j\/.GZr-.B-picker.A.v2WTDvq.85","requires":["editr-data-photos","flickr-dialog-spinner","flickr-geo","gallery-flickr-api","yui-base"],"ext":false},"editr-progress":{"path":"j\/.GZr.ID.A.v71mswE.85","requires":["better-throttle","event-base","event-custom","yui-base"],"ext":false},"editr-publish-dialog":{"path":"j\/.GZr-.KE-.W.A.v4CsApH.85","requires":["editr-progress","editr-publisher","editr-publisher-transjax","editr-upload-queue","event-base","event-custom","flickr-dialog","gallery-flickr-api","health-check","yui-base","querystring-parse-simple"],"optional":["flanal"],"ext":false},"editr-publisher":{"path":"j\/.GZr-.KEer.A.v5fNEA6.85","requires":["editr-data-people","editr-data-photos","editr-data-sets","editr-errors","editr-publisher-transjax","editr-upload-queue","event-base","event-custom","flickr-dialog","gallery-flickr-api","health-check","yui-base"],"ext":false},"editr-publisher-transjax":{"path":"j\/.GZr-.KEer-.C-.DC.A.v6jSkEX.85","requires":["transjax-base","yui-base"],"ext":false},"editr-secret-about-box":{"path":"j\/.GZr-secret-about-box.A.v2RXVyS.85","requires":["event","node","page-context","yui-base"],"ext":false},"editr-toolbar":{"path":"j\/.GZr-.KP.A.v4w4Z25.85","requires":["editr-grid","menus","yui-base"],"ext":false},"editr-upload-queue":{"path":"j\/.GZr-.KI-.CT.A.v5FWJ1B.85","requires":["editr-data-photos","editr-errors","editr-file-picker","editr-publisher","event-custom","gallery-flickr-api","health-check","json","yui-base"],"optional":["flanal"],"ext":false},"editr-zoom":{"path":"j\/.GZr-zoom.A.v4vALPP.85","requires":["editr-zoom-transjax","editr-data-photos","editr-file-picker","event-base","event-custom","flickr-dialog","node-event-html5","yui-base"],"ext":false},"editr-zoom-transjax":{"path":"j\/.GZr-zoom-.C-.DC.A.vyrNJB.85","requires":["transjax-base","yui-base"],"ext":false},"exif-extractor":{"path":"j\/.KU.A.v782twS.85","requires":["exif-extractor-tags","xmp-extractor","yui-base"],"ext":false},"exif-extractor-tags":{"path":"j\/.KU-.KD.A.v4Gaagq.85","requires":["yui-base"],"ext":false},"exif-thumbnail-extractor":{"path":"j\/.GO-.IM-.IN.A.v6JCBPe.85","requires":["yui-base"],"ext":false},"event-annotations":{"path":"j\/.G-.BD.A.v6qsU7P.85","requires":["yui-base"],"ext":false},"event-mousedrag":{"path":"j\/.G-.BO.A.v6T8rd9.85","requires":["event-annotations","event-custom-complex","event-synthetic","node","yui-base","yui-throttle"],"ext":false},"face":{"path":"j\/face.A.v5Nxu9x.85","ext":false},"photo-list-model":{"path":"j\/.B-.CZ-.JA.A.v79onsC.85","requires":["gallery-flickr-api","model","murmurhash","photos-list","photo-data","context-data","querystring-stringify-simple","io","yui-base"],"ext":false},"photo-list-view":{"path":"j\/.B-.CZ-.JB.A.viNvET.85","requires":["view","handlebars","murmurhash","photos-list","io","flickr-app","lightbox","photos-list-justifier","flickr-dialog-infinite-spinner","better-throttle","template-fetcher","yui-base","node-imports","flickr-page-timing","view-count-on-visible"],"ext":false},"explore-hera-view":{"path":"j\/.FP-.LJ.JB.A.vipq7p.85","requires":["view","datatype-date","murmurhash","handlebars","photo-list-model","photo-list-view","flickr-app-explore","flickr-dialog-infinite-spinner","template-fetcher","gallery-popover","io","yui-base"],"ext":false},"search-hera-view":{"path":"j\/.CA-.LJ.JB.A.v5Dj47m.85","requires":["view","datatype-date","murmurhash","handlebars","photo-list-model","photo-list-view","flickr-app-explore","flickr-dialog-infinite-spinner","template-fetcher","gallery-popover","io","yui-base"],"ext":false},"photostream-hera-view":{"path":"j\/.ECtream-.LJ.JB.A.v5nPWbb.85","requires":["view","app","datatype-date","murmurhash","handlebars","photo-list-model","photo-list-view","flickr-dialog-infinite-spinner","template-fetcher","gallery-popover","io","yui-base"],"ext":false},"fave-star":{"path":"j\/.CX-.CY.A.v4K3qrD.85","requires":["anim","node","yui-base"],"ext":false},"farm_timing":{"path":"j\/farm_.FZ.A.v2r1AH5.85","requires":["node","yui-base","io","event"],"ext":false},"feature-tour":{"path":"j\/.KT-.DA.A.v6T2Eev.85","requires":["anim","cookie","dom","event","feature-tour-css","feature-tour-transjax","yui-base"],"ext":false},"feature-tour-css":{"path":"c\/c_.KT-.DA.BC.v2he3je.85","type":"css","ext":false},"feature-tour-transjax":{"path":"j\/.KT-.DA-.C-.DC.A.v4BqwFn.85","requires":["transjax-base","yui-base"],"ext":false},"flanal":{"path":"j\/.IU.A.v59gCyS.85","requires":["yui-base"],"optional":["io"],"ext":false},"flapid":{"path":"j\/.JO.A.vNUtnb.85","requires":["gallery-flickr-api","yui-base"],"ext":false},"flickr":{"path":"j\/.J-.D.A.v6sbPNJ.85","requires":["flickr-app","flickr-tooltips","personmenu","yui-base"],"optional":["gallery-flickr-api","share-this-v3-menu"],"ext":false},"flickr-app":{"path":"j\/.J-app.A.v72zDwq.85","requires":["app-base","yui-base"],"ext":false},"flickr-app-photo":{"path":"j\/.J-app-.B.A.vrQbG9.85","requires":["context-data","flickr-app","photo-data","urls","yui-base"],"optional":["video"],"ext":false},"flickr-app-photostream":{"path":"j\/.J-app-.ECtream.A.v5aYeZV.85","requires":["context-data","flickr-app","photo-data","template-fetcher","photo-list-model","photo-list-view","photostream-hera-view","photos-subnav-view","refresh-sihp-comment","urls","io","yui-base"],"optional":["video"],"ext":false},"flickr-app-explore":{"path":"j\/.J-app-.FP.A.v2M7UQS.85","requires":["context-data","flickr-app","explore-hera-view","template-fetcher","urls","yui-base"],"ext":false},"flickr-app-soup":{"path":"j\/.J-app-soup.A.v3U7a82.85","requires":["flickr-app","soup-hera-view","template-fetcher","urls","yui-base"],"ext":false},"group-model":{"path":"j\/.DM-.JA.A.vPDjAS.85","requires":["context-data","model","gallery-flickr-api","urls","yui-base"],"ext":false},"groups-model":{"path":"j\/.DMs-.JA.A.v2sh7A5.85","requires":["context-data","model","model-list","lazy-model-list","group-model","gallery-flickr-api","urls","yui-base"],"ext":false},"groups-page-model":{"path":"j\/.DMs-.GF-.JA.A.v5RofKs.85","requires":["context-data","model","group-model","gallery-flickr-api","urls","yui-base"],"ext":false},"groups-list-view":{"path":"j\/.DMs-.CZ-.JB.A.v6fYSkn.85","requires":["context-data","view","groups-model","handlebars","yui-base"],"ext":false},"groups-recent-view":{"path":"j\/.DMs-recent-.JB.A.v5kWQoe.85","requires":["context-data","view","groups-model","groups-page-model","handlebars","yui-base"],"ext":false},"group-subnav":{"path":"j\/.DM-subnav.A.v5VJRJC.85","requires":["flickr-dialog","yui-base"],"ext":false},"flickr-app-groups":{"path":"j\/.J-app-.DMs.A.vdKG6X.85","requires":["context-data","cookie","flickr-app","groups-model","group-model","groups-page-model","groups-list-view","groups-recent-view","group-strip-view","template-fetcher","urls","yui-base"],"ext":false},"flickr-dialog":{"path":"j\/.IZ.A.v5ornZu.85","requires":["flickr-dialog-alert","flickr-dialog-confirmation","flickr-dialog-destructive-confirmation","flickr-dialog-frame","flickr-dialog-short-message","flickr-dialog-spinner","yui-base"],"ext":false},"flickr-dialog-alert":{"path":"j\/.IZ-.JX.A.v4XJR97.85","requires":["flickr-dialog-base","substitute","yui-base"],"ext":false},"flickr-dialog-base":{"path":"j\/.IZ-.BL.A.v2C5Fmf.85","requires":["attribute","better-throttle","event","event-custom","focus-tracker","flickr-dialog-css","global-dialog-transjax","keyboard-shortcut-manager","node","page-context","substitute","yui-base"],"ext":false},"flickr-dialog-confirmation":{"path":"j\/.IZ-.JR.A.v4Le69w.85","requires":["flickr-dialog-base","substitute","yui-base"],"ext":false},"flickr-dialog-css":{"path":"c\/c_.IZ.BC.v3aT27m.85","type":"css","ext":false},"flickr-dialog-destructive-confirmation":{"path":"j\/.IZ-.JS-.JR.A.v6KbBA5.85","requires":["flickr-dialog-base","yui-base"],"ext":false},"flickr-dialog-frame":{"path":"j\/.IZ-.JW.A.v2bT6ki.85","requires":["flickr-dialog-base","yui-base"],"ext":false},"flickr-dialog-geo-css":{"path":"c\/c_.IZ-geo.BC.vyXUBC.85","type":"css","ext":false},"flickr-dialog-geo":{"path":"j\/.IZ-geo.A.v2tmJQJ.85","requires":["flickr-dialog-base","flickr-dialog-geo-css","flickr-map2","yui-base"],"ext":false},"flickr-dialog-infinite-spinner-css":{"path":"c\/c_.IZ-infinite-.JV.BC.v3cE63f.85","type":"css","ext":false},"flickr-dialog-infinite-spinner":{"path":"j\/.IZ-infinite-.JV.A.v6NoNnK.85","requires":["flickr-dialog-base","flickr-dialog-infinite-spinner-css","yui-base","html5-balls"],"ext":false},"flickr-dialog-short-message":{"path":"j\/.IZ-short-.JU.A.v4afJtE.85","requires":["flickr-dialog-base","substitute","yui-base"],"ext":false},"flickr-dialog-spinner":{"path":"j\/.IZ-.JV.A.v4V3q3D.85","requires":["flickr-dialog-base","yui-base"],"ext":false},"flickr-gallery-gallery-owner":{"path":"j\/.J-.FW-.FW-.BK.A.v717tS6.85","requires":["dd-drop","dd-proxy","event","flickr-gallery-gallery-owner-transjax","flickr-gallery-photo-remover","insitu","node","yui-base"],"ext":false},"flickr-gallery-gallery-owner-actions-menu":{"path":"j\/.J-.FW-.FW-.BK-.IS-.BB.A.v3n2cBg.85","requires":["event","gallery-popover","menus","node","yui-base"],"optional":["flickr-gallery-gallery-owner"],"ext":false},"flickr-gallery-gallery-owner-transjax":{"path":"j\/.J-.FW-.FW-.BK-.C-.DC.A.vgEc9s.85","requires":["transjax-base","yui-base"],"ext":false},"flickr-gallery-keyboard-shortcuts":{"path":"j\/.J-.FW-.HZs.A.v3ccQWv.85","requires":["anim","anim-scroll","better-throttle","event","flickr-gallery-keyboard-shortcuts-transjax","keyboard-shortcut-manager","node","node-visibility","yui-base"],"ext":false},"flickr-gallery-keyboard-shortcuts-transjax":{"path":"j\/.J-.FW-.HZs-.C-.DC.A.v38A8T9.85","requires":["transjax-base","yui-base"],"ext":false},"flickr-gallery-photo-owner":{"path":"j\/.J-.FW-.B-.BK.A.v4kDHeP.85","requires":["event","flickr-gallery-photo-remover","node","yui-base"],"ext":false},"flickr-gallery-photo-remover":{"path":"j\/.J-.FW-.B-.IP.A.v3kmxW4.85","requires":["event","flickr-gallery-photo-remover-transjax","gallery-flickr-api","global-dialog","node","yui-base"],"ext":false},"flickr-gallery-photo-remover-transjax":{"path":"j\/.J-.FW-.B-.IP-.C-.DC.A.v6zJMy2.85","requires":["transjax-base","yui-base"],"ext":false},"flickr-geo":{"path":"j\/.J-geo.A.v2ZRYPQ.85","requires":["io","gallery-flickr-api","yui-base"],"ext":false},"flickr-leaflet-utils-css":{"path":"c\/c_.J-leaflet-utils.BC.v5rgLUD.85","type":"css","ext":false},"flickr-leaflet-utils":{"path":"j\/.J-leaflet-utils.A.v6p3Vhq.85","requires":["osm-places","flickr-leaflet-utils-css","yui-base"],"ext":false},"flickr-location-search":{"path":"j\/.J_.BR_.CA.A.v5vrpda.85","requires":["event","node","query-string-args","yui-base"],"ext":false},"flickr-map":{"path":"j\/.J-map.A.v5Bo99w.85","requires":["flickr-map-transjax","base","selector-css3","slider","gallery-flickr-api","photo","dragdrop","dd-drag","flickr-map-css","flickr-map-css-intl","excanvas","json","gallery-storage-lite","better-throttle","selector-circle","flickr-geo","yui-base"],"ext":false},"flickr-map2":{"path":"j\/.J-map2.A.v6jHcoQ.85","requires":["base","cookie","dd-drag","dragdrop","event","flickr-geo","flickr-map-css","flickr-map-transjax","keyboard-shortcut-manager","page-context","selector-css3","slider","yui-base"],"ext":false},"flickr-map-provider-ymap":{"path":"j\/.J-.IK-ymap.A.v5Dxkqy.85","requires":["ymap","yui-base","yui2_5-yahoo","yui2_5-event","yui2_5-dom","yui2_5-animation","yui2_5-dragdrop"],"ext":false},"flickr-map-provider-bing":{"path":"j\/.J-.IK-bing.A.v7uu7Kf.85","requires":["bing_map","yui-base"],"ext":false},"flickr-map-provider-ovi":{"path":"j\/.J-.IK-ovi.A.v5nAtU.85","requires":["yui-base"],"ext":false},"flickr-map-provider-gmap":{"path":"j\/.J-.IK-gmap.A.v5frZH6.85","requires":["yui-base"],"ext":false},"flickr-map-provider-flickr_osm":{"path":"j\/.J-.IK-.J_osm.A.v4k34TG.85","requires":["yui-base"],"ext":false},"flickr-map-transjax":{"path":"j\/.J-map-.C-.DC.A.v5iFmbB.85","requires":["transjax-base","yui-base"],"ext":false},"flickr-map-css":{"path":"c\/c_.J-map.BC.v54KH6m.85","type":"css","ext":false},"flickr-map-css-intl":{"path":"c\/c_.J-map-.DC.BC.v7oRZHv.85","type":"css","ext":false},"flickr-nav":{"path":"j\/.J_nav.A.v34WxS8.85","requires":["event","node","page-context","yui-base"],"ext":false},"flickr-overlay-css":{"path":"c\/c_.J-overlay-.BL.BC.v6GRNkG.85","type":"css","ext":false},"flickr-overlay-base":{"path":"j\/.J-overlay-.BL.A.v75ohws.85","requires":["attribute","better-throttle","event","event-custom","focus-tracker","flickr-overlay-css","keyboard-shortcut-manager","node","page-context","substitute","yui-base"],"ext":false},"flickr-page-timing":{"path":"j\/.J_.GF_.FZ.A.v25uHUF.85","requires":["event","node","yui-base"],"ext":false},"flickr-tooltips":{"path":"j\/.J-.GA.A.v4shUW4.85","requires":["event","event-delegate","yui-base"],"ext":false},"focus-tracker":{"path":"j\/.CV-.CH.A.v5cyayP.85","requires":["event","node","yui-base"],"ext":false},"formatting-tips-css":{"path":"c\/c_.EN_.EQ_.D.BC.v2jhjxM.85","type":"css","ext":false},"gallery-boomr":{"path":"j\/.FW-boomr.A.v2k4KzL.85","requires":["lang","yui-base"],"ext":false},"gallery-calendar":{"path":"j\/.FW-.IO.A.vuJVo8.85","requires":["gallery-calendar-transjax","gallery-popover","node","yui-base"],"ext":false},"gallery-calendar-transjax":{"path":"j\/.FW-.IO-.C-.DC.A.v4mRwAA.85","requires":["transjax-base","yui-base"],"ext":false},"gallery-flickr-api":{"path":"j\/.J_api.A.v6WvLAD.85","requires":["dump","event","io-xdr","json-parse","yui-base"],"ext":false},"gallery-history-lite":{"path":"j\/.FW-.CE-.GH.A.v6sCkn6.85","requires":["event-custom","event-custom-complex","node","yui-base"],"ext":false},"gallery-popover":{"path":"j\/.FW-.HN.A.v7gYqP3.85","requires":["event-custom","node","overlay","yui-base"],"ext":false},"gallery-popover-css":{"path":"c\/c_.FW-.HN.BC.v3r65SC.85","type":"css","ext":false},"gallery-storage-lite":{"path":"j\/.FW-.FX-.GH.A.v3T6ijV.85","requires":["event-base","event-custom","event-custom-complex","json","yui-base"],"ext":false},"geo-exif-backfill-transjax":{"path":"j\/geo-.GO-.IF-.C-.DC.A.v4xKXDo.85","requires":["transjax-base","yui-base"],"ext":false},"geofences-geopanel-css":{"path":"c\/c_.IA-.IB.BC.v4QJWPg.85","type":"css","ext":false},"geofences-geopanel-transjax":{"path":"j\/.IA-.IB-.C-.DC.A.v3LoHEz.85","requires":["transjax-base","yui-base"],"ext":false},"geofences-geopanel":{"path":"j\/.IA-.IB.A.vzGp1S.85","requires":["geofences-geopanel-transjax","geofences-geopanel-css","geopanel","global-dialog","map-pinwin","yui-base"],"ext":false},"geofences":{"path":"j\/.IA.A.vbWhnB.85","requires":["base","yui-base"],"optional":["gallery-flickr-api"],"ext":false},"geofences-apply-panel":{"path":"j\/.IA.IE.IC.A.v2hAe9w.85","requires":["anim","event","event-custom","gallery-flickr-api","geofences","geofences-transjax","global-dialog","io","node","node-visibility","yui-base"],"optional":["geofences-geopanel"],"ext":false},"geofences-apply-progress":{"path":"j\/.IA.IE.ID.A.vJjXkP.85","requires":["better-throttle","event-custom","gallery-flickr-api","geofences","yui-base"],"ext":false},"geofences-list-view":{"path":"j\/.IA-.CZ-.JB.A.v43SmQE.85","requires":["better-throttle","event","event-custom","geofences-geopanel","geofences","geofences-apply-panel","geofences-apply-progress","global-dialog","io","node","yui-base"],"optional":["anim"],"ext":false},"geofences-prefs-map":{"path":"j\/.IA-prefs-map.A.v4Su2cu.85","requires":["node","event","css3pie","flickr-map","geofences","geofences-transjax","geofences-prefs-map-transjax","map-pinwin","yui-base"],"ext":false},"geofences-prefs-map-transjax":{"path":"j\/.IA-prefs-map-.C-.DC.A.v2oRbKa.85","requires":["transjax-base","yui-base"],"ext":false},"geofences-transjax":{"path":"j\/.IA-.C-.DC.A.v4mMJS9.85","requires":["transjax-base","yui-base"],"ext":false},"geopanel-css":{"path":"c\/c_.IB.BC.v3E4yWA.85","type":"css","ext":false},"geopanel":{"path":"j\/.IB.A.v3pY9R8.85","requires":["event","global-dialog","geopanel-css","yui-base"],"optional":["autocomplete-2-5-1","flickr-map","gallery-flickr-api"],"ext":false},"getty":{"path":"j\/.FI_new.A.v36ZeC3.85","requires":["anim","dom","event","gallery-flickr-api","node","yui-base"],"ext":false},"global-dialog":{"path":"j\/.X-.W-.D.A.v4QpoeT.85","requires":["event","event-custom","event-delegate","event-key","focus-tracker","global-dialog-css","global-dialog-transjax","keyboard-shortcut-manager","node","page-context","yui-base"],"ext":false},"global-dialog-css":{"path":"c\/c_.X-.W-.D.BC.v3r7zPb.85","type":"css","ext":false},"global-dialog-transjax":{"path":"j\/.X-.W-.C-.DC.A.v5frjd.85","requires":["transjax-base","yui-base"],"ext":false},"global-nav":{"path":"j\/.JC.A.v6JmXuA.85","requires":["anim","event","menus","node","page-context","yui-base","circle-fill-graph"],"ext":false},"group-blast-insitu":{"path":"j\/.DM-blast-.DT.A.v3wNzGM.85","requires":["event","insitu","node","string-filters","yui-base"],"ext":false},"guestpass-hide":{"path":"j\/.DZ-.ET.A.v5QHWcF.85","requires":["anim","cookie","node","yui-base"],"ext":false},"grease":{"path":"j\/.HQ.A.v6Pb2cg.85","requires":["event-focus","gallery-flickr-api","gallery-storage-lite","global-dialog","json","node","occult","photo-data","urls","yui-base"],"ext":false},"grease-css":{"path":"c\/c_.HQ.BC.v6Bkjaa.85","type":"css","ext":false},"health-check":{"path":"j\/.KH.A.v55StzQ.85","requires":["event-custom","gallery-flickr-api","yui-base"],"ext":false},"history-manager":{"path":"j\/.CE-.K.A.v2YR44m.85","requires":["event","urls","yui-base"],"ext":false},"html5-balls":{"path":"j\/.LI.A.v2EEyEb.85","requires":["event","urls","base","yui-base","html5-balls-css"],"ext":false},"html5-balls-css":{"path":"c\/c_.LI.BC.v2e2SKH.85","type":"css","ext":false},"image-fader":{"path":"j\/.CW-.CU.A.v4UALgx.85","requires":["anim","node","yui-base"],"ext":false},"infinite-scrolling-transjax":{"path":"j\/infinite-scrolling-.C-.DC.A.v74ZZqo.85","requires":["transjax-base","yui-base"],"ext":false},"input-hint":{"path":"j\/.CN-.DD.A.v3tUrod.85","requires":["event-focus","focus-tracker","node","yui-base"],"ext":false},"input-counter":{"path":"j\/.CN-counter.A.v5dMoNS.85","requires":["event","node","yui-base"],"ext":false},"india-disclaimer":{"path":"j\/.IH.A.v76Kodn.85","requires":["event","global-dialog","io-base","node","yui-base"],"ext":false},"insitu":{"path":"j\/.DT-.D.A.v4a3FjA.85","requires":["input-counter","dejaview","event-custom","event-key","gallery-flickr-api","insitu-transjax","json-stringify","node","string-filters","substitute","yui-base"],"optional":["anim","anim-scroll","io","photo-data"],"ext":false},"insitu-transjax":{"path":"j\/.DT-.C-.DC.A.v31Pw1V.85","requires":["transjax-base","yui-base"],"ext":false},"jfif-extractor":{"path":"j\/jfif-.IN.A.v61qF5P.85","requires":["yui-base"],"ext":false},"jobs":{"path":"j\/jobs.A.v3ZQVdK.85","requires":["event","flanal","flickr-page-timing","io","motion-blur","node","popup-login","transition","yui-base"],"ext":false},"justifier":{"path":"j\/.LA.A.v27cTiR.85","requires":["yui-base"],"ext":false},"ken-burns":{"path":"j\/.KY.A.v21kecW.85","requires":["smart-crop","gallery-flickr-api","yui-base","page-context","ken-burns-transjax","context-data","html5-balls","konami","event-custom","oop"],"ext":false},"ken-burns-transjax":{"path":"j\/.KY-.C-.DC.A.v2Upw4H.85","requires":["transjax-base","yui-base"],"ext":false},"keyboard-shortcut-legend":{"path":"j\/.HZ-.HY.A.v5z7SAG.85","requires":["better-throttle","cookie","gallery-flickr-api","global-dialog","keyboard-shortcut-legend-css","keyboard-shortcut-legend-layouts","keyboard-shortcut-legend-transjax","page-context","yui-base"],"ext":false},"keyboard-shortcut-legend-css":{"path":"c\/c_.HZ-.HY.BC.v6cufBw.85","type":"css","ext":false},"keyboard-shortcut-legend-layouts":{"path":"j\/.HZ-.HY-layouts.A.v2bqKzY.85","requires":["keyboard-shortcut-legend-transjax","yui-base"],"ext":false},"keyboard-shortcut-legend-transjax":{"path":"j\/.HZ-.HY-.C-.DC.A.vjYgro.85","requires":["transjax-base","yui-base"],"ext":false},"keyboard-shortcut-manager":{"path":"j\/.HZ-.K.A.v7dR6FY.85","requires":["event-custom","event-focus","event-key","focus-tracker","keyboard-shortcut-legend","node","page-context","yui-base"],"ext":false},"konami":{"path":"j\/.LC.A.viSiTg.85","ext":false},"leaflet":{"path":"j\/leaflet.A.v4RCQnc.85","requires":["protomaps-leaflet","flickr-leaflet-utils","leaflet-css","leaflet-utils-css","yui-base"],"ext":false},"leaflet-css":{"path":"c\/c_leaflet.BC.v3hmxC3.85","type":"css","ext":false},"leaflet-utils-css":{"path":"c\/c_leaflet-utils.BC.v6nCHMS.85","type":"css","ext":false},"lightbox":{"path":"j\/.N.A.v61Wq9j.85","requires":["anim","better-throttle","context-data","cookie","node","escape","event-annotations","event-custom","event-delegate","event-gestures","event-key","fave-star","gallery-flickr-api","history","history-manager","json","ken-burns","keyboard-shortcut-manager","lightbox-transjax","node-visibility","page-context","photo-context-menu","photo-transjax","string-filters","swfobject","transition","urls","view-count","yui-base","yui-throttle"],"optional":["global-dialog","photos-list-transjax"],"ext":false},"lightbox-transjax":{"path":"j\/.N-.C-.DC.A.v5Jy3vw.85","requires":["transjax-base","yui-base"],"ext":false},"liquid-photo-resizer":{"path":"j\/.JL-.B.LB.A.v4oPso1.85","requires":["event"],"ext":false},"liquid-resizer":{"path":"j\/.JL.LB.A.v6UjYWf.85","requires":["event"],"ext":false},"location-picker-css":{"path":"c\/c_.BR-picker.BC.v3B77DV.85","type":"css","ext":false},"location-picker":{"path":"j\/.BR-picker.A.v3Zef7F.85","requires":["location-picker-css","keyboard-shortcut-manager","flickr-geo","event","map-pinwin","dragdrop","dd-drag","yui-base"],"ext":false},"location-selecta-css":{"path":"c\/c_.BR-.S.BC.v7fiTKN.85","type":"css","ext":false},"location-selecta":{"path":"j\/.BR-.S.A.v6tuYHd.85","requires":["location-selecta-css","keyboard-shortcut-manager","flickr-geo","event","yui-base"],"ext":false},"make-a-book-css":{"path":"c\/c_make-a-book.BC.v3zdNCj.85","type":"css","ext":false},"make-a-book":{"path":"j\/make-a-book.A.v3QD22m.85","requires":["template-fetcher","view","event","node","gallery-flickr-api","flickr-dialog-frame","flickr-dialog","html5-balls","make-a-book-css","yui-base","escape"],"ext":false},"mail-zeus":{"path":"j\/mail-.D.A.v6oCLcv.85","requires":["mail-zeus-transjax","flickr-dialog-confirmation","event","node","yui-base"],"ext":false},"mail-zeus-transjax":{"path":"j\/mail-.D-.C-.DC.A.v2gSkab.85","requires":["transjax-base","yui-base"],"ext":false},"map-pinwin":{"path":"j\/map-.IV.A.v5NQGPh.85","requires":["map-pinwin-css","string-filters","yui-base"],"ext":false},"map-pinwin-css":{"path":"c\/c_map-.IV.BC.voUCe3.85","type":"css","ext":false},"math":{"path":"j\/.DL.A.v4AGMqt.85","requires":["yui-base"],"ext":false},"matrix-math":{"path":"j\/matrix-.DL.A.v21MhLH.85","requires":["yui-base"],"ext":false},"message-primary-email-transjax":{"path":"j\/.JU-primary-.HH-.C-.DC.A.v3pM2rA.85","requires":["transjax-base","yui-base"],"ext":false},"md5":{"path":"j\/md5-.D.A.vKLY5B.85","ext":false},"menus":{"path":"j\/.BBs.A.v5rDfCr.85","requires":["base","event","event-custom","event-mouseenter","gallery-popover","keyboard-shortcut-manager","node","page-context","yui-base"],"ext":false},"momentjs":{"path":"j\/momentjs-wrapper.A.v6u4DPw.85","requires":[],"ext":false},"motion-blur":{"path":"j\/motion-blur.A.v7b2KLW.85","requires":["node","transition","yui-base"],"ext":false},"mrpinchy":{"path":"j\/mrpinchy.A.v56sFFP.85","requires":["node","event","event-custom","transition","urls","matrix-math","yui-base"],"ext":false},"murmurhash":{"path":"j\/.KZ3_gc.A.v5K2wW5.85","ext":false},"nav-selecta":{"path":"j\/.JQ.A.v4Jb7Jn.85","requires":["bo-selecta-3","keyboard-shortcut-manager","nav-selecta-css","nav-selecta-transjax","node","event","widget","string-filters","yui-base"],"ext":false},"nav-selecta-css":{"path":"c\/c_.JQ.BC.v3L8qN7.85","type":"css","ext":false},"nav-selecta-transjax":{"path":"j\/.JQ-.C-.DC.A.v5HVUzV.85","requires":["transjax-base","yui-base"],"ext":false},"node-visibility":{"path":"j\/.CR-.DY.A.v4zVpAK.85","requires":["better-throttle","cache-simple","node","node-pluginhost","yui-base"],"optional":["anim","anim-scroll"],"ext":false},"note-data":{"path":"j\/note-.BY.A.v6hhV1S.85","requires":["base","person-data","yui-base"],"ext":false},"notification-base":{"path":"j\/notification-.BL.A.v3Go2Rh.85","requires":["attribute","notification-center"],"ext":false},"notification-center":{"path":"j\/notification-center.A.vfd9rB.85","requires":["attribute","cookie","event","event-custom","gallery-flickr-api"],"ext":false},"number":{"path":"j\/.Y.A.v5F4Bxp.85","requires":["number-transjax","yui-base"],"ext":false},"number-transjax":{"path":"j\/.Y-.C-.DC.A.v69N6cZ.85","requires":["transjax-base","yui-base"],"ext":false},"occult":{"path":"j\/.CF.A.v3qRJRN.85","requires":["node","yui-base"],"ext":false},"osm-places":{"path":"j\/osm-places.A.vp6hk4.85","requires":["yui-base"],"ext":false},"page-context":{"path":"j\/.GF-.H.A.v3RcTFA.85","requires":["event-custom","yui-base"],"ext":false},"pagination-keyboard-shortcuts":{"path":"j\/.EG-.HZs.A.vcUVc.85","requires":["keyboard-shortcut-manager","node","pagination-keyboard-shortcuts-transjax","yui-base"],"ext":false},"pagination-keyboard-shortcuts-transjax":{"path":"j\/.EG-.HZs-.C-.DC.A.v2SexMu.85","requires":["transjax-base","yui-base"],"ext":false},"person-data":{"path":"j\/.FK-.BY.A.v59tzLo.85","requires":["base","yui-base"],"ext":false},"personmenu":{"path":"j\/.CB-.D.A.v3KDSpf.85","requires":["anim","anim-scroll","cache-simple","event-custom","io-base","node","node-visibility","personmenu-css","personmenu-transjax","yui-base"],"optional":["contact-changer"],"ext":false},"personmenu-css":{"path":"c\/c_.CB-.D.BC.v33GLFn.85","type":"css","ext":false},"personmenu-transjax":{"path":"j\/.CB-.C-.DC.A.vdFdo9.85","requires":["transjax-base","yui-base"],"ext":false},"photo":{"path":"j\/.B-.D.A.v2GeRNg.85","requires":["anim","anim-scroll","better-throttle","context-data","defer-images","event-annotations","event-custom","event-delegate","event-key","event-mousedrag","event-mouseenter","flickr-app-photo","focus-tracker","global-dialog","history-manager","html5-balls","keyboard-shortcut-manager","math","node-visibility","occult","page-context","photo-button-bar","photo-comments","photo-context-menu","photo-data","photo-keyboard-shortcuts","photo-rotate","photo-sidebar","retry-image-on-error","share-this-v3-menu","lightbox","urls","yui-base"],"optional":["gallery-flickr-api","io-base","photo-group-invites","photo-insitu","photo-notes","photo-people-list","photo-tags","view-count"],"ext":false},"photo-button-bar":{"path":"j\/.B-.T-bar.A.v3xqGVj.85","requires":["add-to-dialog-css","context-data","event","event-custom","event-delegate","event-key","fave-star","flanal","focus-tracker","gallery-flickr-api","gallery-popover","global-dialog","io-base","keyboard-shortcut-manager","menus","node","node-event-simulate","page-context","photo-button-bar-transjax","photo-people-list","querystring-stringify-simple","urls","yui-base"],"optional":["flickr-printing","photo-notes","photo-replace","photo-rotate","picnik"],"ext":false},"photo-button-bar-transjax":{"path":"j\/.B-.T-bar-.C-.DC.A.v5upaKF.85","requires":["transjax-base","yui-base"],"ext":false},"photo-comments":{"path":"j\/.B-.LGs.A.v3RPVwG.85","requires":["anim","anim-scroll","defer-images","dejaview","event-custom","event-delegate","flickr-app","flickr-dialog-alert","flickr-dialog-confirmation","flickr-dialog-spinner","formatting-tips-css","gallery-flickr-api","input-hint","io-form","node","node-visibility","page-context","photo-comments-transjax","photo-data","swfobject","urls","yui-base"],"optional":["insitu"],"ext":false},"photo-comments-image-hiding":{"path":"j\/.B-.LGs-.CW-hiding.A.v6aX3sd.85","requires":["node","yui-base"],"ext":false},"photo-comments-transjax":{"path":"j\/.B-.LGs-.C-.DC.A.v2iMw8p.85","requires":["transjax-base","yui-base"],"ext":false},"photo-context-menu":{"path":"j\/.B-.H-.BB.A.v7byKfm.85","requires":["event","node","photo","photo-context-menu-css","photo-context-menu-transjax","photo-data","urls","yui-base"],"ext":false},"photo-context-menu-css":{"path":"c\/c_.B-.H-.BB.BC.v5KK4Y8.85","type":"css","ext":false},"photo-context-menu-transjax":{"path":"j\/.B-.H-.BB-.C-.DC.A.v5rgAHQ.85","requires":["transjax-base","yui-base"],"ext":false},"photo-data":{"path":"j\/.B-.BY.A.v3J3A5i.85","requires":["anim","base","cookie","event","gallery-flickr-api","grease","node","photo-transjax","type-cast","urls","yui-base"],"ext":false},"photo-filmstrips":{"path":"j\/.B-.Ms.A.v4HLK8h.85","requires":["anim","base","better-throttle","context-data","event","event-custom","event-delegate","event-key","focus-tracker","global-dialog","image-fader","io","keyboard-shortcut-manager","node","number","page-context","photo-button-bar-transjax","photo-data","photo-filmstrips-transjax","retry-image-on-error","string-filters","transition","urls","yui-base"],"ext":false},"photo-filmstrips-transjax":{"path":"j\/.B-.Ms-.C-.DC.A.v2ovPt1.85","requires":["transjax-base","yui-base"],"ext":false},"photo-geolocation":{"path":"j\/.B-.R.A.v5WR5BQ.85","requires":["global-dialog","page-context","photo","photo-geolocation-transjax","yui-base"],"optional":["autocomplete-2-5-1","flickr-map","gallery-flickr-api","photo-geolocation-css"],"ext":false},"photo-geolocation-transjax":{"path":"j\/.B-.R-.C-.DC.A.v4zFfMM.85","requires":["transjax-base","yui-base"],"ext":false},"photo-geolocation-css":{"path":"c\/c_.B-.R.BC.v2Yokvg.85","type":"css","ext":false},"photo-geopanel":{"path":"j\/.B-.IB.A.v2CSFBR.85","requires":["flickr-dialog-geo","flickr-geo","flickr-map-provider-flickr_osm","location-picker","photo-map-display-pinwin","woe-corrector","yui-base","ymap"],"ext":false},"flickr-ymap":{"path":"j\/.J-ymap.A.v24D3s4.85","requires":["base","event"],"ext":false},"flickr-leaflet":{"path":"j\/.J-leaflet.A.v2YMwJh.85","requires":["base","event","leaflet"],"ext":false},"geo-editor":{"path":"j\/geo-.GZor.A.v5LZMGv.85","requires":["flickr-geo","flickr-dialog","html5-balls","base","event"],"ext":false},"parallax":{"path":"j\/parallax.A.v2k1QbV.85","requires":["base","node-base"],"ext":false},"photo-group-invites":{"path":"j\/.B-.DM-.CO.A.v2t4wsT.85","requires":["context-data","gallery-flickr-api","global-dialog","node","photo","photo-group-invites-transjax","yui-base"],"ext":false},"photo-group-invites-transjax":{"path":"j\/.B-.DM-.CO-.C-.DC.A.vSNPwZ.85","requires":["transjax-base","yui-base"],"ext":false},"photo-insitu":{"path":"j\/.B-.DT.A.v4aMjox.85","requires":["insitu","photo","photo-data","photo-transjax","yui-base"],"ext":false},"photo-keyboard-shortcuts":{"path":"j\/.B-.HZs.A.vcoSks.85","requires":["cookie","event-focus","event-key","event-simulate","focus-tracker","keyboard-shortcut-manager","node","page-context","photo-keyboard-shortcuts-transjax","yui-base"],"optional":["photo-people-list"],"ext":false},"photo-keyboard-shortcuts-transjax":{"path":"j\/.B-.HZs-.C-.DC.A.v4CLsRk.85","requires":["transjax-base","yui-base"],"ext":false},"photo-map-display-pinwin-css":{"path":"c\/c_.B-map-.IQ-.IV.BC.vJnsgQ.85","type":"css","ext":false},"photo-map-display-pinwin":{"path":"j\/.B-map-.IQ-.IV.A.v7skJ9n.85","requires":["flickr-geo","map-pinwin","base","photo-map-display-pinwin-css","yui-base"],"ext":false},"photo-notes":{"path":"j\/.B-.BE-.D.A.v7qnLr5.85","requires":["better-throttle","bo-selecta-3","bo-selecta-transjax","box-host","event","escape","event-annotations","event-delegate","focus-tracker","gallery-flickr-api","global-dialog","node","node-visibility","photo-notes-transjax","photo-people-controller","photo-people-transjax","string-filters","urls","yui-base"],"optional":["note-data"],"ext":false},"photo-notes-transjax":{"path":"j\/.B-.BE-.C-.DC.A.v62PMPK.85","requires":["transjax-base","yui-base"],"ext":false},"photo-owner-dialogs-css":{"path":"c\/c_.B-.BK-.EO-.D.BC.v4VETHH.85","type":"css","ext":false},"photo-people-controller":{"path":"j\/.HX-.BH.A.v58V69G.85","requires":["event","gallery-flickr-api","dejaview","photo-people-transjax","yui-base"],"ext":false},"photo-people-list":{"path":"j\/.HX-.CZ.A.v4kTtV9.85","requires":["anim","bo-selecta-3","event-delegate","global-dialog","node","node-visibility","photo","photo-people-controller","photo-people-transjax","string-filters","urls","yui-base"],"optional":["photo-notes"],"ext":false},"photo-people-transjax":{"path":"j\/.HX-.C-.DC.A.v42mzUb.85","requires":["transjax-base","yui-base"],"ext":false},"photo-preloader":{"path":"j\/.B-.FJ.A.v3FaLoX.85","requires":["context-data","event","yui-base"],"ext":false},"photo-replace":{"path":"j\/.B-.GQ.A.v4NYTW.85","requires":["event","global-dialog","io","node","yui-base"],"optional":["flanal","worker"],"ext":false},"photo-rotate":{"path":"j\/.B-.GE.A.vR6i71.85","requires":["anim","event","gallery-flickr-api","node","photo","photo-data","photo-rotate-css","photo-rotate-transjax","yui-base"],"ext":false},"photo-rotate-css":{"path":"c\/c_.B-.GE.BC.v4MWhaP.85","type":"css","ext":false},"photo-rotate-transjax":{"path":"j\/.B-.GE-.C-.DC.A.v4tXGwH.85","requires":["transjax-base","yui-base"],"ext":false},"photo-sidebar":{"path":"j\/.HV.A.v6rFKPT.85","requires":["anim","bitmap-text","bitmap-type-silkscreen","event-custom","event-delegate","excanvas","flapid","gallery-flickr-api","io-base","node","node-visibility","photo-data","photo-filmstrips","photo-sidebar-transjax","querystring-stringify-simple","contact-changer","contact-changer","stylesheet","datatype","yui-base","photo-sidebar-not-owner"],"optional":["context-data","photo-sidebar-admin","photo-sidebar-owner"],"ext":false},"photo-sidebar-transjax":{"path":"j\/.HV-.C-.DC.A.v6jTLJz.85","requires":["transjax-base","yui-base"],"ext":false},"photo-sidebar-not-owner":{"path":"j\/.HV-.HW.A.v3pHMCa.85","requires":["flickr-dialog-frame","flickr-dialog-short-message","flickr-dialog-spinner","gallery-flickr-api","photo-owner-dialogs-css","photo-sidebar","photo-sidebar-not-owner-transjax","yui-base"],"ext":false},"photo-sidebar-not-owner-transjax":{"path":"j\/.HV-.HW-.C-.DC.A.v3mnXFo.85","requires":["photo-sidebar-owner-transjax","transjax-base","yui-base"],"ext":false},"photo-sidebar-owner":{"path":"j\/.HV-.BK.A.v5bZDrK.85","requires":["better-throttle","event-custom","flickr-dialog-frame","flickr-dialog-short-message","flickr-dialog-spinner","gallery-flickr-api","page-context","photo-owner-dialogs-css","photo-data","photo-sidebar","photo-sidebar-owner-transjax","yui-base"],"ext":false},"photo-sidebar-owner-transjax":{"path":"j\/.HV-.BK-.C-.DC.A.v4221ND.85","requires":["transjax-base","yui-base"],"ext":false},"photos-subnav-view":{"path":"j\/.EC-subnav-.JB.A.vxkivq.85","requires":["parallax","template-fetcher","view","yui-base"],"ext":false},"photo-tags":{"path":"j\/.B-.KD.A.v3YeUzG.85","requires":["event","event-delegate","node","node-visibility","photo","photo-tags-transjax","query-string-args","urls","yui-base"],"ext":false},"photo-tags-transjax":{"path":"j\/.B-.KD-.C-.DC.A.v2fWVL8.85","requires":["transjax-base","yui-base"],"ext":false},"photo-tour":{"path":"j\/.B-.DA.A.v78bo4g.85","requires":["anim","cookie","dom","event","photo","photo-tour-transjax","yui-base"],"ext":false},"photo-tour-transjax":{"path":"j\/.B-.DA-.C-.DC.A.v2wYiSx.85","requires":["transjax-base","yui-base"],"ext":false},"photo-transjax":{"path":"j\/.B-.C-.DC.A.v6J9KHH.85","requires":["transjax-base","yui-base"],"ext":false},"photogne-exif-fetcher":{"path":"j\/.Bgne-.GO-fetcher.A.v6MzZFS.85","requires":["gallery-flickr-api","yui-base"],"ext":false},"photos-display":{"path":"j\/.EC-.IQ.A.v6tytWu.85","requires":["photos-display-css","event","io","node","photo-data","selector-css3","photos-display-transjax","yui-base"],"ext":false},"photos-display-transjax":{"path":"j\/.EC-.IQ-.C-.DC.A.v6innkS.85","requires":["transjax-base","yui-base"],"ext":false},"photos-display-css":{"path":"c\/c_.EC-.IQ.BC.v3qrKHZ.85","type":"css","ext":false},"photos-list":{"path":"j\/.EC-.CZ.A.v2Tyt5e.85","requires":["anim","anim-scroll","better-throttle","cookie","defer-images","event","flanal","gallery-flickr-api","gallery-popover","global-dialog","io","keyboard-shortcut-manager","menus","murmurhash","node","node-visibility","pagination-keyboard-shortcuts","photo-data","photos-list-transjax","string-filters","better-throttle","refresh-sihp-comment","refresh-sihp-share","urls","yui-base"],"optional":["lightbox"],"ext":false},"photos-list-justifier":{"path":"j\/.EC-.CZ-.LA.A.v7rQ8WY.85","requires":["refresh-sihp-comment","refresh-sihp-share","yui-base"],"ext":false},"photos-list-transjax":{"path":"j\/.EC-.CZ-.C-.DC.A.v57ZeeC.85","requires":["transjax-base","yui-base"],"ext":false},"photostream-insitu":{"path":"j\/.ECtream-.DT.A.v5X7Cna.85","requires":["event","insitu","node","yui-base"],"ext":false},"photoset-transjax":{"path":"j\/.ECet-.C-.DC.A.v5tbLz9.85","requires":["transjax-base","yui-base"],"ext":false},"picnik":{"path":"j\/.EY-.D.A.v52QFer.85","requires":["global-dialog","io-base","json","picnik-css","picnik-transjax","swfobject","yui-base"],"ext":false},"picnik-css":{"path":"c\/c_.EY-.D.BC.v5aWskr.85","type":"css","ext":false},"picnik-transjax":{"path":"j\/.EY-.C-.DC.A.vQ1qB9.85","requires":["transjax-base","yui-base"],"ext":false},"places-map":{"path":"j\/places-map.A.vspatc.85","requires":["flickr-map"],"ext":false},"playr":{"path":"j\/playr.A.v381FBx.85","requires":["context-data","cookie","escape","event","gallery-flickr-api","history-manager","html5-balls","keyboard-shortcut-manager","lightbox-transjax","node","page-context","photo-transjax","refresh-sihp-comment","swfobject","urls","view-count","yui-base"],"optional":["lightbox"],"ext":false},"polyfills-placeholder":{"path":"j\/.KR-.KS.A.v3yKHQ8.85","requires":["node","yui-base"],"ext":false},"popup-login":{"path":"j\/.HP.A.v3KaEzU.85","requires":["event","node","io-base","yui-base"],"ext":false},"post-message":{"path":"j\/post-.JU.A.v5Lm7So.85","requires":["event","node","yui-base"],"ext":false},"post-upload-sharing-ui":{"path":"j\/post-.KI-.EE-ui.A.v7ozvRN.85","requires":["event","node","yui-base"],"ext":false},"post-upload-sharing-owner-ui":{"path":"j\/post-.KI-.EE-.BK-ui.A.v5GshXp.85","requires":["event","node","yui-base","share-this-v3-menu","share-this-v3-dialog"],"ext":false},"protomaps-leaflet":{"path":"j\/protomaps-leaflet.A.v52DAhL.85","requires":[],"ext":false},"pro-upsell-bandwidth-limit-notification":{"path":"j\/pro-upsell-bandwidth-limit-notification.A.v6KgYb2.85","requires":["flickr-dialog-confirmation","notification-base","pro-upsell-notification-transjax"],"ext":false},"pro-upsell-photo-limit-notification":{"path":"j\/pro-upsell-.B-limit-notification.A.v65A6gB.85","requires":["flickr-dialog-confirmation","notification-base","pro-upsell-notification-transjax"],"ext":false},"pro-upsell-notification-transjax":{"path":"j\/pro-upsell-notification-.C-.DC.A.v7gQpc3.85","requires":["transjax-base","yui-base"],"ext":false},"query-string-args":{"path":"j\/.CP-.U-.DE.A.v6sJgnG.85","requires":["yui-base"],"ext":false},"refresh-sihp":{"path":"j\/refresh-sihp.A.vucWRk.85","requires":["gallery-flickr-api","swfobject","html5-balls","view-count-on-visible","io-form","refresh-sihp-comment","refresh-sihp-feed-ads","refresh-sihp-favorite","refresh-sihp-keyboard","refresh-sihp-muting","refresh-sihp-share","refresh-sihp-transjax","defer-images","yui-base","event-custom"],"ext":false},"refresh-sihp-comment":{"path":"j\/.LD.LG.A.v3DTyQd.85","requires":["flickr-dialog","photo-comments-transjax","refresh-sihp-sidebar","share-this-v3-menu","grease","node-visibility","yui-base"],"ext":false},"refresh-sihp-favorite":{"path":"j\/.LD.LF.A.v4eKUDQ.85","requires":["yui-base"],"ext":false},"refresh-sihp-feed-ads":{"path":"j\/.LDfeed-ads.A.v3nNkDA.85","requires":["yui-base","event-custom","refresh-sihp-sidebar"],"ext":false},"refresh-sihp-friendfinder":{"path":"j\/.LD.LH.A.vedjf7.85","requires":["gallery-flickr-api","string-filters","yui-base"],"ext":false},"refresh-sihp-keyboard":{"path":"j\/.LD.Q.A.v5aWmu3.85","requires":["anim-scroll","better-throttle","dom","keyboard-shortcut-manager","yui-base"],"ext":false},"refresh-sihp-muting":{"path":"j\/.LD.LE.A.vAuaCg.85","requires":["yui-base"],"ext":false},"refresh-sihp-recofeed":{"path":"j\/.LDrecofeed.A.v57Ui19.85","requires":["gallery-flickr-api","yui-base"],"ext":false},"refresh-sihp-share":{"path":"j\/.LD.DN.A.v6KzuMz.85","requires":["share-this-v3-menu","global-dialog","yui-base"],"ext":false},"fmodal-dialog":{"path":"j\/fmodal-.W.A.v3odAWT.85","requires":["yui-base","io","node","event","event-key","dom"],"ext":false},"fb_suggestions_v2":{"path":"j\/fb_.IL_v2.A.vtE4TM.85","requires":["yui-base","node","cookie","event","dom","io","json","gallery-flickr-api","fb_suggestions_transjax","yui-array"],"ext":false},"fb_suggestions":{"path":"j\/fb_.IL.A.v7upsyM.85","requires":["yui-base","node","cookie","event","dom","io","json","gallery-flickr-api","fb_suggestions_transjax","yui-array"],"ext":false},"fb_suggestions_transjax":{"path":"j\/fb_.IL_.C.A.v61gv5Z.85","ext":false},"fb_signup":{"path":"j\/fb_signup.A.v4PRUM7.85","requires":["yui-base","node","event","dom","io","json","event-focus","fb_signup_transjax","querystring-parse-simple"],"ext":false},"fb_signup_transjax":{"path":"j\/fb_signup_.C.A.vca3ZP.85","ext":false},"fb-reco":{"path":"j\/fb-reco.A.v48U8hz.85","requires":["yui-base","node","event","dom"],"ext":false},"fb-reco-transjax":{"path":"j\/fb-reco-.C-.DC.A.v5dFsBr.85","ext":false},"signup-dialog":{"path":"j\/signup-.W.A.vGqphJ.85","requires":["yui-base","signup-dialog-transjax","io","node","event","dom","fmodal-dialog","fb-reco"],"ext":false},"signup-dialog-transjax":{"path":"j\/signup-.W-.C-.DC.A.v7o1kVw.85","ext":false},"refresh-sihp-sidebar":{"path":"j\/.LD.I.A.v2LUh9w.85","requires":["yui-base","fb-reco","refresh-sihp-friendfinder","refresh-sihp-transjax"],"ext":false},"refresh-sihp-transjax":{"path":"j\/.LD.C-.DC.A.v7t2DFH.85","requires":["transjax-base","yui-base"],"ext":false},"refresh-photo-page-description":{"path":"j\/refresh-.B-.GF-.KC.A.v72mR4i.85","requires":["yui-base"],"ext":false},"retry-image-on-error":{"path":"j\/retry-.CW-on-.JP.A.v63QCiu.85","requires":["event-base","yui-base","yui-later"],"optional":["flanal"],"ext":false},"rev-dan-map":{"path":"j\/rev-dan-map.A.v6c39fL.85","requires":["event-base","yui-base"],"ext":false},"rushmore-settings":{"path":"j\/.FS-.FR.A.v3fQau4.85","requires":["event","event-delegate","global-dialog","io","node","yui-base"],"ext":false},"search-refer":{"path":"j\/.CA-.DX-.D.A.vb4QB5.85","requires":["anim","cookie","node","yui-base"],"ext":false},"selector-circle-css":{"path":"c\/c_.GB-circle.BC.v3eGMAc.85","type":"css","ext":false},"selector-circle":{"path":"j\/.GB-circle.A.v4UYGk9.85","requires":["base","css3pie","event","selector-circle-css","yui-base"],"ext":false},"set-meta-insitu":{"path":"j\/set-meta-.DT.A.v46vn9H.85","requires":["event","insitu","node","yui-base"],"ext":false},"share-menu-transjax":{"path":"j\/.DN-.BB-.D-.C-.DC.A.vfe7L7.85","requires":["transjax-base","yui-base"],"ext":false},"share-this-v3-account-settings":{"path":"j\/.HG-.IR-.FR.A.v3W86q4.85","requires":["dom","event","global-dialog","io","io-form","querystring-stringify-simple","yui-base"],"ext":false},"share-this-v3-css":{"path":"c\/c_.HG.BC.v49NfV2.85","type":"css","ext":false},"share-this-v3-dialog":{"path":"j\/.HG-.W.A.v4KN4kq.85","requires":["dom","event","global-dialog","io-base","node","share-menu-transjax","share-this-v3-dialog-css","share-this-v3-dialog-transjax","share-this-v3-services","yui-base"],"optional":["flanal"],"ext":false},"share-this-v3-dialog-css":{"path":"c\/c_.HG-.W.BC.v6GWuqL.85","type":"css","ext":false},"share-this-v3-dialog-transjax":{"path":"j\/.HG-.W-.C-.DC.A.v3ysU7g.85","requires":["transjax-base","yui-base"],"ext":false},"share-this-v3-menu":{"path":"j\/.HG-.BB.A.v5SMmQm.85","requires":["better-throttle","dom","event","event-custom","gallery-flickr-api","gallery-popover","global-dialog","io-base","json-stringify","menus","node","share-menu-transjax","share-this-v3-triggers","yui-base","node-visibility"],"optional":["photo-data"],"ext":false},"share-this-v3-service-blogger":{"path":"j\/.HF.HJ.A.v4RfP3S.85","requires":["share-this-v3-services","yui-base"],"ext":false},"share-this-v3-service-email":{"path":"j\/.HF.HH.A.v34X2b5.85","requires":["bo-selecta-3","share-this-v3-services","share-this-v3-service-email-transjax","yui-base"],"ext":false},"share-this-v3-service-email-transjax":{"path":"j\/.HF.HH-.C-.DC.A.v72BHuz.85","requires":["transjax-base","yui-base"],"ext":false},"share-this-v3-service-facebook":{"path":"j\/.HF.HL.A.vD2awp.85","requires":["share-this-v3-services","yui-base"],"ext":false},"share-this-v3-service-livejournal":{"path":"j\/.HF.HT.A.v79MhdW.85","requires":["share-this-v3-services","yui-base"],"ext":false},"share-this-v3-service-tumblr":{"path":"j\/.HF.HU.A.v4ZpZky.85","requires":["share-this-v3-services","yui-base"],"ext":false},"share-this-v3-service-twitter":{"path":"j\/.HF.HK.A.v2R2xZj.85","requires":["share-this-v3-services","share-this-v3-service-twitter-transjax","yui-base"],"ext":false},"share-this-v3-service-twitter-transjax":{"path":"j\/.HF.HK-.C-.DC.A.v7iQ5Cp.85","requires":["transjax-base","yui-base"],"ext":false},"share-this-v3-service-wordpress":{"path":"j\/.HF.HM.A.v48FjZ1.85","requires":["share-this-v3-services","yui-base"],"ext":false},"share-this-v3-service-yahoo-pulse":{"path":"j\/.HF.CM-.HI.A.v3NE4f1.85","requires":["share-this-v3-services","yui-base"],"ext":false},"share-this-v3-service-pinterest":{"path":"j\/.HFpinterest.A.v6AmLr7.85","requires":["share-this-v3-services","yui-base"],"ext":false},"share-this-v3-services":{"path":"j\/.HG-.HR.A.v4GfQr8.85","requires":["share-this-v3-service-blogger","share-this-v3-service-email","share-this-v3-service-facebook","share-this-v3-service-livejournal","share-this-v3-service-pinterest","share-this-v3-service-tumblr","share-this-v3-service-twitter","share-this-v3-service-wordpress","share-this-v3-service-yahoo-pulse","yui-base"],"ext":false},"share-this-v3-triggers":{"path":"j\/.HG-.HS.A.v6dV84.85","requires":["event","flanal","node","share-this-v3-dialog","yui-base"],"ext":false},"sprintf":{"path":"j\/.CC.A.v4bFUj1.85","requires":["yui-base"],"ext":false},"smartbanner-css":{"path":"c\/c_smartbanner.BC.v4HCMKS.85","type":"css","ext":false},"smartbanner":{"path":"j\/smartbanner.A.v4iLzaP.85","requires":["smartbanner-css","node","array-extras"],"ext":false},"smart-crop":{"path":"j\/.KX.A.v2gr1Fu.85","requires":["ccv","face"],"ext":false},"snow-init":{"path":"j\/snow_init.A.v691cCS.85","requires":["yui-base","snow-src"],"ext":false},"snow-src":{"path":"j\/snow_src.A.v3ouqY2.85","requires":["yui-base"],"ext":false},"soundmanager2":{"path":"j\/sound.K2.A.v5NQm24.85","requires":["yui-base"],"ext":false},"string-filters":{"path":"j\/.U-.CG.A.v3E6xbG.85","requires":["yui-base"],"ext":false},"soup":{"path":"j\/soup.A.v3kYCn.85","requires":["event","flanal","flickr-page-timing","io","motion-blur","node","popup-login","transition","yui-base"],"ext":false},"soup-hera-view":{"path":"j\/soup-.LJ.JB.A.v3AaP86.85","requires":["view","datatype-date","murmurhash","handlebars","photo-list-model","photo-list-view","flickr-dialog-infinite-spinner","template-fetcher","gallery-popover","io","yui-base"],"ext":false},"tag-selecta":{"path":"j\/tag-.S.A.v2HSNfd.85","requires":["anim","autocomplete","tag-selecta-css","tag-selecta-transjax","datasource-function","event","event-custom","gallery-flickr-api","image-fader","io-base","node","string-filters","yui-base"],"ext":false},"tag-selecta-css":{"path":"c\/c_tag-.S.BC.v5zLeKD.85","type":"css","ext":false},"tag-selecta-transjax":{"path":"j\/tag-.S-.C-.DC.A.v5YTVnZ.85","requires":["transjax-base","yui-base"],"ext":false},"template-fetcher":{"path":"j\/.KW.A.v3Y39mK.85","requires":["handlebars"],"ext":false},"touch-lightbox":{"path":"j\/touch-.N.A.v3u4VRt.85","requires":["context-data","cookie","escape","event","gallery-flickr-api","history-manager","lightbox-transjax","mrpinchy","node","page-context","photo-transjax","transition","urls","view-count","yui-base"],"optional":["lightbox"],"ext":false},"type-cast":{"path":"j\/.DJ-cast.A.v6vF8kL.85","requires":["yui-base"],"ext":false},"transjax-base":{"path":"j\/.C-.BL.A.v29r71X.85","requires":["sprintf","yui-base"],"ext":false},"trustarc-consent":{"path":"j\/consent_init.A.v46XxEB.85","requires":["yui-base"],"ext":false},"trustarc-consent-manager":{"path":"j\/tru.CYc-consent-.K.A.v34Vxws.85","requires":["yui-base"],"ext":false},"osano-consent":{"path":"j\/osano-consent.A.v7p24qD.85","requires":["cookie-catcher","yui-base"],"ext":false},"urls":{"path":"j\/urls.A.v68gVxQ.85","requires":["yui-base"],"ext":false},"user-refave":{"path":"j\/user-re.CX.A.v6LUrBt.85","requires":["event","gallery-flickr-api","node","yui-base"],"ext":false},"video":{"path":"j\/.DV-.D.A.v6tXxcm.85","requires":["cookie","event-custom","gallery-flickr-api","node","query-string-args","string-filters","swfobject","video-transjax","yui-base"],"ext":false},"video-masker":{"path":"j\/.DV-masker-.D.A.v6oaiPC.85","requires":["node","page-context","yui-base"],"ext":false},"video-transjax":{"path":"j\/.DV-.D-.C-.DC.A.v3sBrRf.85","requires":["transjax-base","yui-base"],"ext":false},"view-count":{"path":"j\/.JB-count.A.v6kb9cC.85","requires":["gallery-flickr-api","json","yui-base"],"ext":false},"view-count-on-visible":{"path":"j\/.JB-count-on-visible.A.v8pFoS.85","requires":["node-visibility","view-count","yui-base"],"ext":false},"whispers":{"path":"j\/whispers.A.vJEAJD.85","requires":["node","event","gallery-flickr-api","yui-base"],"ext":false},"woe-corrector-css":{"path":"c\/c_woe-corrector.BC.v4U2PfG.85","type":"css","ext":false},"woe-corrector":{"path":"j\/woe-corrector.A.v26sa8v.85","requires":["base","woe-corrector-css","keyboard-shortcut-manager","flickr-geo","event","yui-base"],"ext":false},"worker":{"path":"j\/.IW.A.v5X2Z1g.85","requires":["base","event","yui-base"],"ext":false},"xmp-extractor":{"path":"j\/xmp-.IN.A.v5Gt5se.85","requires":["yui-base"],"ext":false},"you-subnav-menu":{"path":"j\/you-subnav-.BB.A.v28zNjG.85","requires":["actions-menu-css","event","gallery-popover","gallery-popover-css","menus","node","yui-base"],"ext":false},"swfobject":{"path":"j\/.BM.A.v65aRhx.85","ext":false},"ymap":{"path":"j\/.FV.A.v2H8RP.85","requires":["event-synthetic","yui2_5-animation","yui2_5-yahoo","yui2_5-event","yui2_5-dom","yui2_5-dragdrop"],"ext":false},"bing_map":{"path":"j\/bing_map_6_3.A.vcv8FR.85","ext":false},"yui2_5-yahoo":{"path":"j\/.CM\/.CM_2.5.1.A.v6pEFyx.85","ext":false},"yui2_5-event":{"path":"j\/.CM\/.G_2.5.1.A.v28dYvG.85","requires":["yui2_5-yahoo"],"ext":false},"yui2_5-dom":{"path":"j\/.CM\/dom_2.5.1.A.v48tHLb.85","requires":["yui2_5-yahoo"],"ext":false},"yui2_5-dragdrop":{"path":"j\/.CM\/.FT_2.5.1.A.v69rxZ5.85","requires":["yui2_5-dom","yui2_5-event","yui2_5-yahoo"],"ext":false},"yui2_5-animation":{"path":"j\/.CM\/.FL_2.5.1.A.v5KbeHv.85","requires":["yui2_5-dom","yui2_5-event","yui2_5-yahoo"],"ext":false},"worker-echo":{"path":"j\/.IW-echo.A.v5inXRc.85","requires":["worker-yui-ready","yui-base"],"ext":false},"worker-exif-extractor":{"path":"j\/.IW-.KU.A.v4iFXq2.85","requires":["jfif-extractor","better-throttle","dataview","exif-extractor","exif-extractor-tags","worker-yui-ready","yui-base","xmp-extractor"],"ext":false},"worker-yui-ready":{"path":"j\/.IW-.KV.A.v5wXwfK.85","requires":["event","event-custom","yui-base"],"ext":false},"set-inline-comments-transjax":{"path":"j\/set-inline-.LGs-.C-.DC.A.v78kCoc.85","ext":false}}};
+
+	
+		
+	
+		
+
+	
+
+F.config = F.util.clone(yconf);
+		YUI(yconf).use(function (Y) {
+						Y.use('osano-consent', 'global-nav', function(Y) {
+
+			Y.OsanoConsent.init();
+		
+	Y.globalNav.init();
+
+
+	
+});
+			Y.use('nav-selecta', 'cookie', 'cookie-catcher', 'snow-init', 'flickr', 'popup-login', 'liquid-resizer', 'grease', function(Y) {
+
+		
+			if (document.getElementById('gn-search-field')) {
+				var field_node = Y.one('#gn-search-field');
+				var nav_selecta = new Y.NavSelecta(field_node, {linkUsernameToPhotostream: 1,preloadText:field_node.get('value')});
+			}
+		
+	
+	
+		if(Y.Cookie.get('dpsaun') == 1 && document.getElementsByClassName('pro-hook-container').length) {
+			document.getElementsByClassName('pro-hook-container')[0].style.display = 'none';
+		}
+
+		if(document.getElementById('pro-hook-dismiss')) {
+			document.getElementById('pro-hook-dismiss').addEventListener('click', close_pro_hook_banner);
+		}
+
+		function close_pro_hook_banner() {
+			var proHook = document.getElementsByClassName('pro-hook-container');
+			var cookieCatcher = new Y.CookieCatcher();
+			var expireTime = new Date();
+			expireTime.setTime(expireTime.getTime() + (1000 * 60 * 60 * 24 * 365)); // 365 days
+			if (proHook.length) {
+				proHook[0].style.display = 'none';
+				cookieCatcher.setCookieIfAllowed('dpsaun', 1, {
+					expires: expireTime,
+					path: '/'
+				});
+			}
+			Y.SnowTracks.sendStructuredEvent({
+				category: 'upsell-priority-support',
+				action: 'dismiss',
+				label: 'user-account-card-view'
+			});
+		}
+	
+
+	
+		// Both the CTA and the plain icon render when the swap is on; only one is visible at a time.
+		var globalNavUploadLinks = document.querySelectorAll('#global-nav .global-nav-upload');
+		for (var i = 0; i < globalNavUploadLinks.length; i++) {
+			globalNavUploadLinks[i].addEventListener('click', function (event) {
+				if (Y.SnowTracks) {
+					Y.SnowTracks.sendStructuredEvent({
+						category: 'global-nav',
+						action: 'click',
+						label: event.currentTarget.parentNode.className.indexOf('upload-cta-link') !== -1 ? 'upload-cta' : 'upload-icon'
+					});
+				}
+			});
+		}
+	
+
+		Y.flickr();
+	
+		Y.popup_login.init();
+	
+			Y.liquidResizer.init();
+		
+
+var contextHelper = {
+	page: {
+		module:  '/tools/index.gne', 
+	}
+};
+
+	Y.SnowTracks.init(contextHelper);
+
+	Y.grease.init(0);
+
+
+	
+});
+			
+		});
+	})();
+	</script>
+
+
+
+
+
+</body>
+</html>

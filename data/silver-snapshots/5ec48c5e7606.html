@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html>
+	
+	<head>
+		<meta charset='utf-8'>
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>innoextract - A tool to unpack installers created by Inno Setup</title>
+		<link rel="shortcut icon" href="images/favicon.ico">
+		<link rel="icon" href="images/icon_512.png" sizes="512x512">
+		<link rel="icon" href="images/icon_256.png" sizes="256x256">
+		<link rel="icon" href="images/icon_192.png" sizes="192x192">
+		<link rel="icon" href="images/icon_128.png" sizes="128x128">
+		<link rel="icon" href="images/icon_96.png" sizes="96x96">
+		<link rel="icon" href="images/icon_64.png" sizes="64x64">
+		<link rel="icon" href="images/icon_48.png" sizes="48x48">
+		<link rel="icon" href="images/favicon_32.png" sizes="32x32">
+		<link rel="icon" href="images/favicon_24.png" sizes="24x24">
+		<link rel="icon" href="images/favicon_16.png" sizes="16x16">
+		<link rel="stylesheet" type="text/css" href="../style.css" title="...">
+		<link rel="alternate" type="application/rss+xml" title="innoextract Announcements" href="feed.rss">
+		<link rel="help" href="innoextract.1">
+		<meta name="description" content="innoextract - A tool to unpack installers created by Inno Setup">
+		<meta name="keywords" content="Inno Setup, setup, Inno Extract, innoextract, extract, unpack, innounp, Linux">
+		<link rel="canonical" href="https://constexpr.org/innoextract/">
+		<!--[if lt IE 9]>
+			<script>
+				var e = [ 'header', 'nav', 'section', 'article', 'aside', 'footer', 'hgroup' ];
+				for(var i = 0; i < e.length; i++) {
+					document.createElement(e[i]);
+				}
+			</script>
+		<![endif]-->
+	</head>
+	
+	<body>
+		
+		<div id="content" class="wide" itemscope itemtype="https://schema.org/SoftwareApplication" itemid="https://constexpr.org/innoextract/">
+			
+			<link itemprop="url" href="https://constexpr.org/innoextract/">
+			<meta itemprop="datePublished" content="2012-03-01">
+			<meta itemprop="softwareApplicationCategory" content="UtilitiesApplication">
+			<meta itemprop="applicationSubCategory" content="Archiving">
+			<meta itemprop="isFamilyFriendly" content="true">
+			<meta itemprop="inLanguage" content="en">
+			<meta itemprop="accessibilityHazard" content="noFlashingHazard, noSoundHazard">
+			<meta itemprop="accessibilityControl" content="fullKeyboardControl">
+			
+			<img srcset="images/icon_48.png 48w, images/icon_64.png 64w, images/icon_96.png 96w, images/icon_128.png 128w, images/icon_192.png 192w, images/icon_256.png 256w, images/icon_512.png 512w" src="images/icon_128.png" sizes="(max-width: 460px) 48px, (max-width: 780px) 85px, 128px" width="128" height="128" id="logo" alt="" itemprop="image">
+			
+			<h1><span itemprop="name">innoextract</span><br><small itemprop="description">A tool to unpack installers created by Inno Setup</small></h1>
+			
+			<ul class="hlist">
+				<li><a href="#download" itemprop="downloadURL"><span class="download icon"></span>Download</a></li>
+				<li><a href="#use"><span class="info icon"></span>Usage</a></li>
+				<li><a href="https://github.com/dscharrer/innoextract"><span class="github icon"></span>Source Code</a></li>
+				<li><a href="https://github.com/dscharrer/innoextract/issues"><span class="bug icon"></span>Bug Tracker</a></li>
+				<li><a href="#related"><span class="link icon"></span>Related Projects</a></li>
+			</ul>
+			
+			
+			<h2 id="about">About</h2>
+			
+			<p>
+				<a href="https://jrsoftware.org/isinfo.php" itemprop="about">Inno Setup</a> is a tool to create installers for Microsoft Windows applications. <code>innoextract</code> allows to extract such installers without running the actual setup executable under Windows or using Wine. <code>innoextract</code> currently supports installers created by Inno Setup 1.2.10 to 6.2.2. (<a href="#compatibility">details</a>)
+			</p>
+			
+			<p>
+				<span itemprop="author" itemscope itemtype="https://schema.org/Person" itemid="daniel@constexpr.org">Author: <a href="https://ds.me/" itemprop="url"><span class="daniel icon"></span><span itemprop="name"><span itemprop="givenName">Daniel</span> <span itemprop="familyName">Scharrer</span></span></a> (<a href="mailto:daniel@constexpr.org" itemprop="email">daniel@constexpr.org</a>)</span><br>
+				License: <a href="https://raw.githubusercontent.com/dscharrer/innoextract/master/LICENSE">zlib/libpng</a>
+			</p>
+			
+			<p>
+			</p>
+			
+			<p itemprop="featureList">
+				In addition to standard Inno Setup installers, <code>innoextract</code> also supports some modified Inno Setup variants including <a href="https://web.archive.org/web/20150507221835/http://isx.wintax.nl/">Martijn Laan's My Inno Setup Extensions 1.3.10 to 3.0.6.1</a> as well as <a href="#gog"><span class="gog icon"></span>GOG.com's Inno Setup-based game installers</a>. <code>innoextract</code> is able to unpack <a href="http://www.wadjeteyegames.com/games/">Wadjet Eye Games</a> installers (to play with <a href="https://github.com/adventuregamestudio/ags/">AGS</a>), <a href="https://web.archive.org/web/20180611145542/https://www.arkane-studios.com/uk/arx_downloads.php">Arx Fatalis patches</a> (for use with <a href="https://arx-libertatis.org/"><span class="arx icon"></span>Arx Libertatis</a>) as well as various other Inno Setup executables. See the <a href="#limitations">list of limitations</a> below.
+			</p>
+			
+			<p>
+				While developed on <span class="linux icon"></span>Linux, <code>innoextract</code> is cross-platform and meant to work with any <code>C++98</code> to <code>C++17</code> compiler, architecture and operating system supported by <a href="https://cmake.org/">CMake</a>, <a href="https://www.boost.org/">Boost</a>, <a href="https://tukaani.org/xz/">liblzma</a> and (optionally) <a href="https://www.gnu.org/software/libiconv/">iconv</a>.
+			</p>
+			
+			
+			<h2 id="news">Announcements <a id="rss" class="rss icon" href="feed.rss" title="[rss feed]"></a></h2>
+			
+			<div class="news item" id="release-1.9">
+				<h3><a href="changelog">innoextract 1.9 released</a></h3>
+				<p><time itemprop="dateModified">2020-08-09</time></p>
+				<ul>
+					<li>Added preliminary support for Inno Setup 6.1.0</li>
+					<li>Added support for a modified Inno Setup 5.4.2 variant</li>
+					<li>Fixed output directory being created for unsupported installers</li>
+					<li>Fixed some safe non-ASCII characters being stripped from filenames</li>
+					<li>Fixed handling of path separators in Japanese and Korean installers</li>
+					<li>Fixed build with newer Boost versions</li>
+					<li><span class="windows icon"></span>Windows: Fixed heap corruption</li>
+					<li><span class="windows icon"></span>Windows: Fixed garbled output</li>
+				</ul>
+				See the <a href="changelog">full changelog</a> for more details.
+			</div>
+			
+			
+			<h2 id="download">Download</h2>
+			
+			<p>
+				The current version of <code>innoextract</code> is <b itemprop="softwareVersion">1.9</b> (<a href="changelog" itemprop="releaseNotes">changelog</a>):
+			</p>
+			
+			<ul class="multi downloads">
+				
+				<li>
+					<div class="big devel icon"></div>
+					<a href="files/innoextract-1.9.tar.gz">innoextract Source Code</a>
+					<a href="https://github.com/dscharrer/innoextract/releases/download/1.9/innoextract-1.9.tar.gz">(mirror)</a>
+					<span class="name">innoextract-1.9.tar.gz</span>
+					<span itemprop="fileSize" class="size">202 KiB</span>
+					<br>
+					<span class="checksum">MD5: <code>964f39bb3f8fd2313629e69ffd3dab9f</code></span>
+					<a class="signature" href="files/innoextract-1.9.tar.gz.sig">signature</a>
+					<meta itemprop="fileFormat" content="application/x-gzip">
+				</li>
+				
+				<li>
+					<div class="big windows icon"></div>
+					<a href="files/innoextract-1.9-windows.zip">innoextract <span itemprop="operatingSystem">Windows</span> Binaries</a>
+					<a href="https://github.com/dscharrer/innoextract/releases/download/1.9/innoextract-1.9-windows.zip">(mirror)</a>
+					<span class="name">innoextract-1.9-windows.zip</span>
+					<span class="size">509 KiB</span>
+					<br>
+					<span class="checksum">MD5: <code>72d0d0dd874b6236eaa44411f4470ee1</code></span>
+					<a class="signature" href="files/innoextract-1.9-windows.zip.sig">signature</a>
+				</li>
+				
+				<li>
+					<div class="big linux icon"></div>
+					<a href="files/innoextract-1.9-linux.tar.xz">innoextract <span itemprop="operatingSystem">Linux</span> Binaries</a>
+					<a href="https://github.com/dscharrer/innoextract/releases/download/1.9/innoextract-1.9-linux.tar.xz">(mirror)</a>
+					<span class="name">innoextract-1.9-linux.tar.xz</span>
+					<span class="size">888 KiB</span>
+					<br>
+					<span class="checksum">MD5: <code>33bdf359c62d4f88a51ae15048ea480e</code></span>
+					<a class="signature" href="files/innoextract-1.9-linux.tar.xz.sig">signature</a>
+				</li>
+				
+				<li>
+					<div class="big freebsd icon"></div>
+					<a href="files/innoextract-1.8-freebsd.tar.xz">innoextract <span itemprop="operatingSystem">FreeBSD</span> Binaries</a>
+					<a href="https://github.com/dscharrer/innoextract/releases/download/1.8/innoextract-1.8-freebsd.tar.xz">(mirror)</a>
+					<span class="name">innoextract-1.8-freebsd.tar.xz</span>
+					<span class="size">712 KiB</span>
+					<br>
+					<span class="checksum">MD5: <code>7e50020f771ce4b1827c1088c6c72a3f</code></span>
+					<a class="signature" href="files/innoextract-1.8-freebsd.tar.xz.sig">signature</a>
+				</li>
+				
+			</ul>
+			
+			<p>
+				The files have been signed with <a href="https://constexpr.org/dscharrer.asc">this OpenPGP key</a> (<a href="http://keys.gnupg.net/pks/lookup?search=0x28555A66D7E1DEC9">28555A66D7E1DEC9</a>).<br>
+				Windows binaries should work on XP or newer.<br>
+				The Linux tarball includes x86, amd64 and ARMELv6j+hardfloat+vfp (<a href="https://www.raspberrypi.org/"><span class="rpi icon"></span>Raspberry Pi</a> compatible) binaries.<br>
+				FreeBSD binaries are built against FreeBSD 9.1, but will likely also work on other versions.<br>
+				All 32-bit binaries are compiled for <code>i686</code> (Pentium Pro or newer). 64-bit binaries are included for some platforms.
+			</p>
+			
+			<p>
+				<a href="files/">Older versions are still available for download</a>.
+			</p>
+			
+			<p>
+				There is also a <a href="https://www.armedpineapple.co.uk/projects/inno-setup-extractor/">port of <code>innoextract</code> to <span class="android icon"></span>Android</a> by Alan Woolley.
+			</p>
+			
+			
+			<h3 id="macos"><span class="big macos icon" id="macosx"></span>macOS</h3>
+			
+			There are no pre-built <code>innoextract</code> binaries for macOS (formerly OS X), but there are also MacPorts and <a href="install#homebrew">Homebrew packages</a>.<br>
+			You can also build it yourself by downloading the source code and then following <a href="install#macos">these instructions</a>.
+			
+			
+			<h3 id="packages">Packages</h3>
+			
+			<p>
+				<code>innoextract</code> packages are available for the following operating systems and <span class="linux icon"></span>Linux distributions:
+			</p>
+			
+			<table class="packages">
+				
+				<tr>
+					<th>OS / Distribution</th>
+					<th>Repository</th>
+					<th>Package</th>
+					<th>Version</th>
+					<th>Type</th>
+					<th></th>
+				</tr>
+				
+				<tr id="alpine">
+					<td><span class="alpinelinux icon"></span>Alpine Linux</td>
+					<td><a href="https://pkgs.alpinelinux.org/packages">Alpine packages</a></td>
+					<td><a href="https://pkgs.alpinelinux.org/packages?name=innoextract*">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="alt">
+					<td><span class="altlinux icon"></span>ALT Linux</td>
+					<td><a href="https://packages.altlinux.org/en/sisyphus/home">Sisyphus repository</a></td>
+					<td><a href="https://packages.altlinux.org/en/sisyphus/srpms/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="android">
+					<td><span class="termux icon"></span>Android</td>
+					<td><a href="https://termux.dev/">Termux</a></td>
+					<td><a href="https://github.com/termux/termux-packages/tree/master/packages/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="aosc">
+					<td><span class="aosc icon"></span>AOSC OS</td>
+					<td><a href="https://packages.aosc.io/">AOSC packages</a></td>
+					<td><a href="https://packages.aosc.io/packages/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="arch">
+					<td><span class="arch icon"></span>Arch Linux</td>
+					<td><a href="https://wiki.archlinux.org/title/official_repositories#extra">extra</a></td>
+					<td><a href="https://www.archlinux.org/packages/?q=innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#arch">Instructions</a></td>
+				</tr>
+				
+				<tr id="artix">
+					<td><span class="artix icon"></span>Artix Linux</td>
+					<td><a href="https://wiki.artixlinux.org/Main/Repositories">galaxy</a></td>
+					<td><a href="https://gitea.artixlinux.org/packagesI/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="calculate">
+					<td><span class="calculate icon"></span>Calculate Linux</td>
+					<td><a href="https://old.calculate-linux.org/packages">Portage</a></td>
+					<td><a href="https://old.calculate-linux.org/packages/app-arch/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="clearlinux">
+					<td><span class="clearlinux icon"></span>Clear Linux</td>
+					<td><a href="https://clearlinux.org/software/bundle/sysadmin-basic">sysadmin-basic</a></td>
+					<td><a href="https://github.com/clearlinux-pkgs/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="debian">
+					<td><span class="debian icon"></span>Debian stable</td>
+					<td><a href="https://build.opensuse.org/project/show/home:dscharrer">home:dscharrer</a> on <a href="https://build.opensuse.org/">OBS</a></td>
+					<td><a href="https://software.opensuse.org/download/package?project=home%3Adscharrer&amp;package=innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="okay">own</td>
+					<td><a href="install#debian">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="debian icon"></span>Debian 10 (buster)</td>
+					<td>main</td>
+					<td><a href="https://packages.debian.org/buster/innoextract">innoextract</a></td>
+					<td class="poor">1.7</td>
+					<td class="good">distro</td>
+					<td><a href="install#debian">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="debian icon"></span>Debian 11 (bullseye)</td>
+					<td>main</td>
+					<td><a href="https://packages.debian.org/bullseye/innoextract">innoextract</a></td>
+					<td class="okay">1.8</td>
+					<td class="good">distro</td>
+					<td><a href="install#debian">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="debian icon"></span>Debian 12 (bookworm)</td>
+					<td>main</td>
+					<td><a href="https://packages.debian.org/bookworm/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#debian">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="debian icon"></span>Debian 13 (trixie)</td>
+					<td>main</td>
+					<td><a href="https://packages.debian.org/trixie/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#debian">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="debian icon"></span>Debian unstable (sid)</td>
+					<td>main</td>
+					<td><a href="https://packages.debian.org/sid/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#debian">Instructions</a></td>
+				</tr>
+				
+				<tr id="deepin">
+					<td><span class="deepin icon"></span>Deepin</td>
+					<td>deepin</td>
+					<td><a href="http://packages.deepin.com/deepin/pool/main/i/innoextract/">innoextract</a></td>
+					<td class="poor">1.6</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="devuan">
+					<td><span class="devuan icon"></span>Devuan 1 (Jessie)</td>
+					<td>main</td>
+					<td><a href="https://pkginfo.devuan.org/cgi-bin/policy-query.html?q=innoextract">innoextract</a></td>
+					<td class="bad">1.4</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr>
+					<td><span class="devuan icon"></span>Devuan 2 (ASCII)</td>
+					<td>main</td>
+					<td><a href="https://pkginfo.devuan.org/cgi-bin/policy-query.html?q=innoextract">innoextract</a></td>
+					<td class="poor">1.6</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr>
+					<td><span class="devuan icon"></span>Devuan 3 (Beowulf)</td>
+					<td>main</td>
+					<td><a href="https://pkginfo.devuan.org/cgi-bin/policy-query.html?q=innoextract">innoextract</a></td>
+					<td class="poor">1.7</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr>
+					<td><span class="devuan icon"></span>Devuan 4 (Chimaera)</td>
+					<td>main</td>
+					<td><a href="https://pkginfo.devuan.org/cgi-bin/policy-query.html?q=innoextract">innoextract</a></td>
+					<td class="okay">1.8</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr>
+					<td><span class="devuan icon"></span>Devuan 5 (Daedalus)</td>
+					<td>main</td>
+					<td><a href="https://pkginfo.devuan.org/cgi-bin/policy-query.html?q=innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr>
+					<td><span class="devuan icon"></span>Devuan 6 (Excalibur)</td>
+					<td>main</td>
+					<td><a href="https://pkginfo.devuan.org/cgi-bin/policy-query.html?q=innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr>
+					<td><span class="devuan icon"></span>Devuan Unstable (Ceres)</td>
+					<td>main</td>
+					<td><a href="https://pkginfo.devuan.org/cgi-bin/policy-query.html?q=innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="dragonfly">
+					<td><span class="dragonfly icon"></span>DragonFly BSD</td>
+					<td><a href="https://github.com/DragonFlyBSD/DPorts">DPorts</a></td>
+					<td><a href="https://github.com/DragonFlyBSD/DPorts/tree/master/archivers/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="rhel">
+					<td><span class="centos icon"></span>EL 7 (RHEL 7, CentOS 7, …)</td>
+					<td><a href="https://copr.fedorainfracloud.org/coprs/scx/">scx</a> on <a href="https://copr.fedorainfracloud.org/">Copr</a></td>
+					<td><a href="https://copr.fedorainfracloud.org/coprs/scx/innoextract/">innoextract</a></td>
+					<td class="poor">1.7</td>
+					<td class="okay">user</td>
+					<td></td>
+				</tr>
+				
+				<tr>
+					<td><span class="centos icon"></span>EL 7</td>
+					<td><a href="https://docs.fedoraproject.org/en-US/epel/">Fedora EPEL</a></td>
+					<td><a href="https://src.fedoraproject.org/rpms/innoextract">innoextract</a></td>
+					<td class="okay">1.8</td>
+					<td class="good">distro</td>
+					<td><a href="install#fedora">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="centos icon"></span>EL 8</td>
+					<td><a href="https://docs.fedoraproject.org/en-US/epel/">Fedora EPEL</a></td>
+					<td><a href="https://src.fedoraproject.org/rpms/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#fedora">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="centos icon"></span>EL 9</td>
+					<td><a href="https://docs.fedoraproject.org/en-US/epel/">Fedora EPEL</a></td>
+					<td><a href="https://src.fedoraproject.org/rpms/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#fedora">Instructions</a></td>
+				</tr>
+				
+				<tr id="fedora">
+					<td><span class="fedora icon"></span>Fedora</td>
+					<td><a href="https://build.opensuse.org/project/show/home:dscharrer">home:dscharrer</a> on <a href="https://build.opensuse.org/">OBS</a></td>
+					<td><a href="https://software.opensuse.org/download/package?project=home%3Adscharrer&amp;package=innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="okay">own</td>
+					<td><a href="install#fedora">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="fedora icon"></span>Fedora 38</td>
+					<td><a href="https://fedoraproject.org/wiki/Repositories#The_fedora_repository">fedora</a></td>
+					<td><a href="https://src.fedoraproject.org/rpms/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#fedora">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="fedora icon"></span>Fedora 39</td>
+					<td><a href="https://fedoraproject.org/wiki/Repositories#The_fedora_repository">fedora</a></td>
+					<td><a href="https://src.fedoraproject.org/rpms/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#fedora">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="fedora icon"></span>Fedora 40</td>
+					<td><a href="https://fedoraproject.org/wiki/Repositories#The_fedora_repository">fedora</a></td>
+					<td><a href="https://src.fedoraproject.org/rpms/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#fedora">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="fedora icon"></span>Fedora 41</td>
+					<td><a href="https://fedoraproject.org/wiki/Repositories#The_fedora_repository">fedora</a></td>
+					<td><a href="https://src.fedoraproject.org/rpms/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#fedora">Instructions</a></td>
+				</tr>
+				
+				<tr id="freebsd">
+					<td><span class="freebsd icon"></span>FreeBSD</td>
+					<td><a href="https://www.freebsd.org/ports/">FreeBSD ports</a></td>
+					<td><a href="https://www.freshports.org/archivers/innoextract/">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#freebsd">Instructions</a></td>
+				</tr>
+				
+				<tr id="funtoo">
+					<td><span class="funtoo icon"></span>Funtoo</td>
+					<td><a href="https://github.com/funtoo/nokit">nokit</a></td>
+					<td><a href="https://github.com/funtoo/nokit/tree/master/app-arch/innoextract">innoextract</a></td>
+					<td class="poor">1.7</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr>
+					<td><span class="gentoo icon"></span>Gentoo</td>
+					<td><a href="https://github.com/arx/ArxGentoo/">arx-libertatis overlay</a></td>
+					<td><a href="https://gpo.zugaina.org/app-arch/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="okay">own</td>
+					<td><a href="install#gentoo">Instructions</a></td>
+				</tr>
+				
+				<tr id="guix">
+					<td><span class="guix icon"></span>GuixSD</td>
+					<td>GNU Guix</td>
+					<td><a href="https://guix.gnu.org/packages/innoextract-1.9/">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="haiku">
+					<td><span class="haiku icon"></span>Haiku</td>
+					<td><a href="https://depot.haiku-os.org/#!/repository/haikuports">HaikuPorts</a></td>
+					<td><a href="https://depot.haiku-os.org/#!/pkg/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="kali">
+					<td><span class="kali icon"></span>Kali Linux</td>
+					<td>main</td>
+					<td><a href="https://pkg.kali.org/pkg/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="liguros">
+					<td><span class="liguros icon"></span>LiGurOS</td>
+					<td><a href="https://gitlab.com/liguros/liguros-repo/">liguros-repo</a></td>
+					<td><a href="https://gitlab.com/liguros/liguros-repo/-/tree/develop/app-arch/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="linuxbrew">
+					<td><span class="homebrew icon"></span>Linuxbrew</td>
+					<td><a href="https://docs.brew.sh/Homebrew-on-Linux">linuxbrew-core</a></td>
+					<td><a href="https://formulae.brew.sh/formula-linux/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="macos">
+					<td><span class="homebrew icon"></span>macOS</td>
+					<td><a href="https://brew.sh/">Homebrew</a></td>
+					<td><a href="https://formulae.brew.sh/formula/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#homebrew">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="macports icon"></span>macOS</td>
+					<td><a href="https://www.macports.org/">MacPorts</a></td>
+					<td><a href="https://ports.macports.org/port/innoextract/summary">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="mageia">
+					<td><span class="mageia icon"></span>Mageia</td>
+					<td><a href="https://build.opensuse.org/project/show/home:dscharrer">home:dscharrer</a> on <a href="https://build.opensuse.org/">OBS</a></td>
+					<td><a href="https://software.opensuse.org/download/package?project=home%3Adscharrer&amp;package=innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="okay">own</td>
+					<td><a href="install#fedora">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="mageia icon"></span>Mageia 6</td>
+					<td>Core</td>
+					<td><a href="https://madb.mageia.org/package/show/release/6/application/0/name/innoextract">innoextract</a></td>
+					<td class="poor">1.6</td>
+					<td class="good">distro</td>
+					<td><a href="install#mageia">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="mageia icon"></span>Mageia 7</td>
+					<td>Core</td>
+					<td><a href="https://madb.mageia.org/package/show/release/7/application/0/name/innoextract">innoextract</a></td>
+					<td class="poor">1.7</td>
+					<td class="good">distro</td>
+					<td><a href="install#mageia">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="mageia icon"></span>Mageia 8</td>
+					<td>Core</td>
+					<td><a href="https://madb.mageia.org/package/show/release/8/application/0/name/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#mageia">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="mageia icon"></span>Mageia 9</td>
+					<td>Core</td>
+					<td><a href="https://madb.mageia.org/package/show/release/9/application/0/name/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#mageia">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="mageia icon"></span>Mageia Cauldron</td>
+					<td>Core</td>
+					<td><a href="https://madb.mageia.org/package/show/release/cauldron/application/0/name/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#mageia">Instructions</a></td>
+				</tr>
+				
+				<tr id="manjaro">
+					<td><span class="manjaro icon"></span>Manjaro</td>
+					<td>community</td>
+					<td><a href="https://software.manjaro.org/package/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="netbsd">
+					<td><span class="netbsd icon"></span>NetBSD</td>
+					<td><a href="http://www.netbsd.org/docs/software/packages.html">pkgsrc</a></td>
+					<td><a href="https://cdn.netbsd.org/pub/pkgsrc/current/pkgsrc/archivers/innoextract/">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#netbsd">Instructions</a></td>
+				</tr>
+				
+				<tr id="nixos">
+					<td><span class="nixos icon"></span>NixOS</td>
+					<td><a href="https://nixos.org/nixos/packages.html">NixOS packages</a></td>
+					<td><a href="https://github.com/NixOS/nixpkgs/blob/master/pkgs/tools/archivers/innoextract/default.nix">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#nixos">Instructions</a></td>
+				</tr>
+				
+				<tr id="openbsd">
+					<td><span class="openbsd icon"></span>OpenBSD</td>
+					<td><a href="https://www.openbsd.org/faq/ports/ports.html">OpenBSD ports</a></td>
+					<td><a href="https://openports.pl/path/archivers/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#openbsd">Instructions</a></td>
+				</tr>
+				
+				<tr id="mandriva">
+					<td><span class="mandriva icon"></span>OpenMandriva</td>
+					<td><a href="https://github.com/OpenMandrivaAssociation">OpenMandriva Association</a></td>
+					<td><a href="https://github.com/OpenMandrivaAssociation/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="opensuse">
+					<td><span class="opensuse icon"></span>openSUSE</td>
+					<td><a href="https://build.opensuse.org/project/show/home:dscharrer">home:dscharrer</a> on <a href="https://build.opensuse.org/">OBS</a></td>
+					<td><a href="https://software.opensuse.org/download/package?project=home%3Adscharrer&amp;package=innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="okay">own</td>
+					<td><a href="install#opensuse">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="opensuse icon"></span>openSUSE</td>
+					<td><a href="https://build.opensuse.org/project/show/Archiving">Archiving</a> on <a href="https://build.opensuse.org/">OBS</a></td>
+					<td><a href="https://software.opensuse.org/download/package?project=Archiving&amp;package=innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#opensuse">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="opensuse icon"></span>openSUSE Leap 42.1</td>
+					<td><a href="https://build.opensuse.org/project/show/openSUSE:Leap:42.1">official release</a>
+					<td><a href="https://software.opensuse.org/download/package?project=openSUSE:Leap:42.1&amp;package=innoextract">innoextract</a></td>
+					<td class="bad">1.4</td>
+					<td class="good">distro</td>
+					<td><a href="install#opensuse">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="opensuse icon"></span>openSUSE Leap 42.2</td>
+					<td><a href="https://build.opensuse.org/project/show/openSUSE:Leap:42.2">official release</a>
+					<td><a href="https://software.opensuse.org/download/package?project=openSUSE:Leap:42.2&amp;package=innoextract">innoextract</a></td>
+					<td class="poor">1.6</td>
+					<td class="good">distro</td>
+					<td><a href="install#opensuse">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="opensuse icon"></span>openSUSE Leap 42.3</td>
+					<td><a href="https://build.opensuse.org/project/show/openSUSE:Leap:42.3">official release</a>
+					<td><a href="https://software.opensuse.org/download/package?project=openSUSE:Leap:42.3&amp;package=innoextract">innoextract</a></td>
+					<td class="poor">1.6</td>
+					<td class="good">distro</td>
+					<td><a href="install#opensuse">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="opensuse icon"></span>openSUSE Leap 15.0</td>
+					<td><a href="https://build.opensuse.org/project/show/openSUSE:Leap:15.0">official release</a>
+					<td><a href="https://software.opensuse.org/download/package?project=openSUSE:Leap:15.0&amp;package=innoextract">innoextract</a></td>
+					<td class="poor">1.6</td>
+					<td class="good">distro</td>
+					<td><a href="install#opensuse">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="opensuse icon"></span>openSUSE Leap 15.1</td>
+					<td><a href="https://build.opensuse.org/project/show/openSUSE:Leap:15.1">official release</a>
+					<td><a href="https://software.opensuse.org/download/package?project=openSUSE:Leap:15.1&amp;package=innoextract">innoextract</a></td>
+					<td class="poor">1.7</td>
+					<td class="good">distro</td>
+					<td><a href="install#opensuse">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="opensuse icon"></span>openSUSE Leap 15.2</td>
+					<td><a href="https://build.opensuse.org/project/show/openSUSE:Leap:15.2">official release</a>
+					<td><a href="https://software.opensuse.org/download/package?project=openSUSE:Leap:15.2&amp;package=innoextract">innoextract</a></td>
+					<td class="poor">1.7</td>
+					<td class="good">distro</td>
+					<td><a href="install#opensuse">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="opensuse icon"></span>openSUSE Leap 15.5</td>
+					<td><a href="https://build.opensuse.org/project/show/Archiving">Archiving</a>
+					<td><a href="https://software.opensuse.org/download/package?package=innoextract&amp;project=Archiving">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#opensuse">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="opensuse icon"></span>openSUSE Leap 15.6</td>
+					<td><a href="https://build.opensuse.org/project/show/Archiving">Archiving</a>
+					<td><a href="https://software.opensuse.org/download/package?package=innoextract&amp;project=Archiving">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#opensuse">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="opensuse icon"></span>openSUSE Slowroll</td>
+					<td><a href="https://build.opensuse.org/project/show/openSUSE:Slowroll">official release</a></td>
+					<td><a href="https://software.opensuse.org/download/package?project=openSUSE:Slowroll&amp;package=innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#opensuse">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="opensuse icon"></span>openSUSE Tumbleweed</td>
+					<td><a href="https://build.opensuse.org/project/show/openSUSE:Factory">official release</a></td>
+					<td><a href="https://software.opensuse.org/download/package?project=openSUSE:Factory&amp;package=innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#opensuse">Instructions</a></td>
+				</tr>
+				
+				<tr id="parabola">
+					<td><span class="parabola icon"></span>Parabola GNU/Linux-libre</td>
+					<td><a href="https://www.parabola.nu/packages/">community</a></td>
+					<td><a href="https://www.parabola.nu/packages/?q=innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="pardus">
+					<td><span class="pardus icon"></span>Pardus</td>
+					<td>main</td>
+					<td><a href="http://tracker.pardus.org.tr/pkg/innoextract">innoextract</a></td>
+					<td class="okay">1.8</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="parrot">
+					<td><span class="parrotos icon"></span>Parrot OS</td>
+					<td>main</td>
+					<td><a href="https://deb.parrot.sh/parrot/pool/main/i/innoextract/">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="pldlinux">
+					<td><span class="pldlinux icon"></span>PLD Linux</td>
+					<td><a href="https://www.pld-linux.org/packages">packages</a></td>
+					<td><a href="http://sophie.zarb.org/search?search=innoextract&amp;type=fuzzyname&amp;distribution=PLD">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="pureos">
+					<td><span class="pureos icon"></span>PureOS</td>
+					<td>main</td>
+					<td><a href="https://repo.pureos.net/pureos/pool/main/i/innoextract/">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="raspbian">
+					<td><span class="rpi icon"></span>Raspbian stable</td>
+					<td><a href="https://build.opensuse.org/project/show/home:dscharrer">home:dscharrer</a> on <a href="https://build.opensuse.org/">OBS</a></td>
+					<td><a href="https://software.opensuse.org/download/package?project=home%3Adscharrer&amp;package=innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="okay">own</td>
+					<td><a href="install#debian">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="rpi icon"></span>Raspbian</td>
+					<td>main</td>
+					<td><a href="https://archive.raspbian.org/raspbian/pool/main/i/innoextract/">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#debian">Instructions</a></td>
+				</tr>
+				
+				<tr id="slackware">
+					<td><span class="slackware icon"></span>Slackware 14.0</td>
+					<td><a href="https://slackbuilds.org/">slackbuilds.org</a></td>
+					<td><a href="https://slackbuilds.org/repository/14.0/system/innoextract/">innoextract</a></td>
+					<td class="bad">1.4</td>
+					<td class="okay">user</td>
+					<td></td>
+				</tr>
+				
+				<tr>
+					<td><span class="slackware icon"></span>Slackware 14.1</td>
+					<td><a href="https://slackbuilds.org/">slackbuilds.org</a></td>
+					<td><a href="https://slackbuilds.org/repository/14.1/system/innoextract/">innoextract</a></td>
+					<td class="bad">1.5</td>
+					<td class="okay">user</td>
+					<td></td>
+				</tr>
+				
+				<tr>
+					<td><span class="slackware icon"></span>Slackware 14.2</td>
+					<td><a href="https://slackbuilds.org/">slackbuilds.org</a></td>
+					<td><a href="https://slackbuilds.org/repository/14.2/games/innoextract/">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="okay">user</td>
+					<td></td>
+				</tr>
+				
+				<tr>
+					<td><span class="slackware icon"></span>Slackware 15.0</td>
+					<td><a href="https://slackbuilds.org/">slackbuilds.org</a></td>
+					<td><a href="https://slackbuilds.org/repository/15.0/games/innoextract/">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="okay">user</td>
+					<td></td>
+				</tr>
+				
+				<tr id="solus">
+					<td><span class="solus icon"></span>Solus</td>
+					<td><a href="https://packages.getsol.us/shannon/">shannon</a></td>
+					<td><a href="https://packages.getsol.us/shannon/i/innoextract/">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="solus">
+					<td><span class="solus icon"></span>Solus</td>
+					<td><a href="https://packages.getsol.us/unstable/">unstable</a></td>
+					<td><a href="https://dev.getsol.us/source/innoextract/">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="sourcemage">
+					<td><span class="sourcemage icon"></span>Source Mage</td>
+					<td><a href="https://sourcemage.org/Grimoire">grimoire</a></td>
+					<td><a href="http://scmweb.sourcemage.org/smgl/grimoire.git/log/archive/innoextract">innoextract</a></td>
+					<td class="okay">1.8</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="sle">
+					<td><span class="suse icon"></span>SUSE Linux Enterprise 15</td>
+					<td><a href="https://packagehub.suse.com/">SUSE Package Hub</a></td>
+					<td><a href="https://packagehub.suse.com/packages/innoextract/">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="trisquel">
+					<td><span class="trisquel icon"></span>Trisquel</td>
+					<td>main</td>
+					<td><a href="https://archive.trisquel.info/trisquel/pool/main/i/innoextract/">innoextract</a></td>
+					<td class="okay">1.8</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="ubuntu">
+					<td><span class="ubuntu icon"></span>Ubuntu</td>
+					<td><a href="https://launchpad.net/%7Earx/+archive/release">ppa:arx/release</a></td>
+					<td><a href="https://launchpad.net/%7Earx/+archive/release">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="okay">own</td>
+					<td><a href="install#ubuntu">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="ubuntu icon"></span>Ubuntu 20.04 (focal)</td>
+					<td>universe</td>
+					<td><a href="https://packages.ubuntu.com/focal/innoextract">innoextract</a></td>
+					<td class="okay">1.8</td>
+					<td class="good">distro</td>
+					<td><a href="install#ubuntu">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="ubuntu icon"></span>Ubuntu 22.04 (jammy)</td>
+					<td>universe</td>
+					<td><a href="https://packages.ubuntu.com/jammy/innoextract">innoextract</a></td>
+					<td class="okay">1.8</td>
+					<td class="good">distro</td>
+					<td><a href="install#ubuntu">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="ubuntu icon"></span>Ubuntu 23.10 (mantic)</td>
+					<td>universe</td>
+					<td><a href="https://packages.ubuntu.com/mantic/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#ubuntu">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="ubuntu icon"></span>Ubuntu 24.04 (noble)</td>
+					<td>universe</td>
+					<td><a href="https://packages.ubuntu.com/noble/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#ubuntu">Instructions</a></td>
+				</tr>
+				
+				<tr>
+					<td><span class="ubuntu icon"></span>Ubuntu 24.10 (oracular)</td>
+					<td>universe</td>
+					<td><a href="https://packages.ubuntu.com/oracular/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td><a href="install#ubuntu">Instructions</a></td>
+				</tr>
+				
+				<tr id="void">
+					<td><span class="voidlinux icon"></span>Void Linux</td>
+					<td><a href="https://voidlinux.org/packages/">Void Packages</a></td>
+					<td><a href="https://github.com/void-linux/void-packages/blob/master/srcpkgs/innoextract/template">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="baulk">
+					<td id="windows"><span class="baulk icon"></span>Windows</td>
+					<td><a href="https://github.com/baulk/baulk">baulk</a></td>
+					<td><a href="https://github.com/baulk/bucket/blob/master/bucket/innoextract.json">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="okay">user</td>
+					<td></td>
+				</tr>
+				
+				<tr id="chocolatey">
+					<td><span class="chocolatey icon"></span>Windows</td>
+					<td><a href="https://chocolatey.org/">Chocolatey</a></td>
+					<td><a href="https://chocolatey.org/packages/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="okay">user</td>
+					<td><a href="install#chocolatey">Instructions</a></td>
+				</tr>
+				
+				<tr id="msys2">
+					<td><span class="msys2 icon"></span>Windows</td>
+					<td><a href="https://www.msys2.org/">MSYS2</a></td>
+					<td><a href="https://packages.msys2.org/base/mingw-w64-innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="okay">user</td>
+					<td></td>
+				</tr>
+				
+				<tr id="scoop">
+					<td><span class="windows icon"></span>Windows</td>
+					<td><a href="https://scoop.sh/">Scoop</a></td>
+					<td><a href="https://github.com/ScoopInstaller/Main/blob/master/bucket/innoextract.json">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="okay">user</td>
+					<td></td>
+				</tr>
+				
+				<tr id="winget">
+					<td><span class="windows icon"></span>Windows</td>
+					<td><a href="https://learn.microsoft.com/en-us/windows/package-manager/">Winget</a></td>
+					<td><a href="https://github.com/microsoft/winget-pkgs/tree/master/manifests/d/dscharrer/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="good">distro</td>
+					<td></td>
+				</tr>
+				
+				<tr id="cygwin">
+					<td><span class="cygwin icon"></span>Windows</td>
+					<td><a href="https://github.com/fd00/yacp">Yet Another Cygwin Ports</a></td>
+					<td><a href="https://github.com/fd00/yacp/tree/master/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="okay">user</td>
+					<td></td>
+				</tr>
+				
+				<tr id="conan">
+					<td><span class="conan icon"></span>Windows, Linux or macOS</td>
+					<td><a href="https://conan.io/">Conan</a></td>
+					<td><a href="https://conan.io/center/innoextract">innoextract</a></td>
+					<td class="good">1.9</td>
+					<td class="okay">user</td>
+					<td></td>
+				</tr>
+				
+			</table>
+			
+			<p>
+				If your distribution is not listed, first check <a href="https://repology.org/metapackage/innoextract/versions"><span class="repology icon"></span>Repology's package version list</a> as well as the appropriate repositories in case someone already created a package for your distribution. If you create your own packages or find one that isn't listed here, please <a href="https://constexpr.org/#contact">let me know</a> so that I can add them.
+			</p>
+			
+			
+			<h2 id="use">Usage</h2>
+			
+			<p>
+				To extract a setup file to the current directory run:
+			</p>
+			<code class="shell"><span class="user"><span>$ </span>innoextract &lt;file&gt;</span></code>
+			
+			<p>
+				A list of available options can be retrieved using
+			</p>
+			<code class="shell"><span class="user"><span>$ </span>innoextract --help</span></code>
+			
+			<p>
+				<a href="innoextract.1">Documentation</a> is also available as a <a href="innoextract.1">man page</a>:
+			</p>
+			<code class="shell"><span class="user"><span>$ </span>man 1 innoextract</span></code>
+			
+			
+			<h2 id="compatibility">Compatibility</h2>
+			
+			<p>
+				<code>innoextract</code> cannot guarantee good forward compatibility as the Inno Setup data format changes frequently. The following table lists the supported versions:
+			</p>
+			
+			<table>
+				
+				<tr>
+					<td>innoextract <b>1.9</b> <i>or newer</i></td>
+					<td>Inno Setup 1.2.10 to <b>6.2.2</b></td>
+				</tr>
+				
+				<tr>
+					<td>innoextract <b>1.8</b></td>
+					<td>Inno Setup 1.2.10 to <b>6.0.5</b></td>
+				</tr>
+				
+				<tr>
+					<td>innoextract <b>1.7</b></td>
+					<td>Inno Setup 1.2.10* to <b>5.6.1</b></td>
+				</tr>
+				
+				<tr>
+					<td>innoextract <b>1.6</b></td>
+					<td>Inno Setup 1.2.10* to <b>5.5.9</b></td>
+				</tr>
+				
+				<tr>
+					<td>innoextract <b>1.5</b></td>
+					<td>Inno Setup 1.2.10* to <b>5.5.6</b></td>
+				</tr>
+				
+				<tr>
+					<td>innoextract <b>1.3</b> to 1.4</td>
+					<td>Inno Setup 1.2.10* to <b>5.5.5</b></td>
+				</tr>
+				
+				<tr>
+					<td>innoextract <b>1.0</b> to 1.2</td>
+					<td>Inno Setup <b>1.2.10</b>* to <b>5.4.3</b></td>
+				</tr>
+				
+			</table>
+			
+			* <code>innoextract</code> 1.7 and older cannot extract installers created by Inno Setup 1.3.0 to 1.3.23.
+			
+			Support for older versions is reverse engineered from available installers and thus may be incomplete. Inno Setup versions older than 1.2.10 are not supported yet because I could not find any such installers. If you know of any such installers, please <a href="https://ds.me/">contact me</a>.
+			
+			<h3 id="gog"><span class="gog icon"></span>GOG.com Installers</h3>
+			
+			<p>
+				<a href="https://www.gog.com/">GOG.com</a> installers with a 2.x.x version number on the download page or in the filename use Inno Setup 5.5.0 and cannot be extracted by <code>innoextract</code> 1.2 and older. Older installers use Inno Setup 5.2.3 and usually have no version in the filename.
+			</p>
+			
+			<p>
+				<a href="https://github.com/dscharrer/innoextract/issues/37">Some GOG.com multi-part installers</a> with version 2.1.x or higher use RAR archives (renamed to <code>.bin</code>) to store the game data. These files are not part of the Inno Setup installer. However, <code>innoextract</code> 1.5 or newer can extract them using the <code>--gog</code> option if either <code>unrar</code> or <a href="https://theunarchiver.com/"><code>unar</code></a> is installed.
+			</p>
+			
+			<p>
+				<a href="https://github.com/dscharrer/innoextract/issues/58">Other newer GOG.com installers</a> don't include the raw files directly but instead store them in GOG Galaxy format: split into small parts which are then individually compressed. These files are named after their MD5 hash and stored in the tmp directory, for example "tmp/ab/d7/abd72c0dddc45f2ce6098ce3a286066a". <code>innoextract</code> 1.7 or newer will automatically re-assemble these parts and extract the original files unless the <code>--no-gog-galaxy</code> option is used.
+			</p>
+			
+			<p>
+				<a href="https://github.com/dscharrer/innoextract/issues/68">Some multi-part GOG.com installers</a> use .bin slice files larger than 2 GiB - extracting these requires <code>innoextract</code> 1.8 or newer on 32-bit platforms. Older versions failed with a "bad chunk magic" error.
+			</p>
+			
+			
+			<h2 id="limitations">Limitations</h2>
+			
+			<ul>
+				
+				<li>There is no support for extracting individual components and limited support for filtering by name.</li>
+				
+				<li>Included scripts and checks are not executed.</li>
+				
+				<li>The mapping from Inno Setup constants like the application directory to subdirectories is hard-coded.</li>
+				
+				<li>Names for data slice/disk files in multi-file installers must follow the standard naming scheme.</li>
+				
+			</ul>
+			
+			<p>
+				Also see the <a href="https://github.com/dscharrer/innoextract/labels/enhancement">list of planned/requested enhancements</a> on the issue tracker.
+			</p>
+			
+			<p>
+				Another (Windows-only) tool to extract Inno Setup files is <a href="http://innounp.sourceforge.net/"><code>innounp</code></a>.
+			</p>
+			
+			
+			<h2 id="development">Development Information</h2>
+			
+			<ul>
+				<li><a href="https://github.com/dscharrer/innoextract"><span class="github icon"></span>source code repository on GitHub</a></li>
+				<li><a href="https://github.com/dscharrer/innoextract/issues"><span class="bug icon"></span>bug tracker on GitHub</a></li>
+				<li><a href="https://scan.coverity.com/projects/585"><span class="coverity icon"></span>Coverity Scan page</a></li>
+				<li><a href="buildlogs/branches/master/"><span class="devel icon"></span>build logs</a></li>
+				<li><a href="doc/"><span class="doxygen icon"></span>Doxygen documentation</a></li>
+				<li><a href="https://www.openhub.net/p/innoextract"><span class="openhub icon"></span>Open Hub source code statistics</a></li>
+				<li><a href="https://qa.debian.org/popcon.php?package=innoextract"><span class="debian icon"></span>Debian popularity contest statistics</a></li>
+				<li><a href="https://github.com/arx/ArxPackages/tree/master/innoextract"><span class="github icon"></span>packaging scripts on GitHub</a></li>
+				<li><a href="https://launchpad.net/innoextract"><span class="launchpad icon"></span>Launchpad project</a></li>
+				<li><a href="https://build.opensuse.org/package/show/home:dscharrer/innoextract"><span class="opensuse icon"></span>openSUSE Build Service package</a></li>
+				<li><a href="https://freshcode.club/projects/innoextract"><span class="freshcode icon"></span>fresh(code) page</a></li>
+				<li><a href="https://repology.org/metapackage/innoextract/versions"><span class="repology icon"></span>Repology package version list</a></li>
+			</ul>
+			
+			
+			<h2 id="uses">Projects using innoextract</h2>
+			
+			<ul>
+				<li><a href="https://www.armedpineapple.co.uk/projects/inno-setup-extractor/"><span class="iseandroid icon"></span>Inno Setup Extractor for Android</a> uses <code>innoextract</code> as the backend</li>
+				<li><span class="debian icon"></span>Debian's <a href="https://wiki.debian.org/Games/GameDataPackager"><code>game-data-packager</code></a> uses <code>innoextract</code> to extract the data for some games.</li>
+				<li><span class="dsplayit icon"></span>the <a href="https://wiki.dotslashplay.it/en/start">./play.it project</a> uses <code>innoextract</code> to extract the data for some games.</li>
+				<li><a href="https://github.com/Tea23/arch-gog"><span class="arch icon"></span>The arch-gog project</a> uses <code>innoextract</code> in many PKGBUILD scripts</li>
+				<li><a href="https://wiki.vcmi.eu/Installation_on_Linux#Installing_Heroes_III_data_files"><span class="vcmi icon"></span>vcmibuilder</a> uses <code>innoextract</code> when installing from a GOG.com setup file</li>
+				<li><a href="http://wiki.arx-libertatis.org/Installing_the_game_data_under_Linux#Install_script"><span class="arx icon"></span>arx-install-data from Arx Libertatis</a> uses <code>innoextract</code> to extract GOG.com installers and Arx Fatalis patches</li>
+				<li><span class="daikatana icon"></span>The Linux version of the <a href="https://bitbucket.org/DGibson/daikatana-1.3">Daikatana 1.3 patch</a> uses <code>innoextract</code> in its GOG.com install script</li>
+				<li><span class="fso icon"></span>The <a href="http://www.fsoinstaller.com/">FreeSpace Open Installer</a> uses <code>innoextract</code> to extract data from the FreeSpace 2 GOG.com setup.</li>
+				<li>The defunct <a href="https://github.com/Morgawr/gogonlinux"><span class="gogonlinux icon"></span>gogonlinux</a> project used <code>innoextract</code> to unpack GOG.com installers</li>
+				<li>The Play on Linux/Mac project has <a href="https://www.playonmac.com/en/app-2682-POL_innoextract.html">scripts</a> to extract installers using <code>innoextract</code></li>
+				<li><a href="https://github.com/richardregeer/legaci">Legaci, the Legacy Game Commandline Installer</a> can use <code>innoextract</code> to unpack GOG.com installers</li>
+			</ul>
+			
+			
+			<h2 id="related">Related Projects</h2>
+			
+			<ul>
+				<li><a href="https://jrsoftware.org/isinfo.php">Inno Setup</a></li>
+				<li><a href="http://innounp.sourceforge.net/"><code>innounp</code></a> - alternative to <code>innoextract</code> for Windows</li>
+				<li><a href="https://github.com/onitake/uninno"><code>uninno</code></a> - portable unpacking tool for Inno Setup installers, written in Perl</li>
+				<li><a href="https://github.com/kholia/inno2john"><code>inno2john</code></a> - cracks password protected Inno Setup generated installers using <a href="https://www.openwall.com/john/">John the Ripper</a></li>
+				<li><a href="https://cabextract.org.uk/"><code>cabextract</code></a> - unpacker for .cab files used in Microsoft installers</li>
+				<li><a href="https://github.com/twogood/unshield"><code>unshield</code></a> - unpacker for .cab files used in InstallShield installers</li>
+			</ul>
+			
+			
+		</div>
+		
+		<footer>
+			<hr>
+			<p>
+				This website uses icons from the <a href="https://github.com/KDE/oxygen-icons">Oxygen icon set</a> which is dual-licensed as <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC-BY-SA 3.0</a> and <a href="https://www.gnu.org/licenses/lgpl.html">LGPL</a>.<br>
+				<a href="https://twolofbees.com/artwork.php?iid=870"><span class="linux icon"></span>Stycil Tux</a> by Cheeseness - CC0 1.0 Universal.
+			</p>
+			<p>
+				This project is in no way associated with Inno Setup or <a href="https://jrsoftware.org/">jrsoftware.org</a>.
+			</p>
+		</footer>
+		
+	</body>
+</html>

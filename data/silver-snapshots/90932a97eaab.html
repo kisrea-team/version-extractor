@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>nbdime – diffing and merging of Jupyter Notebooks &#8212; nbdime 4.0.4 documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <script src="_static/documentation_options.js?v=cf75e343"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Installation" href="installing.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  <script async type="text/javascript" src="/_/static/javascript/readthedocs-addons.js"></script><meta name="readthedocs-project-slug" content="nbdime" /><meta name="readthedocs-version-slug" content="latest" /><meta name="readthedocs-resolver-filename" content="/" /><meta name="readthedocs-http-status" content="200" /></head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="nbdime-diffing-and-merging-of-jupyter-notebooks">
+<h1>nbdime – diffing and merging of Jupyter Notebooks<a class="headerlink" href="#nbdime-diffing-and-merging-of-jupyter-notebooks" title="Link to this heading">¶</a></h1>
+<p>Version: 4.0.4</p>
+<p><strong>nbdime</strong> provides tools for diffing and merging <a class="reference external" href="http://jupyter-notebook.readthedocs.io/en/latest/">Jupyter notebooks</a>.</p>
+<figure class="align-default" id="id1">
+<img alt="example of nbdime nbdiff-web" src="_images/nbdiff-web.png" />
+<figcaption>
+<p><span class="caption-text">Figure: nbdime example</span><a class="headerlink" href="#id1" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<section id="why-is-nbdime-needed">
+<h2>Why is nbdime needed?<a class="headerlink" href="#why-is-nbdime-needed" title="Link to this heading">¶</a></h2>
+<p>Jupyter notebooks are useful, rich media documents stored in a plain text JSON format.
+This format is relatively easy to parse. However, primitive line-based diff and merge tools
+do not handle well the logical structure of notebook documents. These tools
+yield diffs like this:</p>
+<figure class="align-default" id="id2">
+<img alt="diff example using traditional line-based diff tool" src="_images/diff-bad-shortened.png" />
+<figcaption>
+<p><span class="caption-text">Figure: diff using traditional line-based diff tool</span><a class="headerlink" href="#id2" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p><strong>nbdime</strong>, on the other hand, provides “content-aware” diffing and merging of
+Jupyter notebooks. It understands the structure of notebook documents.
+Therefore, it can make intelligent decisions when diffing and merging notebooks,
+such as:</p>
+<ul class="simple">
+<li><p>eliding base64-encoded images for terminal output</p></li>
+<li><p>using existing diff tools for inputs and outputs</p></li>
+<li><p>rendering image diffs in a web view</p></li>
+<li><p>auto-resolving conflicts on generated values such as execution counters</p></li>
+</ul>
+<p>nbdime yields diffs like this:</p>
+<figure class="align-default" id="id3">
+<img alt="example of nbdime's content-aware diff" src="_images/nbdiff-web.png" />
+<figcaption>
+<p><span class="caption-text">Figure: nbdime’s content-aware diff</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="quickstart">
+<h2>Quickstart<a class="headerlink" href="#quickstart" title="Link to this heading">¶</a></h2>
+<p>To get started with nbdime, install with pip:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="n">nbdime</span>
+</pre></div>
+</div>
+<p>And you can be off to the races by diffing notebooks in your terminal with <strong class="command">nbdiff</strong>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nbdiff</span> <span class="n">notebook_1</span><span class="o">.</span><span class="n">ipynb</span> <span class="n">notebook_2</span><span class="o">.</span><span class="n">ipynb</span>
+</pre></div>
+</div>
+<p>or viewing a rich web-based rendering of the diff with <strong class="command">nbdiff-web</strong>:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nbdiff</span><span class="o">-</span><span class="n">web</span> <span class="n">notebook_1</span><span class="o">.</span><span class="n">ipynb</span> <span class="n">notebook_2</span><span class="o">.</span><span class="n">ipynb</span>
+</pre></div>
+</div>
+<p>For more information about nbdime’s commands, see <a class="reference internal" href="cli.html"><span class="doc">Console commands</span></a>.</p>
+<section id="git-integration-quickstart">
+<h3>Git integration quickstart<a class="headerlink" href="#git-integration-quickstart" title="Link to this heading">¶</a></h3>
+<p>Many of us who are writing and sharing notebooks do so with git and GitHub.
+Git doesn’t handle diffing and merging notebooks very well by default,
+but you can configure git to use nbdime and it will get a lot better.</p>
+<p>The quickest way to get set up for git integration is to call:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nbdime</span> <span class="n">config</span><span class="o">-</span><span class="n">git</span> <span class="o">--</span><span class="n">enable</span> <span class="o">--</span><span class="k">global</span>
+</pre></div>
+</div>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.3: </span><strong class="command">nbdime config-git</strong>. Prior to 0.3, each nbdime entrypoint had to enable git integration separately.</p>
+</div>
+<p>This will enable the both the drivers and the tools for both diff and merge.</p>
+<p>Now when you do <strong class="command">git diff</strong> or <strong class="command">git merge</strong> with notebooks,
+you should see a nice diff view, like this:</p>
+<figure class="align-default" id="id4">
+<img alt="nbdime's command-line diff" src="_images/nbdiff-terminal.png" />
+<figcaption>
+<p><span class="caption-text">Figure: nbdime’s ‘content-aware’ command-line diff</span><a class="headerlink" href="#id4" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>To use the web-based GUI viewers of notebook diffs, call:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nbdiff</span><span class="o">-</span><span class="n">web</span> <span class="p">[</span><span class="o">&lt;</span><span class="n">commit</span><span class="o">&gt;</span> <span class="p">[</span><span class="o">&lt;</span><span class="n">commit</span><span class="o">&gt;</span><span class="p">]]</span> <span class="p">[</span><span class="o">&lt;</span><span class="n">path</span><span class="o">&gt;</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>See the <a class="reference external" href="https://git-scm.com/docs/git-diff">git diff documentation</a> for further explanation of “&lt;commit&gt;” and
+“&lt;path&gt;” for this command.</p>
+<div class="versionadded">
+<p><span class="versionmodified added">Added in version 0.3: </span>support for passing git refs to nbdime commands</p>
+</div>
+<figure class="align-default" id="id5">
+<img alt="example of nbdime's content-aware diff" src="_images/nbdiff-web.png" />
+<figcaption>
+<p><span class="caption-text">Figure: nbdime’s content-aware diff</span><a class="headerlink" href="#id5" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>If you have a merge conflict in a notebook, the merge driver will ensure
+that the conflicted notebook is a valid notebook that can be viewed in
+the normal notebook viewer. In it, the conflicts will be marked similarly
+to how git would normally indicate conflicts, and they can be resolved
+manually. Alternatively, nbdime provides a web-base mergetool for visualizing
+and resolving merge conflicts, and it can be launched by calling:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">nbdime</span> <span class="n">mergetool</span>
+</pre></div>
+</div>
+<figure class="align-default" id="id6">
+<img alt="nbdime's merge with web-based GUI viewer" src="_images/nbmerge-web.png" />
+<figcaption>
+<p><span class="caption-text">Figure: nbdime’s merge with web-based GUI viewer</span><a class="headerlink" href="#id6" title="Link to this image">¶</a></p>
+</figcaption>
+</figure>
+<p>For more detailed information on integrating nbdime with version control, see <a class="reference internal" href="vcs.html"><span class="doc">Version control integration</span></a>.</p>
+</section>
+</section>
+<section id="contents">
+<h2>Contents<a class="headerlink" href="#contents" title="Link to this heading">¶</a></h2>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Installation and usage</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installing.html">Installation</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="installing.html#installing-nbdime">Installing nbdime</a></li>
+<li class="toctree-l2"><a class="reference internal" href="installing.html#installing-latest-development-version">Installing latest development version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="extensions.html">Notebook Extensions</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="extensions.html#installation">Installation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="extensions.html#usage">Usage</a></li>
+<li class="toctree-l2"><a class="reference internal" href="extensions.html#removal">Removal</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Console commands</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="cli.html#nbshow">nbshow</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cli.html#diffing">Diffing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="cli.html#merging">Merging</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="vcs.html">Version control integration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="vcs.html#git-integration">Git integration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="vcs.html#mercurial-integration">Mercurial integration</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="config.html">Configuration</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="config.html#sections">Sections</a></li>
+<li class="toctree-l2"><a class="reference internal" href="config.html#configuring-ignores">Configuring ignores</a></li>
+<li class="toctree-l2"><a class="reference internal" href="config.html#front-end-extensions">Front-end extensions</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Testing</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="testing.html#dependencies">Dependencies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="testing.html#running-tests-locally">Running tests locally</a></li>
+<li class="toctree-l2"><a class="reference internal" href="testing.html#submitting-test-cases">Submitting test cases</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="diffing.html">diff format</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="diffing.html#basics">Basics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diffing.html#diff-format-for-mappings">Diff format for mappings</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diffing.html#diff-format-for-sequences">Diff format for sequences</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diffing.html#relation-to-jsonpatch">Relation to JSONPatch</a></li>
+<li class="toctree-l2"><a class="reference internal" href="diffing.html#examples">Examples</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="merging.html">Merge details</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="merging.html#merge-results">Merge Results</a></li>
+<li class="toctree-l2"><a class="reference internal" href="merging.html#merge-decision-format">Merge decision format</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="restapi.html">REST API</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="restapi.html#definitions">Definitions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="restapi.html#api-diff">/api/diff</a></li>
+<li class="toctree-l2"><a class="reference internal" href="restapi.html#api-merge">/api/merge</a></li>
+</ul>
+</li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p class="caption" role="heading"><span class="caption-text">Planning</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="usecases.html">Use cases</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="usecases.html#basic-diffing-use-cases">Basic diffing use cases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="usecases.html#version-control-use-cases">Version control use cases</a></li>
+<li class="toctree-l2"><a class="reference internal" href="usecases.html#regression-testing-use-cases">Regression testing use cases</a></li>
+</ul>
+</li>
+</ul>
+</div>
+</section>
+<section id="acknowledgements">
+<h2>Acknowledgements<a class="headerlink" href="#acknowledgements" title="Link to this heading">¶</a></h2>
+<p>nbdime is developed with financial support from:</p>
+<ul class="simple">
+<li><p>OpenDreamKit Horizon 2020 European Research Infrastructures project (<a class="reference external" href="https://cordis.europa.eu/project/id/676541">CORDIS 676541</a>), <a class="reference external" href="http://opendreamkit.org">http://opendreamkit.org</a> .</p></li>
+<li><p>The Gordon and Betty Moore Foundation through Grant <a class="reference external" href="https://www.moore.org/grant-detail?grantId=GBMF4856">GBMF 4856</a>, by the Alfred P. Sloan Foundation and by the Helmsley Trust.</p></li>
+</ul>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="#">nbdime</a></h1>
+
+
+
+
+
+
+
+
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
+<p class="caption" role="heading"><span class="caption-text">Installation and usage</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="installing.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="extensions.html">Notebook Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cli.html">Console commands</a></li>
+<li class="toctree-l1"><a class="reference internal" href="vcs.html">Version control integration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="config.html">Configuration</a></li>
+<li class="toctree-l1"><a class="reference internal" href="glossary.html">Glossary</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Development</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="testing.html">Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="diffing.html">diff format</a></li>
+<li class="toctree-l1"><a class="reference internal" href="merging.html">Merge details</a></li>
+<li class="toctree-l1"><a class="reference internal" href="restapi.html">REST API</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Planning</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="usecases.html">Use cases</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="#">Documentation overview</a><ul>
+      <li>Next: <a href="installing.html" title="next chapter">Installation</a></li>
+  </ul></li>
+</ul>
+</div>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2015, Martin Sandve Alnæs; 2016, Project Jupyter.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.0.4</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/index.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

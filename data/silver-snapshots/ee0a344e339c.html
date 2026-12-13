@@ -1,0 +1,2770 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Claudoscope | Claude Code Session Viewer & Visualizer for macOS</title>
+    <meta name="description" content="Free, open-source Claude Code session viewer and visualizer for macOS. Browse every transcript with per-message cost, replay sessions on a timeline, catch leaked secrets. 100% local.">
+
+    <link rel="canonical" href="https://claudoscope.com/">
+    <link rel="alternate" type="text/markdown" href="https://claudoscope.com/index.md" title="Markdown version">
+    <meta name="robots" content="index, follow">
+
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://claudoscope.com/">
+    <meta property="og:title" content="Claudoscope | Claude Code Session Viewer for macOS">
+    <meta property="og:description" content="Free, open-source Claude Code session viewer and visualizer for your Mac. Browse every transcript with per-message cost, search conversations, catch leaked secrets, and harden ~/.claude/ in one click.">
+    <meta property="og:image" content="https://claudoscope.com/og-image.png">
+    <meta property="og:site_name" content="Claudoscope">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Claudoscope | Claude Code Session Viewer for macOS">
+    <meta name="twitter:description" content="Free, open-source Claude Code session viewer and visualizer for your Mac. Browse every transcript with per-message cost, search conversations, catch leaked secrets, harden ~/.claude/ in one click.">
+    <meta name="twitter:image" content="https://claudoscope.com/og-image.png">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Claudoscope",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "macOS 14.0 or later",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Free, open-source Claude Code session viewer and analyzer for macOS. Browse and search Claude Code and Claude Cowork transcripts with per-message tokens and cost, track spend, catch leaked secrets, and apply a 1-click security hardening baseline. Works with Enterprise API deployments.",
+      "url": "https://claudoscope.com",
+      "sameAs": [
+        "https://github.com/cordwainersmith/Claudoscope",
+        "https://github.com/cordwainersmith/homebrew-claudoscope",
+        "https://www.producthunt.com/products/claudoscope"
+      ],
+      "codeRepository": "https://github.com/cordwainersmith/Claudoscope",
+      "downloadUrl": "https://github.com/cordwainersmith/Claudoscope/releases",
+      "softwareVersion": "1.5.0",
+      "releaseNotes": "https://claudoscope.com/changelog",
+      "applicationSubCategory": "Observability",
+      "softwareRequirements": "macOS 14.0 (Sonoma) or later, Apple Silicon",
+      "datePublished": "2026-07-27",
+      "dateModified": "2026-11-18",
+      "isAccessibleForFree": true,
+      "featureList": [
+        "Session viewer: every transcript as a readable chat with per-message tokens and cost, in-conversation search, Files tab diffs, Context tab, and Focus mode",
+        "Trace tab and Replay: a session laid out on a time axis with prompts, tool calls, subagents, context fill, and cost, played back at up to 1200x",
+        "Session minimap, bookmarks, and one-click resume in the terminal",
+        "Real-time monitoring of ~/.claude/projects/ via macOS FSEvents",
+        "Fleet view: one board for every running Claude Code agent, with the ones waiting on you first",
+        "Cost and token analytics across input, output, and cache, with Anthropic or Vertex AI pricing",
+        "Secret detection in session transcripts with entropy-based false-positive filtering",
+        "85 config lint rules across 12 families for CLAUDE.md, skills, hooks, commands, and plugins",
+        "1-click reversible security hardening baseline for ~/.claude/ with 13 drift checks",
+        "Session notifications when Claude Code is blocked or finishes a turn, with terminal-tab focus",
+        "Cost alerts on single-session, rolling-window, daily, and monthly thresholds",
+        "Read-only MCP server exposing nine tools so Claude Code can query your own usage data",
+        "Claude Cowork session browsing alongside Claude Code, with unified cost totals",
+        "Skills and MCP server browser with full markdown rendering",
+        "Per-session Files tab with chronological per-edit diffs",
+        "Fully local operation with zero telemetry and no network requests"
+      ],
+      "author": {
+        "@type": "Person",
+        "name": "Liran Baba",
+        "url": "https://liranbaba.dev",
+        "sameAs": [
+          "https://github.com/cordwainersmith",
+          "https://www.linkedin.com/in/liranba/"
+        ]
+      },
+      "license": "https://opensource.org/licenses/MIT",
+      "screenshot": "https://claudoscope.com/og-image.png"
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "VideoObject",
+      "name": "Claudoscope Trace tab: replaying a Claude Code session",
+      "description": "The Claudoscope session viewer's Trace tab lays a Claude Code session out on a time axis, with prompts, tool calls by category, subagents, context fill, and cumulative cost, then replays it with a moving playhead.",
+      "thumbnailUrl": "https://claudoscope.com/trace-view-poster.webp",
+      "contentUrl": "https://claudoscope.com/trace-view.mp4",
+      "uploadDate": "2026-10-08",
+      "duration": "PT24S"
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Claudoscope free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Claudoscope is completely free and open-source under the MIT license."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I view and replay Claude Code sessions?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Install Claudoscope, a free and open-source Claude Code session viewer for macOS. It reads the JSONL transcripts Claude Code keeps in ~/.claude/projects/ and opens any session as a readable chat with tokens and cost on every message. The Trace tab lays the same session out on a time axis, showing prompts, tool calls, subagents, context fill, and cumulative cost, and Replay plays it back at up to 1200x. Resume reopens the session in your terminal with claude --resume. Everything runs locally."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Claudoscope work with Enterprise Claude Code?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Claudoscope reads directly from local JSONL session files in ~/.claude/projects/. It works with any Claude Code deployment including Enterprise API setups where cookie-based trackers cannot function."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is Claudoscope different from the /usage command?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The /usage command shows a snapshot of your current session. Claudoscope gives you a full browsable history of every session, with search, cost breakdowns, and analytics across all your projects."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is Claudoscope different from ccusage?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ccusage is a command-line report that prints usage by day, week, month, or session and runs anywhere Node runs. Claudoscope is a native macOS app that watches the same files live, keeps a searchable session history, scans transcripts for leaked secrets, and fires cost alerts. Both are free, local, and MIT licensed, and they run side by side. The full comparison, including when ccusage is the better pick, is on the ccusage comparison page."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Claudoscope collect any data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Claudoscope runs 100% locally on your Mac with zero telemetry. It reads session files from your local disk and never sends data anywhere."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is Claude Code hardening?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Claudoscope's hardening locks down Claude Code in one click. Claude Code can read your filesystem, run shell commands, and reach outbound networks with very few guardrails out of the box. Claudoscope's hardening baseline blocks credential leaks, destructive commands, and risky network calls through a layered mix of deny rules, sandbox isolation, and pre/post-tool hooks. Drift checks keep the baseline in place over time, and the install is fully reversible."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the security hardening reversible?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Before installing the baseline, Claudoscope takes a full backup of your existing ~/.claude/ configuration. Revert restores the pre-install state from the auto-backup. Uninstall surgically removes only Claudoscope-installed artifacts and leaves any rules you added by hand intact."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Claudoscope work with Claude Cowork?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Claudoscope reads Cowork sessions from ~/Library/Application Support/Claude/ and surfaces them in a dedicated rail alongside your Claude Code data. Cowork spend is rolled into the analytics totals so the dashboard reflects your full Claude bill, not just the CLI portion. The rail appears automatically once at least one Cowork session exists on disk."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can Claudoscope notify me when Claude Code needs my input?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Session notifications are opt-in. Claudoscope installs Claude Code Notification and Stop hooks and delivers two independently toggleable native macOS notifications: \"Claude needs you\" when a session is blocked on a permission, plan, or MCP prompt, and \"Your turn\" when Claude finishes a turn. Both are event-driven, so neither re-fires on its own. Includes per-project mute, daily quiet hours, and a sound toggle. Clicking a notification focuses the terminal tab running that session in Ghostty, iTerm2, or Terminal.app."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can Claudoscope alert me before a Claude Code session gets expensive?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Cost alerts are optional and off by default. Four rules cover a single-session cap, rolling-window spend from 5 minutes to 4 hours which doubles as runaway-burn detection, a daily total, and a monthly total. Alerts arrive as a macOS notification plus a red menu bar dot and stay in the popover until dismissed. All figures are estimates computed locally from your transcripts."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can Claude Code query my own usage data?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Claudoscope includes an optional read-only MCP server, off by default, that runs inside the app so Claude Code can query your own usage data. Nine tools cover usage totals, project and session listing and search, config linting, plans, and canon. It reuses the same analytics engine as the dashboard, so the numbers match. It is served over a 0600 unix socket via a bundled stdio shim, secrets are always masked, and enabling it registers the shim through the claude CLI rather than editing ~/.claude.json directly."
+          }
+        }
+      ]
+    }
+    </script>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://claudoscope.com/#organization",
+          "name": "Claudoscope",
+          "url": "https://claudoscope.com",
+          "logo": "https://claudoscope.com/logo.webp",
+          "founder": {
+            "@type": "Person",
+            "name": "Liran Baba",
+            "url": "https://liranbaba.dev"
+          },
+          "sameAs": [
+            "https://github.com/cordwainersmith/Claudoscope",
+            "https://www.producthunt.com/products/claudoscope"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://claudoscope.com/#website",
+          "name": "Claudoscope",
+          "url": "https://claudoscope.com",
+          "publisher": { "@id": "https://claudoscope.com/#organization" }
+        }
+      ]
+    }
+    </script>
+
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fragment+Mono&family=Fraunces:ital,opsz,wght@0,9..144,700..800;1,9..144,700..800&family=Outfit:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#faf7f5',
+                            100: '#f0ebe8',
+                            200: '#e5ddd8',
+                            300: '#a39891',
+                            400: '#7a6e69',
+                            500: '#d97757',
+                            600: '#cc6240',
+                            800: '#2c2524',
+                            900: '#1a1818',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        serif: ['Fraunces', 'serif'],
+                        mono: ['"Fragment Mono"', '"SF Mono"', '"Fira Code"', '"Cascadia Code"', 'monospace'],
+                    },
+                    fontSize: {
+                        'hero': ['clamp(2.25rem, 3.8vw, 3.25rem)', { letterSpacing: '-0.03em', lineHeight: '1.1' }],
+                        'section': ['clamp(2rem, 4vw, 3rem)', { letterSpacing: '-0.025em' }],
+                        'feature': ['clamp(1.25rem, 2.5vw, 1.75rem)', { letterSpacing: '-0.015em' }],
+                        'body-fluid': 'clamp(1rem, 1.5vw, 1.15rem)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f0ebe8;
+            color: #2c2524;
+            font-optical-sizing: auto;
+        }
+
+        /* Header height drives both content offset and anchor scroll targets,
+           so dismissing the launch banner reflows everything in one place. */
+        :root {
+            --header-h: 6.5rem;
+        }
+
+        html.banner-dismissed {
+            --header-h: 4rem;
+        }
+
+        html.banner-dismissed #launch-banner {
+            display: none;
+        }
+
+        .header-offset {
+            padding-top: calc(var(--header-h) + 1.25rem);
+        }
+
+        #capabilities,
+        #see-it,
+        #alerts,
+        #hardening,
+        #secrets,
+        #skills,
+        #faq {
+            scroll-margin-top: calc(var(--header-h) + 1rem);
+        }
+
+        .eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            font-family: 'Fragment Mono', 'SF Mono', monospace;
+            font-size: 0.7rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #cc6240;
+        }
+
+        .eyebrow::before {
+            content: '';
+            width: 1.5rem;
+            height: 1px;
+            background: #d97757;
+            flex-shrink: 0;
+        }
+
+        .eyebrow-center {
+            justify-content: center;
+        }
+
+        .eyebrow-center::after {
+            content: '';
+            width: 1.5rem;
+            height: 1px;
+            background: #d97757;
+            flex-shrink: 0;
+        }
+
+        .flow-path {
+            fill: none;
+            stroke: #cfc4bc;
+            stroke-width: 1;
+        }
+
+        .flow-label rect {
+            fill: #ece5e0;
+            stroke: #ddd2ca;
+        }
+
+        .flow-label text {
+            font-family: 'Fragment Mono', 'SF Mono', monospace;
+            font-size: 13px;
+            fill: #5f544e;
+            letter-spacing: 0.02em;
+        }
+
+        .flow-dot {
+            fill: #2c2524;
+        }
+
+        .flow-hub,
+        .flow-ring {
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .flow-hub {
+            animation: hubPulse 3.2s ease-in-out infinite;
+        }
+
+        .flow-ring {
+            fill: none;
+            stroke: #d97757;
+            stroke-width: 1.5;
+            animation: hubRing 3.2s ease-out infinite;
+        }
+
+        @keyframes hubPulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.06);
+            }
+        }
+
+        @keyframes hubRing {
+            0% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+
+            100% {
+                transform: scale(1.6);
+                opacity: 0;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .flow-dot,
+            .flow-ring {
+                display: none;
+            }
+
+            .flow-hub {
+                animation: none;
+            }
+        }
+
+        .screenshot-shadow {
+            box-shadow:
+                0 25px 60px -12px rgba(44, 37, 36, 0.2),
+                0 0 0 1px rgba(44, 37, 36, 0.06);
+        }
+
+        .logo-backing {
+            background: #2c2524;
+            border-radius: 6px;
+            padding: 3px;
+        }
+
+        /* Skip-nav: visible only on focus */
+        .skip-nav {
+            position: absolute;
+            left: -9999px;
+            top: auto;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+
+        .skip-nav:focus {
+            position: fixed;
+            top: 4px;
+            left: 4px;
+            width: auto;
+            height: auto;
+            z-index: 100;
+            padding: 0.75rem 1.25rem;
+            background: #2c2524;
+            color: #faf7f5;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            outline: 2px solid #d97757;
+            outline-offset: 2px;
+        }
+
+        /* Hero entrance stagger */
+        @media (prefers-reduced-motion: no-preference) {
+            .hero-stagger {
+                opacity: 0;
+                transform: translateY(20px);
+                animation: heroFadeUp 0.7s ease-out forwards;
+            }
+
+            .hero-stagger:nth-child(1) {
+                animation-delay: 0ms;
+            }
+
+            .hero-stagger:nth-child(2) {
+                animation-delay: 100ms;
+            }
+
+            .hero-stagger:nth-child(3) {
+                animation-delay: 200ms;
+            }
+
+            .hero-stagger:nth-child(4) {
+                animation-delay: 300ms;
+            }
+
+            .hero-stagger:nth-child(5) {
+                animation-delay: 400ms;
+            }
+
+            .hero-stagger:nth-child(6) {
+                animation-delay: 500ms;
+            }
+
+            .hero-stagger:nth-child(7) {
+                animation-delay: 600ms;
+            }
+
+            .hero-stagger:nth-child(8) {
+                animation-delay: 700ms;
+            }
+
+            @keyframes heroFadeUp {
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            /* Scroll reveals */
+            .reveal {
+                opacity: 0;
+                transform: translateY(24px);
+                transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+            }
+
+            .reveal.revealed {
+                opacity: 1;
+                transform: translateY(0);
+            }
+
+            .reveal-stagger:nth-child(1) {
+                transition-delay: 0ms;
+            }
+
+            .reveal-stagger:nth-child(2) {
+                transition-delay: 80ms;
+            }
+
+            .reveal-stagger:nth-child(3) {
+                transition-delay: 160ms;
+            }
+
+            .reveal-stagger:nth-child(4) {
+                transition-delay: 240ms;
+            }
+
+            .reveal-stagger:nth-child(5) {
+                transition-delay: 320ms;
+            }
+
+            .reveal-stagger:nth-child(6) {
+                transition-delay: 400ms;
+            }
+
+            .reveal-stagger:nth-child(7) {
+                transition-delay: 480ms;
+            }
+        }
+
+        /* Hero feature stage: one scale+translate on #heroStage zooms the clicked
+           tile into view; the detail card lives outside the stage so it never scales. */
+        #heroStage {
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .hero-logo-pos,
+        .hero-tile-pos {
+            position: absolute;
+            transform: translate(-50%, -50%);
+        }
+
+        .hero-logo-pos {
+            z-index: 5;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        /* Tile depth (position, scale, opacity, z-index) is driven per-frame by
+           the orbit script; tiles pass in front of the logo (z 7) at the bottom
+           of the ellipse and behind it (z 2) at the top. Opacity transitions
+           only while zoomed - the orbit loop writes opacity every frame. */
+        .hero-tile-pos {
+            will-change: transform, opacity;
+        }
+
+        .is-zoomed .hero-tile-pos {
+            transition: opacity 0.5s ease;
+        }
+
+        .is-zoomed .hero-logo-pos {
+            opacity: 0.1;
+        }
+
+        .is-zoomed .hero-mascot {
+            animation-play-state: paused;
+        }
+
+        /* Clay 3D tile icons (3dicons.co by realvjy, CC0), pre-tinted to the
+           brand bone tone so all six read as one material. Four offset
+           drop-shadows draw a brand-orange rim along the icon silhouette. */
+        .hero-tile img {
+            --tile-stroke: rgba(217, 119, 87, 0.55);
+            filter: drop-shadow(1.5px 0 0 var(--tile-stroke)) drop-shadow(-1.5px 0 0 var(--tile-stroke)) drop-shadow(0 1.5px 0 var(--tile-stroke)) drop-shadow(0 -1.5px 0 var(--tile-stroke)) drop-shadow(0 10px 14px rgba(44, 37, 36, 0.22));
+            transition: transform 0.25s ease, filter 0.25s ease;
+        }
+
+        .hero-tile:hover img,
+        .hero-tile:focus-visible img {
+            --tile-stroke: rgba(217, 119, 87, 0.95);
+            transform: scale(1.12);
+            filter: drop-shadow(1.5px 0 0 var(--tile-stroke)) drop-shadow(-1.5px 0 0 var(--tile-stroke)) drop-shadow(0 1.5px 0 var(--tile-stroke)) drop-shadow(0 -1.5px 0 var(--tile-stroke)) drop-shadow(0 14px 22px rgba(217, 119, 87, 0.35));
+        }
+
+        .hero-badges {
+            transition: opacity 0.4s ease;
+        }
+
+        .is-zoomed .hero-badges {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .hero-tile-label {
+            position: absolute;
+            left: 50%;
+            top: 100%;
+            transform: translate(-50%, 12px);
+            opacity: 0;
+            pointer-events: none;
+            white-space: nowrap;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .hero-tile:hover .hero-tile-label,
+        .hero-tile:focus-visible .hero-tile-label {
+            opacity: 1;
+            transform: translate(-50%, 8px);
+        }
+
+        .hero-ground {
+            position: absolute;
+            left: 50%;
+            bottom: -7%;
+            width: 90%;
+            height: 14%;
+            transform: translateX(-50%);
+            background: radial-gradient(ellipse at center, rgba(44, 37, 36, 0.18), transparent 65%);
+            pointer-events: none;
+        }
+
+        .hero-card {
+            position: absolute;
+            z-index: 10;
+            right: 4%;
+            top: 50%;
+            width: min(640px, 56%);
+            opacity: 0;
+            transform: translateY(-50%) scale(0.96);
+            pointer-events: none;
+            transition: opacity 0.45s ease 0.2s, transform 0.45s ease 0.2s;
+        }
+
+        .is-zoomed .hero-card {
+            opacity: 1;
+            transform: translateY(-50%) scale(1);
+            pointer-events: auto;
+        }
+
+        @media (max-width: 639px) {
+            .hero-card {
+                right: auto;
+                left: 50%;
+                top: auto;
+                bottom: 4%;
+                width: 88%;
+                transform: translate(-50%, 10px) scale(0.97);
+            }
+
+            .is-zoomed .hero-card {
+                transform: translate(-50%, 0) scale(1);
+            }
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .hero-mascot {
+                animation: heroMascotBob 6s ease-in-out infinite;
+            }
+
+            @keyframes heroMascotBob {
+
+                0%,
+                100% {
+                    transform: translateY(0);
+                }
+
+                50% {
+                    transform: translateY(-8px);
+                }
+            }
+        }
+
+        /* Fleet ring: agent chips ride a wider, slower outer orbit. One at a
+           time flips to "needs you", and the robot pings it along a signal line. */
+        .hero-chip-pos {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            will-change: transform, opacity;
+        }
+
+        .is-zoomed .hero-chip-pos {
+            transition: opacity 0.5s ease;
+        }
+
+        .hero-chip {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            padding: 7px 11px 7px 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #e5ddd8;
+            box-shadow: 0 10px 22px -10px rgba(44, 37, 36, 0.28);
+            text-align: left;
+            cursor: pointer;
+            min-width: 9.75rem;
+            white-space: nowrap;
+            transition: border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .hero-chip:focus-visible {
+            outline: 2px solid #d97757;
+            outline-offset: 3px;
+        }
+
+        .hero-chip-name {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.74rem;
+            font-weight: 500;
+            color: #2c2524;
+        }
+
+        .hero-chip-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #a39891;
+            flex-shrink: 0;
+        }
+
+        .hero-chip-meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-family: 'Fragment Mono', 'SF Mono', monospace;
+            font-size: 0.56rem;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #a39891;
+        }
+
+        .hero-chip-time {
+            font-variant-numeric: tabular-nums;
+            color: #7a6e69;
+        }
+
+        [data-state="working"] .hero-chip-dot {
+            background: #5b9b76;
+            box-shadow: 0 0 0 3px rgba(91, 155, 118, 0.18);
+        }
+
+        [data-state="working"] .hero-chip-state {
+            color: #4d8a66;
+        }
+
+        [data-state="needs"] .hero-chip {
+            border-color: #d97757;
+            box-shadow: 0 0 0 4px rgba(217, 119, 87, 0.16), 0 14px 28px -10px rgba(217, 119, 87, 0.5);
+        }
+
+        /* the chip pulses on its own, which carries the moment on phones
+           where there is no room for the signal line */
+        @media (prefers-reduced-motion: no-preference) {
+            [data-state="needs"] .hero-chip {
+                animation: heroChipNeed 1.6s ease-out infinite;
+            }
+        }
+
+        @keyframes heroChipNeed {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(217, 119, 87, 0.45), 0 14px 28px -10px rgba(217, 119, 87, 0.5);
+            }
+
+            60% {
+                box-shadow: 0 0 0 9px rgba(217, 119, 87, 0), 0 14px 28px -10px rgba(217, 119, 87, 0.5);
+            }
+        }
+
+        [data-state="needs"] .hero-chip-dot {
+            background: #d97757;
+            box-shadow: 0 0 0 3px rgba(217, 119, 87, 0.22);
+        }
+
+        [data-state="needs"] .hero-chip-state,
+        [data-state="needs"] .hero-chip-time {
+            color: #cc6240;
+        }
+
+        @media (max-width: 639px) {
+            .hero-chip {
+                min-width: 8.25rem;
+                padding: 5px 8px;
+            }
+
+            .hero-chip-name {
+                font-size: 0.66rem;
+            }
+
+            .hero-chip-meta {
+                font-size: 0.5rem;
+            }
+        }
+
+        .hero-track {
+            fill: none;
+            stroke: #d6cbc3;
+            stroke-width: 1;
+            vector-effect: non-scaling-stroke;
+        }
+
+        .hero-track-outer {
+            stroke-dasharray: 2 6;
+            opacity: 0;
+            transition: opacity 1.2s ease;
+        }
+
+        .hero-track-outer.is-shown {
+            opacity: 1;
+        }
+
+        .hero-signal {
+            fill: none;
+            stroke: #d97757;
+            stroke-width: 1;
+            stroke-dasharray: 3 4;
+            vector-effect: non-scaling-stroke;
+        }
+
+        .hero-signal-dot {
+            fill: #d97757;
+        }
+
+        #heroLines,
+        #heroSignalLayer {
+            transition: opacity 0.4s ease;
+        }
+
+        /* above the logo (z 5) so the line shows even when the waiting agent
+           sits below it; the waiting chip itself is z 12 */
+        #heroSignalLayer {
+            z-index: 11;
+        }
+
+        .is-zoomed #heroLines,
+        .is-zoomed #heroSignalLayer {
+            opacity: 0.15;
+        }
+
+        .hero-ping {
+            position: absolute;
+            left: 50%;
+            top: 48%;
+            width: 70%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            border: 2px solid #d97757;
+            transform: translate(-50%, -50%) scale(0.6);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .is-pinging .hero-ping {
+            animation: heroPing 1.8s ease-out infinite;
+        }
+
+        .is-zoomed .hero-ping {
+            animation: none;
+        }
+
+        @keyframes heroPing {
+            0% {
+                transform: translate(-50%, -50%) scale(0.6);
+                opacity: 0.9;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1.75);
+                opacity: 0;
+            }
+        }
+
+        .hero-tile-shadow {
+            position: absolute;
+            left: 50%;
+            top: 100%;
+            width: 70%;
+            height: 10px;
+            margin-top: 4px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, rgba(44, 37, 36, 0.16), transparent 70%);
+            pointer-events: none;
+        }
+
+        /* Board act: every few turns the ring folds into a mini Fleet board.
+           The chips are the same elements; they fly into lane slots and switch
+           to the app's dark card style on the way. */
+        .hero-board {
+            position: absolute;
+            z-index: 10;
+            opacity: 0;
+            border-radius: 16px;
+            background: #211c1b;
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            box-shadow: 0 30px 70px -20px rgba(44, 37, 36, 0.55);
+            pointer-events: none;
+            cursor: pointer;
+            transform-origin: center;
+        }
+
+        .hero-board-head {
+            position: absolute;
+            left: 20px;
+            top: 14px;
+        }
+
+        .hero-board-eyebrow {
+            font-family: 'Fragment Mono', 'SF Mono', monospace;
+            font-size: 0.55rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #7a6e69;
+            margin-bottom: 2px;
+        }
+
+        .hero-board-title {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #f0ebe8;
+        }
+
+        .hero-board-title span {
+            color: #e8956f;
+        }
+
+        .hero-board-stats {
+            position: absolute;
+            right: 20px;
+            top: 18px;
+            display: flex;
+            gap: 18px;
+            font-family: 'Fragment Mono', 'SF Mono', monospace;
+            font-size: 0.5rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #7a6e69;
+        }
+
+        .hero-board-stats span {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 2px;
+        }
+
+        .hero-board-stats b {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 500;
+            letter-spacing: 0;
+            color: #e5ddd8;
+        }
+
+        .hero-board-stats b.is-working {
+            color: #7cc49b;
+        }
+
+        .hero-board-stats b.is-needs {
+            color: #e8956f;
+        }
+
+        .hero-board-lane {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Fragment Mono', 'SF Mono', monospace;
+            font-size: 0.52rem;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: #7cc49b;
+        }
+
+        .hero-board-lane::before {
+            content: '';
+            width: 14px;
+            height: 1px;
+            background: currentColor;
+        }
+
+        .hero-board-lane span {
+            color: #7a6e69;
+        }
+
+        .hero-board-lane[data-lane="needs"] {
+            color: #e8956f;
+        }
+
+        .hero-board-lane[data-lane="parked"] {
+            color: #a39891;
+        }
+
+        @media (max-width: 639px) {
+            .hero-board-stats {
+                display: none;
+            }
+
+            .hero-board-title {
+                font-size: 0.9rem;
+            }
+        }
+
+        .hero-badges {
+            transition: opacity 0.4s ease;
+        }
+
+        .is-boarded .hero-badges {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .on-board .hero-chip {
+            background: #2c2524;
+            border-color: rgba(255, 255, 255, 0.09);
+            box-shadow: none;
+            transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .on-board .hero-chip-name {
+            color: #f0ebe8;
+        }
+
+        .on-board .hero-chip-time {
+            color: #a39891;
+        }
+
+        .on-board[data-state="working"] .hero-chip-state {
+            color: #7cc49b;
+        }
+
+        .on-board[data-state="needs"] .hero-chip {
+            background: #3a2a22;
+            border-color: #e8956f;
+            animation: heroChipWait 1.6s ease-in-out infinite;
+        }
+
+        .on-board[data-state="needs"] .hero-chip-state,
+        .on-board[data-state="needs"] .hero-chip-time {
+            color: #e8956f;
+        }
+
+        @keyframes heroChipWait {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(232, 149, 111, 0.35);
+            }
+
+            50% {
+                box-shadow: 0 0 0 6px rgba(232, 149, 111, 0);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            #heroStage,
+            .hero-card,
+            .hero-logo-pos,
+            .hero-tile-pos,
+            .hero-chip-pos {
+                transition: none;
+            }
+        }
+    </style>
+
+    <script>
+        // Runs before first paint so a dismissed banner never flashes on repeat visits.
+        try {
+            if (localStorage.getItem('claudoscope-1.5-banner') === 'dismissed') {
+                document.documentElement.classList.add('banner-dismissed');
+            }
+        } catch (e) {
+            /* localStorage unavailable in private mode; show the banner */
+        }
+    </script>
+    <script>
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    if (location.hostname === 'claudoscope.com') {
+        posthog.init('phc_m6CEAAK6LZbrRkELzyGYLhUfRBVkw2zE74YZxQV3oCHG', {
+            api_host: 'https://us.i.posthog.com',
+            defaults: '2026-05-30',
+            person_profiles: 'identified_only',
+            cookieless_mode: 'always',
+        })
+    }
+    </script>
+</head>
+
+<body class="antialiased font-sans min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+    <a href="#main-content" class="skip-nav">Skip to main content</a>
+
+    <div class="fixed top-0 w-full z-50">
+
+        <!-- 1.3 release banner (temporary, dismissible) -->
+        <div id="launch-banner" class="bg-brand-800 text-brand-50">
+            <div class="max-w-7xl mx-auto pl-6 pr-12 py-2.5 relative flex items-center justify-center">
+                <p class="text-[0.85rem] font-[400] text-center">
+                    <span aria-hidden="true">🎉</span>
+                    <span class="font-[600]">Claudoscope 1.5 is here.</span>
+                    <a href="/changelog#v1-5-0"
+                        class="underline underline-offset-2 hover:text-brand-500 transition-colors focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 rounded">See
+                        what's new &rarr;</a>
+                </p>
+                <button id="bannerClose" aria-label="Dismiss announcement"
+                    class="absolute right-1 top-1/2 -translate-y-1/2 text-[#a39891] hover:text-brand-50 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 rounded">
+                    <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-[0.9rem]" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path d="M310.6 361.4c12.5 12.5 12.5 32.75 0 45.25C304.4 412.9 296.2 416 288 416s-16.38-3.125-22.62-9.375L160 301.3L54.63 406.6C48.38 412.9 40.19 416 32 416S15.63 412.9 9.375 406.6c-12.5-12.5-12.5-32.75 0-45.25l105.4-105.4L9.375 150.6c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L160 210.8l105.4-105.4c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25l-105.4 105.4L310.6 361.4z"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav aria-label="Main navigation" class="w-full bg-brand-100/95 backdrop-blur-sm border-b border-brand-200">
+            <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="logo-backing"><img
+                            src="logo.webp"
+                            alt="Claudoscope Logo" class="h-7 w-7 object-contain" width="1024" height="1024"></span>
+                    <span class="font-serif font-[800] text-xl tracking-tight text-brand-800">Claudoscope</span>
+                </div>
+                <div class="flex items-center gap-6 font-mono text-[0.72rem] tracking-[0.12em] uppercase">
+                    <a href="#capabilities"
+                        class="hidden sm:inline text-brand-400 hover:text-brand-800 transition-colors focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 rounded">Capabilities</a>
+                    <a href="#see-it"
+                        class="hidden sm:inline text-brand-400 hover:text-brand-800 transition-colors focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 rounded">See
+                        It</a>
+                    <a href="/blog/"
+                        class="hidden sm:inline text-brand-400 hover:text-brand-800 transition-colors focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 rounded">Blog</a>
+                    <a href="https://github.com/cordwainersmith/Claudoscope" target="_blank" aria-label="Star Claudoscope on GitHub" title="Star on GitHub"
+                        class="flex items-center justify-center min-h-[44px] min-w-[44px] -mx-2.5 text-[1.25rem] text-brand-400 hover:text-brand-800 transition-colors rounded-full focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2">
+                            <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current" viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg>
+                    </a>
+                    <a href="https://dl.claudoscope.com/latest/Claudoscope.dmg"
+                        class="flex items-center gap-2 bg-brand-500 text-white hover:bg-brand-600 px-3 py-1.5 sm:px-4 sm:py-2 min-h-[44px] rounded-full transition-colors text-[0.7rem] sm:text-[0.8rem] focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2">
+                        <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M480 352h-133.5l-45.25 45.25C289.2 409.3 273.1 416 256 416s-33.16-6.656-45.25-18.75L165.5 352H32c-17.67 0-32 14.33-32 32v96c0 17.67 14.33 32 32 32h448c17.67 0 32-14.33 32-32v-96C512 366.3 497.7 352 480 352zM432 456c-13.2 0-24-10.8-24-24c0-13.2 10.8-24 24-24s24 10.8 24 24C456 445.2 445.2 456 432 456zM233.4 374.6C239.6 380.9 247.8 384 256 384s16.38-3.125 22.62-9.375l128-128c12.49-12.5 12.49-32.75 0-45.25c-12.5-12.5-32.76-12.5-45.25 0L288 274.8V32c0-17.67-14.33-32-32-32C238.3 0 224 14.33 224 32v242.8L150.6 201.4c-12.49-12.5-32.75-12.5-45.25 0c-12.49 12.5-12.49 32.75 0 45.25L233.4 374.6z"/></svg><span class="hidden sm:inline">Download</span><span
+                            class="sr-only sm:hidden">Download</span>
+                    </a>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Hero -->
+    <main id="main-content" class="flex-grow header-offset pb-24 px-6">
+        <div class="max-w-7xl mx-auto relative">
+                <!-- Interactive feature stage -->
+                <div class="relative mb-2 sm:mb-3">
+                    <div id="heroStageClip"
+                        class="hero-stagger relative w-full max-w-5xl mx-auto h-[310px] sm:h-[clamp(270px,38vh,440px)] overflow-hidden select-none">
+                        <div class="hero-badges absolute left-0 top-0 z-20 flex flex-col items-start gap-2 pointer-events-none [&>*]:pointer-events-auto">
+                            <a id="heroFleetBadge" href="/blog/fleet-view-every-claude-code-agent-on-one-board"
+                                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-800 text-brand-50 font-mono text-[0.72rem] tracking-[0.12em] uppercase hover:bg-brand-900 transition-colors focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2">
+                                <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-[0.7rem]" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M32 32h192v192H32zM288 32h192v192H288zM32 288h192v192H32zM288 288h192v192H288z"/></svg>
+                                New &middot; Fleet view
+                            </a>
+                        </div>
+                        <p class="hero-badges absolute bottom-1 left-1/2 -translate-x-1/2 z-[1] text-center font-mono text-[0.62rem] tracking-[0.14em] uppercase text-brand-300 pointer-events-none whitespace-nowrap">
+                            <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current mr-1.5" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M400 224c-9.148 0-17.62 2.697-24.89 7.143C370.9 208.9 351.5 192 328 192c-17.38 0-32.46 9.33-40.89 23.17C282.1 192.9 263.5 176 240 176c-12.35 0-23.49 4.797-32 12.46V40c0-22.09-17.9-40-39.1-40C145.9 0 128 17.91 128 40v322.7L72 288C64.15 277.5 52.13 272 39.97 272c-21.22 0-39.97 17.06-39.97 40.02c0 8.356 2.608 16.78 8.005 23.98l91.22 121.6C124.8 491.7 165.5 512 208 512h96C383.4 512 448 447.4 448 368v-96C448 245.5 426.5 224 400 224zM240 400c0 8.844-7.156 16-16 16s-16-7.156-16-16v-96C208 295.2 215.2 288 224 288s16 7.156 16 16V400zM304 400c0 8.844-7.156 16-16 16s-16-7.156-16-16v-96C272 295.2 279.2 288 288 288s16 7.156 16 16V400zM368 400c0 8.844-7.156 16-16 16s-16-7.156-16-16v-96C336 295.2 343.2 288 352 288s16 7.156 16 16V400z"/></svg>Click a capability to zoom in
+                        </p>
+                        <div id="heroStage" class="absolute inset-0">
+
+                            <svg id="heroLines" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true" focusable="false">
+                                <g id="heroTracks">
+                                    <path id="heroTrackOuter" class="hero-track hero-track-outer" pathLength="1" d=""></path>
+                                    <path id="heroTrackInner" class="hero-track" pathLength="1" d=""></path>
+                                </g>
+                            </svg>
+
+                            <svg id="heroSignalLayer" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true" focusable="false">
+                                <path id="heroSignal" class="hero-signal" d=""></path>
+                                <circle id="heroSignalDot" class="hero-signal-dot" r="3" cx="0" cy="0"></circle>
+                            </svg>
+
+                            <div class="hero-logo-pos" style="left:50%;top:50%">
+                                <div class="relative w-32 sm:w-[clamp(10.5rem,26vh,14rem)]">
+                                    <div class="hero-ping" aria-hidden="true"></div>
+                                    <div class="hero-ground" aria-hidden="true"></div>
+                                    <img src="logo-3d.webp" alt="Claudoscope robot logo"
+                                        class="hero-mascot relative w-full object-contain" fetchpriority="high" width="404" height="425">
+                                </div>
+                            </div>
+
+                            <div class="hero-tile-pos" style="left:50%;top:12%">
+                                <button type="button" data-feature="analytics" aria-expanded="false"
+                                    aria-controls="heroFeatureCard"
+                                    class="hero-tile relative block cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-4">
+                                    <img src="icon-analytics.webp" alt="" class="w-16 sm:w-20" width="400" height="400">
+                                    <span class="hero-tile-label font-mono text-[0.52rem] sm:text-[0.55rem] tracking-[0.1em] uppercase text-brand-600 bg-white/95 border border-brand-200 rounded-lg px-2.5 py-1 shadow-sm backdrop-blur-sm">Analytics</span>
+                                </button>
+                                <span class="hero-tile-shadow" aria-hidden="true"></span>
+                            </div>
+
+                            <div class="hero-tile-pos" style="left:83%;top:31%">
+                                <button type="button" data-feature="secrets" aria-expanded="false"
+                                    aria-controls="heroFeatureCard"
+                                    class="hero-tile relative block cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-4">
+                                    <img src="icon-secrets.webp" alt="" class="w-16 sm:w-20" width="400" height="400">
+                                    <span class="hero-tile-label font-mono text-[0.52rem] sm:text-[0.55rem] tracking-[0.1em] uppercase text-brand-600 bg-white/95 border border-brand-200 rounded-lg px-2.5 py-1 shadow-sm backdrop-blur-sm">Secrets</span>
+                                </button>
+                                <span class="hero-tile-shadow" aria-hidden="true"></span>
+                            </div>
+
+                            <div class="hero-tile-pos" style="left:83%;top:69%">
+                                <button type="button" data-feature="alerts" aria-expanded="false"
+                                    aria-controls="heroFeatureCard"
+                                    class="hero-tile relative block cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-4">
+                                    <img src="icon-alerts.webp" alt="" class="w-16 sm:w-20" width="400" height="400">
+                                    <span class="hero-tile-label font-mono text-[0.52rem] sm:text-[0.55rem] tracking-[0.1em] uppercase text-brand-600 bg-white/95 border border-brand-200 rounded-lg px-2.5 py-1 shadow-sm backdrop-blur-sm">Alerts</span>
+                                </button>
+                                <span class="hero-tile-shadow" aria-hidden="true"></span>
+                            </div>
+
+                            <div class="hero-tile-pos" style="left:50%;top:88%">
+                                <button type="button" data-feature="hardening" aria-expanded="false"
+                                    aria-controls="heroFeatureCard"
+                                    class="hero-tile relative block cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-4">
+                                    <img src="icon-hardening.webp" alt="" class="w-16 sm:w-20" width="400" height="400">
+                                    <span class="hero-tile-label font-mono text-[0.52rem] sm:text-[0.55rem] tracking-[0.1em] uppercase text-brand-600 bg-white/95 border border-brand-200 rounded-lg px-2.5 py-1 shadow-sm backdrop-blur-sm">Hardening</span>
+                                </button>
+                                <span class="hero-tile-shadow" aria-hidden="true"></span>
+                            </div>
+
+                            <div class="hero-tile-pos" style="left:17%;top:69%">
+                                <button type="button" data-feature="skills" aria-expanded="false"
+                                    aria-controls="heroFeatureCard"
+                                    class="hero-tile relative block cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-4">
+                                    <img src="icon-skills.webp" alt="" class="w-16 sm:w-20" width="400" height="400">
+                                    <span class="hero-tile-label font-mono text-[0.52rem] sm:text-[0.55rem] tracking-[0.1em] uppercase text-brand-600 bg-white/95 border border-brand-200 rounded-lg px-2.5 py-1 shadow-sm backdrop-blur-sm">Skills &amp; MCP</span>
+                                </button>
+                                <span class="hero-tile-shadow" aria-hidden="true"></span>
+                            </div>
+
+                            <div class="hero-tile-pos" style="left:17%;top:31%">
+                                <button type="button" data-feature="local" aria-expanded="false"
+                                    aria-controls="heroFeatureCard"
+                                    class="hero-tile relative block cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-4">
+                                    <img src="icon-local.webp" alt="" class="w-16 sm:w-20" width="400" height="400">
+                                    <span class="hero-tile-label font-mono text-[0.52rem] sm:text-[0.55rem] tracking-[0.1em] uppercase text-brand-600 bg-white/95 border border-brand-200 rounded-lg px-2.5 py-1 shadow-sm backdrop-blur-sm">100% Local</span>
+                                </button>
+                                <span class="hero-tile-shadow" aria-hidden="true"></span>
+                            </div>
+
+                            <div class="hero-chip-pos" data-state="needs" data-elapsed="0">
+                                <button type="button" data-feature="fleet" aria-expanded="false" aria-controls="heroFeatureCard"
+                                    aria-label="Fleet view: every running agent on one board" class="hero-chip">
+                                    <span class="hero-chip-name"><span class="hero-chip-dot"></span>rebuild-stale-cache</span>
+                                    <span class="hero-chip-meta"><span class="hero-chip-state">Needs you</span><span class="hero-chip-time">01:05</span></span>
+                                </button>
+                            </div>
+                            <div class="hero-chip-pos" data-state="working" data-elapsed="1115">
+                                <button type="button" data-feature="fleet" tabindex="-1" aria-hidden="true" class="hero-chip">
+                                    <span class="hero-chip-name"><span class="hero-chip-dot"></span>ops-core-rebuild</span>
+                                    <span class="hero-chip-meta"><span class="hero-chip-state">Working</span><span class="hero-chip-time">18:35</span></span>
+                                </button>
+                            </div>
+                            <div class="hero-chip-pos" data-state="parked" data-elapsed="297">
+                                <button type="button" data-feature="fleet" tabindex="-1" aria-hidden="true" class="hero-chip">
+                                    <span class="hero-chip-name"><span class="hero-chip-dot"></span>ux-next-refactor</span>
+                                    <span class="hero-chip-meta"><span class="hero-chip-state">Parked</span><span class="hero-chip-time">04:57</span></span>
+                                </button>
+                            </div>
+                            <div class="hero-chip-pos" data-state="working" data-elapsed="642">
+                                <button type="button" data-feature="fleet" tabindex="-1" aria-hidden="true" class="hero-chip">
+                                    <span class="hero-chip-name"><span class="hero-chip-dot"></span>api-auth-tests</span>
+                                    <span class="hero-chip-meta"><span class="hero-chip-state">Working</span><span class="hero-chip-time">10:42</span></span>
+                                </button>
+                            </div>
+                            <div class="hero-chip-pos" data-state="parked" data-elapsed="2281">
+                                <button type="button" data-feature="fleet" tabindex="-1" aria-hidden="true" class="hero-chip">
+                                    <span class="hero-chip-name"><span class="hero-chip-dot"></span>ops-dashboard-v2</span>
+                                    <span class="hero-chip-meta"><span class="hero-chip-state">Parked</span><span class="hero-chip-time">38:01</span></span>
+                                </button>
+                            </div>
+
+                            <div id="heroBoard" class="hero-board" aria-hidden="true">
+                                <div class="hero-board-head">
+                                    <p class="hero-board-eyebrow">Fleet control</p>
+                                    <p class="hero-board-title"><span>1</span> agent needs you</p>
+                                </div>
+                                <div class="hero-board-stats">
+                                    <span><b id="heroBoardLive">5</b>live</span>
+                                    <span><b id="heroBoardWorking" class="is-working">2</b>working</span>
+                                    <span><b class="is-needs">1</b>waiting</span>
+                                </div>
+                                <p class="hero-board-lane" data-lane="needs">Needs you <span>1</span></p>
+                                <p class="hero-board-lane" data-lane="working">Working <span>2</span></p>
+                                <p class="hero-board-lane" data-lane="parked">Parked <span>2</span></p>
+                            </div>
+                        </div>
+
+                        <div id="heroFeatureCard" role="region" aria-live="polite" inert
+                            class="hero-card rounded-2xl bg-white/95 backdrop-blur-sm border border-brand-200 shadow-xl p-5 sm:p-6">
+                            <button id="heroCardClose" type="button" aria-label="Close feature details"
+                                class="absolute top-3 right-3 text-brand-300 hover:text-brand-800 transition-colors p-1 focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 rounded">
+                                <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current" viewBox="0 0 320 512" aria-hidden="true" focusable="false"><path d="M310.6 361.4c12.5 12.5 12.5 32.75 0 45.25C304.4 412.9 296.2 416 288 416s-16.38-3.125-22.62-9.375L160 301.3L54.63 406.6C48.38 412.9 40.19 416 32 416S15.63 412.9 9.375 406.6c-12.5-12.5-12.5-32.75 0-45.25l105.4-105.4L9.375 150.6c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L160 210.8l105.4-105.4c12.5-12.5 32.75-12.5 45.25 0s12.5 32.75 0 45.25l-105.4 105.4L310.6 361.4z"/></svg>
+                            </button>
+                            <div class="sm:flex sm:items-center sm:gap-6">
+                                <div class="hidden sm:flex items-center justify-center sm:w-[42%] flex-shrink-0">
+                                    <img id="heroCardShot" src="analytics-800.webp" alt=""
+                                        class="max-h-[min(30vh,260px)] w-auto max-w-full object-contain rounded-lg screenshot-shadow" loading="lazy" width="800" height="468">
+                                </div>
+                                <div class="min-w-0">
+                                    <p id="heroCardTag" class="font-mono text-[0.62rem] tracking-[0.14em] uppercase text-brand-600 mb-1.5"></p>
+                                    <h3 id="heroCardTitle" class="font-serif font-[700] text-[1.1rem] leading-snug text-brand-800 mb-2"></h3>
+                                    <p id="heroCardDesc" class="font-[300] text-[0.85rem] text-brand-400 leading-relaxed mb-3"></p>
+                            <a id="heroCardLink" href="#capabilities"
+                                        class="inline-flex items-center gap-2 text-[0.8rem] font-[500] text-brand-600 hover:text-brand-800 transition-colors focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 rounded">
+                                        <span id="heroCardLinkText">See it in action</span> <svg id="heroCardLinkRight" class="hidden h-[1em] w-auto align-[-0.125em] fill-current text-[0.7rem]" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224H32c-17.7 0-32 14.3-32 32s14.3 32 32 32h306.7L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></svg><svg id="heroCardLinkDown" class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-[0.7rem]" viewBox="0 0 384 512" aria-hidden="true" focusable="false"><path d="M374.6 310.6l-160 160C208.4 476.9 200.2 480 192 480s-16.38-3.125-22.62-9.375l-160-160c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0L160 370.8V64c0-17.69 14.33-31.1 31.1-31.1S224 46.31 224 64v306.8l105.4-105.4c12.5-12.5 32.75-12.5 45.25 0S387.1 298.1 374.6 310.6z"/></svg>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+
+                </div>
+
+                <!-- Text -->
+                <div class="text-center max-w-4xl mx-auto">
+                    <h1
+                        class="hero-stagger font-serif font-[800] text-hero mb-3 text-brand-800">
+                        The Claude Code session viewer<br class="hidden sm:inline"> for your Mac.
+                    </h1>
+
+                    <p class="hero-stagger font-[300] text-body-fluid text-brand-400 mb-3 leading-relaxed max-w-2xl mx-auto">
+                        Claudoscope is a free, open-source session visualizer that lives in your Mac's menu bar. It
+                        reads your Claude Code and Cowork session files locally, so you can browse and search every
+                        transcript, see what each message cost, and get told when something needs you: a runaway
+                        session, a leaked credential, or Claude waiting on an answer.
+                    </p>
+                    <p class="hero-stagger font-[400] text-body-fluid text-brand-600 mb-4 leading-relaxed max-w-xl mx-auto">
+                        Full history, cost analytics, and one-click hardening. Zero telemetry, 100% local.
+                    </p>
+
+                    <!-- Primary CTA -->
+                    <div class="hero-stagger mb-3 flex justify-center">
+                        <div class="bg-brand-800 rounded-lg p-1 flex items-center shadow-lg max-w-full">
+                            <div class="overflow-x-auto">
+                                <code
+                                    class="font-mono text-[0.85rem] sm:text-[0.95rem] text-[#e5ddd8] px-4 py-2 select-all whitespace-normal sm:whitespace-nowrap text-left block">brew install --cask claudoscope</code>
+                            </div>
+                            <button id="copyBtn" aria-label="Copy installation command to clipboard"
+                                class="bg-white/10 hover:bg-white/20 p-2 rounded-md transition-colors text-[#a39891] hover:text-white flex-shrink-0 ml-1 focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2"
+                                title="Copy to clipboard">
+                                <svg id="copyIcon" class="inline-block h-[1em] w-auto align-[-0.125em] fill-current" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg>
+                                <svg id="copyDoneIcon" class="hidden h-[1em] w-auto align-[-0.125em] fill-current text-green-400" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Secondary CTA -->
+                    <a href="https://dl.claudoscope.com/latest/Claudoscope.dmg"
+                        class="hero-stagger inline-flex items-center gap-2 bg-brand-500 text-white hover:bg-brand-600 px-5 py-2.5 min-h-[44px] rounded-full transition-colors text-[0.9rem] font-[500] mb-3 focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2">
+                        <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-[0.8rem]" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M480 352h-133.5l-45.25 45.25C289.2 409.3 273.1 416 256 416s-33.16-6.656-45.25-18.75L165.5 352H32c-17.67 0-32 14.33-32 32v96c0 17.67 14.33 32 32 32h448c17.67 0 32-14.33 32-32v-96C512 366.3 497.7 352 480 352zM432 456c-13.2 0-24-10.8-24-24c0-13.2 10.8-24 24-24s24 10.8 24 24C456 445.2 445.2 456 432 456zM233.4 374.6C239.6 380.9 247.8 384 256 384s16.38-3.125 22.62-9.375l128-128c12.49-12.5 12.49-32.75 0-45.25c-12.5-12.5-32.76-12.5-45.25 0L288 274.8V32c0-17.67-14.33-32-32-32C238.3 0 224 14.33 224 32v242.8L150.6 201.4c-12.49-12.5-32.75-12.5-45.25 0c-12.49 12.5-12.49 32.75 0 45.25L233.4 374.6z"/></svg> Download
+                    </a>
+
+                    <!-- Trust signal stats -->
+                    <div class="hero-stagger flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[0.74rem] tracking-[0.12em] uppercase text-brand-400">
+                        <span><span class="font-serif font-[800] text-[1.05rem] text-brand-500 mr-1.5 align-middle">100%</span>Local, on-disk</span>
+                        <span class="text-brand-200" aria-hidden="true">&middot;</span>
+                        <span><span class="font-serif font-[800] text-[1.05rem] text-brand-500 mr-1.5 align-middle">0</span>Telemetry pings</span>
+                        <span class="text-brand-200" aria-hidden="true">&middot;</span>
+                        <span><span class="font-serif font-[800] text-[1.05rem] text-brand-500 mr-1.5 align-middle">$0</span>Free, MIT-licensed</span>
+                    </div>
+
+                </div>
+
+        </div>
+    </main>
+
+    <!-- Capabilities -->
+    <section id="capabilities" aria-label="Capabilities" class="py-24 bg-brand-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="mb-16 max-w-6xl relative">
+                <div class="max-w-2xl">
+                    <p class="reveal eyebrow mb-5">Capabilities</p>
+                    <h2 class="reveal font-serif font-[800] text-section text-brand-800 mb-4">Everything you need to
+                        understand your Claude Code sessions.</h2>
+                    <p class="reveal font-[300] text-body-fluid text-brand-400 leading-relaxed">
+                        From real-time token tracking to deep configuration browsing, all running natively on your Mac.
+                    </p>
+                </div>
+                <div class="hidden lg:block absolute right-0 top-1/2 -translate-y-1/2 w-[24rem] xl:w-[26rem]">
+                    <img src="analytics-1600.webp" srcset="analytics-800.webp 800w, analytics-1600.webp 1600w" sizes="(min-width: 1280px) 26rem, 24rem"
+                        alt="Claudoscope dashboard showing Claude Code session analytics and cost tracking"
+                        class="rounded-xl screenshot-shadow w-full" loading="lazy" width="1600" height="936">
+                    <div class="absolute -top-6 -right-4 w-40">
+                        <img src="widget.webp"
+                            alt="Claudoscope macOS menu bar widget showing live Claude Code session stats"
+                            class="rounded-xl screenshot-shadow w-full" loading="lazy" width="542" height="1064">
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-14 max-w-6xl">
+                <div class="reveal reveal-stagger">
+                    <h3 class="font-serif font-[700] text-feature mb-3 text-brand-800">Session Viewer</h3>
+                    <p class="font-[300] text-body-fluid text-brand-400 leading-relaxed">
+                        Open any Claude Code session as a readable chat transcript, with tokens and cost on every
+                        message. Search inside the conversation, flip to the Files tab to see each edit as a diff,
+                        check the Context tab for how full the window got, and switch on Focus mode to hide thinking
+                        and tool calls and read just the conversation. The Trace tab plays the whole session back on a
+                        timeline.
+                        <a href="#session-viewer"
+                            class="text-brand-500 hover:text-brand-600 underline underline-offset-2 transition-colors font-[400]">Watch a replay</a>.
+                    </p>
+                </div>
+                <div class="reveal reveal-stagger">
+                    <h3 class="font-serif font-[700] text-feature mb-3 text-brand-800">Fleet View</h3>
+                    <p class="font-[300] text-body-fluid text-brand-400 leading-relaxed">
+                        One board for every Claude Code session running now or in the last 24 hours, across all projects. Agents waiting on you come first, with a live wait timer and the reason they stopped. Each card shows its context size, spend per hour, and how long until its prompt cache goes cold.
+                        <a href="blog/fleet-view-every-claude-code-agent-on-one-board"
+                            class="text-brand-500 hover:text-brand-600 underline underline-offset-2 transition-colors font-[400]">How the Fleet view works</a>.
+                    </p>
+                </div>
+                <div class="reveal reveal-stagger">
+                    <h3 class="font-serif font-[700] text-feature mb-3 text-brand-800">Real-time Monitoring</h3>
+                    <p class="font-[300] text-body-fluid text-brand-400 leading-relaxed">
+                        Watches <code
+                            class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">~/.claude/projects/</code>
+                        via macOS FSEvents for near-instant file change detection. No polling, no Electron.
+                        <a href="blog/where-claude-code-stores-session-history"
+                            class="text-brand-500 hover:text-brand-600 underline underline-offset-2 transition-colors font-[400]">Where those files live and how long Claude Code keeps them</a>.
+                    </p>
+                </div>
+                <div class="reveal reveal-stagger">
+                    <h3 class="font-serif font-[700] text-feature mb-3 text-brand-800">Cost & Session Analytics</h3>
+                    <p class="font-[300] text-body-fluid text-brand-400 leading-relaxed">
+                        Aggregates token usage across input, output, and cache, maps it to Anthropic or Vertex AI
+                        pricing, and visualizes your sessions, spending patterns, and usage over time. Estimates are
+                        reconciled against real Anthropic bills, including per-model rate changes and the web-search
+                        request fees most trackers miss. <a href="blog/how-to-track-claude-code-costs"
+                            class="text-brand-500 hover:text-brand-600 underline underline-offset-2 transition-colors font-[400]">How this compares to /usage, the Console, and ccusage</a>.
+                    </p>
+                </div>
+                <div class="reveal reveal-stagger">
+                    <h3 class="font-serif font-[700] text-feature mb-3 text-brand-800">Secret Detection & Config Health</h3>
+                    <p class="font-[300] text-body-fluid text-brand-400 leading-relaxed">
+                        85 lint rules check your <code
+                            class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">CLAUDE.md</code>
+                        files, skills, and hooks for issues. <strong>Secret detection</strong> scans sessions for leaked
+                        credentials with entropy-based filtering. Session checks flag runaway costs and token usage.
+                    </p>
+                </div>
+                <div class="reveal reveal-stagger">
+                    <h3 class="font-serif font-[700] text-feature mb-3 text-brand-800">Configuration Viewer</h3>
+                    <p class="font-[300] text-body-fluid text-brand-400 leading-relaxed">
+                        Reads your <code
+                            class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">settings.json</code>
+                        and presents permissions, YOLO mode, memory, and custom slash commands in a browsable layout.
+                    </p>
+                </div>
+                <div class="reveal reveal-stagger">
+                    <h3 class="font-serif font-[700] text-feature mb-3 text-brand-800">Fully Local & Private</h3>
+                    <p class="font-[300] text-body-fluid text-brand-400 leading-relaxed">
+                        No servers, no network requests, no analytics pings. Claudoscope reads your logs directly from
+                        disk. Nothing leaves your machine.
+                    </p>
+                </div>
+                <div class="reveal reveal-stagger">
+                    <h3 class="font-serif font-[700] text-feature mb-3 text-brand-800">Skills & MCP Browser</h3>
+                    <p class="font-[300] text-body-fluid text-brand-400 leading-relaxed">
+                        Browse installed skills with full markdown rendering. Inspect MCP server arguments, commands,
+                        and environment variables.
+                    </p>
+                </div>
+                <div class="reveal reveal-stagger">
+                    <h3 class="font-serif font-[700] text-feature mb-3 text-brand-800">1-Click Security Hardening</h3>
+                    <p class="font-[300] text-body-fluid text-brand-400 leading-relaxed">
+                        Installs a layered security baseline into <code
+                            class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">~/.claude/</code>
+                        in one click. Deny rules, hooks, sandbox, and 13 drift checks keep the baseline in place. Fully reversible.
+                    </p>
+                </div>
+                <div class="reveal reveal-stagger">
+                    <h3 class="font-serif font-[700] text-feature mb-3 text-brand-800">Cowork Sessions</h3>
+                    <p class="font-[300] text-body-fluid text-brand-400 leading-relaxed">
+                        Reads Claude Cowork sessions from the Claude desktop app alongside your Claude Code data.
+                        One view of every Claude session you've ever run, with cost rolled into the same totals.
+                    </p>
+                </div>
+                <div class="reveal reveal-stagger">
+                    <h3 class="font-serif font-[700] text-feature mb-3 text-brand-800">Session Notifications</h3>
+                    <p class="font-[300] text-body-fluid text-brand-400 leading-relaxed">
+                        Know the moment Claude is blocked on your answer or has finished a turn. Clicking the banner
+                        focuses the terminal tab running that session, in Ghostty, iTerm2, or Terminal.app.
+                    </p>
+                </div>
+                <div class="reveal reveal-stagger">
+                    <h3 class="font-serif font-[700] text-feature mb-3 text-brand-800">Cost Alerts</h3>
+                    <p class="font-[300] text-body-fluid text-brand-400 leading-relaxed">
+                        Thresholds on a single session, a rolling window, a day, or a month. Catches a runaway burn
+                        while it is still running instead of at the end of the month. Off by default.
+                    </p>
+                </div>
+                <div class="reveal reveal-stagger">
+                    <h3 class="font-serif font-[700] text-feature mb-3 text-brand-800">Query Your Own Usage (MCP)</h3>
+                    <p class="font-[300] text-body-fluid text-brand-400 leading-relaxed">
+                        An optional read-only MCP server lets Claude Code answer questions about your own sessions and
+                        spend. Nine tools, running on the same analytics engine as the dashboard so the numbers match.
+                        Served over a <code
+                            class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">0600</code>
+                        unix socket, secrets always masked, off by default.
+                    </p>
+                </div>
+            </div>
+
+            <div class="reveal mt-16 max-w-6xl rounded-xl border border-brand-200 bg-brand-100 px-6 py-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <p class="font-[300] text-body-fluid text-brand-400 leading-relaxed !mb-0">
+                    <strong class="font-[600] text-brand-800">Coming from ccusage?</strong> Same session files, different job.
+                    A feature table, where the cost numbers diverge, and what maps to what.
+                </p>
+                <a href="compare/ccusage"
+                    class="inline-flex items-center gap-2 whitespace-nowrap text-brand-500 hover:text-brand-600 font-[500] text-[0.95rem] focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 rounded">
+                    Claudoscope vs ccusage <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-[0.8rem]" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 278.6l-160 160C272.4 444.9 264.2 448 256 448s-16.38-3.125-22.62-9.375c-12.5-12.5-12.5-32.75 0-45.25L338.8 288H32C14.33 288 .0016 273.7 .0016 256S14.33 224 32 224h306.8l-105.4-105.4c-12.5-12.5-12.5-32.75 0-45.25s32.75-12.5 45.25 0l160 160C451.1 245.9 451.1 266.1 438.6 278.6z"/></svg>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- How it works: local files in, insight out -->
+    <section id="flow" aria-label="How Claudoscope works" class="py-24">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="reveal max-w-2xl">
+                <p class="eyebrow mb-5">How it works</p>
+                <h2 class="font-serif font-[800] text-section text-brand-800 mb-4">From files on disk to answers.</h2>
+                <p class="font-[300] text-body-fluid text-brand-400 leading-relaxed">
+                    Claudoscope reads what Claude already writes to your Mac, no agents and no proxies,
+                    and turns it into live analytics, alerts, and health checks.
+                </p>
+            </div>
+            <div class="reveal overflow-x-auto">
+                <svg viewBox="0 80 1200 360" class="w-full h-auto min-w-[760px]" role="img"
+                    aria-label="Diagram showing local Claude session files flowing into Claudoscope and coming out as cost analytics, alerts, and health scores">
+                    <path id="fp1" class="flow-path" d="M 238 110 C 420 110, 460 250, 600 258" />
+                    <path id="fp2" class="flow-path" d="M 274 260 C 400 260, 480 260, 600 260" />
+                    <path id="fp3" class="flow-path" d="M 216 410 C 420 410, 460 270, 600 262" />
+                    <path id="fp4" class="flow-path" d="M 600 258 C 740 250, 800 110, 966 110" />
+                    <path id="fp5" class="flow-path" d="M 600 260 C 720 260, 830 260, 946 260" />
+                    <path id="fp6" class="flow-path" d="M 600 262 C 740 270, 800 410, 974 410" />
+
+                    <circle class="flow-dot" r="3"><animateMotion dur="6s" begin="0s" repeatCount="indefinite"><mpath href="#fp1" /></animateMotion></circle>
+                    <circle class="flow-dot" r="3"><animateMotion dur="6s" begin="-3s" repeatCount="indefinite"><mpath href="#fp1" /></animateMotion></circle>
+                    <circle class="flow-dot" r="3"><animateMotion dur="5s" begin="-1.2s" repeatCount="indefinite"><mpath href="#fp2" /></animateMotion></circle>
+                    <circle class="flow-dot" r="3"><animateMotion dur="6.8s" begin="-2.1s" repeatCount="indefinite"><mpath href="#fp3" /></animateMotion></circle>
+                    <circle class="flow-dot" r="3"><animateMotion dur="6.8s" begin="-5s" repeatCount="indefinite"><mpath href="#fp3" /></animateMotion></circle>
+                    <circle class="flow-dot" r="3"><animateMotion dur="6.2s" begin="-0.6s" repeatCount="indefinite"><mpath href="#fp4" /></animateMotion></circle>
+                    <circle class="flow-dot" r="3"><animateMotion dur="5.4s" begin="-2.8s" repeatCount="indefinite"><mpath href="#fp5" /></animateMotion></circle>
+                    <circle class="flow-dot" r="3"><animateMotion dur="6.5s" begin="-1.7s" repeatCount="indefinite"><mpath href="#fp6" /></animateMotion></circle>
+                    <circle class="flow-dot" r="3"><animateMotion dur="6.5s" begin="-4.4s" repeatCount="indefinite"><mpath href="#fp6" /></animateMotion></circle>
+
+                    <g class="flow-label" transform="translate(150, 110)">
+                        <rect x="-88" y="-17" width="176" height="34" rx="17" />
+                        <text text-anchor="middle" dy="4.5">~/.claude/projects/</text>
+                    </g>
+                    <g class="flow-label" transform="translate(200, 260)">
+                        <rect x="-74" y="-17" width="148" height="34" rx="17" />
+                        <text text-anchor="middle" dy="4.5">cowork sessions</text>
+                    </g>
+                    <g class="flow-label" transform="translate(150, 410)">
+                        <rect x="-66" y="-17" width="132" height="34" rx="17" />
+                        <text text-anchor="middle" dy="4.5">settings.json</text>
+                    </g>
+                    <g class="flow-label" transform="translate(1036, 110)">
+                        <rect x="-70" y="-17" width="140" height="34" rx="17" />
+                        <text text-anchor="middle" dy="4.5">cost analytics</text>
+                    </g>
+                    <g class="flow-label" transform="translate(990, 260)">
+                        <rect x="-44" y="-17" width="88" height="34" rx="17" />
+                        <text text-anchor="middle" dy="4.5">alerts</text>
+                    </g>
+                    <g class="flow-label" transform="translate(1038, 410)">
+                        <rect x="-64" y="-17" width="128" height="34" rx="17" />
+                        <text text-anchor="middle" dy="4.5">health score</text>
+                    </g>
+
+                    <circle class="flow-ring" cx="600" cy="260" r="52" />
+                    <g class="flow-hub">
+                        <circle cx="600" cy="260" r="52" fill="#faf7f5" stroke="#e5ddd8" />
+                        <image href="logo.webp" x="570" y="230" width="60" height="60" />
+                    </g>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- See It in Action -->
+    <section id="see-it" aria-label="See it in action" class="py-32">
+        <div class="max-w-7xl mx-auto px-6 space-y-32">
+
+            <!-- Session Viewer: Trace and Replay -->
+            <div id="session-viewer" class="space-y-12">
+                <div class="reveal max-w-3xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-600 font-mono text-[0.68rem] tracking-[0.12em] uppercase mb-4">
+                        <span class="inline-flex h-2 w-2 rounded-full bg-brand-500"></span>
+                        New in 1.4
+                    </div>
+                    <h2 class="font-serif font-[800] text-section mb-6 leading-tight text-brand-800">A Claude Code session viewer that plays the session back</h2>
+                    <p class="font-[300] text-body-fluid text-brand-400 leading-relaxed">
+                        Reading a transcript top to bottom tells you what was said. The Trace tab shows how the session
+                        actually went: every prompt, how long Claude worked on it, each tool call, subagents forking off and
+                        merging back, the context filling up, and cost climbing. Press Replay and it plays like a movie.
+                    </p>
+                </div>
+
+                <figure class="reveal">
+                    <video id="traceVideo" class="rounded-2xl screenshot-shadow w-full h-auto bg-brand-800"
+                        poster="trace-view-poster.webp" width="960" height="540" muted loop playsinline preload="none"
+                        aria-label="Claudoscope Trace tab replaying a Claude Code session on a time axis, with prompts, tool calls, context fill, and cumulative cost">
+                        <source src="trace-view.mp4" type="video/mp4">
+                    </video>
+                    <figcaption class="mt-3 font-[300] text-[0.8rem] text-brand-300 leading-relaxed">
+                        A 42-minute Claude Code session in the Trace tab, replayed at 300&times;.
+                    </figcaption>
+                </figure>
+
+                <div class="reveal grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div class="rounded-2xl bg-white border border-brand-200 p-5 shadow-sm">
+                        <h3 class="font-serif font-[700] text-[1rem] text-brand-800 mb-2 leading-tight">Trace tab</h3>
+                        <p class="font-[300] text-[0.85rem] text-brand-400 leading-relaxed">The whole session on one time axis. Errors and blocked calls are marked, and idle stretches over five minutes fold into a labeled break so a two-day session fits one screen.</p>
+                    </div>
+                    <div class="rounded-2xl bg-white border border-brand-200 p-5 shadow-sm">
+                        <h3 class="font-serif font-[700] text-[1rem] text-brand-800 mb-2 leading-tight">Replay</h3>
+                        <p class="font-[300] text-[0.85rem] text-brand-400 leading-relaxed">A playhead sweeps the session at 60&times;, 300&times;, or 1200&times;, or fits it to twenty seconds. The footer keeps the current turn, context fill, and spend so far.</p>
+                    </div>
+                    <div class="rounded-2xl bg-white border border-brand-200 p-5 shadow-sm">
+                        <h3 class="font-serif font-[700] text-[1rem] text-brand-800 mb-2 leading-tight">Hover, click, measure</h3>
+                        <p class="font-[300] text-[0.85rem] text-brand-400 leading-relaxed">Hover any mark for a readout, click it to jump to that point in the chat, or drag across a range to count its turns, tool calls, failures, and spend.</p>
+                    </div>
+                    <div class="rounded-2xl bg-white border border-brand-200 p-5 shadow-sm">
+                        <h3 class="font-serif font-[700] text-[1rem] text-brand-800 mb-2 leading-tight">Minimap and bookmarks</h3>
+                        <p class="font-[300] text-[0.85rem] text-brand-400 leading-relaxed">A strip above the chat shows the session at a glance. Bookmark the turns worth coming back to, with a note, and find them again from any session.</p>
+                    </div>
+                    <div class="rounded-2xl bg-white border border-brand-200 p-5 shadow-sm">
+                        <h3 class="font-serif font-[700] text-[1rem] text-brand-800 mb-2 leading-tight">Resume in your terminal</h3>
+                        <p class="font-[300] text-[0.85rem] text-brand-400 leading-relaxed">One button opens Ghostty, iTerm2, or Terminal.app in the session's directory and runs <code class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1 py-0.5 rounded">claude --resume</code>. Worktree sessions reopen in their worktree.</p>
+                    </div>
+                    <div class="rounded-2xl bg-white border border-brand-200 p-5 shadow-sm">
+                        <h3 class="font-serif font-[700] text-[1rem] text-brand-800 mb-2 leading-tight">Share card</h3>
+                        <p class="font-[300] text-[0.85rem] text-brand-400 leading-relaxed">Export the trace as a PNG with duration, turns, tool calls, and cost. No transcript text goes into the image.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts & Notifications -->
+            <div id="alerts" class="reveal grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-500/10 border border-brand-500/20 text-brand-600 font-mono text-[0.68rem] tracking-[0.12em] uppercase mb-4">
+                        <span class="inline-flex h-2 w-2 rounded-full bg-brand-500"></span>
+                        New in 1.0
+                    </div>
+                    <h2 class="font-serif font-[800] text-section mb-6 leading-tight text-brand-800">Claude Code notifications and cost alerts, without the shell scripts</h2>
+                    <p class="font-[300] text-body-fluid text-brand-400 mb-8 leading-relaxed">
+                        A dashboard only helps if you remember to open it. Claudoscope now comes to you: when Claude is
+                        blocked on your answer, when a session starts burning money, and when a credential leaks.
+                    </p>
+                    <ul class="space-y-4 font-[400] text-body-fluid text-brand-800">
+                        <li class="flex items-start gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm mt-1.5" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg>
+                            <span><strong>Session notifications:</strong> &ldquo;Claude needs you&rdquo; for a real block, a permission,
+                                plan, or MCP prompt, and &ldquo;Your turn&rdquo; when a turn finishes. Event-driven, so neither
+                                re-fires on its own. Per-project mute, quiet hours, and a sound toggle.</span>
+                        </li>
+                        <li class="flex items-start gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm mt-1.5" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg>
+                            <span><strong>Click straight back to your terminal:</strong> tapping a banner focuses the terminal tab
+                                running that session. Works with Ghostty, iTerm2, and Terminal.app.</span>
+                        </li>
+                        <li class="flex items-start gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm mt-1.5" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg>
+                            <span><strong>Cost alerts:</strong> four thresholds covering a single-session cap, rolling-window burn from
+                                5 minutes to 4 hours, daily total, and monthly total. Native notification plus a red menu bar
+                                dot. Off by default.</span>
+                        </li>
+                        <li class="flex items-start gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm mt-1.5" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg>
+                            <span><strong>Replaces your hand-rolled hook:</strong> an existing <code
+                                    class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">session-notify.sh</code>
+                                is detected, backed up, and disabled on enable, then restored on disable, so banners never
+                                double up.</span>
+                        </li>
+                    </ul>
+                    <div class="mt-8 pt-6 border-t border-brand-200 flex items-baseline gap-4">
+                        <span class="font-serif font-[800] text-5xl text-brand-500 leading-none">4</span>
+                        <span class="font-mono text-[0.65rem] tracking-[0.14em] uppercase text-brand-400 leading-loose">Cost alert thresholds,<br>all off by default</span>
+                    </div>
+                    <p class="mt-6 font-[300] text-[0.85rem] text-brand-300 leading-relaxed">
+                        Alert thresholds are measured against estimated cost, computed locally from your transcripts.
+                    </p>
+                </div>
+                <div class="space-y-8">
+                    <figure>
+                        <img src="notifications-1600.webp" srcset="notifications-800.webp 800w, notifications-1600.webp 1600w" sizes="(min-width: 1024px) 600px, 100vw"
+                            alt="Claudoscope notification settings for Claude Code, with Claude needs you and Your turn toggles, quiet hours, and per-project mute"
+                            class="rounded-2xl screenshot-shadow w-full" loading="lazy" width="1600" height="936">
+                        <figcaption class="mt-3 font-[300] text-[0.8rem] text-brand-300 leading-relaxed">
+                            Session notifications, with per-project mute and quiet hours.
+                        </figcaption>
+                    </figure>
+                    <figure>
+                        <img src="alerts-1600.webp" srcset="alerts-800.webp 800w, alerts-1600.webp 1600w" sizes="(min-width: 1024px) 600px, 100vw"
+                            alt="Claudoscope cost alert thresholds for Claude Code: single session, rolling window, daily total, and monthly total"
+                            class="rounded-2xl screenshot-shadow w-full" loading="lazy" width="1600" height="936">
+                        <figcaption class="mt-3 font-[300] text-[0.8rem] text-brand-300 leading-relaxed">
+                            Cost alerts, with four thresholds in estimated dollars or tokens.
+                        </figcaption>
+                    </figure>
+                </div>
+            </div>
+
+            <!-- Hardening -->
+            <div id="hardening" class="space-y-16">
+                <div class="reveal grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+                    <div>
+                        <p class="eyebrow mb-5">Security Hardening</p>
+                        <h2 class="font-serif font-[800] text-section mb-6 leading-tight text-brand-800">Lock down Claude Code in one click</h2>
+                        <p class="font-[300] text-body-fluid text-brand-400 mb-8 leading-relaxed">
+                            Claude Code reads your filesystem, runs shell commands, and reaches outbound networks. Out of the box, it ships with very few guardrails. Claudoscope installs a layered security baseline into <code class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">~/.claude/</code> and continuously verifies the baseline stays in place.
+                        </p>
+                        <ul class="space-y-4 font-[400] text-body-fluid text-brand-800">
+                            <li class="flex items-start gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm mt-1.5" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg>
+                                <span><strong>Layered defense:</strong> Hard-deny rules block credential paths, destructive shell commands, and pipe-to-shell exfiltration. Sandbox isolation on by default.</span>
+                            </li>
+                            <li class="flex items-start gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm mt-1.5" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg>
+                                <span><strong>Pre/post-tool hooks:</strong> Six shell hooks vet every Bash, Edit, and Write call. Blocks young packages, force-pushes to public repos, and credential leaks before they ship.</span>
+                            </li>
+                            <li class="flex items-start gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm mt-1.5" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg>
+                                <span><strong>Drift detection:</strong> 13 lint checks (HRD001&ndash;HRD013) verify each layer stays in place. Plain-language explanations and one-click fixes.</span>
+                            </li>
+                            <li class="flex items-start gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm mt-1.5" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg>
+                                <span><strong>Reversible by design:</strong> Auto-backup before install. Revert restores the pre-install state. Uninstall removes only Claudoscope artifacts.</span>
+                            </li>
+                        </ul>
+                        <div class="mt-8 pt-6 border-t border-brand-200 flex items-baseline gap-4">
+                            <span class="font-serif font-[800] text-5xl text-brand-500 leading-none">13</span>
+                            <span class="font-mono text-[0.65rem] tracking-[0.14em] uppercase text-brand-400 leading-loose">Drift checks keep the<br>baseline in place</span>
+                        </div>
+                    </div>
+                    <div>
+                        <img src="hardening-1600.webp" srcset="hardening-800.webp 800w, hardening-1600.webp 1600w" sizes="(min-width: 1024px) 600px, 100vw"
+                            alt="Claudoscope Hardening rail showing the layered security baseline installed in ~/.claude/ with drift detection"
+                            class="rounded-2xl screenshot-shadow w-full" loading="lazy" width="1600" height="936">
+                    </div>
+                </div>
+
+                <div class="reveal">
+                    <p class="font-[400] text-body-fluid text-brand-600 mb-8 max-w-2xl leading-relaxed">
+                        The baseline is layered, so weakening any single layer doesn&rsquo;t unlock the others.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                        <div class="rounded-2xl bg-white border border-brand-200 p-5 shadow-sm">
+                            <div class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-brand-500/10 text-brand-600 mb-3">
+                                <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-[0.85rem]" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M80 192V144C80 64.47 144.5 0 224 0C303.5 0 368 64.47 368 144V192H384C419.3 192 448 220.7 448 256V448C448 483.3 419.3 512 384 512H64C28.65 512 0 483.3 0 448V256C0 220.7 28.65 192 64 192H80zM144 192H304V144C304 99.82 268.2 64 224 64C179.8 64 144 99.82 144 144V192z"/></svg>
+                            </div>
+                            <h3 class="font-serif font-[700] text-[1rem] text-brand-800 mb-2 leading-tight">Permissions &amp; Sandbox</h3>
+                            <p class="font-[300] text-[0.85rem] text-brand-400 leading-relaxed">Hard-deny credential paths, destructive commands, and pipe-to-shell.</p>
+                        </div>
+                        <div class="rounded-2xl bg-white border border-brand-200 p-5 shadow-sm">
+                            <div class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-brand-500/10 text-brand-600 mb-3">
+                                <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-[0.85rem]" viewBox="0 0 384 512" aria-hidden="true" focusable="false"><path d="M240.5 224H352C365.3 224 377.3 232.3 381.1 244.7C386.6 257.2 383.1 271.3 373.1 280.1L117.1 504.1C105.8 513.9 89.27 514.7 77.19 505.9C65.1 497.1 60.7 481.1 66.59 467.4L143.5 288H31.1C18.67 288 6.733 279.7 2.044 267.3C-2.645 254.8 .8944 240.7 10.93 231.9L266.9 7.918C278.2-1.92 294.7-2.669 306.8 6.114C318.9 14.9 323.3 30.87 317.4 44.61L240.5 224z"/></svg>
+                            </div>
+                            <h3 class="font-serif font-[700] text-[1rem] text-brand-800 mb-2 leading-tight">Pre/Post-Tool Hooks</h3>
+                            <p class="font-[300] text-[0.85rem] text-brand-400 leading-relaxed">Credential scan, command validator, push guard, package-age check.</p>
+                        </div>
+                        <div class="rounded-2xl bg-white border border-brand-200 p-5 shadow-sm">
+                            <div class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-brand-500/10 text-brand-600 mb-3">
+                                <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-[0.85rem]" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M480 128v208c0 97.05-78.95 176-176 176h-37.72c-53.42 0-103.7-20.8-141.4-58.58l-113.1-113.1C3.906 332.5 0 322.2 0 312C0 290.7 17.15 272 40 272c10.23 0 20.47 3.906 28.28 11.72L128 343.4V64c0-17.67 14.33-32 32-32s32 14.33 32 32l.0729 176C192.1 248.8 199.2 256 208 256s16.07-7.164 16.07-16L224 32c0-17.67 14.33-32 32-32s32 14.33 32 32l.0484 208c0 8.836 7.111 16 15.95 16S320 248.8 320 240L320 64c0-17.67 14.33-32 32-32s32 14.33 32 32l.0729 176c0 8.836 7.091 16 15.93 16S416 248.8 416 240V128c0-17.67 14.33-32 32-32S480 110.3 480 128z"/></svg>
+                            </div>
+                            <h3 class="font-serif font-[700] text-[1rem] text-brand-800 mb-2 leading-tight">AutoMode Soft-Deny</h3>
+                            <p class="font-[300] text-[0.85rem] text-brand-400 leading-relaxed">High-risk operations require explicit user intent and confirmation.</p>
+                        </div>
+                        <div class="rounded-2xl bg-white border border-brand-200 p-5 shadow-sm">
+                            <div class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-brand-500/10 text-brand-600 mb-3">
+                                <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-[0.85rem]" viewBox="0 0 384 512" aria-hidden="true" focusable="false"><path d="M256 0v128h128L256 0zM224 128L224 0H48C21.49 0 0 21.49 0 48v416C0 490.5 21.49 512 48 512h288c26.51 0 48-21.49 48-48V160h-127.1C238.3 160 224 145.7 224 128zM272 416h-160C103.2 416 96 408.8 96 400C96 391.2 103.2 384 112 384h160c8.836 0 16 7.162 16 16C288 408.8 280.8 416 272 416zM272 352h-160C103.2 352 96 344.8 96 336C96 327.2 103.2 320 112 320h160c8.836 0 16 7.162 16 16C288 344.8 280.8 352 272 352zM288 272C288 280.8 280.8 288 272 288h-160C103.2 288 96 280.8 96 272C96 263.2 103.2 256 112 256h160C280.8 256 288 263.2 288 272z"/></svg>
+                            </div>
+                            <h3 class="font-serif font-[700] text-[1rem] text-brand-800 mb-2 leading-tight">Governance</h3>
+                            <p class="font-[300] text-[0.85rem] text-brand-400 leading-relaxed">Marker-wrapped block in your global CLAUDE.md keeps rules in conversation.</p>
+                        </div>
+                        <div class="rounded-2xl bg-white border border-brand-200 p-5 shadow-sm">
+                            <div class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-brand-500/10 text-brand-600 mb-3">
+                                <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-[0.85rem]" viewBox="0 0 640 512" aria-hidden="true" focusable="false"><path d="M623.1 136.9l-282.7-101.2c-13.73-4.91-28.7-4.91-42.43 0L16.05 136.9C6.438 140.4 0 149.6 0 160s6.438 19.65 16.05 23.09L76.07 204.6c-11.89 15.8-20.26 34.16-24.55 53.95C40.05 263.4 32 274.8 32 288c0 9.953 4.814 18.49 11.94 24.36l-24.83 149C17.48 471.1 25 480 34.89 480H93.11c9.887 0 17.41-8.879 15.78-18.63l-24.83-149C91.19 306.5 96 297.1 96 288c0-10.29-5.174-19.03-12.72-24.89c4.252-17.76 12.88-33.82 24.94-47.03l190.6 68.23c13.73 4.91 28.7 4.91 42.43 0l282.7-101.2C633.6 179.6 640 170.4 640 160S633.6 140.4 623.1 136.9zM351.1 314.4C341.7 318.1 330.9 320 320 320c-10.92 0-21.69-1.867-32-5.555L142.8 262.5L128 405.3C128 446.6 213.1 480 320 480c105.1 0 192-33.4 192-74.67l-14.78-142.9L351.1 314.4z"/></svg>
+                            </div>
+                            <h3 class="font-serif font-[700] text-[1rem] text-brand-800 mb-2 leading-tight">Security Skill</h3>
+                            <p class="font-[300] text-[0.85rem] text-brand-400 leading-relaxed">On-demand guidance for secrets, dangerous patterns, and network calls.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Config Health -->
+            <div id="secrets" class="reveal grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+                <div>
+                    <p class="eyebrow mb-5">Secret Detection</p>
+                    <h2 class="font-serif font-[800] text-section mb-6 leading-tight text-brand-800">Catch leaked secrets in your Claude Code sessions</h2>
+                    <p class="font-[300] text-body-fluid text-brand-400 mb-8 leading-relaxed">
+                        Claudoscope continuously checks your configuration quality and watches for leaked credentials,
+                        all without leaving your machine. It exists because of <a href="blog/found-database-password-in-claude-code-session"
+                            class="text-brand-500 hover:text-brand-600 underline underline-offset-2 transition-colors font-[400]">a database password that ended up in a session file</a>.
+                    </p>
+                    <ul class="space-y-4 font-[400] text-body-fluid text-brand-800">
+                        <li class="flex items-center gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg>
+                            <span><strong>Secret detection:</strong> Scans for private keys, AWS keys, API tokens, and
+                                more. Entropy filtering minimizes false positives.</span>
+                        </li>
+                        <li class="flex items-center gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg>
+                            <span><strong>Real-time alerts:</strong> Floating alert when a leaked credential is detected
+                                in an active session.</span>
+                        </li>
+                        <li class="flex items-center gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg>
+                            <span><strong>Config linting:</strong> 85 rules across 12 families check your CLAUDE.md
+                                files, skills, hooks, commands, plugins, and agent config for structural issues and
+                                invalid globs.</span>
+                        </li>
+                        <li class="flex items-center gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg>
+                            <span><strong>Health scores:</strong> Weighted config quality grade plus session checks for
+                                runaway costs, excessive tokens, and long conversations.</span>
+                        </li>
+                    </ul>
+                    <div class="mt-8 pt-6 border-t border-brand-200 flex items-baseline gap-4">
+                        <span class="font-serif font-[800] text-5xl text-brand-500 leading-none">85</span>
+                        <span class="font-mono text-[0.65rem] tracking-[0.14em] uppercase text-brand-400 leading-loose">Lint rules across<br>12 rule families</span>
+                    </div>
+                </div>
+                <div class="relative mb-8 lg:mb-0">
+                    <img src="health-1600.webp" srcset="health-800.webp 800w, health-1600.webp 1600w" sizes="(min-width: 1024px) 600px, 100vw"
+                        alt="Claudoscope secret detection and config health view for Claude Code sessions"
+                        class="rounded-2xl screenshot-shadow w-full" loading="lazy" width="1600" height="926">
+                    <div class="absolute -bottom-8 -left-2 sm:-left-6 w-60 sm:w-72 rounded-xl bg-brand-900 shadow-2xl overflow-hidden"
+                        role="img" aria-label="Mockup of a Claudoscope secret detection alert showing a masked AWS access key">
+                        <div class="flex items-center gap-1.5 px-4 py-2.5 bg-white/5 border-b border-white/10">
+                            <span class="h-2.5 w-2.5 rounded-full bg-[#ff5f57]"></span>
+                            <span class="h-2.5 w-2.5 rounded-full bg-[#febc2e]"></span>
+                            <span class="h-2.5 w-2.5 rounded-full bg-[#28c840]"></span>
+                            <span class="ml-2 font-mono text-[0.6rem] text-[#a39891]">session.jsonl</span>
+                        </div>
+                        <div class="px-4 py-3.5 font-mono text-[0.7rem] leading-relaxed">
+                            <p class="text-brand-500"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-[0.6rem] mr-1.5" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M506.3 417l-213.3-364c-16.33-28-57.54-28-73.98 0l-213.2 364C-10.59 444.9 9.849 480 42.74 480h426.6C502.1 480 522.6 445 506.3 417zM232 168c0-13.25 10.75-24 24-24S280 154.8 280 168v128c0 13.25-10.75 24-23.1 24S232 309.3 232 296V168zM256 416c-17.36 0-31.44-14.08-31.44-31.44c0-17.36 14.07-31.44 31.44-31.44s31.44 14.08 31.44 31.44C287.4 401.9 273.4 416 256 416z"/></svg>SECRET DETECTED</p>
+                            <p class="text-brand-50 mt-1.5">AWS Access Key</p>
+                            <p class="text-[#a39891]">AKIA&bull;&bull;&bull;&bull; &bull;&bull;&bull;&bull; &bull;&bull;3F9K</p>
+                            <p class="text-[#a39891] mt-1.5 truncate">~/.claude/projects/api-server/</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skills & MCPs -->
+            <div id="skills" class="reveal grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+                <div class="order-2 lg:order-1">
+                    <img src="skills-1600.webp" srcset="skills-800.webp 800w, skills-1600.webp 1600w" sizes="(min-width: 1024px) 600px, 100vw"
+                        alt="Skills browser showing installed Claude Code skills"
+                        class="rounded-2xl screenshot-shadow w-full" loading="lazy" width="1600" height="926">
+                </div>
+                <div class="order-1 lg:order-2">
+                    <p class="eyebrow mb-5">Skills &amp; MCP</p>
+                    <h2 class="font-serif font-[800] text-section mb-6 leading-tight text-brand-800">Deep Dive into
+                        Skills & MCPs</h2>
+                    <p class="font-[300] text-body-fluid text-brand-400 mb-8 leading-relaxed">
+                        Browse all installed Claude Code skills and Model Context Protocol servers. View triggers, full
+                        definitions, and environment variables instantly.
+                    </p>
+                    <ul class="space-y-4 font-[400] text-body-fluid text-brand-800">
+                        <li class="flex items-center gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg> Full
+                            markdown rendering for skills</li>
+                        <li class="flex items-center gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg> Inspect
+                            MCP arguments and commands</li>
+                        <li class="flex items-center gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg> Check
+                            custom slash commands defined in config</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Configuration -->
+            <div class="reveal grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+                <div>
+                    <p class="eyebrow mb-5">Configuration</p>
+                    <h2 class="font-serif font-[800] text-section mb-6 leading-tight text-brand-800">Claude Code Configuration at a Glance</h2>
+                    <p class="font-[300] text-body-fluid text-brand-400 mb-8 leading-relaxed">
+                        Reads your <code
+                            class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">~/.claude/settings.json</code>
+                        and presents it in a beautifully organized, browsable layout.
+                    </p>
+                    <ul class="space-y-4 font-[400] text-body-fluid text-brand-800">
+                        <li class="flex items-center gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg> Native
+                            Light / Dark / System themes</li>
+                        <li class="flex items-center gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg> Track
+                            permissions, YOLO mode status, and memory</li>
+                        <li class="flex items-center gap-4"><svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500 text-sm" viewBox="0 0 448 512" aria-hidden="true" focusable="false"><path d="M438.6 105.4C451.1 117.9 451.1 138.1 438.6 150.6L182.6 406.6C170.1 419.1 149.9 419.1 137.4 406.6L9.372 278.6C-3.124 266.1-3.124 245.9 9.372 233.4C21.87 220.9 42.13 220.9 54.63 233.4L159.1 338.7L393.4 105.4C405.9 92.88 426.1 92.88 438.6 105.4H438.6z"/></svg> Easy
+                            toggling of Anthropic / Vertex pricing</li>
+                    </ul>
+                </div>
+                <div>
+                    <img src="settings-1600.webp" srcset="settings-800.webp 800w, settings-1600.webp 1600w" sizes="(min-width: 1024px) 600px, 100vw"
+                        alt="Settings view showing Claude Code configuration"
+                        class="rounded-2xl screenshot-shadow w-full" loading="lazy" width="1600" height="926">
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" aria-label="Frequently asked questions" class="py-24">
+        <div class="max-w-3xl mx-auto px-6">
+            <p class="reveal eyebrow mb-5">FAQ</p>
+            <h2 class="reveal font-serif font-[800] text-section text-brand-800 mb-12">Frequently asked questions</h2>
+            <dl class="space-y-8">
+                <div class="reveal">
+                    <dt class="font-[600] text-body-fluid text-brand-800 mb-2">Is Claudoscope free?</dt>
+                    <dd class="font-[300] text-body-fluid text-brand-400 leading-relaxed">Yes. Claudoscope is completely free and open-source under the MIT license.</dd>
+                </div>
+                <div class="reveal">
+                    <dt class="font-[600] text-body-fluid text-brand-800 mb-2">How do I view and replay Claude Code sessions?</dt>
+                    <dd class="font-[300] text-body-fluid text-brand-400 leading-relaxed">Install Claudoscope, a free and open-source Claude Code session viewer for macOS. It reads the JSONL transcripts Claude Code keeps in <code class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">~/.claude/projects/</code> and opens any session as a readable chat with tokens and cost on every message. The Trace tab lays the same session out on a time axis, showing prompts, tool calls, subagents, context fill, and cumulative cost, and Replay plays it back at up to 1200&times;. Resume reopens the session in your terminal with <code class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">claude --resume</code>. Everything runs locally. <a href="#session-viewer" class="text-brand-500 hover:text-brand-600 underline underline-offset-2 transition-colors font-[400]">See the Trace tab in action</a>.</dd>
+                </div>
+                <div class="reveal">
+                    <dt class="font-[600] text-body-fluid text-brand-800 mb-2">Does Claudoscope work with Enterprise Claude Code?</dt>
+                    <dd class="font-[300] text-body-fluid text-brand-400 leading-relaxed">Yes. Claudoscope reads directly from local JSONL session files in <code class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">~/.claude/projects/</code>. It works with any Claude Code deployment including Enterprise API setups where cookie-based trackers cannot function.</dd>
+                </div>
+                <div class="reveal">
+                    <dt class="font-[600] text-body-fluid text-brand-800 mb-2">How is Claudoscope different from the /usage command?</dt>
+                    <dd class="font-[300] text-body-fluid text-brand-400 leading-relaxed">The /usage command shows a snapshot of your current session. Claudoscope gives you a full browsable history of every session, with search, cost breakdowns, and analytics across all your projects.</dd>
+                </div>
+                <div class="reveal">
+                    <dt class="font-[600] text-body-fluid text-brand-800 mb-2">How is Claudoscope different from ccusage?</dt>
+                    <dd class="font-[300] text-body-fluid text-brand-400 leading-relaxed">ccusage is a command-line report that prints usage by day, week, month, or session and runs anywhere Node runs. Claudoscope is a native macOS app that watches the same files live, keeps a searchable session history, scans transcripts for leaked secrets, and fires cost alerts. Both are free, local, and MIT licensed, and they run side by side. The full comparison, including when ccusage is the better pick, is on the <a href="compare/ccusage" class="text-brand-500 hover:text-brand-600 underline underline-offset-2 transition-colors font-[400]">ccusage comparison page</a>.</dd>
+                </div>
+                <div class="reveal">
+                    <dt class="font-[600] text-body-fluid text-brand-800 mb-2">Does Claudoscope collect any data?</dt>
+                    <dd class="font-[300] text-body-fluid text-brand-400 leading-relaxed">No. Claudoscope runs 100% locally on your Mac with zero telemetry. It reads session files from your local disk and never sends data anywhere.</dd>
+                </div>
+                <div class="reveal">
+                    <dt class="font-[600] text-body-fluid text-brand-800 mb-2">What is Claude Code hardening?</dt>
+                    <dd class="font-[300] text-body-fluid text-brand-400 leading-relaxed">Claudoscope's hardening locks down Claude Code in one click. Claude Code can read your filesystem, run shell commands, and reach outbound networks with very few guardrails out of the box. Claudoscope's hardening baseline blocks credential leaks, destructive commands, and risky network calls through a layered mix of deny rules, sandbox isolation, and pre/post-tool hooks. Drift checks keep the baseline in place over time, and the install is fully reversible.</dd>
+                </div>
+                <div class="reveal">
+                    <dt class="font-[600] text-body-fluid text-brand-800 mb-2">Is the security hardening reversible?</dt>
+                    <dd class="font-[300] text-body-fluid text-brand-400 leading-relaxed">Yes. Before installing the baseline, Claudoscope takes a full backup of your existing <code class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">~/.claude/</code> configuration. Revert restores the pre-install state from the auto-backup. Uninstall surgically removes only Claudoscope-installed artifacts and leaves any rules you added by hand intact.</dd>
+                </div>
+                <div class="reveal">
+                    <dt class="font-[600] text-body-fluid text-brand-800 mb-2">Does Claudoscope work with Claude Cowork?</dt>
+                    <dd class="font-[300] text-body-fluid text-brand-400 leading-relaxed">Yes. Claudoscope reads Cowork sessions from <code class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">~/Library/Application Support/Claude/</code> and surfaces them in a dedicated rail alongside your Claude Code data. Cowork spend is rolled into the analytics totals, so the dashboard reflects your full Claude bill, not just the CLI portion. The rail appears automatically once at least one Cowork session exists on disk.</dd>
+                </div>
+                <div class="reveal">
+                    <dt class="font-[600] text-body-fluid text-brand-800 mb-2">Can Claudoscope notify me when Claude Code needs my input?</dt>
+                    <dd class="font-[300] text-body-fluid text-brand-400 leading-relaxed">Yes. Session notifications are opt-in. Claudoscope installs Claude Code <code class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">Notification</code> and <code class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">Stop</code> hooks and delivers two independently toggleable native macOS notifications: &ldquo;Claude needs you&rdquo; when a session is blocked on a permission, plan, or MCP prompt, and &ldquo;Your turn&rdquo; when Claude finishes a turn. Both are event-driven, so neither re-fires on its own. Includes per-project mute, daily quiet hours, and a sound toggle. Clicking a notification focuses the terminal tab running that session in Ghostty, iTerm2, or Terminal.app.</dd>
+                </div>
+                <div class="reveal">
+                    <dt class="font-[600] text-body-fluid text-brand-800 mb-2">Can Claudoscope alert me before a Claude Code session gets expensive?</dt>
+                    <dd class="font-[300] text-body-fluid text-brand-400 leading-relaxed">Yes. Cost alerts are optional and off by default. Four rules cover a single-session cap, rolling-window spend from 5 minutes to 4 hours which doubles as runaway-burn detection, a daily total, and a monthly total. Alerts arrive as a macOS notification plus a red menu bar dot and stay in the popover until dismissed. All figures are estimates computed locally from your transcripts.</dd>
+                </div>
+                <div class="reveal">
+                    <dt class="font-[600] text-body-fluid text-brand-800 mb-2">Can Claude Code query my own usage data?</dt>
+                    <dd class="font-[300] text-body-fluid text-brand-400 leading-relaxed">Yes. Claudoscope includes an optional read-only MCP server, off by default, that runs inside the app so Claude Code can query your own usage data. Nine tools cover usage totals, project and session listing and search, config linting, plans, and canon. It reuses the same analytics engine as the dashboard, so the numbers match. It is served over a <code class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">0600</code> unix socket via a bundled stdio shim, secrets are always masked, and enabling it registers the shim through the <code class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">claude</code> CLI rather than editing <code class="font-mono text-[0.9em] bg-brand-800/10 text-brand-600 px-1.5 py-0.5 rounded">~/.claude.json</code> directly.</dd>
+                </div>
+            </dl>
+        </div>
+    </section>
+
+    <!-- Closing CTA -->
+    <section aria-label="Download" class="reveal py-24 bg-brand-50">
+        <div class="max-w-2xl mx-auto px-6 text-center">
+            <p class="eyebrow eyebrow-center mb-5">Get Started</p>
+            <h2 class="font-serif font-[800] text-section mb-4 text-brand-800">Start exploring your Claude Code sessions, free and open source.
+            </h2>
+            <p class="font-[300] text-body-fluid text-brand-400 mb-10">
+                Free, MIT-licensed, and maintained in the open. Requires macOS 14.0 (Sonoma) or later.
+            </p>
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="https://github.com/cordwainersmith/Claudoscope/releases" target="_blank"
+                    class="inline-flex px-8 py-3 bg-brand-800 text-brand-50 rounded-lg hover:bg-brand-900 transition-colors font-[500] text-[0.9rem] items-center gap-2 focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2">
+                    <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M480 352h-133.5l-45.25 45.25C289.2 409.3 273.1 416 256 416s-33.16-6.656-45.25-18.75L165.5 352H32c-17.67 0-32 14.33-32 32v96c0 17.67 14.33 32 32 32h448c17.67 0 32-14.33 32-32v-96C512 366.3 497.7 352 480 352zM432 456c-13.2 0-24-10.8-24-24c0-13.2 10.8-24 24-24s24 10.8 24 24C456 445.2 445.2 456 432 456zM233.4 374.6C239.6 380.9 247.8 384 256 384s16.38-3.125 22.62-9.375l128-128c12.49-12.5 12.49-32.75 0-45.25c-12.5-12.5-32.76-12.5-45.25 0L288 274.8V32c0-17.67-14.33-32-32-32C238.3 0 224 14.33 224 32v242.8L150.6 201.4c-12.49-12.5-32.75-12.5-45.25 0c-12.49 12.5-12.49 32.75 0 45.25L233.4 374.6z"/></svg> Download Claudoscope
+                </a>
+                <a href="https://github.com/cordwainersmith/Claudoscope" target="_blank"
+                    class="inline-flex px-6 py-3 border border-brand-200 text-brand-400 rounded-lg hover:border-brand-800 hover:text-brand-800 transition-colors font-[500] text-[0.9rem] items-center gap-2 focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2">
+                    <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current" viewBox="0 0 496 512" aria-hidden="true" focusable="false"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg> View on GitHub
+                </a>
+            </div>
+        </div>
+        <div class="max-w-4xl mx-auto px-6 mt-14">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                <div class="flex flex-col items-center gap-2.5 rounded-2xl border border-brand-200 bg-white px-3 py-5">
+                    <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M464 288h-416C21.5 288 0 309.5 0 336v96C0 458.5 21.5 480 48 480h416c26.5 0 48-21.5 48-48v-96C512 309.5 490.5 288 464 288zM320 416c-17.62 0-32-14.38-32-32s14.38-32 32-32s32 14.38 32 32S337.6 416 320 416zM416 416c-17.62 0-32-14.38-32-32s14.38-32 32-32s32 14.38 32 32S433.6 416 416 416zM464 32h-416C21.5 32 0 53.5 0 80v192.4C13.41 262.3 29.92 256 48 256h416c18.08 0 34.59 6.254 48 16.41V80C512 53.5 490.5 32 464 32z"/></svg>
+                    <span class="font-mono text-[0.6rem] tracking-[0.12em] uppercase text-brand-400 text-center">100% Local</span>
+                </div>
+                <div class="flex flex-col items-center gap-2.5 rounded-2xl border border-brand-200 bg-white px-3 py-5">
+                    <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500" viewBox="0 0 640 512" aria-hidden="true" focusable="false"><path d="M150.7 92.77C195 58.27 251.8 32 320 32C400.8 32 465.5 68.84 512.6 112.6C559.4 156 590.7 207.1 605.5 243.7C608.8 251.6 608.8 260.4 605.5 268.3C592.1 300.6 565.2 346.1 525.6 386.7L630.8 469.1C641.2 477.3 643.1 492.4 634.9 502.8C626.7 513.2 611.6 515.1 601.2 506.9L9.196 42.89C-1.236 34.71-3.065 19.63 5.112 9.196C13.29-1.236 28.37-3.065 38.81 5.112L150.7 92.77zM223.1 149.5L313.4 220.3C317.6 211.8 320 202.2 320 191.1C320 180.5 316.1 169.7 311.6 160.4C314.4 160.1 317.2 159.1 320 159.1C373 159.1 416 202.1 416 255.1C416 269.7 413.1 282.7 407.1 294.5L446.6 324.7C457.7 304.3 464 280.9 464 255.1C464 176.5 399.5 111.1 320 111.1C282.7 111.1 248.6 126.2 223.1 149.5zM320 480C239.2 480 174.5 443.2 127.4 399.4C80.62 355.1 49.34 304 34.46 268.3C31.18 260.4 31.18 251.6 34.46 243.7C44 220.8 60.29 191.2 83.09 161.5L177.4 235.8C176.5 242.4 176 249.1 176 255.1C176 335.5 240.5 400 320 400C338.7 400 356.6 396.4 373 389.9L446.2 447.5C409.9 467.1 367.8 480 320 480H320z"/></svg>
+                    <span class="font-mono text-[0.6rem] tracking-[0.12em] uppercase text-brand-400 text-center">Zero Telemetry</span>
+                </div>
+                <div class="flex flex-col items-center gap-2.5 rounded-2xl border border-brand-200 bg-white px-3 py-5">
+                    <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500" viewBox="0 0 512 512" aria-hidden="true" focusable="false"><path d="M500.3 443.7l-119.7-119.7c27.22-40.41 40.65-90.9 33.46-144.7C401.8 87.79 326.8 13.32 235.2 1.723C99.01-15.51-15.51 99.01 1.724 235.2c11.6 91.64 86.08 166.7 177.6 178.9c53.8 7.189 104.3-6.236 144.7-33.46l119.7 119.7c15.62 15.62 40.95 15.62 56.57 0C515.9 484.7 515.9 459.3 500.3 443.7zM79.1 208c0-70.58 57.42-128 128-128s128 57.42 128 128c0 70.58-57.42 128-128 128S79.1 278.6 79.1 208z"/></svg>
+                    <span class="font-mono text-[0.6rem] tracking-[0.12em] uppercase text-brand-400 text-center">Read-Only</span>
+                </div>
+                <div class="flex flex-col items-center gap-2.5 rounded-2xl border border-brand-200 bg-white px-3 py-5">
+                    <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500" viewBox="0 0 640 512" aria-hidden="true" focusable="false"><path d="M95.1 477.3c0 19.14 15.52 34.67 34.66 34.67h378.7c5.625 0 10.73-1.65 15.42-4.029L264.9 304.3C171.3 306.7 95.1 383.1 95.1 477.3zM630.8 469.1l-277.1-217.9c54.69-14.56 95.18-63.95 95.18-123.2C447.1 57.31 390.7 0 319.1 0C250.2 0 193.7 55.93 192.3 125.4l-153.4-120.3C34.41 1.672 29.19 0 24.03 0C16.91 0 9.845 3.156 5.127 9.187c-8.187 10.44-6.375 25.53 4.062 33.7L601.2 506.9c10.5 8.203 25.56 6.328 33.69-4.078C643.1 492.4 641.2 477.3 630.8 469.1z"/></svg>
+                    <span class="font-mono text-[0.6rem] tracking-[0.12em] uppercase text-brand-400 text-center">No Account</span>
+                </div>
+                <div class="flex flex-col items-center gap-2.5 rounded-2xl border border-brand-200 bg-white px-3 py-5">
+                    <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500" viewBox="0 0 384 512" aria-hidden="true" focusable="false"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+                    <span class="font-mono text-[0.6rem] tracking-[0.12em] uppercase text-brand-400 text-center">Native macOS</span>
+                </div>
+                <div class="flex flex-col items-center gap-2.5 rounded-2xl border border-brand-200 bg-white px-3 py-5">
+                    <svg class="inline-block h-[1em] w-auto align-[-0.125em] fill-current text-brand-500" viewBox="0 0 640 512" aria-hidden="true" focusable="false"><path d="M554.9 154.5c-17.62-35.25-68.12-35.38-85.87 0c-87 174.3-84.1 165.9-84.1 181.5c0 44.13 57.25 80 128 80s127.1-35.88 127.1-80C639.1 319.9 641.4 327.3 554.9 154.5zM439.1 320l71.96-144l72.17 144H439.1zM256 336c0-16.12 1.375-8.75-85.12-181.5c-17.62-35.25-68.12-35.38-85.87 0c-87 174.3-84.1 165.9-84.1 181.5c0 44.13 57.25 80 127.1 80S256 380.1 256 336zM127.9 176L200.1 320H55.96L127.9 176zM495.1 448h-143.1V153.3C375.5 143 393.1 121.8 398.4 96h113.6c17.67 0 31.1-14.33 31.1-32s-14.33-32-31.1-32h-128.4c-14.62-19.38-37.5-32-63.62-32S270.1 12.62 256.4 32H128C110.3 32 96 46.33 96 64S110.3 96 127.1 96h113.6c5.25 25.75 22.87 47 46.37 57.25V448H144c-26.51 0-48.01 21.49-48.01 48c0 8.836 7.165 16 16 16h416c8.836 0 16-7.164 16-16C544 469.5 522.5 448 495.1 448z"/></svg>
+                    <span class="font-mono text-[0.6rem] tracking-[0.12em] uppercase text-brand-400 text-center">MIT Licensed</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-brand-200 py-8">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-6 text-brand-300">
+            <div class="flex flex-col gap-1.5 items-center md:items-start text-center md:text-left">
+                <div class="flex items-center gap-3">
+                    <span class="logo-backing" style="padding:2px;border-radius:4px"><img
+                            src="logo.webp"
+                            alt="Claudoscope logo" class="h-4 w-4 object-contain" width="1024" height="1024"></span>
+                    <span class="font-[300] text-[0.9rem]">&copy; 2026 Claudoscope &middot; <a
+                            href="https://liranbaba.dev"
+                            class="hover:text-brand-800 transition-colors underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 rounded">Liran
+                            Baba</a> &middot; MIT License</span>
+                </div>
+                <span class="font-[300] text-[0.8rem] text-brand-300">Built by Liran Baba, who runs Claude Code daily
+                    across roughly 74 projects. Claudoscope is an independent open-source project
+                    and is not affiliated with or endorsed by Anthropic.</span>
+            </div>
+            <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 font-mono text-[0.72rem] tracking-[0.12em] uppercase">
+                <a href="https://github.com/cordwainersmith/Claudoscope"
+                    class="hover:text-brand-800 transition-colors focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 rounded">GitHub</a>
+                <a href="https://github.com/cordwainersmith/Claudoscope/issues"
+                    class="hover:text-brand-800 transition-colors focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 rounded">Report
+                    Issue</a>
+                <a href="/changelog"
+                    class="hover:text-brand-800 transition-colors focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 rounded">Changelog</a>
+                <a href="/privacy"
+                    class="hover:text-brand-800 transition-colors focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 rounded">Privacy</a>
+                <a href="/llms.txt"
+                    class="normal-case tracking-normal hover:text-brand-800 transition-colors focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 rounded">llms.txt</a>
+                <a href="/AGENTS.md"
+                    class="normal-case tracking-normal hover:text-brand-800 transition-colors focus-visible:outline-2 focus-visible:outline-brand-500 focus-visible:outline-offset-2 rounded">AGENTS.md</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Launch banner dismissal
+        document.getElementById('bannerClose').addEventListener('click', () => {
+            document.documentElement.classList.add('banner-dismissed');
+            try {
+                localStorage.setItem('claudoscope-1.5-banner', 'dismissed');
+            } catch (e) {
+                /* private mode; banner returns next visit */
+            }
+        });
+
+        // Copy button
+        document.getElementById('copyBtn').addEventListener('click', async () => {
+            const command = 'brew install --cask claudoscope';
+
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(command);
+                } else {
+                    const textArea = document.createElement('textarea');
+                    textArea.value = command;
+                    document.body.appendChild(textArea);
+                    textArea.focus();
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                }
+
+                const icon = document.getElementById('copyIcon');
+                const doneIcon = document.getElementById('copyDoneIcon');
+                icon.classList.add('hidden');
+                doneIcon.classList.remove('hidden');
+
+                setTimeout(() => {
+                    doneIcon.classList.add('hidden');
+                    icon.classList.remove('hidden');
+                }, 2000);
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+            }
+        });
+
+        // Hero feature stage: clicking a tile zooms the stage toward it and
+        // reveals the matching detail card. One transform on #heroStage does the
+        // zoom; the card sits outside the stage so it stays unscaled.
+        (() => {
+            const clip = document.getElementById('heroStageClip');
+            const stage = document.getElementById('heroStage');
+            const card = document.getElementById('heroFeatureCard');
+            const cardTag = document.getElementById('heroCardTag');
+            const cardTitle = document.getElementById('heroCardTitle');
+            const cardDesc = document.getElementById('heroCardDesc');
+            const cardLink = document.getElementById('heroCardLink');
+            const cardLinkText = document.getElementById('heroCardLinkText');
+            const cardLinkDown = document.getElementById('heroCardLinkDown');
+            const cardLinkRight = document.getElementById('heroCardLinkRight');
+            const cardShot = document.getElementById('heroCardShot');
+            const logoPos = stage.querySelector('.hero-logo-pos');
+            const tracks = document.getElementById('heroTracks');
+            const trackInner = document.getElementById('heroTrackInner');
+            const trackOuter = document.getElementById('heroTrackOuter');
+            const signal = document.getElementById('heroSignal');
+            const signalDot = document.getElementById('heroSignalDot');
+
+            const FEATURES = {
+                analytics: {
+                    tag: 'Cost & Session Analytics',
+                    title: 'Every session, priced to the token.',
+                    desc: 'Token usage across input, output, and cache, mapped to Anthropic or Vertex pricing and reconciled against real bills, including the web-search fees most trackers miss.',
+                    shot: 'analytics-800.webp',
+                    shotAlt: 'Claudoscope dashboard showing Claude Code session analytics and cost tracking',
+                    href: '#capabilities'
+                },
+                secrets: {
+                    tag: 'Secret Detection',
+                    title: 'Catch leaked credentials as they happen.',
+                    desc: 'Scans sessions for private keys, AWS keys, and API tokens with entropy-based filtering, and raises a floating alert the moment one shows up in an active session.',
+                    shot: 'secret-found.webp',
+                    shotAlt: 'Claudoscope secret detection alert for a leaked credential',
+                    href: '#secrets'
+                },
+                alerts: {
+                    tag: 'Alerts & Notifications',
+                    title: 'Know before it gets expensive.',
+                    desc: '“Claude needs you” when a session blocks on your answer, plus cost thresholds for a session, a rolling window, a day, or a month. Clicking a banner focuses the right terminal tab.',
+                    shot: 'alerts-800.webp',
+                    shotAlt: 'Claudoscope cost alert thresholds for Claude Code',
+                    href: '#alerts'
+                },
+                hardening: {
+                    tag: 'Security Hardening',
+                    title: 'Lock down Claude Code in one click.',
+                    desc: 'A layered baseline of deny rules, sandbox isolation, and pre/post-tool hooks installed into ~/.claude/. 13 drift checks keep it in place, and it is fully reversible.',
+                    shot: 'hardening-800.webp',
+                    shotAlt: 'Claudoscope hardening rail showing the layered security baseline',
+                    href: '#hardening'
+                },
+                skills: {
+                    tag: 'Skills & MCP',
+                    title: 'Browse everything Claude can do.',
+                    desc: 'Installed skills with full markdown rendering, MCP server arguments and environment variables, and your custom slash commands, all in one place.',
+                    shot: 'skills-800.webp',
+                    shotAlt: 'Claudoscope skills browser showing installed Claude Code skills',
+                    href: '#skills'
+                },
+                local: {
+                    tag: '100% Local',
+                    title: 'Nothing leaves your machine.',
+                    desc: 'A native menu bar app that reads Claude’s own files from disk. No servers, no account, no telemetry, and it works with Enterprise API deployments.',
+                    shot: 'widget.webp',
+                    shotAlt: 'Claudoscope macOS menu bar widget showing live session stats',
+                    href: '#capabilities'
+                },
+                fleet: {
+                    tag: 'Fleet view · New in 1.3',
+                    title: 'Every running agent on one board.',
+                    desc: 'Agents waiting on you come first, with a live wait timer and the reason they stopped. Each card shows its context size, spend per hour, and how long until its prompt cache goes cold.',
+                    shot: 'fleet-view-800.webp',
+                    shotAlt: 'Claudoscope Fleet view board with agents grouped into Needs you, Working and Parked',
+                    href: '/blog/fleet-view-every-claude-code-agent-on-one-board',
+                    linkText: 'How the Fleet view works'
+                }
+            };
+
+            let activeKey = null;
+            // current stage transform, needed to undo it when measuring tiles
+            let cur = { s: 1, tx: 0, ty: 0 };
+
+            // Pseudo-3D orbit: capability tiles ride an inner ellipse, agent
+            // chips a wider outer one in the opposite direction. Depth
+            // d = (sin(angle)+1)/2 drives scale, opacity, blur, and a z-index
+            // that sorts everything in front of or behind the logo (z 5).
+            const positions = Array.from(stage.querySelectorAll('.hero-tile-pos'));
+            const allChips = Array.from(stage.querySelectorAll('.hero-chip-pos')).map(el => ({
+                el,
+                base: el.dataset.state === 'needs' ? 'working' : el.dataset.state,
+                elapsed: Number(el.dataset.elapsed),
+                time: el.querySelector('.hero-chip-time'),
+                label: el.querySelector('.hero-chip-state'),
+                waitFrom: 0
+            }));
+            let chips = allChips;
+            const N = positions.length;
+            const TAU = Math.PI * 2;
+            const REV_SECONDS = 45;
+            const CHIP_REV_SECONDS = 80;
+            const DEPTH_SCALE = 0.7;   // tile scale at the very back
+            const BACK_OPACITY = 0.85;
+            const BACK_BLUR_PX = 1.6;
+            const BOB_PX = 7;
+            const ENTER_MS = 1300;
+            const STAGGER_MS = 120;
+            const CHIP_ENTER_DELAY_MS = 500;
+            const NEED_FIRST_MS = 3200;  // first "needs you" after the entrance
+            const NEED_HOLD_MS = 5200;   // how long an agent waits on you
+            const NEED_GAP_MS = 3800;    // quiet time between two waits
+            const TILT = 0.25;           // how much the pointer squashes the ring
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const finePointer = window.matchMedia('(pointer: fine)').matches;
+
+            const geo = { w: 0, h: 0, cx: 0, cy: 0, rx: 0, ry: 0, orx: 0, ory: 0, sizes: [], chipSizes: [] };
+            let phase = -Math.PI / 2 + Math.PI / N;
+            let chipPhase = -Math.PI / 2 + 0.4;
+            let speedEase = 1;
+            let hovering = false;
+            let inView = true;
+            let enterStart = 0;
+            let lastTs = 0;
+            let rafId = 0;
+            let elapsedMs = 0;   // stage clock; stops while zoomed or off screen
+            let lastSecond = -1;
+            let need = null;     // the chip currently waiting on you
+            let nextNeedAt = NEED_FIRST_MS + ENTER_MS;
+            const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
+
+            const board = document.getElementById('heroBoard');
+            const RING_MS = 10000;   // time on the ring before the board assembles
+            const MORPH_MS = 1400;
+            const BOARD_MS = 6500;
+            let mode = 'ring';       // ring -> toBoard -> board -> toRing
+            let modeTime = 0;
+            let mixRaw = 0;
+            let mix = 0;             // eased: 0 is the ring, 1 is the board
+            let slots = new Map();   // chip -> its slot center on the board
+            let needEndAt = 0;
+            const ease = p => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 3);
+            const easeInOut = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+
+            function measure() {
+                geo.w = clip.clientWidth;
+                geo.h = clip.clientHeight;
+                geo.cx = geo.w / 2;
+                geo.cy = geo.h / 2;
+                const wide = geo.w >= 640;
+                // narrow screens keep three agents so the outer ring stays legible
+                chips = wide ? allChips : allChips.slice(0, 3);
+                allChips.forEach(c => { c.el.style.display = chips.includes(c) ? '' : 'none'; });
+                geo.sizes = positions.map(p => ({ w: p.offsetWidth, h: p.offsetHeight }));
+                geo.chipSizes = chips.map(c => ({ w: c.el.offsetWidth, h: c.el.offsetHeight }));
+                // wide stage gets the flat Weave-style ring; narrow screens
+                // trade radius for tilt so the ring uses vertical space
+                const tile = Math.max(...geo.sizes.map(sz => sz.w));
+                const chipW = Math.max(...geo.chipSizes.map(sz => sz.w));
+                const chipH = Math.max(...geo.chipSizes.map(sz => sz.h));
+                const room = 1 + TILT;
+                geo.rx = Math.min(geo.w * (wide ? 0.33 : 0.3), geo.w / 2 - tile / 2 - 8);
+                geo.ry = Math.max(24, Math.min(geo.rx * (wide ? 0.3 : 0.5), (geo.h / 2 - tile / 2 - BOB_PX - 10) / room));
+                geo.orx = Math.max(geo.rx, geo.w / 2 - chipW / 2 - 6);
+                geo.ory = Math.max(geo.ry, Math.min(geo.orx * (wide ? 0.3 : 0.75), (geo.h / 2 - chipH / 2 - 8) / room));
+                layoutBoard();
+            }
+
+            // Board lanes: three columns on wide stages, three rows on phones.
+            function layoutBoard() {
+                const wide = geo.w >= 640;
+                const groups = { needs: [], working: [], parked: [] };
+                chips.forEach((c, i) => groups[c === need ? 'needs' : c.base].push(i));
+                const chipH = Math.max(...geo.chipSizes.map(sz => sz.h));
+                const tallest = Math.max(...Object.values(groups).map(g => g.length));
+                const pw = Math.min(geo.w - 16, 760);
+                const ph = Math.min(geo.h - 16, wide ? 70 + 24 + tallest * (chipH + 10) + 12 : 58 + 3 * (chipH + 30) + 4);
+                const px = (geo.w - pw) / 2;
+                const py = (geo.h - ph) / 2;
+                Object.assign(board.style, { left: px + 'px', top: py + 'px', width: pw + 'px', height: ph + 'px' });
+                const pad = 20;
+                slots = new Map();
+                ['needs', 'working', 'parked'].forEach((lane, k) => {
+                    const label = board.querySelector(`[data-lane="${lane}"]`);
+                    label.lastElementChild.textContent = groups[lane].length;
+                    if (wide) {
+                        const gap = 14;
+                        const colW = (pw - pad * 2 - gap * 2) / 3;
+                        const lx = pad + k * (colW + gap);
+                        const ly = 70;
+                        label.style.left = lx + 'px';
+                        label.style.top = ly + 'px';
+                        groups[lane].forEach((i, j) => {
+                            slots.set(chips[i], { x: px + lx + geo.chipSizes[i].w / 2, y: py + ly + 24 + j * (chipH + 10) + chipH / 2 });
+                        });
+                    } else {
+                        const ly = 58 + k * (chipH + 30);
+                        label.style.left = pad + 'px';
+                        label.style.top = ly + 'px';
+                        let x = pad;
+                        groups[lane].forEach(i => {
+                            const w = geo.chipSizes[i].w;
+                            slots.set(chips[i], { x: px + x + w / 2, y: py + ly + 20 + chipH / 2 });
+                            x += w + 8;
+                        });
+                    }
+                });
+                document.getElementById('heroBoardWorking').textContent = groups.working.length;
+                document.getElementById('heroBoardLive').textContent = chips.length;
+            }
+
+            // a point on a ring, squashed and rotated by the pointer tilt
+            function ringPoint(a, rx, ry) {
+                const c = Math.cos(a) * rx;
+                const s = Math.sin(a) * ry * (1 + tilt.y * TILT);
+                const rot = tilt.x * 0.06;
+                return {
+                    x: geo.cx + c * Math.cos(rot) - s * Math.sin(rot),
+                    y: geo.cy + c * Math.sin(rot) + s * Math.cos(rot)
+                };
+            }
+
+            function depthStyle(pos, sin, depth, opacity) {
+                pos.style.zIndex = (sin > 0 ? 6 : 1) + Math.round(depth * 3);
+                pos.style.opacity = opacity;
+                pos.style.filter = depth < 0.4 ? `blur(${((0.4 - depth) / 0.4 * BACK_BLUR_PX).toFixed(2)}px)` : 'none';
+            }
+
+            function placeTile(i, now, enter) {
+                const a = phase + i * TAU / N;
+                const sin = Math.sin(a);
+                const depth = (sin + 1) / 2;
+                const size = geo.sizes[i];
+                const wave = reducedMotion ? 0 : Math.sin(now * 0.0012 + i * 1.7);
+                const pt = ringPoint(a, geo.rx, geo.ry);
+                let x = pt.x - size.w / 2;
+                let y = pt.y + wave * BOB_PX - size.h / 2;
+                let scale = DEPTH_SCALE + (1 - DEPTH_SCALE) * depth;
+                let opacity = BACK_OPACITY + (1 - BACK_OPACITY) * depth;
+                if (enter < 1) {
+                    // fly in from off-stage right along a rising arc
+                    const startX = geo.w + size.w * 1.3;
+                    x = startX + (x - startX) * enter;
+                    y -= Math.sin(enter * Math.PI) * geo.ry * 0.7;
+                    scale *= 0.55 + 0.45 * enter;
+                    opacity *= enter;
+                }
+                if (mix > 0) {
+                    // fold into the logo as the board takes over
+                    const m = Math.min(1, mix * 1.5);
+                    x += (geo.cx - size.w / 2 - x) * m;
+                    y += (geo.cy - size.h / 2 - y) * m;
+                    scale *= 1 - 0.8 * m;
+                    opacity *= 1 - m;
+                }
+                const pos = positions[i];
+                pos.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+                depthStyle(pos, sin, depth, opacity);
+                pos.firstElementChild.style.transform = `scale(${scale})`;
+                // the shadow stays on the floor: it shrinks as the tile bobs up
+                pos.lastElementChild.style.transform =
+                    `translate(-50%, ${(-wave * BOB_PX).toFixed(1)}px) scale(${(scale * (0.9 + wave * 0.12)).toFixed(3)})`;
+            }
+
+            function placeChip(i, enter) {
+                const c = chips[i];
+                const a = chipPhase - i * TAU / chips.length;
+                const sin = Math.sin(a);
+                const depth = (sin + 1) / 2;
+                const size = geo.chipSizes[i];
+                const pt = ringPoint(a, geo.orx, geo.ory);
+                let x = pt.x - size.w / 2;
+                let y = pt.y - size.h / 2;
+                let scale = 0.62 + 0.38 * depth;
+                let opacity = 0.7 + 0.3 * depth;
+                if (c === need) {
+                    // the waiting agent lifts toward you and stays sharp
+                    scale = Math.max(scale, 1) * 1.06;
+                    opacity = 1;
+                }
+                if (enter < 1) {
+                    // chips arrive from the left, mirroring the tiles
+                    const startX = -size.w * 1.3;
+                    x = startX + (x - startX) * enter;
+                    y += Math.sin(enter * Math.PI) * geo.ory * 0.6;
+                    scale *= 0.55 + 0.45 * enter;
+                    opacity *= enter;
+                }
+                let m = 0;
+                if (mix > 0) {
+                    // later chips leave a beat after earlier ones
+                    m = ease((mix - 0.15 * i / Math.max(1, chips.length - 1)) / 0.85);
+                    const slot = slots.get(c);
+                    x += (slot.x - size.w / 2 - x) * m;
+                    y += (slot.y - size.h / 2 - y) * m - Math.sin(m * Math.PI) * 24;
+                    scale += (1 - scale) * m;
+                    opacity += (1 - opacity) * m;
+                }
+                c.el.classList.toggle('on-board', m > 0.5);
+                c.el.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
+                depthStyle(c.el, sin, c === need ? 1 : depth + (1 - depth) * m, opacity);
+                if (c === need) c.el.style.zIndex = 12;
+                if (mix > 0) c.el.style.zIndex = 13 + i;
+                return { x: x + size.w / 2, y: y + size.h / 2, hw: size.w * scale / 2, hh: size.h * scale / 2 };
+            }
+
+            function fmt(sec) {
+                const m = Math.floor(sec / 60);
+                return `${String(m).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+            }
+
+            function tickTimers() {
+                const sec = Math.floor(elapsedMs / 1000);
+                if (sec === lastSecond) return;
+                lastSecond = sec;
+                chips.forEach(c => {
+                    c.time.textContent = c === need
+                        ? fmt(Math.floor((elapsedMs - c.waitFrom) / 1000))
+                        : fmt(c.elapsed + sec);
+                });
+            }
+
+            function setState(c, state) {
+                c.el.dataset.state = state;
+                c.label.textContent = state === 'needs' ? 'Needs you' : state === 'working' ? 'Working' : 'Parked';
+            }
+
+            function startNeed() {
+                // pick an agent on a front flank, beside the logo rather than
+                // hidden under it, so the signal line has room to read
+                let best = null;
+                let bestScore = -Infinity;
+                chips.forEach((c, i) => {
+                    const a = chipPhase - i * TAU / chips.length;
+                    const score = Math.sin(a) * 0.6 + Math.abs(Math.cos(a));
+                    if (score > bestScore) { bestScore = score; best = c; }
+                });
+                need = best;
+                need.waitFrom = elapsedMs;
+                needEndAt = elapsedMs + NEED_HOLD_MS;
+                setState(need, 'needs');
+                lastSecond = -1;
+                clip.classList.add('is-pinging');
+            }
+
+            function endNeed() {
+                setState(need, need.base);
+                need = null;
+                lastSecond = -1;
+                clip.classList.remove('is-pinging');
+                signal.setAttribute('d', '');
+                signalDot.style.opacity = '0';
+            }
+
+            function drawTracks() {
+                const d = (rx, ry) => {
+                    const r = ry * (1 + tilt.y * TILT);
+                    return `M ${geo.cx - rx} ${geo.cy} a ${rx} ${r} 0 1 0 ${rx * 2} 0 a ${rx} ${r} 0 1 0 ${-rx * 2} 0`;
+                };
+                trackInner.setAttribute('d', d(geo.rx, geo.ry));
+                trackOuter.setAttribute('d', d(geo.orx, geo.ory));
+                tracks.setAttribute('transform', `rotate(${(tilt.x * 0.06 * 180 / Math.PI).toFixed(2)} ${geo.cx} ${geo.cy})`);
+            }
+
+            function drawSignal(to, t) {
+                // an arc from the edge of the logo to the near edge of the
+                // waiting agent, with a dot travelling out along it
+                const dx = to.x - geo.cx || 0.001;
+                const dy = to.y - geo.cy || 0.001;
+                const out = Math.min(logoPos.offsetWidth * 0.42 / Math.abs(dx), logoPos.offsetHeight * 0.42 / Math.abs(dy));
+                const back = Math.min(to.hw / Math.abs(dx), to.hh / Math.abs(dy));
+                const fx = geo.cx + dx * out;
+                const fy = geo.cy + dy * out;
+                const ex = to.x - dx * back;
+                const ey = to.y - dy * back;
+                const len = Math.hypot(ex - fx, ey - fy);
+                if (out + back >= 1 || len < 6) {
+                    signal.setAttribute('d', '');
+                    signalDot.style.opacity = '0';
+                    return;
+                }
+                // bow the arc upward, a quarter of its length
+                let nx = -(ey - fy) / len;
+                let ny = (ex - fx) / len;
+                if (ny > 0) { nx = -nx; ny = -ny; }
+                const mx = (fx + ex) / 2 + nx * len * 0.25;
+                const my = (fy + ey) / 2 + ny * len * 0.25;
+                signal.setAttribute('d', `M ${fx} ${fy} Q ${mx} ${my} ${ex} ${ey}`);
+                const u = 1 - t;
+                signalDot.setAttribute('cx', u * u * fx + 2 * u * t * mx + t * t * ex);
+                signalDot.setAttribute('cy', u * u * fy + 2 * u * t * my + t * t * ey);
+                signalDot.style.opacity = String(Math.sin(t * Math.PI));
+            }
+
+            function placeAll(now, tileEnter, chipEnter) {
+                for (let i = 0; i < N; i++) placeTile(i, now, tileEnter(i));
+                let needPt = null;
+                for (let i = 0; i < chips.length; i++) {
+                    const pt = placeChip(i, chipEnter(i));
+                    if (chips[i] === need) needPt = pt;
+                }
+                drawTracks();
+                return needPt;
+            }
+
+            function frame(now) {
+                rafId = 0;
+                if (activeKey || !inView) return;
+                if (!enterStart) enterStart = now;
+                const dt = Math.min(64, lastTs ? now - lastTs : 16);
+                lastTs = now;
+                elapsedMs += dt;
+                const elapsed = elapsedMs;
+                // spin ramps up as the entrance settles, eases to a stop while a
+                // tile is hovered, and slows while an agent waits on you
+                const ramp = Math.min(1, Math.max(0, (elapsed - ENTER_MS * 0.5) / (ENTER_MS * 0.7)));
+                speedEase += ((hovering ? 0 : need ? 0.35 : 1) - speedEase) * 0.06;
+
+                if (elapsed > ENTER_MS + 800) {
+                    const holding = mode === 'ring' || mode === 'board';
+                    modeTime += hovering && holding ? 0 : dt;
+                    if (mode === 'ring' && modeTime > RING_MS) {
+                        if (!need) startNeed();
+                        layoutBoard();
+                        mode = 'toBoard';
+                        modeTime = 0;
+                    } else if (mode === 'toBoard') {
+                        mixRaw = Math.min(1, modeTime / MORPH_MS);
+                        if (mixRaw === 1) { mode = 'board'; modeTime = 0; }
+                    } else if (mode === 'board' && modeTime > BOARD_MS) {
+                        mode = 'toRing';
+                        modeTime = 0;
+                    } else if (mode === 'toRing') {
+                        mixRaw = Math.max(0, 1 - modeTime / MORPH_MS);
+                        if (mixRaw === 0) {
+                            mode = 'ring';
+                            modeTime = 0;
+                            needEndAt = elapsed + 1500;
+                        }
+                    }
+                }
+                mix = easeInOut(mixRaw);
+
+                // the rings hold still while the board is up
+                phase += dt / 1000 * TAU / REV_SECONDS * speedEase * ramp * (1 - mix);
+                chipPhase += dt / 1000 * TAU / CHIP_REV_SECONDS * speedEase * ramp * (1 - mix);
+                tilt.x += (tilt.tx - tilt.x) * 0.05;
+                tilt.y += (tilt.ty - tilt.y) * 0.05;
+                logoPos.style.transform = `translate(calc(-50% + ${(-tilt.x * 8).toFixed(1)}px), calc(-50% + ${(-tilt.y * 5).toFixed(1)}px)) scale(${(1 - 0.5 * mix).toFixed(3)})`;
+                logoPos.style.opacity = mix > 0 ? String(1 - Math.min(1, mix * 1.4)) : '';
+                tracks.style.opacity = String(1 - mix);
+                const bo = Math.min(1, Math.max(0, (mix - 0.2) / 0.6));
+                board.style.opacity = String(bo);
+                board.style.transform = `scale(${(0.94 + 0.06 * ease(bo)).toFixed(3)})`;
+                board.style.pointerEvents = bo > 0.5 ? 'auto' : 'none';
+                clip.classList.toggle('is-pinging', !!need && mix === 0);
+                clip.classList.toggle('is-boarded', mix > 0.3);
+
+                if (!need && elapsed > nextNeedAt) startNeed();
+                if (need && mode === 'ring' && elapsed > needEndAt) {
+                    endNeed();
+                    nextNeedAt = elapsed + NEED_GAP_MS;
+                }
+
+                const needPt = placeAll(now,
+                    i => ease((elapsed - i * STAGGER_MS) / ENTER_MS),
+                    i => ease((elapsed - CHIP_ENTER_DELAY_MS - i * STAGGER_MS) / ENTER_MS));
+
+                // the inner track draws itself in during the entrance
+                const draw = ease(elapsed / (ENTER_MS * 1.6));
+                trackInner.style.strokeDasharray = draw < 1 ? `${draw} 1` : '';
+                if (draw >= 1) trackOuter.classList.add('is-shown');
+
+                if (needPt && mix === 0) drawSignal(needPt, ((elapsed - need.waitFrom) % 1400) / 1400);
+                else if (mix > 0) {
+                    signal.setAttribute('d', '');
+                    signalDot.style.opacity = '0';
+                }
+                tickTimers();
+                rafId = requestAnimationFrame(frame);
+            }
+
+            function startLoop() {
+                if (!rafId && !activeKey && inView) {
+                    lastTs = 0;
+                    rafId = requestAnimationFrame(frame);
+                }
+            }
+
+            function placeStatic() {
+                // reduced motion: one still frame, with the first agent waiting
+                need = chips[0];
+                setState(need, 'needs');
+                const needPt = placeAll(0, () => 1, () => 1);
+                trackOuter.classList.add('is-shown');
+                drawSignal(needPt, 0.5);
+                signalDot.style.opacity = '0';
+            }
+
+            // switch from the static no-JS layout to script-driven transforms
+            [...positions, ...allChips.map(c => c.el)].forEach(p => {
+                p.style.left = '0px';
+                p.style.top = '0px';
+                p.style.transform = 'none';
+            });
+            setState(allChips[0], 'working');
+            measure();
+
+            if (reducedMotion) {
+                placeStatic();
+            } else {
+                positions.forEach(p => { p.style.opacity = '0'; });
+                allChips.forEach(c => { c.el.style.opacity = '0'; });
+                trackInner.style.strokeDasharray = '0 1';
+                stage.querySelectorAll('.hero-tile, .hero-chip').forEach(t => {
+                    t.addEventListener('mouseenter', () => { hovering = true; });
+                    t.addEventListener('mouseleave', () => { hovering = false; });
+                });
+                if (finePointer) {
+                    clip.addEventListener('pointermove', (e) => {
+                        const r = clip.getBoundingClientRect();
+                        tilt.tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+                        tilt.ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+                    });
+                    clip.addEventListener('pointerleave', () => { tilt.tx = 0; tilt.ty = 0; });
+                }
+                new IntersectionObserver(entries => {
+                    inView = entries[0].isIntersecting;
+                    if (inView) startLoop();
+                }).observe(clip);
+                startLoop();
+            }
+
+            function openFeature(key, tile) {
+                const f = FEATURES[key];
+                cardTag.textContent = f.tag;
+                cardTitle.textContent = f.title;
+                cardDesc.textContent = f.desc;
+                cardLink.href = f.href;
+                cardShot.src = f.shot;
+                cardShot.alt = f.shotAlt;
+                const inPage = f.href.startsWith('#');
+                cardLinkText.textContent = f.linkText || 'See it in action';
+                cardLinkDown.classList.toggle('hidden', !inPage);
+                cardLinkRight.classList.toggle('hidden', inPage);
+                stage.querySelectorAll('.hero-tile, .hero-chip').forEach(b => b.setAttribute('aria-expanded', String(b === tile)));
+                card.removeAttribute('inert');
+                activeKey = key; // freezes the orbit loop
+                clip.classList.add('is-zoomed');
+
+                // the board is already a close-up of the fleet, so the card
+                // just opens over it
+                if (mix > 0.5) return;
+
+                // The tiles orbit, so measure the tile where it currently is,
+                // then undo the active stage transform to get its untransformed
+                // center c. Zooming pauses the orbit, so c stays valid.
+                const isChip = tile.classList.contains('hero-chip');
+                const clipRect = clip.getBoundingClientRect();
+                const r = (tile.querySelector('img') || tile).getBoundingClientRect();
+                const vx = r.left + r.width / 2 - (clipRect.left + clipRect.width / 2);
+                const vy = r.top + r.height / 2 - (clipRect.top + clipRect.height / 2);
+                const cx = vx / cur.s - cur.tx;
+                const cy = vy / cur.s - cur.ty;
+
+                // Solve scale(S) translate(t) so c lands on the focus point:
+                // S * (c + t) = f  ->  t = f / S - c.
+                const w = clip.clientWidth;
+                const h = clip.clientHeight;
+                const mobile = window.matchMedia('(max-width: 639px)').matches;
+                const scale = isChip ? (mobile ? 1.4 : 1.8) : (mobile ? 1.7 : 2.4);
+                const focusX = mobile ? 0 : -0.3 * w;
+                const focusY = mobile ? -0.34 * h : 0;
+                const tx = focusX / scale - cx;
+                const ty = focusY / scale - cy;
+                stage.style.transform = `scale(${scale}) translate(${tx}px, ${ty}px)`;
+                cur = { s: scale, tx, ty };
+
+                const pos = tile.closest('.hero-tile-pos, .hero-chip-pos');
+                [...positions, ...chips.map(c => c.el)].forEach(p => {
+                    p.classList.toggle('is-active', p === pos);
+                    p.style.opacity = p === pos ? '1' : '0.1';
+                    if (p === pos) p.style.filter = 'none';
+                });
+                pos.style.zIndex = 12;
+            }
+
+            function closeFeature() {
+                stage.style.transform = '';
+                cur = { s: 1, tx: 0, ty: 0 };
+                clip.classList.remove('is-zoomed');
+                [...positions, ...allChips.map(c => c.el)].forEach(p => p.classList.remove('is-active'));
+                stage.querySelectorAll('.hero-tile, .hero-chip').forEach(b => b.setAttribute('aria-expanded', 'false'));
+                card.setAttribute('inert', '');
+                activeKey = null;
+                hovering = false;
+                if (reducedMotion) placeStatic();
+                else startLoop();
+            }
+
+            clip.addEventListener('click', (e) => {
+                if (e.target.closest('#heroFleetBadge, #heroBoard')) {
+                    e.preventDefault();
+                    openFeature('fleet', (need || chips[0]).el.firstElementChild);
+                    return;
+                }
+                const tile = e.target.closest('.hero-tile, .hero-chip');
+                if (tile) {
+                    const key = tile.dataset.feature;
+                    if (key === activeKey) closeFeature();
+                    else openFeature(key, tile);
+                    return;
+                }
+                if (e.target.closest('#heroCardClose')) {
+                    closeFeature();
+                    return;
+                }
+                if (e.target.closest('#heroFeatureCard')) return;
+                if (activeKey) closeFeature();
+            });
+
+            cardLink.addEventListener('click', closeFeature);
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && activeKey) closeFeature();
+            });
+
+            window.addEventListener('resize', () => {
+                if (activeKey) closeFeature();
+                measure();
+                if (reducedMotion) placeStatic();
+            });
+        })();
+
+        // Scroll reveal observ
+        if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('revealed');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.15 });
+
+            document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+        }
+
+        // Trace video: play only while on screen; reduced-motion users get controls instead
+        (() => {
+            const video = document.getElementById('traceVideo');
+            if (!video) return;
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                video.controls = true;
+                return;
+            }
+            new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) video.play().catch(() => { video.controls = true; });
+                    else video.pause();
+                });
+            }, { threshold: 0.25 }).observe(video);
+        })();
+    </script>
+</body>
+
+</html>

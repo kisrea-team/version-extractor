@@ -1,0 +1,258 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta name="generator" content="HTML Tidy, see www.w3.org" />
+<title>LIBDSK homepage</title>
+<link rel="stylesheet" href="../unix.css" type="text/css" />
+<link rel="top" href="https://www.seasip.info/" />
+<link rel="up" href="../index.html" />
+</head>
+<body>
+<div class="fixedbanner"><img src="../../Images/unix.png" alt=""
+align="MIDDLE" width="45" height="34" /> Unix pages<br />
+<a href="../../index.html">Home</a> -&gt; <a
+href="../index.html">UNIX software</a> -&gt; LIBDSK 
+
+</div>
+<div class="main">
+	<p>[ <a href="#intro">Introduction</a> | 
+	<a href="#linux">Linux floppy support</a> |
+	<a href="#changelog">Changelog</a> |
+	<a href="#info">Information</a> |
+	<a href="#download">Download</a> |
+	<a href="#765">Lib765</a> |
+	<a href="#tools">Diskette Tools</a> |
+	<a href="#auxd">Serial Port Server</a> ]
+
+
+<h1><a name="intro">LIBDSK page</a></h1>
+
+<p>LIBDSK is a library for accessing floppy discs and disc image files. It
+is intended for use in:</p>
+
+<ul>
+<li>Emulator tools - converting between real floppy discs and disc
+images, as CPCTRANS / PCWTRANS do under DOS.</li>
+
+<li>Filesystem utilities - <a
+href="http://www.moria.de/~michael/cpmtools/">CPMTOOLS</a> is
+configurable to use LIBDSK, thus allowing the use of CPMTOOLS on
+emulator .DSK images. To do this, install LIBDSK and then build
+CPMTOOLS, using "<kbd>./configure --with-libdsk</kbd>". For
+CPMTOOLS 1.9 or 2.0, you will also need to apply <a
+href="cpmtools.patch">this patch</a>.</li>
+
+<li>Emulators - it is possible to use LIBDSK as part of an
+emulator's floppy controller emulation, thus giving the emulator
+transparent access to .DSK files or real discs.</li>
+</ul>
+
+<h2><a name="linux">Linux floppy support</a></h2>
+
+<p>In 2022, it was <a href="https://www.phoronix.com/news/Linux-Disable-FDRAWCMD">announced</a> that Linux kernel support for raw floppy commands (FDRAWCMD)
+would be deprecated in Linux 5.18+ and removed altogether in a future release.
+If you want to use LIBDSK to access the floppy drive under Linux, you will 
+need to do one of:</p>
+<ul>
+<li>Build a custom kernel with FDRAWCMD support (until it gets dropped 
+altogether).</li>
+<li>Install an older Linux kernel that includes FDRAWCMD support.</li>
+</ul>
+
+<h2><a name="changelog">New in 1.4.<i>x</i></a></h2>
+<ul>
+	<li>Bugfixes: Corrected various faults in the IMD file driver.</li>
+	<li>Added a 'complement' flag to the recording mode, allowing 
+	support of disk images where all bytes are stored complemented.</li>
+	<li>New backend: JV3 (for TRS-80 disc images in the <a href="http://www.tim-mann.org/trs80/dskspec.html">JV3</a> format)</li>
+	.</li>
+</ul>
+<h2>New in 1.5.<i>x</i></h2>
+<p><b>Data loss warning</b>: If you use the 'rcpmfs' driver with files
+that exceed 16k in size and are not an exact multiple of 128 bytes, you 
+must update LibDsk to v1.5.18 or later, as earlier versions have been known
+to corrupt such files.</p>
+<ul>
+	<li>New backend: CP2 for the .CP2 disk images created by "Snatch-it"
+	(a hack of the disk copier CopyIIPC).</li>
+	<li>New backend: D64 and D64CPM for disk images in Commodore 64 
+	format. D64 is aimed at native C64 disks, D64CPM at disks used by the
+	C64 CP/M cartridge.</li>
+	<li>When converting to TD0 format, attempt to guess drive type
+	(3.5" / 5.25") from drive geometry.</li>
+	<li>When probing geometry on disc image files that do not record the 
+	data rate, prefer the rate specified in the boot sector.</li>
+	<li>Fix for integer underflow issues in the POSIX / raw driver.</li>
+	<li>The LDBS format has been updated to support round-trip compatibility with the <a href="http://simonowen.com/misc/extextdsk.txt">further EDSK extensions</a>.</li>
+	<li>DSK, EDSK, ApriDisk, CFI, IMD, JV3, CopyQM and TeleDisk drivers have all been rewritten to use LDBS for intermediate storage.</li>
+	<li>New utility: dskconv (convert a disc image file from one format to another)</li>
+	<li>New backend: QRST (for the Compaq Quick Release Sector Transfer format)</li>
+	<li>New backend: LDBS (for the <a href="ldbs.html">LDBS</a> format)</li>
+	<li>New backend: SAP (for the System D'Archivage Pukall format)</li>
+	<li><kbd>dskform(1)</kbd> can create a blank FAT12 filesystem when
+	formatting.</li>
+	<li>New backends: gotek1440 and gotek720 (for accessing disc images 
+	on a Gotek-formatted USB drive)</li>
+	<li>New utilities: <kbd>lsgotek(1)</kbd> lists the disc images 
+	present on a Gotek-formatted USB drive. <kbd>dsklabel(1)</kbd> can 
+	view or set the disk label on DOS, CP/M or Acorn DFS filesystems.</li>
+	<li>New backend: dc42 for Apple Disk Copy 4.2</li>
+	<li>QRST backend supports QRST v5 compression (read-only).</li>
+	<li>Fix for geometry detection on LDBS backend where the sector size
+	is not a power of 2.</li>
+	<li>Gracefully handle disk images that report sector sizes greater than 32k.</li>
+	<li>Fix for APRIDISK driver, which had not been working since rewrite in
+	1.5.3</li>
+	<li>New disk image format: LDBST (LDBS as human-readable text)</li>
+	<li><kbd>dsktrans(1)</kbd>: The <kbd>-md3</kbd> option now supports 
+	180k MicroDesign floppies.</li>
+	<li>Bugfix in the rcpmfs driver: When generating a directory
+	entry, do not allow RC to exceed 80h.</li>
+	<li>Bugfix in the rcpmfs driver: Fixed corruption of files greater
+	than 16k with a file size not a multiple of 128 bytes.</li>
+	<li>Fix to the CopyQM driver allowing it to handle disk images where
+	the number of tracks stored is less than the number of tracks in 
+	total.</li>
+	<li>New <kbd>dskparse(1)</kbd> utility allowing a diagnostic dump of
+	most disk image types.</li>
+	<li>New disk image format: <a href="https://www.pc98.org/project/doc/d88.html">D88</a>.</li>
+	<li>Bug fix: <kbd>dskparse</kbd> showed the wrong data when parsing RLE
+	sequences in the CopyQM driver [Ralf-Peter Nerlich]</li>
+	<li>Made the geometry detection of Opus Discovery disc images more 
+	discerning.</li>
+	<li>Teledisk compression: Detect and reject disc images compressed
+	with the 'Old advanced' method.</li>
+</ul>
+<p><a href="history.html">Older changes</a></p>
+
+<h2><a name="info">Disc types supported</a></h2>
+
+<p>LIBDSK has drivers for:</p>
+
+<ul>
+	<li>Raw files (including /dev/fd<var>n</var>).</li>
+	<li>Raw files, rearranged into logical filesystem order.</li>
+	<li>.DSK files, as used in CPCEMU, <a
+href="../../pcw.html">JOYCE</a> and other Sinclair/Amstrad
+emulators.</li>
+
+<li>MYZ80 hard drive image files.</li>
+<li>NanoWasp floppy image files.</li>
+<li>.CFI (Compressed Floppy Image) files, as created by FDCOPY.COM
+under DOS.</li>
+<li>The Linux floppy drive (supports CPC System and Data formats,
+which the standard "Raw file" driver does not).</li>
+<li>The Windows 3.x/95/98/ME/NT/2000 floppy drive.</li>
+<li>The DOS floppy drive (via the PC BIOS).</li>
+<li>CopyQM files</li>
+<li>TeleDisk files</li>
+<li>Compaq QRST files</li>
+<li><a href="http://www.actapricot.org/apricot_apridisk.html">APRIDISK</a> 
+image files</li>
+<li>The <a href="ldbs.html">LDBS</a> format</li>
+<li>rcpmfs - a backend that makes a Unix/Windows directory appear to be a 
+CP/M disc image.</li>
+<li>Another instance of LibDsk over a serial line.</li>
+</ul>
+
+<h2><a name="download">Download</a></h2>
+
+<h3>Stable Version</h3>
+
+<p><img src="../../Images/tarfile.png" alt="[TAR]" align="BOTTOM"
+width="25" height="32" /> Stable version: <a
+	href="https://www.seasip.info/Unix/LibDsk/libdsk-1.4.2.tar.gz">libdsk-1.4.2.tar.gz</a></p>
+
+<p><img src="../../Images/zipfile.png" alt="[ZIP]" align="BOTTOM"
+width="32" height="32" /> 
+<a href="https://www.seasip.info/Unix/LibDsk/libdsk142.zip">LibDsk 1.4.2
+executables for Windows</a></p>
+
+<p><img src="../../Images/zipfile.png" alt="[ZIP]" align="BOTTOM"
+width="32" height="32" /> 
+<a href="https://www.seasip.info/Unix/LibDsk/ldsk140.zip">LibDsk 1.4.0
+executables for DOS</a></p>
+
+<h3>Development Version</h3>
+
+<p><img src="../../Images/tarfile.png" alt="[TAR]" align="BOTTOM"
+width="25" height="32" /> Development version: <a
+	href="https://www.seasip.info/Unix/LibDsk/libdsk-1.5.22.tar.gz">libdsk-1.5.22.tar.gz</a></p>
+
+<p><img src="../../Images/zipfile.png" alt="[ZIP]" align="BOTTOM"
+width="32" height="32" /> 
+<a href="https://www.seasip.info/Unix/LibDsk/libdsk1522.zip">LibDsk 1.5.22
+executables for Windows</a></p>
+
+<p><img src="../../Images/zipfile.png" alt="[ZIP]" align="BOTTOM"
+width="32" height="32" /> 
+<a href="https://www.seasip.info/Unix/LibDsk/ldsk1522.zip">LibDsk 1.5.22
+executables for DOS</a></p>
+
+
+<h3>Packages</h3>
+<p><a
+href="http://www.youmustbejoking.demon.co.uk/progs.packages.html">Debian
+packages</a> by Darren Salt.</p>
+
+<p><a href="http://packages.amiga-hardware.com/">Packages for Fedora 
+Core 2 and Redhat 9</a> by Ian Chapman.</p>
+
+<p><a href="http://packages.gentoo.org/packages/app-emulation/libdsk">Packages for Gentoo</a></p>
+
+<h1><a name="765">LIB765</a></h1>
+
+<p>Lib765 is the floppy controller emulation from <a
+href="../Joyce/">JOYCE</a>, separately packaged. It is (in some
+sense) the reverse of LibDsk; it converts uPD765a commands into
+LibDsk API calls. It should come in handy if you're writing a PCW,
+CPC or Spectrum+3 emulator; if you want to use it in a PC emulator,
+you'll need to add features such as DMA.</p>
+
+<h2>New in v0.4.x</h2>
+<ul>
+	<li>(v0.4.2) Increased buffer size to fix multisector reads on 
+	high-density disc images.</li>
+	<li>(v0.4.1) Removed spurious references to LIBDSK_EXPOSES_DIRTY.</li>
+	<li>(v0.4.0) Initial support for multisector reads.</li>
+</ul>
+
+<p><img src="../../Images/tarfile.png" alt="[TAR]" align="BOTTOM"
+width="25" height="32" /> <a
+href="lib765-0.4.2.tar.gz">lib765-0.4.2.tar.gz</a></p>
+
+<h1><a name="tools">Diskette Tools</a></h1>
+<p>The Diskette Tools program is a GUI front-end to LibDsk. It doesn't do 
+any more than the provided sample utilities, but it looks nicer.</p>
+
+<p><img src="dsktool.png" width="532" height="367" alt="[Screenshot of
+Diskette Tools under Linux]" /></p>
+
+<p><img src="../../Images/tarfile.png" alt="[TAR]" align="BOTTOM"
+width="25" height="32" /> <a
+	href="dsktool-1.0.5.tar.gz">dsktool-1.0.5.tar.gz</a> (38k): Source 
+code - suitable for Linux, Windows and probably other platforms. 
+Requires <a href="http://www.wxwidgets.org/">wxWidgets</a> to compile.</p>
+
+<p><img src="../../Images/zipfile.png" alt="[ZIP]" align="BOTTOM"
+width="32" height="32" /> 
+<a href="https://www.seasip.info/Unix/LibDsk/dsktool103.zip">dsktool103.zip</a>
+(1473k): Compiled version for Windows, including source code.</a></p>
+
+
+<h1><a name="auxd">Serial Port Server</a></h1>
+<p>AUXD is a server for CP/M, allowing drives from CP/M systems to be made
+available to LibDsk over a serial link. Two versions are included - 
+a generic CP/M server, and one for Amstrad PCW/CPC/Spectrum +3 CP/M.</p>
+<p><img src="../../Images/zipfile.png" alt="[ZIP]" align="BOTTOM"
+width="32" height="32" /> <a href="auxd.zip">auxd.zip</a> (62k) 
+- source code and compiled programs.</p>
+
+<hr />
+<p><a href="mailto:seasip.webmaster@gmail.com">John Elliott</a>
+2024-11-11</p>
+</div>
+</body>
+</html>
+

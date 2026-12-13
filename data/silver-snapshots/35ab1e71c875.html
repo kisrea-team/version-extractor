@@ -1,0 +1,744 @@
+<head>
+<title>Objective-See: Utilities</title>
+<link rel="shortcut icon" href="/images/favicon.png">
+
+<link rel="shortcut icon" href="../images/favicon.png">
+<link rel="stylesheet" type="text/css" href="../css/style.css">
+<link rel="stylesheet" type="text/css" href="../css/ss-social.css">
+<link rel="stylesheet" type="text/css" href="../css/sweetalert.css">
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@objective_see" />
+<meta name="twitter:title" content="Commandline Utilities" />
+<meta name="twitter:description" content="CLI utilities to facilate system monitoring and malware analysis." />
+<meta name="twitter:image" content="https://objective-see.com/images/UT/twitter.png" />
+
+<script src="../js/analytics.js"></script>
+<script src="../js/sweetalert.min.js"></script> 
+<script src="../js/donationPopup.js"></script> 
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+
+<script src="https://cdn.brevo.com/js/sdk-loader.js" async></script>
+<script>
+    // Version: 2.0
+    window.Brevo = window.Brevo || [];
+    Brevo.push([
+        "init",
+        {
+        client_key: "3xxcb2mgmw3pdule3tbvohcq"
+        }
+    ]);
+</script>
+
+<script> 
+    $(function(){
+      $("#header").load("../header.html"); 
+      $("#footer").load("../footer.html"); 
+    });
+</script>
+
+</head>
+
+<body>
+
+<!-- header/menu -->
+<div id="header"></div>
+
+<div class="pageContent" style="padding-bottom:40px;">
+<span class="wrapper">
+  <h1>(CLI) Utilities</h1>
+
+  <div style="border: 1px solid #95c02d; padding: 10px; margin-top:15px; font-size: 15px; border-radius: 10px;">
+    
+    While UI-based applications are great, sometimes it's just easier to do things from the commandline! 
+    <br>
+    <br>
+    On this page, you'll find various CLI utilities that can be used for spelunking around macOS, or that can facilitate malware analysis:
+    <br>
+    <div style="padding-top: 10px;">
+    <img style="vertical-align:middle" src="../images/UT/processMonitor.png" height="32">
+    <span style="vertical-align:middle"><a href="#ProcessMonitor" class="inlineLink">ProcessMonitor</a></span>
+    <img style="vertical-align:middle; padding-left: 100px;" src="../images/UT/fileMonitor.png" height="32">
+    <span style="vertical-align:middle"><a href="#FileMonitor" class="inlineLink">FileMonitor</a>
+      <img style="vertical-align:middle; padding-left: 100px;" src="../images/UT/dnsMonitor.png" height="32">
+    <span style="vertical-align:middle"><a href="#DNSMonitor" class="inlineLink">DNSMonitor</a>
+    </div>
+    </div>
+    <br>
+    <br>
+
+    <a id="ProcessMonitor"></a>
+    <h1>ProcessMonitor</h1>
+		<span class="wrapper">
+    		<span class="logoBlockLeft">
+    			<div class="download-link">
+					<a href="https://bitbucket.org/objective-see/deploy/downloads/ProcessMonitor_1.5.0.zip" onclick="showPopup();">
+      			<img src="../images/UT/processMonitor.png" height="130px"/>
+      			<h2 class="download-title" style="font-size: 1.3rem;">
+              <span style="vertical-align:middle;">
+              <img src="../images/download.png" height="16" style="animation: pulse 1.5s ease; animation-iteration-count: 1;" />
+              </span> 
+              &nbsp;<span style="color:black; border-bottom: 1px dashed; border-bottom-color: #95c02d;">Download</span>
+            </h2>
+          </a>
+				</div>
+    		</span>
+    		<span class="contentBlock" style="width:580px;">
+    			Leveraging Apple's new <span class="n3rdFont">Endpoint Security Framework</span>, this utility monitors process creations and terminations, providing detailed information about such events.
+          <div style="padding-top:10px; font-family:'Courier New', Courier;">
+
+            <div style="padding-top:5px;">
+              <img style="vertical-align:middle" src="../images/compatibilityIcon.png" height="24">
+              <span style="vertical-align:middle"><b>Supported OS:</b> macOS 10.15+</span>
+            </div>
+
+            <div style="padding-top:5px;">
+                <img style="vertical-align:middle" src="../images/versionIcon.png" height="24">
+                <span style="vertical-align:middle"><b>Current version:</b> 1.5.0 (<b><a href="changelogs/ProcessMonitor.txt" style="font-family:'Courier New', Courier;" class="inlineLink">change log</a></b>) </span>
+            </div>
+
+            <div style="padding-top:5px;">
+                <img style="vertical-align:middle" src="../images/hashIcon.png" height="24">
+                <span style="vertical-align:middle"><b>Zip's SHA-1:</b> B2822859F8E23DE09F212805C2DE0B8E13EEB843</span> 
+            </div>
+
+            <div style="padding-top:5px;">
+                <img style="vertical-align:middle" src="../images/codeIcon.png" height="24">
+                <span style="vertical-align:middle"><b>Source Code:</b> <b><a href="https://github.com/objective-see/ProcessMonitor" class="inlineLink">ProcessMonitor</a></b></span>
+            </div>
+          </div>
+			</span>
+		</span>
+		<br>
+
+		<span class="wrapper">
+		<span class="contentBlock" style="width:820px;">
+<div style="padding: 10px; padding-left: 20px; margin-top:10px; background-color:black; color:lime; font-size: 14px; border-radius: 5px;">
+		<span class="n3rdFont"><pre>
+# ProcessMonitor.app/Contents/MacOS/ProcessMonitor -pretty
+{
+  "event" : "ES_EVENT_TYPE_NOTIFY_EXEC",
+  "process" : {
+    "signing info (computed)" : {
+      "signatureID" : "com.apple.sleep",
+      "signatureStatus" : 0,
+      "signatureSigner" : "Apple",
+      "signatureAuthorities" : [
+        "Software Signing",
+        "Apple Code Signing Certification Authority",
+        "Apple Root CA"
+      ]
+    },
+    "uid" : 501,
+    "arguments" : [
+      "sleep",
+      "666"
+    ],
+    "ppid" : 12932,
+    "ancestors" : [
+      2399,
+      1
+    ],
+    "rpid" : 2399,
+    "architecture" : "Apple Silicon",
+    "path" : "/bin/sleep",
+    "signing info (reported)" : {
+      "teamID" : "",
+      "csFlags" : 570506001,
+      "signingID" : "com.apple.sleep",
+      "platformBinary" : 1,
+      "cdHash" : "1A3D80157484AF62CD5A82190129122958EB1814"
+    },
+    "name" : "sleep",
+    "pid" : 22867
+  },
+  "timestamp" : "2020-12-16 22:26:40 +0000"
+}
+</pre>
+</span>
+</div>
+<br>
+<div style="font-variant: small-caps; font-size: 20px; margin-top: 5px;"> 
+  	<img style="vertical-align:middle" src="../images/UT/info.png" height="32">
+  	<span style="vertical-align:middle"><b>Prerequisites</b></span>
+</div>
+<span class="n3rdFont">ProcessMonitor</span> leverages Apple's new <span class="n3rdFont">Endpoint Security Framework</span> to capture system-wide process events. Due to this fact, and thanks to various new security and privacy features introduced in macOS Catalina (10.15) there are several prerequisites that must be fulfilled before <span class="n3rdFont">ProcessMonitor</span> will successfully run. These include:
+
+<ul style="list-style-type:square">
+<li><span class="n3rdFont">Terminal.app</span> must be granted "Full Disk Access".
+	<br>
+	Open the <span class="n3rdFont">System Preferences</span> application, and navigate to the <span class="n3rdFont">"Securtiy &amp; Privacy"</span> pane, click on <span class="n3rdFont">"Privacy"</span>, scroll down to <span class="n3rdFont">"Full Disk Access"</span> and authenticate to add <span class="n3rdFont">/System/Applications/Utilities/Terminal.app</span>:
+	<br><br>
+	<img src="../images/UT/fdAccess.png" width="100%" />
+</li>
+<br>
+<li><span class="n3rdFont">ProcessMonitor</span> must be run as root.
+<br>
+Via <span class="n3rdFont">Terminal.app</span> execute <span class="n3rdFont">ProcessMonitor.app/Contents/MacOS/ProcessMonitor</span> either via <span class="n3rdFont">sudo</span> or from a root prompt: 
+<div style="padding: 10px; margin-top:10px; background-color:black; color:lime; font-size: 14px; border-radius: 5px;">
+		<span class="n3rdFont"><pre>
+% sudo ProcessMonitor.app/Contents/MacOS/ProcessMonitor
+</pre>
+</span>
+</div>
+</li>
+</ul>
+<br>
+<div style="font-variant: small-caps; font-size: 20px; margin-top: 5px;"> 
+  	<img style="vertical-align:middle" src="../images/UT/running.png" height="32">
+  	<span style="vertical-align:middle"><b>Running <span class="n3rdFont">ProcessMonitor</span></b></span>
+</div>
+Once the prerequisites have been fulfilled, launch <span class="n3rdFont">ProcessMonitor</span> by executing its binary (<span class="n3rdFont">ProcessMonitor.app/Contents/MacOS/ProcessMonitor</span>), from the terminal:
+		<div style="padding: 10px; margin-top:10px; background-color:black; color:lime; font-size: 14px; border-radius: 5px;">
+    <span class="n3rdFont"><pre style="word-break: break-all;">
+# ProcessMonitor.app/Contents/MacOS/ProcessMonitor
+
+{"event":"ES_EVENT_TYPE_NOTIFY_EXEC","timestamp":"2020-12-16 22:27:55 +0000","process":{"pid":22875,"name":"sleep","path":"/bin/sleep","uid":501,"architecture":"Apple Silicon","arguments":["sleep","666"],"ppid":12932,"rpid":2399,"ancestors":[2399,1],"signing info (reported)":{"csFlags":570506001,"platformBinary":1,"signingID":"com.apple.sleep","teamID":"","cdHash":"1A3D80157484AF62CD5A82190129122958EB1814"},"signing info (computed)":{"signatureID":"com.apple.sleep","signatureStatus":0,"signatureSigner":"Apple","signatureAuthorities":["Software Signing","Apple Code Signing Certification Authority","Apple Root CA"]}}}
+</pre>
+</span>
+</div>
+<br>
+<div class="note" style="margin-top: 10px; margin-bottom: 10px;"><b>Note:</b><br>
+  <br>
+Though ProcessMonitor is distributed as an application (in order to satisfy Apple's codesigning and notarization requirements), it is a CLI utility. As such, it should be executed from the commandline, by specifying the path to its application binary: 
+<br>
+<br>
+<div align="center">
+ProcessMonitor.app/Contents/MacOS/ProcessMonitor
+</div>
+<br>
+Moreover, it must remain in its application bundle (which contains required codesigining and provisioning profile information).
+</div>
+<br>
+When executed with the <span class="n3rdFont">-h</span> or <span class="n3rdFont">-help</span> flag, <span class="n3rdFont">ProcessMonitor</span> will display information about its commandline options:
+		<div style="padding: 10px; margin-top:10px; background-color:black; color:lime; font-size: 14px; border-radius: 5px;">
+		<span class="n3rdFont"><pre>
+$ ProcessMonitor.app/Contents/MacOS/ProcessMonitor -h
+
+USAGE:
+ -h or -help      display this usage info
+ -pretty          JSON output is 'pretty-printed'
+ -skipApple       ignore Apple (platform) processes 
+ -filter &lt;name&gt;   show events matching process name 
+</pre>
+</span>
+</div>
+<br>
+When executed <span class="n3rdFont">Process Monitor</span> will output <span class="n3rdFont">JSON</span> "blobs" to standard out. This output can be controlled by various command line arguments including: 
+<br>
+<ul style="list-style-type:square">
+  <li><span class="n3rdFont">-pretty</span>
+  <br>JSON output is 'pretty-printed' (beautified).
+  </li>
+  <br>
+  <li><span class="n3rdFont">-skipApple</span>
+  <br>Ignore process events related to Apple (platform) binaries.
+  </li>
+  <br>
+  <li><span class="n3rdFont">-filter &lt;name&gt;</span>
+  <br>Show (only) events matching process name. 
+  <br>
+  </li>
+</ul>
+<br>
+For more details on creating <span class="n3rdFont">ProcessMonitor</span> read "<a href="../blog/blog_0x47.html" class="inlineLink">Writing a Process Monitor with Apple's Endpoint Security Framework</a>".
+</span>
+</span>
+<br>
+<a id="FileMonitor"></a>
+<h1>File Monitor</h1>
+    <span class="wrapper">
+        <span class="logoBlockLeft">
+          <div class="download-link">
+          <a href="https://bitbucket.org/objective-see/deploy/downloads/FileMonitor_1.3.0.zip" onclick="showPopup();">
+            <img src="../images/UT/fileMonitor.png" height="130px"/>
+            <h2 class="download-title" style="font-size: 1.3rem;">
+              <span style="vertical-align:middle;">
+              <img src="../images/download.png" height="16" style="animation: pulse 1.5s ease; animation-iteration-count: 1;" />
+              </span> 
+              &nbsp;<span style="color:black; border-bottom: 1px dashed; border-bottom-color: #95c02d;">Download</span>
+            </h2>
+          </a>
+        </div>
+        </span>
+        <span class="contentBlock" style="width:580px;">
+          Leveraging Apple's new <span class="n3rdFont">Endpoint Security Framework</span>, this utility monitors file events (such as creation, modifications, and deletions) providing detailed information about such events.
+          
+          <div style="padding-top:10px; font-family:'Courier New', Courier;">
+
+            <div style="padding-top:5px;">
+              <img style="vertical-align:middle" src="../images/compatibilityIcon.png" height="24">
+              <span style="vertical-align:middle"><b>Supported OS:</b> macOS 10.15+</span>
+            </div>
+
+            <div style="padding-top:5px;">
+              <img style="vertical-align:middle" src="../images/versionIcon.png" height="24">
+              <span style="vertical-align:middle"><b>Current version:</b> 1.3.0 (<b><a href="changelogs/FileMonitor.txt" style="font-family:'Courier New', Courier;" class="inlineLink">change log</a></b>) </span>
+            </div>
+
+            <div style="padding-top:5px;">
+              <img style="vertical-align:middle" src="../images/hashIcon.png" height="24">
+              <span style="vertical-align:middle"><b>Zip's SHA-1:</b> 4BF920D7701C034D499865FC6925C233663F6FD4 </span> 
+            </div>
+
+            <div style="padding-top:5px;">
+              <img style="vertical-align:middle" src="../images/codeIcon.png" height="24">
+              <span style="vertical-align:middle"><b>Source Code:</b> <b><a href="https://github.com/objective-see/FileMonitor" class="inlineLink">FileMonitor</a></b></span>
+            </div>
+          </div>
+      </span>
+    </span>
+    <br>
+
+    <span class="wrapper">
+    <span class="contentBlock" style="width:820px;">
+<div style="padding: 10px; padding-left: 20px; margin-top:10px; background-color:black; color:lime; font-size: 14px; border-radius: 5px;">
+    <span class="n3rdFont"><pre>
+# FileMonitor.app/Contents/MacOS/FileMonitor -pretty
+{
+  "event" : "ES_EVENT_TYPE_NOTIFY_WRITE",
+  "file" : {
+    "destination" : "/private/tmp/output.txt",
+    "process" : {
+      "signing info (computed)" : {
+        "signatureID" : "com.apple.TextEdit",
+        "signatureStatus" : 0,
+        "signatureSigner" : "Apple",
+        "signatureAuthorities" : [
+          "Software Signing",
+          "Apple Code Signing Certification Authority",
+          "Apple Root CA"
+        ]
+      },
+      "uid" : 501,
+      "arguments" : [
+
+      ],
+      "ppid" : 1,
+      "ancestors" : [
+        1
+      ],
+      "rpid" : 2404,
+      "architecture" : "Apple Silicon",
+      "path" : "/System/Applications/TextEdit.app/Contents/MacOS/TextEdit",
+      "signing info (reported)" : {
+        "teamID" : "",
+        "csFlags" : 570522385,
+        "signingID" : "com.apple.TextEdit",
+        "platformBinary" : 1,
+        "cdHash" : "D07DBA4427C55E9E4FF430BDD03E05ACEC7A7197"
+      },
+      "name" : "TextEdit",
+      "pid" : 2404
+    }
+  },
+  "timestamp" : "2020-12-16 22:33:23 +0000"
+}
+</pre>
+</span>
+</div>
+<br>
+<div style="font-variant: small-caps; font-size: 20px; margin-top: 5px;"> 
+    <img style="vertical-align:middle" src="../images/UT/info.png" height="32">
+    <span style="vertical-align:middle"><b>Prerequisites</b></span>
+</div>
+<span class="n3rdFont">FileMonitor</span> leverages Apple's new <span class="n3rdFont">Endpoint Security Framework</span> to capture system-wide process events. Due to this fact, and thanks to various new security and privacy features introduced in macOS Catalina (10.15) there are several prerequisites that must be fulfilled before <span class="n3rdFont">FileMonitor</span> will successfully run. These include:
+
+<ul style="list-style-type:square">
+<li><span class="n3rdFont">Terminal.app</span> must be granted "Full Disk Access".
+  <br>
+  Open the <span class="n3rdFont">System Preferences</span> application, and navigate to the <span class="n3rdFont">"Securtiy &amp; Privacy"</span> pane, click on <span class="n3rdFont">"Privacy"</span>, scroll down to <span class="n3rdFont">"Full Disk Access"</span> and authenticate to add <span class="n3rdFont">/System/Applications/Utilities/Terminal.app</span>
+</li>
+<br>
+<li><span class="n3rdFont">FileMonitor</span> must be run as root.
+<br>
+Via <span class="n3rdFont">Terminal.app</span> execute <span class="n3rdFont">FileMonitor.app/Contents/MacOS/FileMonitor</span> either via <span class="n3rdFont">sudo</span> or from a root prompt: 
+<div style="padding: 10px; margin-top:10px; background-color:black; color:lime; font-size: 14px; border-radius: 5px;">
+    <span class="n3rdFont"><pre>
+% sudo FileMonitor.app/Contents/MacOS/FileMonitor
+</pre>
+</span>
+</div>
+</li>
+</ul>
+<br>
+<div style="font-variant: small-caps; font-size: 20px; margin-top: 5px;"> 
+    <img style="vertical-align:middle" src="../images/UT/running.png" height="32">
+    <span style="vertical-align:middle"><b>Running <span class="n3rdFont">FileMonitor</span></b></span>
+</div>
+Once the prerequisites have been fulfilled, launch <span class="n3rdFont">FileMonitor</span> by executing its binary (<span class="n3rdFont">FileMonitor.app/Contents/MacOS/FileMonitor</span>), from the terminal:
+
+    <div style="padding: 10px; margin-top:10px; background-color:black; color:lime; font-size: 14px; border-radius: 5px;">
+    <span class="n3rdFont"><pre style="word-break: break-all;">
+# FileMonitor.app/Contents/MacOS/FileMonitor
+
+{"event":"ES_EVENT_TYPE_NOTIFY_OPEN","timestamp":"2020-12-16 22:36:57 +0000","file":{"destination":"/private/tmp/output.txt","process":{"pid":2404,"name":"TextEdit","path":"/System/Applications/TextEdit.app/Contents/MacOS/TextEdit","uid":501,"architecture":"Apple Silicon","arguments":[],"ppid":1,"rpid":2404,"ancestors":[1],"signing info (reported)":{"csFlags":570522385,"platformBinary":1,"signingID":"com.apple.TextEdit","teamID":"","cdHash":"D07DBA4427C55E9E4FF430BDD03E05ACEC7A7197"},"signing info (computed)":{"signatureID":"com.apple.TextEdit","signatureStatus":0,"signatureSigner":"Apple","signatureAuthorities":["Software Signing","Apple Code Signing Certification Authority","Apple Root CA"]}}}}
+</pre>
+</span>
+</div>
+<br>
+<div class="note" style="margin-top: 10px; margin-bottom: 10px;"><b>Note:</b><br>
+  <br>
+Though FileMonitor is distributed as an application (in order to satisfy Apple's codesigning and notarization requirements), it is a CLI utility. As such, it should be executed from the commandline, by specifying the path to its application binary: 
+<br>
+<br>
+<div align="center">
+FileMonitor.app/Contents/MacOS/FileMonitor
+</div>
+<br>
+Moreover, it must remain in its application bundle (which contains required codesigining and provisioning profile information).
+</div>
+<br>
+When executed with the <span class="n3rdFont">-h</span> or <span class="n3rdFont">-help</span> flag, <span class="n3rdFont">FileMonitor</span> will display information about its commandline options:
+    <div style="padding: 10px; margin-top:10px; background-color:black; color:lime; font-size: 14px; border-radius: 5px;">
+    <span class="n3rdFont"><pre>
+$ FileMonitor.app/Contents/MacOS/FileMonitor -h
+
+USAGE:
+ -h or -help      display this usage info
+ -pretty          JSON output is 'pretty-printed'
+ -skipApple       ignore Apple (platform) processes 
+ -filter &lt;name&gt;   show events matching process name
+</pre>
+</span>
+</div>
+<br>
+When executed <span class="n3rdFont">FileMonitor</span> will output <span class="n3rdFont">JSON</span> "blobs" to standard out. This output can be controlled by various command line arguments including: 
+<br>
+<ul style="list-style-type:square">
+  <li><span class="n3rdFont">-pretty</span>
+  <br>JSON output is 'pretty-printed' (beautified).
+  </li>
+  <br>
+  <li><span class="n3rdFont">-skipApple</span>
+  <br>Ignore process events related to Apple (platform) binaries.
+  </li>
+  <br>
+  <li><span class="n3rdFont">-filter &lt;name&gt;</span>
+  <br>Show (only) events matching file or process name. 
+  <br>
+  Note, match is performed on the item (process/file path) suffix.
+  </li>
+</ul>
+<br>
+For more details on creating <span class="n3rdFont">FileMonitor</span> read "<a href="../blog/blog_0x48.html" class="inlineLink">Writing a File Monitor with Apple's Endpoint Security Framework</a>".
+
+</span>
+</span>
+<br>
+
+<a id="DNSMonitor"></a>
+<h1>DNSMonitor</h1>
+    <span class="wrapper">
+        <span class="logoBlockLeft">
+          <div class="download-link">
+          <a href="https://github.com/objective-see/DNSMonitor/releases/download/v1.3.0/DNSMonitor_1.3.0.zip" onclick="showPopup();">
+            <img src="../images/UT/dnsMonitor.png" height="130px"/>
+            <h2 class="download-title" style="font-size: 1.3rem;">
+              <span style="vertical-align:middle;">
+              <img src="../images/download.png" height="16" style="animation: pulse 1.5s ease; animation-iteration-count: 1;" />
+              </span> 
+              &nbsp;<span style="color:black; border-bottom: 1px dashed; border-bottom-color: #95c02d;">Download</span>
+            </h2>
+          </a>
+        </div>
+        </span>
+        <span class="contentBlock" style="width:580px;">
+          Leveraging Apple's <span class="n3rdFont">Network Extension Framework</span>, this utility monitors DNS requests and responses.
+          
+          <div style="padding-top:10px; font-family:'Courier New', Courier;">
+
+            <div style="padding-top:5px;">
+              <img style="vertical-align:middle" src="../images/compatibilityIcon.png" height="24">
+              <span style="vertical-align:middle"><b>Supported OS:</b> macOS 10.15+</span>
+            </div>
+
+            <div style="padding-top:5px;">
+              <img style="vertical-align:middle" src="../images/versionIcon.png" height="24">
+              <span style="vertical-align:middle"><b>Current version:</b> 1.3.0 (<b><a href="https://github.com/objective-see/DNSMonitor/releases" style="font-family:'Courier New', Courier;" class="inlineLink">change log</a></b>) </span>
+            </div>
+
+            <div style="padding-top:5px;">
+              <img style="vertical-align:middle" src="../images/hashIcon.png" height="24">
+              <span style="vertical-align:middle"><b>Zip's SHA-1:</b>89B756691C358B05BEB9F9EA0DF725E0C49022AE</span>
+            </div>
+
+            <div style="padding-top:5px;">
+              <img style="vertical-align:middle" src="../images/codeIcon.png" height="24">
+              <span style="vertical-align:middle"><b>Source Code:</b> <b><a href="https://github.com/objective-see/DNSMonitor" class="inlineLink">DNSMonitor</a></b></span>
+            </div>
+          </div>
+      </span>
+    </span>
+    <br>
+
+    <span class="wrapper">
+    <span class="contentBlock" style="width:820px;">
+<div style="padding: 10px; padding-left: 20px; margin-top:10px; background-color:black; color:lime; font-size: 14px; border-radius: 5px;">
+    <span class="n3rdFont"><pre>
+% DNSMonitor.app/Contents/MacOS/DNSMonitor
+...
+
+PROCESS:
+{
+  processID = 17357;
+  processPath = "/usr/bin/nslookup";
+  processSigningID = "com.apple.nslookup";
+}
+
+PACKET:
+  Xid: 10948
+  QR: Query
+  Server: -nil-
+  Opcode: Standard
+  AA: Non-Authoritative
+  TC: Non-Truncated
+  RD: Recursion desired
+  RA: No recursion available 
+  Rcode: No error
+  Question (1):
+  objective-see.org IN A    
+  Answer (0):
+  Authority (0):
+  Additional records (0):
+</pre>
+</span>
+</div>
+<br>
+<div style="font-variant: small-caps; font-size: 20px; margin-top: 5px;"> 
+    <img style="vertical-align:middle" src="../images/UT/running.png" height="32">
+    <span style="vertical-align:middle"><b>Running <span class="n3rdFont">DNSMonitor</span></b></span>
+</div>
+After copying <span class="n3rdFont">DNSMonitor</span> to the <span class="n3rdFont">/Applications</span> directory, launch it by executing its binary (<span class="n3rdFont">DNSMonitor.app/Contents/MacOS/DNSMonitor</span>) via the Terminal:
+
+<div style="padding: 10px; margin-top:10px; background-color:black; color:lime; font-size: 14px; border-radius: 5px;">
+    <span class="n3rdFont"><pre style="word-break: break-all;">
+% DNSMonitor.app/Contents/MacOS/DNSMonitor -h
+
+DNSMonitor usage:
+ -h or -help           Display this usage info
+ -json                 Output is formatted as JSON
+ -pretty               JSON output is 'pretty-printed'
+ -nx                   Block via 'NX' packet
+ -daemon               Run in 'daemon' mode (extension won't be unloaded)
+ -unload               Unload extension
+
+ -block <block list>               File of domains / ip addresses to block
+</pre>
+</span>
+</div>
+
+<br>
+When run with no arguments, <span class="n3rdFont">DNSMonitor</span> will begin monitoring for and printing out DNS packets:
+
+<div style="padding: 10px; padding-left: 20px; margin-top:10px; background-color:black; color:lime; font-size: 14px; border-radius: 5px;">
+    <span class="n3rdFont"><pre>
+% DNSMonitor.app/Contents/MacOS/DNSMonitor
+
+PROCESS:
+{
+  processID = 17357;
+  processPath = "/usr/bin/nslookup";
+  processSigningID = "com.apple.nslookup";
+}
+
+PACKET:
+  Xid: 10948
+  QR: Query
+  Server: -nil-
+  Opcode: Standard
+  AA: Non-Authoritative
+  TC: Non-Truncated
+  RD: Recursion desired
+  RA: No recursion available 
+  Rcode: No error
+  Question (1):
+  objective-see.org IN A    
+  Answer (0):
+  Authority (0):
+  Additional records (0):
+
+</pre>
+</span>
+</div>
+
+<br>
+When run with the <b><code>-json</code></b> commandline option DNS packets will be output as JSON. The <b><code>-pretty</code></b> option will cause the JSON to be "pretty printed":
+
+<div style="padding: 10px; padding-left: 20px; margin-top:10px; background-color:black; color:lime; font-size: 14px; border-radius: 5px;">
+    <span class="n3rdFont"><pre>
+% DNSMonitor.app/Contents/MacOS/DNSMonitor -json -pretty
+[{
+  "Process" : {
+    "processPath" : "\/usr\/bin\/nslookup",
+    "processSigningID" : "com.apple.nslookup",
+    "processID" : 17493
+  },
+  "Packet" : {
+    "Opcode" : "Standard",
+    "QR" : "Query",
+    "Questions" : [
+      {
+        "Question Name" : "objective-see.org",
+        "Question Class" : "IN",
+        "Question Type" : "A    "
+      }
+    ],
+    "RA" : "No recursion available",
+    "Rcode" : "No error",
+    "RD" : "Recursion desired",
+    "XID" : 63159,
+    "TC" : "Non-Truncated",
+    "AA" : "Non-Authoritative"
+  }
+ },
+...
+</pre>
+</span>
+</div>
+
+<br>
+Via the <b><code>-block</code></b> flag, you can specify the path to file containing domains and IP addresses that DNSMonitor will block. The format of this file should be a JSON array. For example, if you wanted to block DNS resolutions of google either by name or by (one of) its IP addresses:
+<pre>
+[
+  "google.com",
+  "172.217.175.46"
+]
+</pre>
+
+Now, once DNSMonitor is off and running with this blocklist (e.g. <code>DNSMonitor.app/Contents/MacOS/DNSMonitor -block blocklist.json</code>), requests, for example to google.com will be blocked, and thus the request will simply timeout:
+<div style="padding: 10px; margin-top:10px; background-color:black; color:lime; font-size: 14px; border-radius: 5px;">
+<span class="n3rdFont"><pre>
+% nslookup google.com
+;; connection timed out; no servers could be reached
+</pre>
+</span>
+</div>
+<br>
+Note that by default, to block a DNS query or response, the network flow is simply closed out. However, if you execute DNSMonitor with the <b><code>-nx</code></b> commandline option, it will instead return an "NX" response, indicating that the domain does not exist. 
+
+<br><br>
+You can also dump DNSMonitor's 'cache', by sending it a <code>-USR1</code> signal to <code>com.objective-see.dnsmonitor.extension</code>:
+
+<div style="padding: 10px; margin-top:10px; background-color:black; color:lime; font-size: 14px; border-radius: 5px;">
+    <span class="n3rdFont"><pre>
+# kill -USR1 &lt;pid of com.objective-see.dnsmonitor.extension&gt;
+</pre>
+</span>
+</div>
+<div style="padding: 10px; margin-top:10px; background-color:black; color:lime; font-size: 14px; border-radius: 5px;">
+    <span class="n3rdFont">
+    <pre>
+% DNSMonitor.app/Contents/MacOS/DNSMonitor
+Received signal: USR1
+
+Dumping DNS Cache:
+
+google.com:(
+  "142.250.176.14"
+)
+
+objective-see.org:(
+  "185.199.109.153",
+  "185.199.110.153"
+)
+gateway.icloud.com:(
+  "17.248.245.38",
+  "17.248.245.43",
+  "17.248.245.45",
+  ...
+)
+</pre>
+</span>
+</div>
+
+
+<div class="note" style="margin-top: 20px; margin-bottom: 10px;"><b>Note:</b><br>
+  <br>
+Though DNSMonitor is distributed as an application (in order to satisfy Apple's codesigning, notarization, and System/Network extension requirements), it is a CLI utility. As such, it should be executed from the commandline, by specifying the path to its application binary: 
+<br>
+<br>
+<div align="center">
+DNSMonitor.app/Contents/MacOS/DNSMonitor
+</div>
+<br>
+Moreover, it must remain in its application bundle (which contains required codesigining and provisioning profile information).
+</div>
+<br>
+<span class="n3rdFont">DNSMonitor</span> leverages Apple's <span class="n3rdFont">System/Network Extensions Framework</span> to capture system-wide DNS events. Apple places several restrictions on such extensions. Specifically such extensions must first be copied to the <code>/Applications</code> directory. And the user must manually approve any extension before it is allowed to begin capturing (network) events.
+<br>
+<br>
+Thus, to run <code>DNSMonitor.app</code>, you must:
+
+<ul style="list-style-type:square">
+  <li> Ensure the application bundle <code>DNSMonitor.app</code>, has been copied into the <code>/Applications</code> directory. If not an error will be displayed: 
+
+    <div style="padding: 10px; padding-left: 20px; margin-top:10px; background-color:black; color:lime; font-size: 14px; border-radius: 5px;">
+    <span class="n3rdFont">
+<pre>
+% ~/Downloads/DNSMonitor.app/Contents/MacOS/DNSMonitor 
+... 
+
+ERROR: As DNSMonitor uses a System Extension, 
+       Apple requires it must be located in /Applications
+</pre>
+    </span>
+    </div>
+
+
+  </li>
+  <br>
+  <li>Approve the <span class="n3rdFont">System Extension</span>. First, macOS will display a prompt: 
+  <br>
+  <center>
+  <img src="../images/UT/DNSExtentionPrompt.png" style="padding-top:10px;" />
+  </center>
+  <br>
+  Click "Open Security Preferences" to open the <span class="n3rdFont">System Preferences</span> application (it should load the <span class="n3rdFont">"Security &amp; Privacy"</span> pane). 
+
+  Click "Allow", then authenticate to allow the <code>DNSMonitor</code> extension to load:
+
+  <center>
+  <img src="../images/UT/DNSSystemPrefs.png" width="100%" style="padding-top:10px;" />
+  </center>
+</li>
+<br>
+<li>Once the extension has been approved it will load. However, macOS will then request approval to allow it to monitor DNS traffic. 
+<center>
+  <img src="../images/UT/dnsNetworkPrompt.png" style="padding-top:10px;" />
+</center>
+<br>
+Click "Allow" to allow <code>DNSMonitor</code> to monitor DNS traffic.  
+</li>
+</ul>
+Now, all DNS requests and response will be displayed in the terminal. 
+<br>
+<br>
+To terminate <code>DNSMonitor</code>, simply hit <code>control+c</code> (<code>(^+c)</code>). This will trigger a prompt from the operating system to unload the extension (unless the monitor with <b><code>-daemon</code></b> commandline option):
+
+<center>
+  <img src="../images/UT/DNSUninstall.png" style="padding-top:10px;" />
+</center>
+<br>
+...authenticate by entering your user name password and click "OK". This will remove <code>DNSMonitor</code>'s extension and cause it to cleanly terminate. 
+
+<div class="note" style="margin-top: 20px; margin-bottom: 10px;"><b>Note:</b><br>
+  <br>
+To avoid having to (re)approve the extension each time, run the monitor with the <br>
+<b>-daemon</b> commandline option. This will leave the extension component running even when the monitor exits.
+<br>
+<br>
+To unload the extension (re)run DNSMonitor with the <b>-unload</b> commandline option. Or, if you run it again without the -daemon option, the extension will be unloaded when the monitor exits.
+</div>
+
+
+</span>
+</span>
+</span>
+
+<!-- footer -->
+<div id="footer"></div>
+
+
+</body>
+</html>

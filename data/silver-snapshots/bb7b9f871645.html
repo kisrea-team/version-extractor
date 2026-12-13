@@ -1,0 +1,2192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<!-- 2022-03-01 Tue 14:32 -->
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>eless &#x2013; A Better less</title>
+<meta name="author" content="Kaushal Modi" />
+<meta name="generator" content="Org Mode" />
+<style>
+  #content { max-width: 60em; margin: auto; }
+  .title  { text-align: center;
+             margin-bottom: .2em; }
+  .subtitle { text-align: center;
+              font-size: medium;
+              font-weight: bold;
+              margin-top:0; }
+  .todo   { font-family: monospace; color: red; }
+  .done   { font-family: monospace; color: green; }
+  .priority { font-family: monospace; color: orange; }
+  .tag    { background-color: #eee; font-family: monospace;
+            padding: 2px; font-size: 80%; font-weight: normal; }
+  .timestamp { color: #bebebe; }
+  .timestamp-kwd { color: #5f9ea0; }
+  .org-right  { margin-left: auto; margin-right: 0px;  text-align: right; }
+  .org-left   { margin-left: 0px;  margin-right: auto; text-align: left; }
+  .org-center { margin-left: auto; margin-right: auto; text-align: center; }
+  .underline { text-decoration: underline; }
+  #postamble p, #preamble p { font-size: 90%; margin: .2em; }
+  p.verse { margin-left: 3%; }
+  pre {
+    border: 1px solid #e6e6e6;
+    border-radius: 3px;
+    background-color: #f2f2f2;
+    padding: 8pt;
+    font-family: monospace;
+    overflow: auto;
+    margin: 1.2em;
+  }
+  pre.src {
+    position: relative;
+    overflow: auto;
+  }
+  pre.src:before {
+    display: none;
+    position: absolute;
+    top: -8px;
+    right: 12px;
+    padding: 3px;
+    color: #555;
+    background-color: #f2f2f299;
+  }
+  pre.src:hover:before { display: inline; margin-top: 14px;}
+  /* Languages per Org manual */
+  pre.src-asymptote:before { content: 'Asymptote'; }
+  pre.src-awk:before { content: 'Awk'; }
+  pre.src-authinfo::before { content: 'Authinfo'; }
+  pre.src-C:before { content: 'C'; }
+  /* pre.src-C++ doesn't work in CSS */
+  pre.src-clojure:before { content: 'Clojure'; }
+  pre.src-css:before { content: 'CSS'; }
+  pre.src-D:before { content: 'D'; }
+  pre.src-ditaa:before { content: 'ditaa'; }
+  pre.src-dot:before { content: 'Graphviz'; }
+  pre.src-calc:before { content: 'Emacs Calc'; }
+  pre.src-emacs-lisp:before { content: 'Emacs Lisp'; }
+  pre.src-fortran:before { content: 'Fortran'; }
+  pre.src-gnuplot:before { content: 'gnuplot'; }
+  pre.src-haskell:before { content: 'Haskell'; }
+  pre.src-hledger:before { content: 'hledger'; }
+  pre.src-java:before { content: 'Java'; }
+  pre.src-js:before { content: 'Javascript'; }
+  pre.src-latex:before { content: 'LaTeX'; }
+  pre.src-ledger:before { content: 'Ledger'; }
+  pre.src-lisp:before { content: 'Lisp'; }
+  pre.src-lilypond:before { content: 'Lilypond'; }
+  pre.src-lua:before { content: 'Lua'; }
+  pre.src-matlab:before { content: 'MATLAB'; }
+  pre.src-mscgen:before { content: 'Mscgen'; }
+  pre.src-ocaml:before { content: 'Objective Caml'; }
+  pre.src-octave:before { content: 'Octave'; }
+  pre.src-org:before { content: 'Org mode'; }
+  pre.src-oz:before { content: 'OZ'; }
+  pre.src-plantuml:before { content: 'Plantuml'; }
+  pre.src-processing:before { content: 'Processing.js'; }
+  pre.src-python:before { content: 'Python'; }
+  pre.src-R:before { content: 'R'; }
+  pre.src-ruby:before { content: 'Ruby'; }
+  pre.src-sass:before { content: 'Sass'; }
+  pre.src-scheme:before { content: 'Scheme'; }
+  pre.src-screen:before { content: 'Gnu Screen'; }
+  pre.src-sed:before { content: 'Sed'; }
+  pre.src-sh:before { content: 'shell'; }
+  pre.src-sql:before { content: 'SQL'; }
+  pre.src-sqlite:before { content: 'SQLite'; }
+  /* additional languages in org.el's org-babel-load-languages alist */
+  pre.src-forth:before { content: 'Forth'; }
+  pre.src-io:before { content: 'IO'; }
+  pre.src-J:before { content: 'J'; }
+  pre.src-makefile:before { content: 'Makefile'; }
+  pre.src-maxima:before { content: 'Maxima'; }
+  pre.src-perl:before { content: 'Perl'; }
+  pre.src-picolisp:before { content: 'Pico Lisp'; }
+  pre.src-scala:before { content: 'Scala'; }
+  pre.src-shell:before { content: 'Shell Script'; }
+  pre.src-ebnf2ps:before { content: 'ebfn2ps'; }
+  /* additional language identifiers per "defun org-babel-execute"
+       in ob-*.el */
+  pre.src-cpp:before  { content: 'C++'; }
+  pre.src-abc:before  { content: 'ABC'; }
+  pre.src-coq:before  { content: 'Coq'; }
+  pre.src-groovy:before  { content: 'Groovy'; }
+  /* additional language identifiers from org-babel-shell-names in
+     ob-shell.el: ob-shell is the only babel language using a lambda to put
+     the execution function name together. */
+  pre.src-bash:before  { content: 'bash'; }
+  pre.src-csh:before  { content: 'csh'; }
+  pre.src-ash:before  { content: 'ash'; }
+  pre.src-dash:before  { content: 'dash'; }
+  pre.src-ksh:before  { content: 'ksh'; }
+  pre.src-mksh:before  { content: 'mksh'; }
+  pre.src-posh:before  { content: 'posh'; }
+  /* Additional Emacs modes also supported by the LaTeX listings package */
+  pre.src-ada:before { content: 'Ada'; }
+  pre.src-asm:before { content: 'Assembler'; }
+  pre.src-caml:before { content: 'Caml'; }
+  pre.src-delphi:before { content: 'Delphi'; }
+  pre.src-html:before { content: 'HTML'; }
+  pre.src-idl:before { content: 'IDL'; }
+  pre.src-mercury:before { content: 'Mercury'; }
+  pre.src-metapost:before { content: 'MetaPost'; }
+  pre.src-modula-2:before { content: 'Modula-2'; }
+  pre.src-pascal:before { content: 'Pascal'; }
+  pre.src-ps:before { content: 'PostScript'; }
+  pre.src-prolog:before { content: 'Prolog'; }
+  pre.src-simula:before { content: 'Simula'; }
+  pre.src-tcl:before { content: 'tcl'; }
+  pre.src-tex:before { content: 'TeX'; }
+  pre.src-plain-tex:before { content: 'Plain TeX'; }
+  pre.src-verilog:before { content: 'Verilog'; }
+  pre.src-vhdl:before { content: 'VHDL'; }
+  pre.src-xml:before { content: 'XML'; }
+  pre.src-nxml:before { content: 'XML'; }
+  /* add a generic configuration mode; LaTeX export needs an additional
+     (add-to-list 'org-latex-listings-langs '(conf " ")) in .emacs */
+  pre.src-conf:before { content: 'Configuration File'; }
+
+  table { border-collapse:collapse; }
+  caption.t-above { caption-side: top; }
+  caption.t-bottom { caption-side: bottom; }
+  td, th { vertical-align:top;  }
+  th.org-right  { text-align: center;  }
+  th.org-left   { text-align: center;   }
+  th.org-center { text-align: center; }
+  td.org-right  { text-align: right;  }
+  td.org-left   { text-align: left;   }
+  td.org-center { text-align: center; }
+  dt { font-weight: bold; }
+  .footpara { display: inline; }
+  .footdef  { margin-bottom: 1em; }
+  .figure { padding: 1em; }
+  .figure p { text-align: center; }
+  .equation-container {
+    display: table;
+    text-align: center;
+    width: 100%;
+  }
+  .equation {
+    vertical-align: middle;
+  }
+  .equation-label {
+    display: table-cell;
+    text-align: right;
+    vertical-align: middle;
+  }
+  .inlinetask {
+    padding: 10px;
+    border: 2px solid gray;
+    margin: 10px;
+    background: #ffffcc;
+  }
+  #org-div-home-and-up
+   { text-align: right; font-size: 70%; white-space: nowrap; }
+  textarea { overflow-x: auto; }
+  .linenr { font-size: smaller }
+  .code-highlighted { background-color: #ffff00; }
+  .org-info-js_info-navigation { border-style: none; }
+  #org-info-js_console-label
+    { font-size: 10px; font-weight: bold; white-space: nowrap; }
+  .org-info-js_search-highlight
+    { background-color: #ffff00; color: #000000; font-weight: bold; }
+  .org-svg { width: 90%; }
+</style>
+<link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" rel="stylesheet">
+<link href='https://fonts.googleapis.com/css?family=Source+Code+Pro' rel='stylesheet' type='text/css'>
+<link href="https://cdn.rawgit.com/kaushalmodi/.emacs.d/master/misc/css/leuven_theme.css" rel="stylesheet">
+<link href="https://cdn.rawgit.com/kaushalmodi/.emacs.d/bootstrap-extra-update-20180214/misc/css/bootstrap.extra.css" rel="stylesheet">
+<style>ul.task-list, ul li.on, ul li.off {list-style-type: none;}</style>
+</head>
+<body>
+<div id="content" class="content">
+<h1 class="title">eless &#x2013; A Better less</h1>
+<div id="table-of-contents" role="doc-toc">
+<h2>Table of Contents</h2>
+<div id="text-table-of-contents" role="doc-toc">
+<ul>
+<li><a href="#orga0b9dde">1. Readme</a>
+<ul>
+<li><a href="#requirements">1.1. Requirements</a></li>
+<li><a href="#installation">1.2. Installation</a>
+<ul>
+<li><a href="#manual-installation">1.2.1. Manual installation</a>
+<ul>
+<li><a href="#clone-this-rep">1.2.1.1. Clone this rep</a></li>
+<li><a href="#installation-make">1.2.1.2. Run <code>make</code></a></li>
+<li><a href="#installation-directory-structure">1.2.1.3. Installation Directory Structure</a></li>
+<li><a href="#manual-uninstallation">1.2.1.4. Uninstallation</a></li>
+</ul>
+</li>
+<li><a href="#installation-homebrew">1.2.2. Homebrew users</a></li>
+</ul>
+</li>
+<li><a href="#try-it-out">1.3. Try it out</a></li>
+<li><a href="#contributors">1.4. Contributors</a></li>
+</ul>
+</li>
+<li><a href="#eless-options">2. Eless Options</a></li>
+<li><a href="#view-mode-common-bindings">3. <code>view-mode</code> Common Bindings</a></li>
+<li><a href="#eless-custom-bindings">4. Custom Bindings</a></li>
+<li><a href="#usage-examples">5. Usage Examples</a></li>
+<li><a href="#current-version">6. Current <code>eless</code> Version</a></li>
+<li><a href="#code">7. Code</a>
+<ul>
+<li><a href="#unofficial-bash-strict-mode">7.1. Unofficial Bash Strict Mode</a></li>
+<li><a href="#initialize-variables">7.2. Initialize variables</a></li>
+<li><a href="#cleanup-using-trap">7.3. Cleanup using <code>trap</code></a></li>
+<li><a href="#debug-function">7.4. Debug function</a></li>
+<li><a href="#orgd7fbd5d">7.5. Print dependency versions during debug</a></li>
+<li><a href="#input-output-detection">7.6. Input/Output Detection</a></li>
+<li><a href="#parse-options">7.7. Parse options</a></li>
+<li><a href="#print-help">7.8. Print Help</a></li>
+<li><a href="#emacs-q-view-mode">7.9. Emacs with <code>-Q</code> in <code>view-mode</code></a></li>
+<li><a href="#input-output-scenarios">7.10. Input/Output Scenarios</a>
+<ul>
+<li><a href="#output-is-going-to-a-pipe">7.10.1. Output is going to a pipe</a></li>
+<li><a href="#output-is-going-to-stdout-input-is-coming-from-a-pipe">7.10.2. Output is going to <i>stdout</i>, Input is coming from a pipe</a>
+<ul>
+<li><a href="#input-is-piped-from-man-command">7.10.2.1. Input is piped from <code>man</code> command</a></li>
+<li><a href="#input-is-piped-from-a-modules-help-in-ipython">7.10.2.2. Input is piped from a <code>modules</code> help in <i>IPython</i></a></li>
+<li><a href="#input-is-piped-from-info-command">7.10.2.3. Input is piped from <code>info</code> command</a></li>
+<li><a href="#input-is-piped-from-something-else">7.10.2.4. Input is piped from something else</a></li>
+</ul>
+</li>
+<li><a href="#output-is-going-to-stdout-input-is-an-argument-to-the-script">7.10.3. Output is going to <i>stdout</i>, Input is an argument to the script</a></li>
+</ul>
+</li>
+<li><a href="#eval">7.11. Eval</a></li>
+<li><a href="#emacs-configuration">7.12. Emacs Configuration</a>
+<ul>
+<li><a href="#debug-on-error">7.12.1. Enable debug on error (in debug mode [=-D=])</a></li>
+<li><a href="#general-setup">7.12.2. General setup</a></li>
+<li><a href="#ido-setup">7.12.3. Ido setup</a></li>
+<li><a href="#isearch-setup">7.12.4. Isearch setup</a></li>
+<li><a href="#enable-line-truncation">7.12.5. Enable line truncation</a></li>
+<li><a href="#highlight-the-current-line">7.12.6. Highlight the current line</a></li>
+<li><a href="#custom-functions">7.12.7. Custom functions</a>
+<ul>
+<li><a href="#keep-delete-matching-lines">7.12.7.1. Keep/delete matching lines</a></li>
+<li><a href="#frame-and-font-re-sizing">7.12.7.2. Frame and font re-sizing</a></li>
+<li><a href="#revert-buffer-in-view-mode">7.12.7.3. Revert buffer in <code>view-mode</code></a></li>
+<li><a href="#detect-if-diff-mode-should-be-enabled">7.12.7.4. Detect if <code>diff-mode</code> should be enabled</a></li>
+<li><a href="#detect-if-ansi-codes-need-to-be-converted-to-colors">7.12.7.5. Detect if ANSI codes need to be converted to colors</a></li>
+<li><a href="#do-the-right-thing-kill">7.12.7.6. &ldquo;Do The Right Thing&rdquo; Kill</a></li>
+<li><a href="#dired-mode-setup">7.12.7.7. <code>dired-mode</code> setup</a></li>
+<li><a href="#man-mode-setup">7.12.7.8. <code>Man-mode</code> setup</a></li>
+<li><a href="#info-mode-setup">7.12.7.9. <code>Info-mode</code> setup</a></li>
+<li><a href="#tar-mode-setup">7.12.7.10. <code>tar-mode</code> setup</a></li>
+</ul>
+</li>
+<li><a href="#auto-setting-of-major-modes">7.12.8. Auto-setting of major modes</a></li>
+<li><a href="#key-bindings">7.12.9. Key bindings</a></li>
+<li><a href="#user-config-override">7.12.10. User config override</a>
+<ul>
+<li><a href="#elesscfg-example--using-custom-file">7.12.10.1. Using user&rsquo;s <code>custom-file</code></a></li>
+<li><a href="#elesscfg-example--customizing-the-look-of-eless">7.12.10.2. Customizing the look of <code>eless</code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#contributing">8. Contributing</a>
+<ul>
+<li><a href="#how-to-help-debug">8.1. How to help debug</a></li>
+<li><a href="#development">8.2. Development</a>
+<ul>
+<li><a href="#preparation">8.2.1. Preparation</a></li>
+<li><a href="#building-eless">8.2.2. Building <code>eless</code></a>
+<ul>
+<li><a href="#sanity-check-of-the-tangled-eless">8.2.2.1. Sanity check of the tangled <code>eless</code></a></li>
+</ul>
+</li>
+<li><a href="#building-documentation">8.2.3. Building documentation</a>
+<ul>
+<li><a href="#understand-the-changes">8.2.3.1. Understand the changes</a></li>
+</ul>
+</li>
+<li><a href="#build-everything">8.2.4. Build everything</a></li>
+<li><a href="#submitting-pr">8.2.5. Submitting PR</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a href="#miscellaneous">9. Miscellaneous</a>
+<ul>
+<li><a href="#example-eless-config-in-tcsh">9.1. Example <code>eless</code> config in <code>tcsh</code></a></li>
+<li><a href="#example-eless-config-in-bash">9.2. Example <code>eless</code> config in <code>bash</code></a></li>
+<li><a href="#example-eless-config-in-zsh">9.3. Example <code>eless</code> config in <code>zsh</code></a></li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<style>
+ .github img {
+     position: absolute;
+     top: 0;
+     left: 0;
+     border: 0;
+ }
+ @media screen and (max-width: 875px) {
+     .github {
+         display: none;
+     }
+</style>
+<a href="https://github.com/kaushalmodi/eless" class="github">
+    <img src="https://s3.amazonaws.com/github/ribbons/forkme_left_darkblue_121621.png" alt="Fork me on GitHub"/>
+</a>
+
+<div id="outline-container-orga0b9dde" class="outline-2">
+<h2 id="orga0b9dde"><span class="section-number-2">1.</span> Readme</h2>
+<div class="outline-text-2" id="text-1">
+
+<div id="org4257037" class="figure">
+<p><a href="https://github.com/kaushalmodi/eless/actions" width="100%"><img src="https://github.com/kaushalmodi/eless/actions/workflows/test.yml/badge.svg" alt="badge.svg" class="org-svg" width="100%" /></a>
+</p>
+</div>
+
+<p>
+<a href="https://eless.scripter.co"><b>Documentation</b></a>
+</p>
+
+<hr />
+
+<p>
+<a href="https://github.com/kaushalmodi/eless"><b>eless</b></a> is a combination of Bash script and a minimal emacs
+<code>view-mode</code> config.
+</p>
+
+<p>
+This script is designed to:
+</p>
+
+<ul class="org-ul">
+<li>Be portable &#x2013; Just one bash script to download to run</li>
+<li>Be independent of a user&rsquo;s emacs config
+<ul class="org-ul">
+<li><i>You can still <a href="https://eless.scripter.co/#user-config-override">customize</a> the <code>eless</code> config if you like.</i></li>
+</ul></li>
+<li>Not require an emacs server to be already running</li>
+</ul>
+
+<p>
+It was created out of a need to have something <i>like</i> <code>less</code> (in the
+sense of <i>launch quickly, do, and quit</i>), but <i>better</i> in these ways:
+</p>
+
+<ul class="org-ul">
+<li>Syntax highlighting</li>
+<li>Org-mode file rendering</li>
+<li>A better navigable man page viewer</li>
+<li>A better Info viewer</li>
+<li>Dired, especially <code>wdired</code> (batch edit symbolic links, for
+example?)</li>
+<li>Colored diffs, <code>git diff</code>, <code>git log</code>, <code>ls</code>, etc. (auto ANSI
+detection)</li>
+<li>Filter log files to only show (or not show) lines matching a regexp</li>
+<li>Auto-revert log files when I want (like <code>tail -f</code>)</li>
+<li>Quickly change frame and font sizes</li>
+<li>.. and more; basically everything that emacs has to offer!</li>
+</ul>
+
+<p>
+I call it <code>eless</code> and here&rsquo;s a little taste of what it looks like:
+</p>
+
+
+<div id="org4c685e1" class="figure">
+<p><a href="https://raw.githubusercontent.com/kaushalmodi/eless/master/docs/images/eless-examples.png" width="1000px"><img src="https://raw.githubusercontent.com/kaushalmodi/eless/master/docs/images/eless-examples.png" alt="eless-examples.png" width="1000px" /></a>
+</p>
+</div>
+
+<p>
+<i>Shown above, starting from top left image and proceeding clock-wise..</i>
+</p>
+<ul class="org-ul">
+<li><code>eless eless.org</code></li>
+<li><code>rg --color=ansi 'man pages' | eless</code> (rg<a href="https://github.com/BurntSushi/ripgrep">?</a>)</li>
+<li><code>man grep</code> (I have set my <code>PAGER</code> env var to <code>eless</code>.)</li>
+<li><code>info eless</code> (I have aliased <code>info</code> to <code>'\info \!* | eless'</code> in my
+tcsh shell.)</li>
+<li><code>eless .</code> (Shows the current directory contents in <code>dired</code>.)</li>
+<li><code>diff</code> of <code>eless.org</code> with an older saved version and piping the
+result to <code>eless</code></li>
+</ul>
+
+<p>
+<b>Meta Features</b>
+</p>
+
+<ul class="org-ul">
+<li class="on">&#x2611; This script passes <a href="https://www.shellcheck.net">ShellCheck</a>, and</li>
+<li class="on">&#x2611; Unofficial Bash <i>strict mode</i><sup><a id="fnr.1" class="footref" href="#fn.1" role="doc-backlink">1</a></sup> is enabled.</li>
+<li class="on">&#x2611; Always-in-sync documentation as the <code>eless</code> script and
+documentation are generated using Org Babel from <a href="https://github.com/kaushalmodi/eless/blob/master/eless.org">one file</a> (even this
+README).</li>
+<li class="on">&#x2611; The <a href="https://eless.scripter.co">documentation site</a> is generated on-the-fly on Netlify using
+that same <i>one file</i>.</li>
+<li class="on">&#x2611; This bash script has tests too!</li>
+</ul>
+</div>
+<div id="outline-container-requirements" class="outline-3">
+<h3 id="requirements"><span class="section-number-3">1.1.</span> Requirements</h3>
+<div class="outline-text-3" id="text-requirements">
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides" align="center" class="table-striped">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Software</th>
+<th scope="col" class="org-left">Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left"><code>emacs</code></td>
+<td class="org-left">If only <b>running</b> the <code>eless</code> script, the mininum required emacs version is 22.1 (manually tested). If <b>developing</b> (running <code>make all html test</code>), the minimum required version is <b>25.3</b>.</td>
+</tr>
+
+<tr>
+<td class="org-left"><code>bash</code></td>
+<td class="org-left">This is a <code>bash</code> script. So even if you don&rsquo;t use <code>bash</code> shell, you need to have the <code>bash</code> binary discoverable through your environment variable <code>PATH</code>. <i>Tested to work in <code>tcsh</code> shell on RHEL 6.6.</i></td>
+</tr>
+
+<tr>
+<td class="org-left"><code>perl</code></td>
+<td class="org-left">Perl is used to replace <code>grep -Po</code> and case-insensitive <code>sed</code> based replacements (using <code>/I</code>) as those features are available only in GNU versions of <code>grep</code> and <code>sed</code> (which are not present by default on <i>macOS</i> systems). <i>Tested with Perl v5.16.3 on RHEL 6.6.</i></td>
+</tr>
+
+<tr>
+<td class="org-left"><code>texinfo</code></td>
+<td class="org-left">Required to generate the eless Info manual (when doing <code>make install</code>)</td>
+</tr>
+</tbody>
+</table>
+
+<dl class="org-dl">
+<dt>NOTE 1</dt><dd>If the environment variable <code>EMACS</code> is set, <code>eless</code> uses
+that as the emacs binary, else it defaults to using <code>emacs</code> as emacs
+binary.</dd>
+<dt>NOTE 2</dt><dd><code>eless</code> is known to not work with <i>info (texinfo) 6.1</i> (see
+<code>eless</code> issue #<a href="https://github.com/kaushalmodi/eless/issues/35">35</a>). If you want to use <code>eless</code> to view Info manuals,
+ensure that it is at least version <b>6.5</b>.</dd>
+</dl>
+</div>
+</div>
+<div id="outline-container-installation" class="outline-3">
+<h3 id="installation"><span class="section-number-3">1.2.</span> Installation</h3>
+<div class="outline-text-3" id="text-installation">
+</div>
+<div id="outline-container-manual-installation" class="outline-4">
+<h4 id="manual-installation"><span class="section-number-4">1.2.1.</span> Manual installation</h4>
+<div class="outline-text-4" id="text-manual-installation">
+</div>
+<div id="outline-container-clone-this-rep" class="outline-5">
+<h5 id="clone-this-rep"><span class="section-number-5">1.2.1.1.</span> Clone this rep</h5>
+<div class="outline-text-5" id="text-clone-this-rep">
+<p>
+For the following instructions, let&rsquo;s assume that you clone this repo
+to <code>~/downloads/eless</code>.
+</p>
+<div class="org-src-container">
+<pre class="src src-shell">git clone https://github.com/kaushalmodi/eless ~/downloads/eless
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-installation-make" class="outline-5">
+<h5 id="installation-make"><span class="section-number-5">1.2.1.2.</span> Run <code>make</code></h5>
+<div class="outline-text-5" id="text-installation-make">
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-builtin">cd</span> ~/downloads/eless
+make install <span class="org-variable-name">PREFIX</span>=~/.local
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-installation-directory-structure" class="outline-5">
+<h5 id="installation-directory-structure"><span class="section-number-5">1.2.1.3.</span> Installation Directory Structure</h5>
+<div class="outline-text-5" id="text-installation-directory-structure">
+<p>
+The above <code>make install</code> will install the <code>eless</code> script and
+documentation in a directory structure like this:
+</p>
+<pre class="example" id="org5495430">
+&lt;PREFIX&gt;
+    ├── bin/
+    │    └── eless
+    └── share/
+         └── eless/
+              ├── eless.org
+              └── info/
+                   ├── eless.info
+                   └── dir
+</pre>
+<dl class="org-dl">
+<dt>NOTE</dt><dd>Make sure that you add <code>&lt;PREFIX&gt;/bin/</code> directory to your
+<code>PATH</code> environment variable and <code>&lt;PREFIX&gt;/share/eless/info/</code> to
+<code>INFOPATH</code>.</dd>
+</dl>
+</div>
+</div>
+<div id="outline-container-manual-uninstallation" class="outline-5">
+<h5 id="manual-uninstallation"><span class="section-number-5">1.2.1.4.</span> Uninstallation</h5>
+<div class="outline-text-5" id="text-manual-uninstallation">
+<p>
+Assuming that you used <code>PREFIX=~/.local</code> in the <a href="#installation-make">Run <code>make</code></a> step above,
+uninstall it using the same <code>PREFIX</code>:
+</p>
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-builtin">cd</span> ~/downloads/eless
+make uninstall <span class="org-variable-name">PREFIX</span>=~/.local
+</pre>
+</div>
+</div>
+</div>
+</div>
+<div id="outline-container-installation-homebrew" class="outline-4">
+<h4 id="installation-homebrew"><span class="section-number-4">1.2.2.</span> Homebrew users</h4>
+<div class="outline-text-4" id="text-installation-homebrew">
+<p>
+<a href="https://brew.sh/">Homebrew</a> users can install <code>eless</code> using:
+</p>
+<pre class="example" id="org184969c">
+brew install eless
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-try-it-out" class="outline-3">
+<h3 id="try-it-out"><span class="section-number-3">1.3.</span> Try it out</h3>
+<div class="outline-text-3" id="text-try-it-out">
+<p>
+Here are some usage examples:
+</p>
+<div class="org-src-container">
+<pre class="src src-shell">eless foo.txt                         <span class="org-comment-delimiter"># </span><span class="org-comment">Open foo.txt in eless in terminal (-nw) mode by default.</span>
+eless foo.txt --gui                   <span class="org-comment-delimiter"># </span><span class="org-comment">Open foo.txt in eless in GUI mode.</span>
+<span class="org-builtin">echo</span> <span class="org-string">'foo'</span> | eless                    <span class="org-comment-delimiter">#</span>
+<span class="org-builtin">echo</span> <span class="org-string">'foo'</span> | eless -                  <span class="org-comment-delimiter"># </span><span class="org-comment">Same as above. The hyphen after eless does not matter; is anyways discarded.</span>
+grep <span class="org-string">'bar'</span> foo.txt | eless            <span class="org-comment-delimiter">#</span>
+diff foo bar | eless                  <span class="org-comment-delimiter"># </span><span class="org-comment">Colored diff!</span>
+diff -u foo bar | eless               <span class="org-comment-delimiter"># </span><span class="org-comment">Colored diff for unified diff format</span>
+eless .                               <span class="org-comment-delimiter"># </span><span class="org-comment">Open dired in the current directory (enhanced 'ls')</span>
+ls --color=always | eless             <span class="org-comment-delimiter"># </span><span class="org-comment">Auto-detect ANSI color codes and convert those to colors</span>
+<span class="org-variable-name">PAGER</span>=eless git diff                  <span class="org-comment-delimiter"># </span><span class="org-comment">Show git diff with ANSI coded colors</span>
+eless -h | eless                      <span class="org-comment-delimiter"># </span><span class="org-comment">See eless help ;-)</span>
+info emacs | eless                    <span class="org-comment-delimiter"># </span><span class="org-comment">Read emacs Info manual in eless</span>
+eless foo.tar.xz                      <span class="org-comment-delimiter"># </span><span class="org-comment">Read the contents of archives; emacs does the unarchiving automatically</span>
+<span class="org-variable-name">PAGER</span>=eless python3; help(<span class="org-string">'def'</span>)      <span class="org-comment-delimiter"># </span><span class="org-comment">Read (I)Python keyword help pages (example: help for 'def' keyword)</span>
+<span class="org-variable-name">PAGER</span>=eless python3; help(<span class="org-string">'shlex'</span>)    <span class="org-comment-delimiter"># </span><span class="org-comment">Read (I)Python module help pages (example: help for 'shlex' module)</span>
+<span class="org-variable-name">PAGER</span>=eless python3; help(<span class="org-string">'TYPES'</span>)    <span class="org-comment-delimiter"># </span><span class="org-comment">Read (I)Python topic help pages (example: help for 'TYPES' topic)</span>
+<span class="org-variable-name">PAGER</span>=eless man grep                  <span class="org-comment-delimiter"># </span><span class="org-comment">Launches man pages in eless (terminal mode), if the env var PAGER is set to eless (does not work on macOS).</span>
+<span class="org-variable-name">PAGER</span>=less man -P eless grep          <span class="org-comment-delimiter"># </span><span class="org-comment">Launches man pages in eless (terminal mode), if the env var PAGER is *not* set to eless (works on macOS).</span>
+<span class="org-variable-name">PAGER</span>=<span class="org-string">"eless --gui"</span> man grep          <span class="org-comment-delimiter"># </span><span class="org-comment">Launches man pages in eless (GUI mode), if the env var PAGER is set to "eless --gui" (does not work on macOS).</span>
+<span class="org-variable-name">PAGER</span>=less man -P <span class="org-string">"eless --gui"</span> grep  <span class="org-comment-delimiter"># </span><span class="org-comment">Launches man pages in eless (GUI mode), if the env var PAGER is *not* set to eless (works on macOS).</span>
+</pre>
+</div>
+<dl class="org-dl">
+<dt>NOTE</dt><dd>Above examples are tested to work in a <b><code>bash</code>
+shell</b>. Specifically, examples like <code>PAGER=eless man grep</code> might
+need to be adapted for the shell you are using, <a href="#example-eless-config-in-bash">and also the OS</a>.</dd>
+</dl>
+</div>
+</div>
+<div id="outline-container-contributors" class="outline-3">
+<h3 id="contributors"><span class="section-number-3">1.4.</span> Contributors</h3>
+<div class="outline-text-3" id="text-contributors">
+<ul class="org-ul">
+<li>Thanks to <a href="https://github.com/sshaw">Skye Shaw</a> for helping improving <code>eless</code>
+so that it can run on <i>macOS</i> and emacs 22.1, and suggesting Bash
+<code>trap</code>.</li>
+<li>Thanks to <a href="https://github.com/iqbalansari">Iqbal Ansari</a> for adding support to
+read piped data in <code>emacs -Q -nw</code>.</li>
+<li>Thanks to <a href="https://github.com/alphapapa">Adam Porter</a> for adding a <code>bash</code>
+<i>collapsing function</i> for debug statements, and testing out and
+providing suggestions on improving the <code>eless</code> build flow.</li>
+</ul>
+</div>
+</div>
+</div>
+<div id="outline-container-eless-options" class="outline-2">
+<h2 id="eless-options"><span class="section-number-2">2.</span> Eless Options</h2>
+<div class="outline-text-2" id="text-eless-options">
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides" align="center" class="table-striped">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Option</th>
+<th scope="col" class="org-left">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">-h</td>
+<td class="org-left">Show this help  and quit</td>
+</tr>
+
+<tr>
+<td class="org-left">&#x2013;gui</td>
+<td class="org-left">Run eless in GUI mode</td>
+</tr>
+
+<tr>
+<td class="org-left">-V</td>
+<td class="org-left">Print version and quit</td>
+</tr>
+
+<tr>
+<td class="org-left">-D</td>
+<td class="org-left">Run with debug messages</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div id="outline-container-view-mode-common-bindings" class="outline-2">
+<h2 id="view-mode-common-bindings"><span class="section-number-2">3.</span> <code>view-mode</code> Common Bindings</h2>
+<div class="outline-text-2" id="text-view-mode-common-bindings">
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides" align="center" class="table-striped">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Binding</th>
+<th scope="col" class="org-left">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">SPC</td>
+<td class="org-left">Scroll forward &rsquo;page size&rsquo; lines. With prefix scroll forward prefix lines.</td>
+</tr>
+
+<tr>
+<td class="org-left">DEL or S-SPC</td>
+<td class="org-left">Scroll backward &rsquo;page size&rsquo; lines. With prefix scroll backward prefix lines.</td>
+</tr>
+
+<tr>
+<td class="org-left">&#xa0;</td>
+<td class="org-left">(If your terminal does not support this, use xterm instead or using C-h.)</td>
+</tr>
+
+<tr>
+<td class="org-left">RET</td>
+<td class="org-left">Scroll forward one line. With prefix scroll forward prefix line(s).</td>
+</tr>
+
+<tr>
+<td class="org-left">y</td>
+<td class="org-left">Scroll backward one line. With prefix scroll backward prefix line(s).</td>
+</tr>
+
+<tr>
+<td class="org-left">s</td>
+<td class="org-left">Do forward incremental search.</td>
+</tr>
+
+<tr>
+<td class="org-left">r</td>
+<td class="org-left">Do reverse incremental search.</td>
+</tr>
+
+<tr>
+<td class="org-left">e</td>
+<td class="org-left">Quit the &rsquo;view-mode&rsquo; and use that emacs session as usual to modify</td>
+</tr>
+
+<tr>
+<td class="org-left">&#xa0;</td>
+<td class="org-left">the opened file if needed.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div id="outline-container-eless-custom-bindings" class="outline-2">
+<h2 id="eless-custom-bindings"><span class="section-number-2">4.</span> Custom Bindings</h2>
+<div class="outline-text-2" id="text-eless-custom-bindings">
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides" align="center" class="table-striped">
+
+
+<colgroup>
+<col  class="org-left" />
+
+<col  class="org-left" />
+</colgroup>
+<thead>
+<tr>
+<th scope="col" class="org-left">Binding</th>
+<th scope="col" class="org-left">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="org-left">! or K</td>
+<td class="org-left">Delete lines matching regexp</td>
+</tr>
+
+<tr>
+<td class="org-left">&amp; or k</td>
+<td class="org-left">Keep lines matching regexp</td>
+</tr>
+
+<tr>
+<td class="org-left">0</td>
+<td class="org-left">Delete this window</td>
+</tr>
+
+<tr>
+<td class="org-left">1</td>
+<td class="org-left">Keep only this window</td>
+</tr>
+
+<tr>
+<td class="org-left">A</td>
+<td class="org-left">Auto-revert Tail Mode (like tail -f on current buffer)</td>
+</tr>
+
+<tr>
+<td class="org-left">D</td>
+<td class="org-left">Dired</td>
+</tr>
+
+<tr>
+<td class="org-left">N</td>
+<td class="org-left">Next error (next line in <b>occur</b>)</td>
+</tr>
+
+<tr>
+<td class="org-left">P</td>
+<td class="org-left">Previous error (previous line in <b>occur</b>)</td>
+</tr>
+
+<tr>
+<td class="org-left">a</td>
+<td class="org-left">Auto-revert Mode</td>
+</tr>
+
+<tr>
+<td class="org-left">g or F5</td>
+<td class="org-left">Revert buffer (probably after keep/delete lines)</td>
+</tr>
+
+<tr>
+<td class="org-left">n</td>
+<td class="org-left">Next line</td>
+</tr>
+
+<tr>
+<td class="org-left">o</td>
+<td class="org-left">Occur</td>
+</tr>
+
+<tr>
+<td class="org-left">p</td>
+<td class="org-left">Previous line</td>
+</tr>
+
+<tr>
+<td class="org-left">q</td>
+<td class="org-left">Quit emacs if at most one buffer is open, else kill buffer</td>
+</tr>
+
+<tr>
+<td class="org-left">t</td>
+<td class="org-left">Toggle line truncation</td>
+</tr>
+
+<tr>
+<td class="org-left">= or + or -</td>
+<td class="org-left">Adjust font size (in GUI mode)</td>
+</tr>
+
+<tr>
+<td class="org-left">C-down/up</td>
+<td class="org-left">Inc/Dec frame height (in GUI mode)</td>
+</tr>
+
+<tr>
+<td class="org-left">C-right/left</td>
+<td class="org-left">Inc/Dec frame width (in GUI mode)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div id="outline-container-usage-examples" class="outline-2">
+<h2 id="usage-examples"><span class="section-number-2">5.</span> Usage Examples</h2>
+<div class="outline-text-2" id="text-usage-examples">
+<div class="org-src-container">
+<pre class="src src-shell">eless foo.txt                         <span class="org-comment-delimiter"># </span><span class="org-comment">Open foo.txt in eless in terminal (-nw) mode by default.</span>
+eless foo.txt --gui                   <span class="org-comment-delimiter"># </span><span class="org-comment">Open foo.txt in eless in GUI mode.</span>
+<span class="org-builtin">echo</span> <span class="org-string">'foo'</span> | eless                    <span class="org-comment-delimiter">#</span>
+<span class="org-builtin">echo</span> <span class="org-string">'foo'</span> | eless -                  <span class="org-comment-delimiter"># </span><span class="org-comment">Same as above. The hyphen after eless does not matter; is anyways discarded.</span>
+grep <span class="org-string">'bar'</span> foo.txt | eless            <span class="org-comment-delimiter">#</span>
+diff foo bar | eless                  <span class="org-comment-delimiter"># </span><span class="org-comment">Colored diff!</span>
+diff -u foo bar | eless               <span class="org-comment-delimiter"># </span><span class="org-comment">Colored diff for unified diff format</span>
+eless .                               <span class="org-comment-delimiter"># </span><span class="org-comment">Open dired in the current directory (enhanced 'ls')</span>
+ls --color=always | eless             <span class="org-comment-delimiter"># </span><span class="org-comment">Auto-detect ANSI color codes and convert those to colors</span>
+<span class="org-variable-name">PAGER</span>=eless git diff                  <span class="org-comment-delimiter"># </span><span class="org-comment">Show git diff with ANSI coded colors</span>
+eless -h | eless                      <span class="org-comment-delimiter"># </span><span class="org-comment">See eless help ;-)</span>
+info emacs | eless                    <span class="org-comment-delimiter"># </span><span class="org-comment">Read emacs Info manual in eless</span>
+eless foo.tar.xz                      <span class="org-comment-delimiter"># </span><span class="org-comment">Read the contents of archives; emacs does the unarchiving automatically</span>
+<span class="org-variable-name">PAGER</span>=eless python3; help(<span class="org-string">'def'</span>)      <span class="org-comment-delimiter"># </span><span class="org-comment">Read (I)Python keyword help pages (example: help for 'def' keyword)</span>
+<span class="org-variable-name">PAGER</span>=eless python3; help(<span class="org-string">'shlex'</span>)    <span class="org-comment-delimiter"># </span><span class="org-comment">Read (I)Python module help pages (example: help for 'shlex' module)</span>
+<span class="org-variable-name">PAGER</span>=eless python3; help(<span class="org-string">'TYPES'</span>)    <span class="org-comment-delimiter"># </span><span class="org-comment">Read (I)Python topic help pages (example: help for 'TYPES' topic)</span>
+<span class="org-variable-name">PAGER</span>=eless man grep                  <span class="org-comment-delimiter"># </span><span class="org-comment">Launches man pages in eless (terminal mode), if the env var PAGER is set to eless (does not work on macOS).</span>
+<span class="org-variable-name">PAGER</span>=less man -P eless grep          <span class="org-comment-delimiter"># </span><span class="org-comment">Launches man pages in eless (terminal mode), if the env var PAGER is *not* set to eless (works on macOS).</span>
+</pre>
+</div>
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-variable-name">PAGER</span>=<span class="org-string">"eless --gui"</span> man grep          <span class="org-comment-delimiter"># </span><span class="org-comment">Launches man pages in eless (GUI mode), if the env var PAGER is set to "eless --gui" (does not work on macOS).</span>
+<span class="org-variable-name">PAGER</span>=less man -P <span class="org-string">"eless --gui"</span> grep  <span class="org-comment-delimiter"># </span><span class="org-comment">Launches man pages in eless (GUI mode), if the env var PAGER is *not* set to eless (works on macOS).</span>
+</pre>
+</div>
+<dl class="org-dl">
+<dt>NOTE</dt><dd>Above examples are tested to work in a <b><code>bash</code>
+shell</b>. Specifically, examples like <code>PAGER=eless man grep</code> might
+need to be adapted for the shell you are using, <a href="#example-eless-config-in-bash">or the OS</a>.</dd>
+</dl>
+</div>
+</div>
+<div id="outline-container-current-version" class="outline-2">
+<h2 id="current-version"><span class="section-number-2">6.</span> Current <code>eless</code> Version</h2>
+<div class="outline-text-2" id="text-current-version">
+<div class="org-src-container">
+<pre class="src src-shell">v0.7-1-gbb0a9ee
+</pre>
+</div>
+<p>
+This commit hash was retrieved before (obviously) the commit was made
+where you see this. So if you see a commit hash when checking <code>eless</code>
+version, it would always refer to the one-earlier commit.
+</p>
+</div>
+</div>
+<div id="outline-container-code" class="outline-2">
+<h2 id="code"><span class="section-number-2">7.</span> Code</h2>
+<div class="outline-text-2" id="text-code">
+</div>
+<div id="outline-container-unofficial-bash-strict-mode" class="outline-3">
+<h3 id="unofficial-bash-strict-mode"><span class="section-number-3">7.1.</span> Unofficial Bash Strict Mode</h3>
+<div class="outline-text-3" id="text-unofficial-bash-strict-mode">
+<p>
+The <i>Unofficial bash strict mode</i><sup><a id="fnr.1.100" class="footref" href="#fn.1" role="doc-backlink">1</a></sup> is enabled to make this script
+more robust and reliable.
+</p>
+
+<p>
+The script will error out immediately when,
+</p>
+<ol class="org-ol">
+<li><p>
+Any command in a pipeline in this code fails.
+</p>
+<div class="org-src-container">
+<pre class="src src-shell">   <span class="org-builtin">set</span> -o pipefail
+</pre>
+</div></li>
+<li><p>
+Any line in this script returns an error
+</p>
+<div class="org-src-container">
+<pre class="src src-shell">   <span class="org-builtin">set</span> -e <span class="org-comment-delimiter"># </span><span class="org-comment">Error out and exit the script when any line in this script returns an error</span>
+</pre>
+</div></li>
+<li><p>
+Any undefined variable is referenced.
+</p>
+<div class="org-src-container">
+<pre class="src src-shell">   <span class="org-builtin">set</span> -u <span class="org-comment-delimiter"># </span><span class="org-comment">Error out when unbound variables are found</span>
+</pre>
+</div></li>
+</ol>
+</div>
+</div>
+
+<div id="outline-container-initialize-variables" class="outline-3">
+<h3 id="initialize-variables"><span class="section-number-3">7.2.</span> Initialize variables</h3>
+<div class="outline-text-3" id="text-initialize-variables">
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-variable-name">help</span>=0
+<span class="org-variable-name">debug</span>=0
+<span class="org-variable-name">no_window_arg</span>=<span class="org-string">"-nw"</span>
+<span class="org-variable-name">emacs_args</span>=(<span class="org-string">"${no_window_arg}"</span>) <span class="org-comment-delimiter"># </span><span class="org-comment">Run emacs with -nw by default</span>
+<span class="org-variable-name">piped_data_file</span>=<span class="org-string">''</span>
+<span class="org-variable-name">cmd</span>=<span class="org-string">''</span>
+
+<span class="org-variable-name">input_from_pipe_flag</span>=0
+<span class="org-variable-name">output_to_pipe_flag</span>=0
+
+<span class="org-comment-delimiter"># </span><span class="org-comment">Use the emacs binary if set by the environment variable EMACS, else set that</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">variable to emacs.</span>
+<span class="org-variable-name">EMACS</span>=<span class="org-string">"${EMACS:-emacs}"</span>
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-cleanup-using-trap" class="outline-3">
+<h3 id="cleanup-using-trap"><span class="section-number-3">7.3.</span> Cleanup using <code>trap</code></h3>
+<div class="outline-text-3" id="text-cleanup-using-trap">
+<p>
+The below <code>cleanup</code> function is auto-executed via Bash <code>trap</code> when the
+script exits <i>for any reason</i>. Read
+<code>http://redsymbol.net/articles/bash-exit-traps/</code> for more information.
+</p>
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-comment-delimiter"># </span><span class="org-comment">http://redsymbol.net/articles/bash-exit-traps/</span>
+<span class="org-keyword">function</span> <span class="org-function-name">cleanup</span> {
+    <span class="org-keyword">if</span> [[ -n <span class="org-string">"${piped_data_file}"</span> ]] &amp;&amp; [[ ${<span class="org-variable-name">debug</span>} -eq 0 ]]
+    <span class="org-keyword">then</span>
+        <span class="org-comment-delimiter"># </span><span class="org-comment">Remove /tmp/foo.XXXXXX, /tmp/foo.XXXXXX.noblank</span>
+        rm -f <span class="org-string">"${piped_data_file}"</span> <span class="org-string">"${piped_data_file}.noblank"</span>
+    <span class="org-keyword">fi</span>
+}
+<span class="org-keyword">trap</span> cleanup EXIT
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-debug-function" class="outline-3">
+<h3 id="debug-function"><span class="section-number-3">7.4.</span> Debug function</h3>
+<div class="outline-text-3" id="text-debug-function">
+<p>
+This function redefines itself the first time it is called.  When
+debugging is enabled, it defines itself as a function which outputs to
+STDERR, then calls itself to do the first output.  When debugging is
+disabled, it defines itself as a function that does nothing, so
+subsequent calls do not output.
+</p>
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-keyword">function</span> <span class="org-function-name">debug</span> {
+    <span class="org-keyword">if</span> [[ $<span class="org-variable-name">debug</span> -eq 1 ]]
+    <span class="org-keyword">then</span>
+        <span class="org-keyword">function</span> <span class="org-function-name">debug</span> {
+            <span class="org-builtin">echo</span> -e <span class="org-string">"DEBUG: $*"</span> &gt;&amp;2
+        }
+        debug <span class="org-string">"$@"</span>
+    <span class="org-keyword">else</span>
+        <span class="org-keyword">function</span> <span class="org-function-name">debug</span> {
+            true
+        }
+    <span class="org-keyword">fi</span>
+}
+</pre>
+</div>
+<p>
+Above is a <code>bash</code> <i>collapsing function</i>. See <a href="https://wiki.bash-hackers.org/howto/collapsing_functions">here</a> and <a href="https://github.com/kaushalmodi/eless/issues/13">here</a> for more info.
+If user has passed the <code>-D</code> option, run the script in debug mode.
+</p>
+
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-keyword">for</span> var<span class="org-keyword"> in</span> <span class="org-string">"$@"</span>
+<span class="org-keyword">do</span>
+    <span class="org-keyword">if</span> [[ <span class="org-string">"${var}"</span> == <span class="org-string">'-D'</span> ]]
+    <span class="org-keyword">then</span>
+        eless_print_version
+        <span class="org-builtin">export</span> <span class="org-variable-name">ELESS_DEBUG</span>=1
+        <span class="org-variable-name">debug</span>=1
+    <span class="org-keyword">fi</span>
+<span class="org-keyword">done</span>
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-orgd7fbd5d" class="outline-3">
+<h3 id="orgd7fbd5d"><span class="section-number-3">7.5.</span> Print dependency versions during debug</h3>
+<div class="outline-text-3" id="text-7-5">
+<div class="org-src-container">
+<pre class="src src-shell">debug <span class="org-string">"[emacs version] $(emacs --version | head -1)"</span>
+debug <span class="org-string">"[ perl version] $(perl --version | head -2 | tail -1)"</span>
+debug <span class="org-string">"[ bash version] $(/usr/bin/env bash --version | head -1)"</span>
+debug <span class="org-string">"[ info version] $(info --version | head -1)"</span>
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-input-output-detection" class="outline-3">
+<h3 id="input-output-detection"><span class="section-number-3">7.6.</span> Input/Output Detection</h3>
+<div class="outline-text-3" id="text-input-output-detection">
+<p>
+We need this script to know:
+</p>
+<ul class="org-ul">
+<li>Where it is getting the input from:
+<ul class="org-ul">
+<li><p>
+From the terminal?
+</p>
+<div class="org-src-container">
+<pre class="src src-shell">    eless foo
+</pre>
+</div></li>
+<li><p>
+From a pipe?
+</p>
+<div class="org-src-container">
+<pre class="src src-shell">    diff a b | eless
+</pre>
+</div></li>
+</ul></li>
+<li>Where the output is going to:
+<ul class="org-ul">
+<li><p>
+To the terminal?
+</p>
+<div class="org-src-container">
+<pre class="src src-shell">    eless foo
+</pre>
+</div></li>
+<li><p>
+To a pipe?
+</p>
+<div class="org-src-container">
+<pre class="src src-shell">    eless | grep foo
+</pre>
+</div>
+<p>
+In this case, we do not do anything at the moment. See <a href="https://github.com/kaushalmodi/eless/issues/4">here</a>.
+</p></li>
+</ul></li>
+</ul>
+
+<p>
+Below code determines that using <code>[[ -t 0 ]]</code> and <code>[[ -t 1]]</code>.
+</p>
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-comment-delimiter"># </span><span class="org-comment">https://gist.github.com/davejamesmiller/1966557</span>
+<span class="org-keyword">if</span> [[ -t 0 ]] <span class="org-comment-delimiter"># </span><span class="org-comment">Script is called normally - Terminal input (keyboard) - interactive</span>
+<span class="org-keyword">then</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">eless foo</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">eless foo | cat -</span>
+    debug <span class="org-string">"--&gt; Input from terminal"</span>
+    <span class="org-variable-name">input_from_pipe_flag</span>=0
+<span class="org-keyword">else</span> <span class="org-comment-delimiter"># </span><span class="org-comment">Script is getting input from pipe or file - non-interactive</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">echo bar | eless foo</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">echo bar | eless foo | cat -</span>
+    <span class="org-variable-name">piped_data_file</span>=<span class="org-string">"$(mktemp -t emacs-stdin-"$USER".XXXXXXX)"</span> <span class="org-comment-delimiter"># </span><span class="org-comment">https://github.com/koalaman/shellcheck/wiki/SC2086</span>
+    debug <span class="org-string">"Piped data file : $piped_data_file"</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">https://github.com/kaushalmodi/eless/issues/21#issuecomment-366141999</span>
+    cat &gt; <span class="org-string">"${piped_data_file}"</span>
+    debug <span class="org-string">"--&gt; Input from pipe/file"</span>
+    <span class="org-variable-name">input_from_pipe_flag</span>=1
+<span class="org-keyword">fi</span>
+
+<span class="org-comment-delimiter"># </span><span class="org-comment">https://stackoverflow.com/a/911213/1219634</span>
+<span class="org-keyword">if</span> [[ -t 1 ]] <span class="org-comment-delimiter"># </span><span class="org-comment">Output is going to the terminal</span>
+<span class="org-keyword">then</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">eless foo</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">echo bar | eless foo</span>
+    debug <span class="org-string">"    Output to terminal --&gt;"</span>
+    <span class="org-variable-name">output_to_pipe_flag</span>=0
+<span class="org-keyword">else</span> <span class="org-comment-delimiter"># </span><span class="org-comment">Output is going to a pipe, file?</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">eless foo | cat -</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">echo bar | eless foo | cat -</span>
+    debug <span class="org-string">"    Output to a pipe --&gt;"</span>
+    <span class="org-variable-name">output_to_pipe_flag</span>=1
+<span class="org-keyword">fi</span>
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-parse-options" class="outline-3">
+<h3 id="parse-options"><span class="section-number-3">7.7.</span> Parse options</h3>
+<div class="outline-text-3" id="text-parse-options">
+<p>
+We need to parse the arguments such that arguments specific to this
+script like <code>-D</code> and <code>--gui</code> get consumed here, and the ones not known
+to this script get passed to <code>emacs</code>.
+</p>
+
+<p>
+<code>getopt</code> does not support ignoring undefined options. So the below
+basic approach of looping through all the arguments <code>"$@"</code> is used.
+</p>
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-keyword">for</span> var<span class="org-keyword"> in</span> <span class="org-string">"$@"</span>
+<span class="org-keyword">do</span>
+    debug <span class="org-string">"var : $var"</span>
+
+    <span class="org-keyword">if</span> [[ <span class="org-string">"${var}"</span> == <span class="org-string">'-D'</span> ]]
+    <span class="org-keyword">then</span>
+        : <span class="org-comment-delimiter"># </span><span class="org-comment">Put just a colon to represent null operation # https://unix.stackexchange.com/a/133976/57923</span>
+          <span class="org-comment-delimiter"># </span><span class="org-comment">Do not pass -D option to emacs.</span>
+    <span class="org-keyword">elif</span> [[ <span class="org-string">"${var}"</span> == <span class="org-string">'-V'</span> ]]
+    <span class="org-keyword">then</span>
+        eless_print_version
+        <span class="org-keyword">exit</span> 0
+    <span class="org-keyword">elif</span> [[ <span class="org-string">"${var}"</span> == <span class="org-string">'-'</span> ]]
+    <span class="org-keyword">then</span>
+        : <span class="org-comment-delimiter"># </span><span class="org-comment">Discard the '-'; it does nothing. (for the cases where a user might do "echo foo | eless -")</span>
+    <span class="org-keyword">elif</span> [[ <span class="org-string">"${var}"</span> == <span class="org-string">'-nw'</span> ]]
+    <span class="org-keyword">then</span>
+        : <span class="org-comment-delimiter"># </span><span class="org-comment">Ignore the user-passed "-nw" option; we are adding it by default.</span>
+    <span class="org-keyword">elif</span> [[ <span class="org-string">"${var}"</span> == <span class="org-string">'-h'</span> ]]  <span class="org-comment-delimiter"># </span><span class="org-comment">Do not hijack --help; use that to show emacs help</span>
+    <span class="org-keyword">then</span>
+        <span class="org-variable-name">help</span>=1
+    <span class="org-keyword">elif</span> [[ <span class="org-string">"${var}"</span> == <span class="org-string">'--gui'</span> ]]
+    <span class="org-keyword">then</span>
+        <span class="org-comment-delimiter"># </span><span class="org-comment">Delete the ${no_window_arg} from ${emacs_args[@]} array if user passed "--gui" option</span>
+        <span class="org-comment-delimiter"># </span><span class="org-comment">https://stackoverflow.com/a/16861932/1219634</span>
+        <span class="org-variable-name">emacs_args</span>=(<span class="org-string">"${emacs_args[@]/${no_window_arg}}"</span>)
+    <span class="org-keyword">else</span>
+        <span class="org-comment-delimiter"># </span><span class="org-comment">Collect all other arguments passed to eless and forward them to emacs.</span>
+        <span class="org-comment-delimiter"># </span><span class="org-comment">Wrap the user-passed args in double quotes to take care of escaped spaces, etc.</span>
+        <span class="org-variable-name">emacs_args</span>=(<span class="org-string">"${emacs_args[@]}"</span> <span class="org-string">"\"${var}\""</span>)
+    <span class="org-keyword">fi</span>
+<span class="org-keyword">done</span>
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-print-help" class="outline-3">
+<h3 id="print-help"><span class="section-number-3">7.8.</span> Print Help</h3>
+<div class="outline-text-3" id="text-print-help">
+<p>
+If user asked for this script&rsquo;s help, just print it and exit with
+success code.
+</p>
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-keyword">if</span> [[ ${<span class="org-variable-name">help</span>} -eq 1 ]]
+<span class="org-keyword">then</span>
+    eless_print_version
+    <span class="org-builtin">echo</span> <span class="org-string">"${h}"</span>
+    <span class="org-keyword">exit</span> 0
+<span class="org-keyword">fi</span>
+</pre>
+</div>
+</div>
+</div>
+
+<div id="outline-container-emacs-q-view-mode" class="outline-3">
+<h3 id="emacs-q-view-mode"><span class="section-number-3">7.9.</span> Emacs with <code>-Q</code> in <code>view-mode</code></h3>
+<div class="outline-text-3" id="text-emacs-q-view-mode">
+<p>
+The <code>emacs_Q_view_mode</code> function is defined to launch emacs with a
+customized <code>view-mode</code>.
+</p>
+
+<p>
+<i>Refer to further sections below to see the elisp code referenced by
+the <code>&lt;&lt;emacs-config&gt;&gt;</code> <b>noweb</b> placeholder in section <a href="#emacs-configuration">7.12</a>.</i>
+</p>
+
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-keyword">function</span> <span class="org-function-name">emacs_Q_view_mode</span> {
+
+    <span class="org-comment-delimiter"># </span><span class="org-comment">Here $@ is the list of arguments passed specifically to emacs_Q_view_mode,</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">not to eless.</span>
+    debug <span class="org-string">"Args passed to emacs_Q_view_mode : $*"</span>
+
+    ${<span class="org-variable-name">EMACS</span>} -Q <span class="org-string">"$@"</span> <span class="org-sh-escaped-newline">\</span>
+             --eval <span class="org-string">'(progn</span>
+<span class="org-string">                        &lt;&lt;emacs-config&gt;&gt;</span>
+<span class="org-string">                     )'</span> 2&gt;/dev/null &lt;/dev/tty
+}
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-input-output-scenarios" class="outline-3">
+<h3 id="input-output-scenarios"><span class="section-number-3">7.10.</span> Input/Output Scenarios</h3>
+<div class="outline-text-3" id="text-input-output-scenarios">
+<p>
+We saw in section <a href="#input-output-detection">7.6</a> how we detected if input was
+coming from the <i>pipe</i> or <i>stdin</i> and if output was going to a <i>pipe</i>
+or <i>stdout</i>. Now we make use of that information to call the
+<code>emacs_Q_view_mode</code> function with the right arguments.
+</p>
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-comment-delimiter"># </span><span class="org-comment">Below if condition is reached if you try to do this:</span>
+<span class="org-comment-delimiter">#   </span><span class="org-comment">eless foo.txt | grep bar .. Not allowed!</span>
+<span class="org-keyword">if</span> [[ ${<span class="org-variable-name">output_to_pipe_flag</span>} -eq 1 ]]
+<span class="org-keyword">then</span>
+    &lt;&lt;output-pipe&gt;&gt;
+<span class="org-sh-heredoc">else</span>
+<span class="org-sh-heredoc">    # Below if condition is reached when you do this:</span>
+<span class="org-sh-heredoc">    #   grep 'foo' bar.txt | eless, or</span>
+<span class="org-sh-heredoc">    #   grep 'foo' bar.txt | eless -</span>
+<span class="org-sh-heredoc">    # i.e. Input to eless is coming through a pipe (from grep, in above example)</span>
+<span class="org-sh-heredoc">    if [[ ${input_from_pipe_flag} -eq 1 ]]</span>
+<span class="org-sh-heredoc">    then</span>
+<span class="org-sh-heredoc">        &lt;&lt;output-stdout--input-pipe&gt;&gt;</span>
+<span class="org-sh-heredoc">        # Below else condition is reached when you do this:</span>
+<span class="org-sh-heredoc">        #   eless foo.txt</span>
+<span class="org-sh-heredoc">    else</span>
+<span class="org-sh-heredoc">        &lt;&lt;output-stdout--input-stdin&gt;&gt;</span>
+<span class="org-sh-heredoc">    fi</span>
+<span class="org-sh-heredoc">fi</span>
+</pre>
+</div>
+</div>
+<div id="outline-container-output-is-going-to-a-pipe" class="outline-4">
+<h4 id="output-is-going-to-a-pipe"><span class="section-number-4">7.10.1.</span> Output is going to a pipe</h4>
+<div class="outline-text-4" id="text-output-is-going-to-a-pipe">
+<p>
+This scenario is not supported. The <code>eless</code> script will exit with an
+error code if the output is being piped to something else.
+</p>
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-builtin">echo</span> <span class="org-string">"This script is not supposed to send output to a pipe"</span>
+<span class="org-keyword">exit</span> 1
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-output-is-going-to-stdout-input-is-coming-from-a-pipe" class="outline-4">
+<h4 id="output-is-going-to-stdout-input-is-coming-from-a-pipe"><span class="section-number-4">7.10.2.</span> Output is going to <i>stdout</i>, Input is coming from a pipe</h4>
+<div class="outline-text-4" id="text-output-is-going-to-stdout-input-is-coming-from-a-pipe">
+<p>
+<code>mktemp</code> requires the <code>-t</code> argument to specify the temporary file name
+template on Mac OS (See <code>eless</code> issue #<a href="https://github.com/kaushalmodi/eless/issues/18">18</a>.)
+</p>
+<div class="org-src-container">
+<pre class="src src-shell">debug <span class="org-string">"Pipe Contents (up to 10 lines) : \`$(head -n 10 "${piped_data_file}")'"</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">Remove blank lines from $piped_data_file. Some or all of BSD man</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">pages would have a blank line at the top.</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">-- https://github.com/kaushalmodi/eless/issues/27#issuecomment-365992910.</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">GNU ls man page begins with:</span>
+<span class="org-comment-delimiter">#   </span><span class="org-comment">l1: LS(1)                            User Commands                           LS(1)</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">BSD ls man page begins with:</span>
+<span class="org-comment-delimiter">#   </span><span class="org-comment">l1:</span>
+<span class="org-comment-delimiter">#   </span><span class="org-comment">l2: LS(1)                     BSD General Commands Manual                    LS(1)</span>
+perl -ne <span class="org-string">'print unless /^\s*$/'</span> <span class="org-string">"${piped_data_file}"</span> &gt; <span class="org-string">"${piped_data_file}.noblank"</span>
+
+<span class="org-comment-delimiter"># </span><span class="org-comment">Now parse only the first line of that ${piped_data_file}.noblank file.</span>
+<span class="org-variable-name">first_line_piped_data</span>=$(head -n 1 <span class="org-string">"${piped_data_file}.noblank"</span>)
+debug <span class="org-string">"first_line_piped_data = \`${first_line_piped_data}'"</span>
+
+<span class="org-comment-delimiter"># </span><span class="org-comment">It is not mandatory for the below perl regex to always match. So OR it with</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">"true" so that "set -e" does not kill the script at this point.</span>
+
+<span class="org-comment-delimiter"># </span><span class="org-comment">The first line of man pages is assumed to be</span>
+<span class="org-comment-delimiter">#   </span><span class="org-comment">FOO(1)  optional something something FOO(1)</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">For some odd reason, the "BASH_BUILTINS" man page is named just</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">"builtins"; below deals with that corner case.</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">.. faced this problem when trying to do "man read | eless".</span>
+<span class="org-comment-delimiter">#   </span><span class="org-comment">If the man page name is completely in upper-case, convert it</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">to lower-case.</span>
+<span class="org-variable-name">man_page</span>=$(<span class="org-builtin">echo</span> <span class="org-string">"${first_line_piped_data}"</span> <span class="org-sh-escaped-newline">\</span>
+               | perl -ne <span class="org-string">'/^([A-Za-z0-9-_]+\([a-z0-9]+\))(?=\s+.*?\1$)/ and print $1'</span> <span class="org-sh-escaped-newline">\</span>
+               | perl -pe <span class="org-string">'s/bash_builtins/builtins/i'</span> <span class="org-sh-escaped-newline">\</span>
+               | perl -pe <span class="org-string">'s/xsel\(1x\)/xsel/i'</span> <span class="org-sh-escaped-newline">\</span>
+               | perl -pe <span class="org-string">'s/^[A-Z0-9-_()]+$/\L$_/'</span> <span class="org-sh-escaped-newline">\</span>
+               || true)
+<span class="org-comment-delimiter"># </span><span class="org-comment">Using perl expression above instead of below grep (which requires</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">GNU grep -- not available by default on macOS):</span>
+<span class="org-comment-delimiter">#   </span><span class="org-comment">grep -Po '^([A-Za-z-_]+\([0-9]+\))(?=\s+.*?\1$)'</span>
+debug <span class="org-string">"man_page 1 = \`${man_page}'"</span>
+
+<span class="org-comment-delimiter"># </span><span class="org-comment">If it's not a regular man page, check if it's a Perl man page.</span>
+<span class="org-keyword">if</span> [[ -z ${<span class="org-variable-name">man_page</span>} ]]
+<span class="org-keyword">then</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">The first line of Perl man pages is assumed to be</span>
+    <span class="org-comment-delimiter">#   </span><span class="org-comment">Foo::Bar(1zoo) something something Foo::Bar(1zoo)</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">Example: PAGER=eless man Net::FTP  or  PAGER=less man Net::FTP | eless</span>
+    <span class="org-comment-delimiter">#   </span><span class="org-comment">If the man page name is completely in upper-case, convert it</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">to lower-case.</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">Example: PAGER=eless man error::pass1  or  PAGER=less man error::pass1 | eless</span>
+    <span class="org-variable-name">man_page</span>=$(<span class="org-builtin">echo</span> <span class="org-string">"${first_line_piped_data}"</span> <span class="org-sh-escaped-newline">\</span>
+                   | perl -ne <span class="org-string">'/^([A-Za-z0-9-_]+::[A-Za-z0-9-_]+)(\([a-z0-9]+\))(?=\s+.*?\1\2$)/ and print $1'</span> <span class="org-sh-escaped-newline">\</span>
+                   | perl -pe <span class="org-string">'s/^[A-Z0-9-_]+::[A-Z0-9-_]+$/\L$_/'</span> <span class="org-sh-escaped-newline">\</span>
+                   || true)
+    debug <span class="org-string">"man_page 2 = \`${man_page}'"</span>
+<span class="org-keyword">fi</span>
+
+<span class="org-comment-delimiter"># </span><span class="org-comment">The first line of Python package MODULE help is assumed to be</span>
+<span class="org-comment-delimiter">#   </span><span class="org-comment">"Help on package MODULE:" OR "Help on module MODULE:" OR "Help on SOMETHING in module MODULE:"</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">Examples: PAGER=eless python3; help('shlex') -&gt;  "Help on module shlex:"</span>
+<span class="org-comment-delimiter">#           </span><span class="org-comment">PAGER=eless python3; help('iter')  -&gt;  "Help on built-in function iter in module builtins:"</span>
+<span class="org-comment-delimiter">#           </span><span class="org-comment">PAGER=eless python3; help('exit')  -&gt;  "Help on Quitter in module _sitebuiltins object:"</span>
+<span class="org-variable-name">python_module_help</span>=$(<span class="org-builtin">echo</span> <span class="org-string">"${first_line_piped_data}"</span> <span class="org-sh-escaped-newline">\</span>
+                         | perl -ne <span class="org-string">'/^Help on (?:.+ in )*(?:module|package) (.*)(?=:$)/ and print $1'</span> <span class="org-sh-escaped-newline">\</span>
+                         || true)
+<span class="org-comment-delimiter"># </span><span class="org-comment">Using perl expression above instead of below grep (which requires</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">GNU grep -- not available by default on macOS):</span>
+<span class="org-comment-delimiter">#   </span><span class="org-comment">grep -Po '^Help on (.+ in )*(module|package) \K(.*)(?=:$)'</span>
+debug <span class="org-string">"python_module_help = \`${python_module_help}'"</span>
+
+<span class="org-comment-delimiter"># </span><span class="org-comment">The first line of Info manuals will usually be the below:</span>
+<span class="org-comment-delimiter">#   </span><span class="org-comment">- Begin with "File:", and</span>
+<span class="org-comment-delimiter">#   </span><span class="org-comment">- Contain "Node:"</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">Example: "File: emacs,  Node: Top,  Next: Distrib,  Prev: (dir),  Up: (dir)" -&gt; "emacs"</span>
+<span class="org-variable-name">info_man</span>=$(<span class="org-builtin">echo</span> <span class="org-string">"${first_line_piped_data}"</span> <span class="org-sh-escaped-newline">\</span>
+               | perl -ne <span class="org-string">'/^File: ([^.,]+)(\.info.*)*.*,  Node.*/ and print $1'</span> <span class="org-sh-escaped-newline">\</span>
+               || true)
+debug <span class="org-string">"info_man 1 = \`${info_man}'"</span>
+
+<span class="org-comment-delimiter"># </span><span class="org-comment">If an Info manual is not detected by the above regex, try the below regex.</span>
+<span class="org-keyword">if</span> [[ -z ${<span class="org-variable-name">info_man</span>} ]]
+<span class="org-keyword">then</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">The first line of Info manuals could be something like:</span>
+    <span class="org-comment-delimiter">#   </span><span class="org-comment">/path/to/some.info or /path/to/some.info.gz</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">Example: "/home/kmodi/usr_local/apps/6/emacs/26/share/info/emacs.info.gz" -&gt; "emacs"</span>
+    <span class="org-variable-name">info_man</span>=$(<span class="org-builtin">echo</span> <span class="org-string">"${first_line_piped_data}"</span> <span class="org-sh-escaped-newline">\</span>
+                   | perl -ne <span class="org-string">'/^(?:.*\/)*([^\/]+)(?=\.info(?:\-[0-9]+)*(?:\.gz)*$)/ and print $1'</span> <span class="org-sh-escaped-newline">\</span>
+                   || true)
+    <span class="org-comment-delimiter"># </span><span class="org-comment">Using perl expression above instead of below grep (which requires</span>
+    <span class="org-comment-delimiter"># </span><span class="org-comment">GNU grep -- not available by default on macOS):</span>
+    <span class="org-comment-delimiter">#   </span><span class="org-comment">grep -Po '^(.*/)*\K[^/]+(?=\.info(\-[0-9]+)*(\.gz)*$)'</span>
+    debug <span class="org-string">"info_man 2 = \`${info_man}'"</span>
+<span class="org-keyword">fi</span>
+
+<span class="org-keyword">if</span> [[ -n ${<span class="org-variable-name">man_page</span>} ]]
+<span class="org-keyword">then</span>
+    &lt;&lt;man-page&gt;&gt;
+<span class="org-sh-heredoc">elif [[ -n ${python_module_help} ]]</span>
+<span class="org-sh-heredoc">then</span>
+<span class="org-sh-heredoc">    &lt;&lt;python-module-help&gt;&gt;</span>
+<span class="org-sh-heredoc">elif [[ -n ${info_man} ]]</span>
+<span class="org-sh-heredoc">then</span>
+<span class="org-sh-heredoc">    &lt;&lt;info-manual&gt;&gt;</span>
+<span class="org-sh-heredoc">else # No man page or info manual detected</span>
+<span class="org-sh-heredoc">    &lt;&lt;neither-man-nor-info&gt;&gt;</span>
+<span class="org-sh-heredoc">fi</span>
+</pre>
+</div>
+</div>
+<div id="outline-container-input-is-piped-from-man-command" class="outline-5">
+<h5 id="input-is-piped-from-man-command"><span class="section-number-5">7.10.2.1.</span> Input is piped from <code>man</code> command</h5>
+<div class="outline-text-5" id="text-input-is-piped-from-man-command">
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-comment-delimiter"># </span><span class="org-comment">After setting PAGER variable globally to eless (example, using export on bash,</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">setenv on (t)csh, try something like `man grep'.  That will launch the man</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">page in eless.</span>
+debug <span class="org-string">"Man Page = ${man_page}"</span>
+
+<span class="org-variable-name">cmd</span>=<span class="org-string">"emacs_Q_view_mode \</span>
+<span class="org-string">             ${emacs_args[*]} \</span>
+<span class="org-string">             --eval '(progn</span>
+<span class="org-string">                       (man \"${man_page}\")</span>
+<span class="org-string">                       ;; Below workaround is only for emacs 24.5.x and older releases</span>
+<span class="org-string">                       ;; where the man page takes some time to load.</span>
+<span class="org-string">                       ;; 1-second delay before killing the *scratch* window</span>
+<span class="org-string">                       ;; seems to be sufficient</span>
+<span class="org-string">                       (when (version&lt;= emacs-version \"24.5.99\")</span>
+<span class="org-string">                          (sit-for 1))</span>
+<span class="org-string">                       (delete-window))'"</span>
+</pre>
+</div>
+<p>
+The <code>sit-for</code> hack is needed for emacs versions older than 25.x. It
+was reported in <a href="https://github.com/kaushalmodi/eless/issues/3">this issue</a>.
+</p>
+</div>
+</div>
+<div id="outline-container-input-is-piped-from-a-modules-help-in-ipython" class="outline-5">
+<h5 id="input-is-piped-from-a-modules-help-in-ipython"><span class="section-number-5">7.10.2.2.</span> Input is piped from a <code>modules</code> help in <i>IPython</i></h5>
+<div class="outline-text-5" id="text-input-is-piped-from-a-modules-help-in-ipython">
+<div class="org-src-container">
+<pre class="src src-shell">debug <span class="org-string">"Python Module = ${python_module_help}"</span>
+
+<span class="org-variable-name">cmd</span>=<span class="org-string">"emacs_Q_view_mode \</span>
+<span class="org-string">             ${emacs_args[*]} \</span>
+<span class="org-string">             --eval '(progn</span>
+<span class="org-string">                       (man \"${piped_data_file}\")</span>
+<span class="org-string">                       ;; Below workaround is only for emacs 24.5.x and older releases</span>
+<span class="org-string">                       ;; where the man page takes some time to load.</span>
+<span class="org-string">                       ;; 1-second delay before killing the *scratch* window</span>
+<span class="org-string">                       ;; seems to be sufficient</span>
+<span class="org-string">                       (when (version&lt;= emacs-version \"24.5.99\")</span>
+<span class="org-string">                          (sit-for 1))</span>
+<span class="org-string">                       (delete-window)</span>
+<span class="org-string">                       (rename-buffer \"${python_module_help}\"))'"</span>
+</pre>
+</div>
+<p>
+The <code>sit-for</code> hack is needed for emacs versions older than 25.x. It
+was reported in <a href="https://github.com/kaushalmodi/eless/issues/3">this issue</a>.
+</p>
+</div>
+</div>
+<div id="outline-container-input-is-piped-from-info-command" class="outline-5">
+<h5 id="input-is-piped-from-info-command"><span class="section-number-5">7.10.2.3.</span> Input is piped from <code>info</code> command</h5>
+<div class="outline-text-5" id="text-input-is-piped-from-info-command">
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-comment-delimiter"># </span><span class="org-comment">Try something like `info emacs | eless'.</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">That will launch the Info manual in eless.</span>
+debug <span class="org-string">"Info Manual = ${info_man}"</span>
+
+<span class="org-variable-name">cmd</span>=<span class="org-string">"emacs_Q_view_mode \</span>
+<span class="org-string">             ${emacs_args[*]} \</span>
+<span class="org-string">             --eval '(progn</span>
+<span class="org-string">                       (info (downcase \"${info_man}\")))'"</span>
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-input-is-piped-from-something-else" class="outline-5">
+<h5 id="input-is-piped-from-something-else"><span class="section-number-5">7.10.2.4.</span> Input is piped from something else</h5>
+<div class="outline-text-5" id="text-input-is-piped-from-something-else">
+<p>
+This scenario could be anything, like:
+</p>
+<div class="org-src-container">
+<pre class="src src-shell">diff a b | eless
+grep <span class="org-string">'foo'</span> bar | eless
+ls --color=always | eless
+</pre>
+</div>
+
+<p>
+In that case, just open the <code>${piped_data_file}</code> saved from the <code>STDIN</code>
+stream using <code>emacs_Q_view_mode</code>.
+</p>
+<div class="org-src-container">
+<pre class="src src-shell">debug <span class="org-string">"No man page or info manual detected"</span>
+
+<span class="org-variable-name">cmd</span>=<span class="org-string">"emacs_Q_view_mode ${piped_data_file} \</span>
+<span class="org-string">             ${emacs_args[*]} \</span>
+<span class="org-string">             --eval '(progn</span>
+<span class="org-string">                       (set-visited-file-name nil)</span>
+<span class="org-string">                       (rename-buffer \"*Stdin*\" :unique))'"</span>
+</pre>
+</div>
+</div>
+</div>
+</div>
+<div id="outline-container-output-is-going-to-stdout-input-is-an-argument-to-the-script" class="outline-4">
+<h4 id="output-is-going-to-stdout-input-is-an-argument-to-the-script"><span class="section-number-4">7.10.3.</span> Output is going to <i>stdout</i>, Input is an argument to the script</h4>
+<div class="outline-text-4" id="text-output-is-going-to-stdout-input-is-an-argument-to-the-script">
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-variable-name">cmd</span>=<span class="org-string">"emacs_Q_view_mode ${emacs_args[*]}"</span>
+</pre>
+</div>
+</div>
+</div>
+</div>
+<div id="outline-container-eval" class="outline-3">
+<h3 id="eval"><span class="section-number-3">7.11.</span> Eval</h3>
+<div class="outline-text-3" id="text-eval">
+<p>
+Finally we <code>eval</code> the constructed <code>${cmd}</code> variable.
+</p>
+<div class="org-src-container">
+<pre class="src src-shell">debug <span class="org-string">"Eless Command : $cmd"</span>
+
+<span class="org-builtin">eval</span> <span class="org-string">"$cmd"</span>
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-emacs-configuration" class="outline-3">
+<h3 id="emacs-configuration"><span class="section-number-3">7.12.</span> Emacs Configuration</h3>
+<div class="outline-text-3" id="text-emacs-configuration">
+<p>
+Here is a &ldquo;Do The Right Thing&rdquo; config for <code>view-mode</code> that gets
+loaded in the emacs instance launched in the <a href="#emacs-q-view-mode"><code>emacs_Q_view_mode</code> function</a>.
+</p>
+</div>
+<div id="outline-container-debug-on-error" class="outline-4">
+<h4 id="debug-on-error"><span class="section-number-4">7.12.1.</span> Enable debug on error (in debug mode [=-D=])</h4>
+<div class="outline-text-4" id="text-debug-on-error">
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(<span class="org-keyword">when</span> (getenv <span class="org-string">"ELESS_DEBUG"</span>)
+  (<span class="org-keyword">setq</span> debug-on-error t))
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-general-setup" class="outline-4">
+<h4 id="general-setup"><span class="section-number-4">7.12.2.</span> General setup</h4>
+<div class="outline-text-4" id="text-general-setup">
+<div class="org-src-container">
+<pre class="src src-emacs-lisp"><span class="org-comment-delimiter">;; </span><span class="org-comment">Keep the default-directory to be the same from where</span>
+<span class="org-comment-delimiter">;; </span><span class="org-comment">this script was launched from; useful during C-x C-f</span>
+(<span class="org-keyword">setq</span> default-directory <span class="org-string">"'"</span>$(pwd)<span class="org-string">"'/"</span>)
+
+<span class="org-comment-delimiter">;; </span><span class="org-comment">No clutter</span>
+(menu-bar-mode -1)
+(<span class="org-keyword">if</span> (fboundp (<span class="org-keyword">function</span> tool-bar-mode)) (tool-bar-mode -1))
+
+<span class="org-comment-delimiter">;; </span><span class="org-comment">Show line and column numbers in the mode-line</span>
+(line-number-mode 1)
+(column-number-mode 1)
+
+(<span class="org-keyword">setq-default</span> indent-tabs-mode nil) <span class="org-comment-delimiter">;</span><span class="org-comment">Use spaces instead of tabs for indentation</span>
+(<span class="org-keyword">setq</span> x-select-enable-clipboard t)
+(<span class="org-keyword">setq</span> x-select-enable-primary t)
+(<span class="org-keyword">setq</span> save-interprogram-paste-before-kill t)
+(<span class="org-keyword">setq</span> require-final-newline t)
+(<span class="org-keyword">setq</span> visible-bell t)
+(<span class="org-keyword">setq</span> load-prefer-newer t)
+(<span class="org-keyword">setq</span> ediff-window-setup-function (<span class="org-keyword">function</span> ediff-setup-windows-plain))
+
+(<span class="org-keyword">setq</span> org-src-fontify-natively t)       <span class="org-comment-delimiter">;</span><span class="org-comment">Syntax-highlight source blocks in org</span>
+
+(fset (<span class="org-keyword">quote</span> yes-or-no-p) (<span class="org-keyword">quote</span> y-or-n-p)) <span class="org-comment-delimiter">;</span><span class="org-comment">Use y or n instead of yes or no</span>
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-ido-setup" class="outline-4">
+<h4 id="ido-setup"><span class="section-number-4">7.12.3.</span> Ido setup</h4>
+<div class="outline-text-4" id="text-ido-setup">
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(<span class="org-keyword">setq</span> ido-save-directory-list-file nil) <span class="org-comment-delimiter">;</span><span class="org-comment">Do not save ido history</span>
+(ido-mode 1)
+(<span class="org-keyword">setq</span> ido-enable-flex-matching t)       <span class="org-comment-delimiter">;</span><span class="org-comment">Enable fuzzy search</span>
+(<span class="org-keyword">setq</span> ido-everywhere t)
+(<span class="org-keyword">setq</span> ido-create-new-buffer (<span class="org-keyword">quote</span> always)) <span class="org-comment-delimiter">;</span><span class="org-comment">Create a new buffer if no buffer matches substringv</span>
+(<span class="org-keyword">setq</span> ido-use-filename-at-point (<span class="org-keyword">quote</span> guess)) <span class="org-comment-delimiter">;</span><span class="org-comment">Find file at point using ido</span>
+(add-to-list (<span class="org-keyword">quote</span> ido-ignore-buffers) <span class="org-string">"*Messages*"</span>)
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-isearch-setup" class="outline-4">
+<h4 id="isearch-setup"><span class="section-number-4">7.12.4.</span> Isearch setup</h4>
+<div class="outline-text-4" id="text-isearch-setup">
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(<span class="org-keyword">setq</span> isearch-allow-scroll t) <span class="org-comment-delimiter">;</span><span class="org-comment">Allow scrolling using isearch</span>
+<span class="org-comment-delimiter">;; </span><span class="org-comment">DEL during isearch should edit the search string, not jump back to the previous result.</span>
+(define-key isearch-mode-map [remap isearch-delete-char] (<span class="org-keyword">function</span> isearch-del-char))
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-enable-line-truncation" class="outline-4">
+<h4 id="enable-line-truncation"><span class="section-number-4">7.12.5.</span> Enable line truncation</h4>
+<div class="outline-text-4" id="text-enable-line-truncation">
+<div class="org-src-container">
+<pre class="src src-emacs-lisp"><span class="org-comment-delimiter">;; </span><span class="org-comment">Truncate long lines by default</span>
+(<span class="org-keyword">setq</span> truncate-partial-width-windows nil) <span class="org-comment-delimiter">;</span><span class="org-comment">Respect the value of truncate-lines</span>
+(toggle-truncate-lines +1)
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-highlight-the-current-line" class="outline-4">
+<h4 id="highlight-the-current-line"><span class="section-number-4">7.12.6.</span> Highlight the current line</h4>
+<div class="outline-text-4" id="text-highlight-the-current-line">
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(global-hl-line-mode 1)
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-custom-functions" class="outline-4">
+<h4 id="custom-functions"><span class="section-number-4">7.12.7.</span> Custom functions</h4>
+<div class="outline-text-4" id="text-custom-functions">
+</div>
+<div id="outline-container-keep-delete-matching-lines" class="outline-5">
+<h5 id="keep-delete-matching-lines"><span class="section-number-5">7.12.7.1.</span> Keep/delete matching lines</h5>
+<div class="outline-text-5" id="text-keep-delete-matching-lines">
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(<span class="org-keyword">defun</span> <span class="org-function-name">eless/keep-lines</span> ()
+  (<span class="org-keyword">interactive</span>)
+  (<span class="org-keyword">let</span> ((inhibit-read-only t)) <span class="org-comment-delimiter">;</span><span class="org-comment">Ignore read-only status of buffer</span>
+    (<span class="org-keyword">save-excursion</span>
+      (goto-char (point-min))
+      (call-interactively (<span class="org-keyword">function</span> keep-lines)))))
+
+(<span class="org-keyword">defun</span> <span class="org-function-name">eless/delete-matching-lines</span> ()
+  (<span class="org-keyword">interactive</span>)
+  (<span class="org-keyword">let</span> ((inhibit-read-only t)) <span class="org-comment-delimiter">;</span><span class="org-comment">Ignore read-only status of buffer</span>
+    (<span class="org-keyword">save-excursion</span>
+      (goto-char (point-min))
+      (call-interactively (<span class="org-keyword">function</span> delete-matching-lines)))))
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-frame-and-font-re-sizing" class="outline-5">
+<h5 id="frame-and-font-re-sizing"><span class="section-number-5">7.12.7.2.</span> Frame and font re-sizing</h5>
+<div class="outline-text-5" id="text-frame-and-font-re-sizing">
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(<span class="org-keyword">defun</span> <span class="org-function-name">eless/frame-width-half</span> (double)
+  (<span class="org-keyword">interactive</span> <span class="org-string">"P"</span>)
+  (<span class="org-keyword">let</span> ((frame-resize-pixelwise t) <span class="org-comment-delimiter">;</span><span class="org-comment">Do not round frame sizes to character h/w</span>
+        (factor (<span class="org-keyword">if</span> double 2 0.5)))
+    (set-frame-size nil (round (* factor (frame-text-width))) (frame-text-height) <span class="org-builtin">:pixelwise</span>)))
+(<span class="org-keyword">defun</span> <span class="org-function-name">eless/frame-width-double</span> ()
+  (<span class="org-keyword">interactive</span>)
+  (eless/frame-width-half <span class="org-builtin">:double</span>))
+
+(<span class="org-keyword">defun</span> <span class="org-function-name">eless/frame-height-half</span> (double)
+  (<span class="org-keyword">interactive</span> <span class="org-string">"P"</span>)
+  (<span class="org-keyword">let</span> ((frame-resize-pixelwise t) <span class="org-comment-delimiter">;</span><span class="org-comment">Do not round frame sizes to character h/w</span>
+        (factor (<span class="org-keyword">if</span> double 2 0.5)))
+    (set-frame-size nil  (frame-text-width) (round (* factor (frame-text-height))) <span class="org-builtin">:pixelwise</span>)))
+(<span class="org-keyword">defun</span> <span class="org-function-name">eless/frame-height-double</span> ()
+  (<span class="org-keyword">interactive</span>)
+  (eless/frame-height-half <span class="org-builtin">:double</span>))
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-revert-buffer-in-view-mode" class="outline-5">
+<h5 id="revert-buffer-in-view-mode"><span class="section-number-5">7.12.7.3.</span> Revert buffer in <code>view-mode</code></h5>
+<div class="outline-text-5" id="text-revert-buffer-in-view-mode">
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(<span class="org-keyword">defun</span> <span class="org-function-name">eless/revert-buffer-retain-view-mode</span> ()
+  (<span class="org-keyword">interactive</span>)
+  (<span class="org-keyword">let</span> ((view-mode-state view-mode)) <span class="org-comment-delimiter">;</span><span class="org-comment">save the current state of view-mode</span>
+    (revert-buffer)
+    (<span class="org-keyword">when</span> view-mode-state
+      (view-mode 1))))
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-detect-if-diff-mode-should-be-enabled" class="outline-5">
+<h5 id="detect-if-diff-mode-should-be-enabled"><span class="section-number-5">7.12.7.4.</span> Detect if <code>diff-mode</code> should be enabled</h5>
+<div class="outline-text-5" id="text-detect-if-diff-mode-should-be-enabled">
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(<span class="org-keyword">defun</span> <span class="org-function-name">eless/enable-diff-mode-maybe</span> ()
+  (<span class="org-keyword">let*</span> ((max-line 10)                <span class="org-comment-delimiter">;</span><span class="org-comment">Search first MAX-LINE lines of the buffer</span>
+         (bound (<span class="org-keyword">save-excursion</span>
+                  (goto-char (point-min))
+                  (forward-line max-line)
+                  (point))))
+    (<span class="org-keyword">save-excursion</span>
+      (<span class="org-keyword">let</span> ((diff-mode-enable))
+        (goto-char (point-min))
+        (<span class="org-keyword">when</span> (<span class="org-keyword">and</span> <span class="org-comment-delimiter">;</span><span class="org-comment">First header line of unified/context diff begins with "--- "/"*** "</span>
+               (thing-at-point (<span class="org-keyword">quote</span> line)) <span class="org-comment-delimiter">;</span><span class="org-comment">Prevent error in string-match if the buffer is empty</span>
+               (string-match <span class="org-string">"^</span><span class="org-string"><span class="org-regexp-grouping-backslash">\\</span></span><span class="org-string"><span class="org-regexp-grouping-construct">(</span></span><span class="org-string">---</span><span class="org-string"><span class="org-regexp-grouping-backslash">\\</span></span><span class="org-string"><span class="org-regexp-grouping-construct">|</span></span><span class="org-string">\\*\\*\\*</span><span class="org-string"><span class="org-regexp-grouping-backslash">\\</span></span><span class="org-string"><span class="org-regexp-grouping-construct">)</span></span><span class="org-string"> "</span> (thing-at-point (<span class="org-keyword">quote</span> line)))
+               <span class="org-comment-delimiter">;; </span><span class="org-comment">Second header line of unified/context diff begins with "+++ "/"--- "</span>
+               (<span class="org-keyword">progn</span>
+                 (forward-line 1)
+                 (string-match <span class="org-string">"^</span><span class="org-string"><span class="org-regexp-grouping-backslash">\\</span></span><span class="org-string"><span class="org-regexp-grouping-construct">(</span></span><span class="org-string">\\+\\+\\+</span><span class="org-string"><span class="org-regexp-grouping-backslash">\\</span></span><span class="org-string"><span class="org-regexp-grouping-construct">|</span></span><span class="org-string">---</span><span class="org-string"><span class="org-regexp-grouping-backslash">\\</span></span><span class="org-string"><span class="org-regexp-grouping-construct">)</span></span><span class="org-string"> "</span> (thing-at-point (<span class="org-keyword">quote</span> line)))))
+          (<span class="org-keyword">setq</span> diff-mode-enable t))
+        <span class="org-comment-delimiter">;; </span><span class="org-comment">Check if the diff format is neither context nor unified</span>
+        (<span class="org-keyword">unless</span> diff-mode-enable
+          (goto-char (point-min))
+          (<span class="org-keyword">when</span> (re-search-forward <span class="org-string">"^</span><span class="org-string"><span class="org-regexp-grouping-backslash">\\</span></span><span class="org-string"><span class="org-regexp-grouping-construct">(?:</span></span><span class="org-string">[0-9]+,</span><span class="org-string"><span class="org-regexp-grouping-backslash">\\</span></span><span class="org-string"><span class="org-regexp-grouping-construct">)</span></span><span class="org-string">?[0-9]+</span><span class="org-string"><span class="org-regexp-grouping-backslash">\\</span></span><span class="org-string"><span class="org-regexp-grouping-construct">(</span></span><span class="org-string">[adc]</span><span class="org-string"><span class="org-regexp-grouping-backslash">\\</span></span><span class="org-string"><span class="org-regexp-grouping-construct">)</span></span><span class="org-string"><span class="org-regexp-grouping-backslash">\\</span></span><span class="org-string"><span class="org-regexp-grouping-construct">(?:</span></span><span class="org-string">[0-9]+,</span><span class="org-string"><span class="org-regexp-grouping-backslash">\\</span></span><span class="org-string"><span class="org-regexp-grouping-construct">)</span></span><span class="org-string">?[0-9]+$"</span> bound <span class="org-builtin">:noerror</span>)
+            (forward-line 1)
+            (<span class="org-keyword">let</span> ((diff-type (match-string-no-properties 1)))
+              (<span class="org-keyword">cond</span>
+               <span class="org-comment-delimiter">;; </span><span class="org-comment">Line(s) added</span>
+               ((string= diff-type <span class="org-string">"a"</span>)
+                (<span class="org-keyword">when</span> (re-search-forward <span class="org-string">"^&gt; "</span> nil <span class="org-builtin">:noerror</span>)
+                  (<span class="org-keyword">setq</span> diff-mode-enable t)))
+               <span class="org-comment-delimiter">;; </span><span class="org-comment">Line(s) deleted or changed</span>
+               (t
+                (<span class="org-keyword">when</span> (re-search-forward <span class="org-string">"^&lt; "</span> nil <span class="org-builtin">:noerror</span>)
+                  (<span class="org-keyword">setq</span> diff-mode-enable t)))))))
+        (<span class="org-keyword">when</span> diff-mode-enable
+          (message <span class="org-string">"Auto-enabling diff-mode"</span>)
+          (diff-mode)
+          (rename-buffer <span class="org-string">"*Diff*"</span> <span class="org-builtin">:unique</span>)
+          (view-mode 1))))))            <span class="org-comment-delimiter">;</span><span class="org-comment">Re-enable view-mode</span>
+</pre>
+</div>
+</div>
+<ol class="org-ol">
+<li><a id="enable-whitespace-mode-in-diff-mode"></a>Enable <code>whitespace-mode</code> in <code>diff-mode</code><br />
+<div class="outline-text-6" id="text-enable-whitespace-mode-in-diff-mode">
+<p>
+Enable <code>whitespace-mode</code> to easily detect presence of tabs and
+trailing spaces in diffs.
+</p>
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(<span class="org-keyword">setq</span> whitespace-style
+      (<span class="org-keyword">quote</span> (face                      <span class="org-comment-delimiter">;</span><span class="org-comment">Enable all visualization via faces</span>
+              trailing                  <span class="org-comment-delimiter">;</span><span class="org-comment">Show white space at end of lines</span>
+              tabs                      <span class="org-comment-delimiter">;</span><span class="org-comment">Show tabs using faces</span>
+              spaces space-mark         <span class="org-comment-delimiter">;</span><span class="org-comment">space-mark shows spaces as dots</span>
+              space-before-tab space-after-tab <span class="org-comment-delimiter">;</span><span class="org-comment">mix of tabs and spaces</span>
+              indentation))) <span class="org-comment-delimiter">;</span><span class="org-comment">Highlight spaces/tabs at BOL depending on indent-tabs-mode</span>
+(add-hook (<span class="org-keyword">quote</span> diff-mode-hook) (<span class="org-keyword">function</span> whitespace-mode))
+</pre>
+</div>
+</div>
+</li>
+</ol>
+</div>
+<div id="outline-container-detect-if-ansi-codes-need-to-be-converted-to-colors" class="outline-5">
+<h5 id="detect-if-ansi-codes-need-to-be-converted-to-colors"><span class="section-number-5">7.12.7.5.</span> Detect if ANSI codes need to be converted to colors</h5>
+<div class="outline-text-5" id="text-detect-if-ansi-codes-need-to-be-converted-to-colors">
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(<span class="org-keyword">defun</span> <span class="org-function-name">eless/enable-ansi-color-maybe</span> ()
+  (<span class="org-keyword">save-excursion</span>
+    (<span class="org-keyword">let*</span> ((max-line 100) <span class="org-comment-delimiter">;</span><span class="org-comment">Search first MAX-LINE lines of the buffer</span>
+           (bound (<span class="org-keyword">progn</span>
+                    (goto-char (point-min))
+                    (forward-line max-line)
+                    (point)))
+           (ESC <span class="org-string">"\u001b"</span>)
+           <span class="org-comment-delimiter">;; </span><span class="org-comment">Example ANSI codes: ^[[0;36m, or ^[[0m where ^[ is the ESC char</span>
+           (ansi-regexp (concat ESC <span class="org-string">"\\["</span> <span class="org-string">"[0-9]+</span><span class="org-string"><span class="org-regexp-grouping-backslash">\\</span></span><span class="org-string"><span class="org-regexp-grouping-construct">(</span></span><span class="org-string">;[0-9]+</span><span class="org-string"><span class="org-regexp-grouping-backslash">\\</span></span><span class="org-string"><span class="org-regexp-grouping-construct">)</span></span><span class="org-string">*m"</span>)))
+      (goto-char (point-min))
+      (<span class="org-keyword">when</span> (re-search-forward ansi-regexp bound <span class="org-builtin">:noerror</span>)
+        (<span class="org-keyword">let</span> ((inhibit-read-only t)) <span class="org-comment-delimiter">;</span><span class="org-comment">Ignore read-only status of buffer</span>
+          (message <span class="org-string">"Auto-converting ANSI codes to colors"</span>)
+          (<span class="org-keyword">require</span> (<span class="org-keyword">quote</span> ansi-color))
+          (ansi-color-apply-on-region (point-min) (point-max)))))))
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-do-the-right-thing-kill" class="outline-5">
+<h5 id="do-the-right-thing-kill"><span class="section-number-5">7.12.7.6.</span> &ldquo;Do The Right Thing&rdquo; Kill</h5>
+<div class="outline-text-5" id="text-do-the-right-thing-kill">
+<p>
+Before killing emacs, loop through all the buffers and mark all
+the <code>view-mode</code> buffers as being unmodified (regardless of if they
+actually were). The <code>view-mode</code> buffers would have been auto-marked
+as modified if filtering commands like <code>eless/delete-matching-lines</code>,
+<code>eless/keep-lines</code>, etc. were used.
+</p>
+
+<p>
+By overriding the state of these buffers as being unmodified, we are
+saved from emacs prompting to save those modified <code>view-mode</code> buffers
+at the time of quitting.
+</p>
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(<span class="org-keyword">defun</span> <span class="org-function-name">eless/kill-emacs-or-buffer</span> (<span class="org-type">&amp;optional</span> kill-emacs)
+  (<span class="org-keyword">interactive</span> <span class="org-string">"P"</span>)
+  (<span class="org-keyword">let</span> ((num-non-special-buffers 0))
+    (<span class="org-keyword">dolist</span> (buf (buffer-list))
+      (<span class="org-keyword">unless</span> (string-match <span class="org-string">"\\`[ *]"</span> (buffer-name buf)) <span class="org-comment-delimiter">;</span><span class="org-comment">Do not count buffers with names starting with space or *</span>
+        (<span class="org-keyword">setq</span> num-non-special-buffers (+ 1 num-non-special-buffers)))
+      (<span class="org-keyword">with-current-buffer</span> buf
+        <span class="org-comment-delimiter">;; </span><span class="org-comment">Mark all view-mode buffers as "not modified" to prevent save prompt on</span>
+        <span class="org-comment-delimiter">;; </span><span class="org-comment">quitting.</span>
+        (<span class="org-keyword">when</span> view-mode
+          (set-buffer-modified-p nil)
+          (<span class="org-keyword">when</span> (local-variable-p (<span class="org-keyword">quote</span> kill-buffer-hook))
+            (<span class="org-keyword">setq</span> kill-buffer-hook nil)))))
+    (<span class="org-keyword">if</span> (<span class="org-keyword">or</span> kill-emacs
+            (&lt;= num-non-special-buffers 1))
+        (save-buffers-kill-emacs)
+      (kill-buffer (current-buffer))))) <span class="org-comment-delimiter">;</span><span class="org-comment">Else only kill the current buffer</span>
+
+(<span class="org-keyword">defun</span> <span class="org-function-name">eless/save-buffers-maybe-and-kill-emacs</span> ()
+  (<span class="org-keyword">interactive</span>)
+  (eless/kill-emacs-or-buffer <span class="org-builtin">:kill-emacs</span>))
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-dired-mode-setup" class="outline-5">
+<h5 id="dired-mode-setup"><span class="section-number-5">7.12.7.7.</span> <code>dired-mode</code> setup</h5>
+<div class="outline-text-5" id="text-dired-mode-setup">
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(<span class="org-keyword">defun</span> <span class="org-function-name">eless/dired-mode-customization</span> ()
+  <span class="org-comment-delimiter">;; </span><span class="org-comment">dired-find-file is bound to "f" and "RET" by default</span>
+  <span class="org-comment-delimiter">;; </span><span class="org-comment">So changing the "RET" binding to dired-view-file so that the file opens</span>
+  <span class="org-comment-delimiter">;; </span><span class="org-comment">in view-mode in the spirit of eless.</span>
+  (define-key dired-mode-map (kbd <span class="org-string">"RET"</span>) (<span class="org-keyword">function</span> dired-view-file))
+  (define-key dired-mode-map (kbd <span class="org-string">"E"</span>) (<span class="org-keyword">function</span> wdired-change-to-wdired-mode))
+  (define-key dired-mode-map (kbd <span class="org-string">"Q"</span>) (<span class="org-keyword">function</span> quit-window))
+  (define-key dired-mode-map (kbd <span class="org-string">"q"</span>) (<span class="org-keyword">function</span> eless/kill-emacs-or-buffer)))
+(add-hook (<span class="org-keyword">quote</span> dired-mode-hook) (<span class="org-keyword">function</span> eless/dired-mode-customization))
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-man-mode-setup" class="outline-5">
+<h5 id="man-mode-setup"><span class="section-number-5">7.12.7.8.</span> <code>Man-mode</code> setup</h5>
+<div class="outline-text-5" id="text-man-mode-setup">
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(<span class="org-keyword">defun</span> <span class="org-function-name">eless/Man-mode-customization</span> ()
+  (define-key Man-mode-map (kbd <span class="org-string">"Q"</span>) (<span class="org-keyword">function</span> quit-window))
+  (define-key Man-mode-map (kbd <span class="org-string">"q"</span>) (<span class="org-keyword">function</span> eless/kill-emacs-or-buffer)))
+(add-hook (<span class="org-keyword">quote</span> Man-mode-hook) (<span class="org-keyword">function</span> eless/Man-mode-customization))
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-info-mode-setup" class="outline-5">
+<h5 id="info-mode-setup"><span class="section-number-5">7.12.7.9.</span> <code>Info-mode</code> setup</h5>
+<div class="outline-text-5" id="text-info-mode-setup">
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(<span class="org-keyword">defun</span> <span class="org-function-name">eless/Info-mode-customization</span> ()
+  (define-key Info-mode-map (kbd <span class="org-string">"Q"</span>) (<span class="org-keyword">function</span> quit-window))
+  (define-key Info-mode-map (kbd <span class="org-string">"q"</span>) (<span class="org-keyword">function</span> eless/kill-emacs-or-buffer)))
+(add-hook (<span class="org-keyword">quote</span> Info-mode-hook) (<span class="org-keyword">function</span> eless/Info-mode-customization))
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-tar-mode-setup" class="outline-5">
+<h5 id="tar-mode-setup"><span class="section-number-5">7.12.7.10.</span> <code>tar-mode</code> setup</h5>
+<div class="outline-text-5" id="text-tar-mode-setup">
+<p>
+When <code>eless</code> is passed an archive file as an argument, the <code>tar-mode</code>
+is enabled automatically that will do the job of showing the archive
+contents, extracting and viewing them.
+</p>
+<div class="org-src-container">
+<pre class="src src-shell">eless foo.tar.xz
+eless bar.tar.gz
+</pre>
+</div>
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(<span class="org-keyword">defun</span> <span class="org-function-name">eless/tar-mode-customization</span> ()
+  (define-key tar-mode-map (kbd <span class="org-string">"RET"</span>) (<span class="org-keyword">function</span> tar-view))
+  (define-key tar-mode-map (kbd <span class="org-string">"Q"</span>) (<span class="org-keyword">function</span> quit-window))
+  (define-key tar-mode-map (kbd <span class="org-string">"q"</span>) (<span class="org-keyword">function</span> eless/kill-emacs-or-buffer)))
+(add-hook (<span class="org-keyword">quote</span> tar-mode-hook) (<span class="org-keyword">function</span> eless/tar-mode-customization))
+</pre>
+</div>
+</div>
+</div>
+</div>
+<div id="outline-container-auto-setting-of-major-modes" class="outline-4">
+<h4 id="auto-setting-of-major-modes"><span class="section-number-4">7.12.8.</span> Auto-setting of major modes</h4>
+<div class="outline-text-4" id="text-auto-setting-of-major-modes">
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(<span class="org-keyword">cond</span>
+ ((derived-mode-p (<span class="org-keyword">quote</span> dired-mode)) (eless/dired-mode-customization))
+ ((derived-mode-p (<span class="org-keyword">quote</span> Man-mode)) (eless/Man-mode-customization))
+ ((derived-mode-p (<span class="org-keyword">quote</span> Info-mode)) (eless/Info-mode-customization))
+ ((derived-mode-p (<span class="org-keyword">quote</span> tar-mode)) (eless/tar-mode-customization))
+ (t     <span class="org-comment-delimiter">;</span><span class="org-comment">Enable view-mode if none of the above major-modes are active</span>
+  <span class="org-comment-delimiter">;; </span><span class="org-comment">Auto-enable diff-mode. For example, when doing "diff foo bar | eless"</span>
+  (eless/enable-diff-mode-maybe)
+  <span class="org-comment-delimiter">;; </span><span class="org-comment">Auto-convert ANSI codes to colors. For example, when doing "ls --color=always | eless"</span>
+  (eless/enable-ansi-color-maybe)
+  (view-mode 1)))
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-key-bindings" class="outline-4">
+<h4 id="key-bindings"><span class="section-number-4">7.12.9.</span> Key bindings</h4>
+<div class="outline-text-4" id="text-key-bindings">
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(eval-after-load (<span class="org-keyword">quote</span> view)
+  (<span class="org-keyword">quote</span>
+   (<span class="org-keyword">progn</span>
+     (define-key view-mode-map (kbd <span class="org-string">"!"</span>) (<span class="org-keyword">function</span> eless/delete-matching-lines))
+     (define-key view-mode-map (kbd <span class="org-string">"&amp;"</span>) (<span class="org-keyword">function</span> eless/keep-lines))
+     (define-key view-mode-map (kbd <span class="org-string">"0"</span>) (<span class="org-keyword">function</span> delete-window))
+     (define-key view-mode-map (kbd <span class="org-string">"1"</span>) (<span class="org-keyword">function</span> delete-other-windows))
+     (define-key view-mode-map (kbd <span class="org-string">"A"</span>) (<span class="org-keyword">function</span> auto-revert-tail-mode))
+     (define-key view-mode-map (kbd <span class="org-string">"D"</span>) (<span class="org-keyword">function</span> dired))
+     (define-key view-mode-map (kbd <span class="org-string">"N"</span>) (<span class="org-keyword">function</span> next-error)) <span class="org-comment-delimiter">;</span><span class="org-comment">Next line in *occur*</span>
+     (define-key view-mode-map (kbd <span class="org-string">"P"</span>) (<span class="org-keyword">function</span> previous-error)) <span class="org-comment-delimiter">;</span><span class="org-comment">Previous line in *occur*</span>
+     (define-key view-mode-map (kbd <span class="org-string">"K"</span>) (<span class="org-keyword">function</span> eless/delete-matching-lines))
+     (define-key view-mode-map (kbd <span class="org-string">"a"</span>) (<span class="org-keyword">function</span> auto-revert-mode))
+     (define-key view-mode-map (kbd <span class="org-string">"g"</span>) (<span class="org-keyword">function</span> eless/revert-buffer-retain-view-mode))
+     (define-key view-mode-map (kbd <span class="org-string">"k"</span>) (<span class="org-keyword">function</span> eless/keep-lines))
+     (define-key view-mode-map (kbd <span class="org-string">"n"</span>) (<span class="org-keyword">function</span> next-line))
+     (define-key view-mode-map (kbd <span class="org-string">"o"</span>) (<span class="org-keyword">function</span> occur))
+     (define-key view-mode-map (kbd <span class="org-string">"p"</span>) (<span class="org-keyword">function</span> previous-line))
+     (define-key view-mode-map (kbd <span class="org-string">"q"</span>) (<span class="org-keyword">function</span> eless/kill-emacs-or-buffer))
+     (define-key view-mode-map (kbd <span class="org-string">"t"</span>) (<span class="org-keyword">function</span> toggle-truncate-lines)))))
+
+<span class="org-comment-delimiter">;; </span><span class="org-comment">Global custom bindings</span>
+(global-set-key (kbd <span class="org-string">"M-/"</span>) (<span class="org-keyword">function</span> hippie-expand))
+(global-set-key (kbd <span class="org-string">"C-x C-b"</span>) (<span class="org-keyword">function</span> ibuffer))
+(global-set-key (kbd <span class="org-string">"C-x C-c"</span>) (<span class="org-keyword">function</span> eless/save-buffers-maybe-and-kill-emacs))
+(global-set-key (kbd <span class="org-string">"C-x C-f"</span>) (<span class="org-keyword">function</span> view-file))
+(global-set-key (kbd <span class="org-string">"C-c q"</span>) (<span class="org-keyword">function</span> query-replace-regexp))
+(global-set-key (kbd <span class="org-string">"&lt;f5&gt;"</span>) (<span class="org-keyword">function</span> eless/revert-buffer-retain-view-mode))
+
+(<span class="org-keyword">when</span> (display-graphic-p)
+  (eval-after-load (<span class="org-keyword">quote</span> view)
+    (<span class="org-keyword">quote</span>
+     (<span class="org-keyword">progn</span>
+       (define-key view-mode-map (kbd <span class="org-string">"+"</span>) (<span class="org-keyword">function</span> text-scale-adjust))
+       (define-key view-mode-map (kbd <span class="org-string">"-"</span>) (<span class="org-keyword">function</span> text-scale-adjust))
+       (define-key view-mode-map (kbd <span class="org-string">"="</span>) (<span class="org-keyword">function</span> text-scale-adjust)))))
+  (global-set-key (kbd <span class="org-string">"C-&lt;right&gt;"</span>) (<span class="org-keyword">function</span> eless/frame-width-double))
+  (global-set-key (kbd <span class="org-string">"C-&lt;left&gt;"</span>) (<span class="org-keyword">function</span> eless/frame-width-half))
+  (global-set-key (kbd <span class="org-string">"C-&lt;down&gt;"</span>) (<span class="org-keyword">function</span> eless/frame-height-double))
+  (global-set-key (kbd <span class="org-string">"C-&lt;up&gt;"</span>) (<span class="org-keyword">function</span> eless/frame-height-half)))
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-user-config-override" class="outline-4">
+<h4 id="user-config-override"><span class="section-number-4">7.12.10.</span> User config override</h4>
+<div class="outline-text-4" id="text-user-config-override">
+<p>
+If an <code>elesscfg</code> file is present in the <code>user-emacs-directory</code>
+(default value is <code>~/.emacs.d/</code>), load that. As the user can be using
+that file to set their favorite theme (or not set one), the
+<code>eless</code> default theme is not loaded if that file is present.
+</p>
+
+<p>
+User can further choose to re-define any of the above functions or
+key-bindings in this file.
+</p>
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(<span class="org-keyword">let*</span> ((cfg-file <span class="org-string">"elesscfg"</span>)
+       (cfg-path (<span class="org-keyword">if</span> (fboundp (<span class="org-keyword">quote</span> locate-user-emacs-file))
+                     (locate-user-emacs-file cfg-file)
+                   <span class="org-comment-delimiter">;; </span><span class="org-comment">For emacs older than 23.1.</span>
+                   (<span class="org-keyword">let</span> ((home (file-name-as-directory (getenv <span class="org-string">"HOME"</span>))))
+                     (<span class="org-keyword">or</span> (expand-file-name cfg-file (concat home <span class="org-string">".emacs.d"</span>))
+                         (expand-file-name cfg-file home))))))
+  (<span class="org-keyword">unless</span> (load cfg-path <span class="org-builtin">:noerror</span>)
+    (load-theme (<span class="org-keyword">quote</span> tango-dark) <span class="org-builtin">:no-confirm</span>)
+    <span class="org-comment-delimiter">;; </span><span class="org-comment">The tango-dark theme is good except for the bright yellow hl-line face</span>
+    (custom-theme-set-faces
+     (<span class="org-keyword">quote</span> user)
+     (<span class="org-keyword">quote</span> (hl-line ((t (<span class="org-builtin">:background</span> <span class="org-string">"color-238"</span>)))))
+     (<span class="org-keyword">quote</span> (Man-overstrike ((t (<span class="org-builtin">:foreground</span> <span class="org-string">"#f3dc55"</span> <span class="org-builtin">:weight</span> normal)))))))) <span class="org-comment-delimiter">;</span><span class="org-comment">gold yellow</span>
+</pre>
+</div>
+</div>
+<div id="outline-container-elesscfg-example--using-custom-file" class="outline-5">
+<h5 id="elesscfg-example--using-custom-file"><span class="section-number-5">7.12.10.1.</span> Using user&rsquo;s <code>custom-file</code></h5>
+<div class="outline-text-5" id="text-elesscfg-example--using-custom-file">
+<p>
+If a user would like to load their <code>custom-file</code> when starting
+<code>eless</code>, assuming that the <code>custom-file</code> exists separately at
+<code>~/.emacs.d/custom-file.el</code>, they can create a <code>~/.emacs.d/elesscfg</code>
+with the following content:
+</p>
+<div class="org-src-container">
+<pre class="src src-emacs-lisp"><span class="org-comment-delimiter">;; </span><span class="org-comment">This is -*- emacs-lisp -*- !</span>
+<span class="org-comment-delimiter">;; </span><span class="org-comment">Assuming that you have your custom file named ~/.emacs.d/custom-file.el ..</span>
+(<span class="org-keyword">setq</span> custom-file (expand-file-name <span class="org-string">"custom-file.el"</span> user-emacs-directory))
+(load custom-file <span class="org-builtin">:noerror</span> <span class="org-builtin">:nomessage</span>)
+</pre>
+</div>
+<dl class="org-dl">
+<dt>Note</dt><dd>As <code>~/.emacs.d/elesscfg</code> would be present, <code>eless</code> will
+always load it and the default theme and face customization will not
+apply.</dd>
+</dl>
+</div>
+</div>
+<div id="outline-container-elesscfg-example--customizing-the-look-of-eless" class="outline-5">
+<h5 id="elesscfg-example--customizing-the-look-of-eless"><span class="section-number-5">7.12.10.2.</span> Customizing the look of <code>eless</code></h5>
+<div class="outline-text-5" id="text-elesscfg-example--customizing-the-look-of-eless">
+<p>
+If a user would like to define their own faces (essentially override
+the default <code>tango-dark</code> theme and face customizations), they can
+create a <code>~/.emacs.d/elesscfg</code> with the following content &#x2014; let&rsquo;s say
+that they want the <code>hl-line</code> face to have a light grey background:
+</p>
+<div class="org-src-container">
+<pre class="src src-emacs-lisp">(custom-theme-set-faces
+ 'user
+ '(hl-line ((t (<span class="org-builtin">:background</span> <span class="org-string">"LightGrey"</span>)))))
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="outline-container-contributing" class="outline-2">
+<h2 id="contributing"><span class="section-number-2">8.</span> Contributing</h2>
+<div class="outline-text-2" id="text-contributing">
+<p>
+This guide is for you if you&rsquo;d like to do any of the below:
+</p>
+<ul class="org-ul">
+<li>Open an issue (plus provide debug information).</li>
+<li>Simply clone this repo and build <code>eless</code> locally.</li>
+<li>Do above + Provide a PR.</li>
+</ul>
+</div>
+<div id="outline-container-how-to-help-debug" class="outline-3">
+<h3 id="how-to-help-debug"><span class="section-number-3">8.1.</span> How to help debug</h3>
+<div class="outline-text-3" id="text-how-to-help-debug">
+<ul class="org-ul">
+<li>If you find <code>eless</code> not working as expected, file an <a href="https://github.com/kaushalmodi/eless/issues">issue</a>.</li>
+<li>Include the following debug information:
+<ol class="org-ol">
+<li><code>emacs --version</code></li>
+<li><code>eless</code> debug info:
+<ul class="org-ul">
+<li>Append the <code>-D</code> option to your <code>eless</code> use case. Examples:
+<ul class="org-ul">
+<li><code>eless foo -D</code></li>
+<li><code>info org | eless -D</code></li>
+</ul></li>
+<li>If you are providing debug info for something like <code>man foo</code>, do
+<ul class="org-ul">
+<li><code>PAGER="eless -D" man foo</code> or <code>man foo | eless -D</code>.</li>
+</ul></li>
+</ul></li>
+</ol></li>
+</ul>
+</div>
+</div>
+<div id="outline-container-development" class="outline-3">
+<h3 id="development"><span class="section-number-3">8.2.</span> Development</h3>
+<div class="outline-text-3" id="text-development">
+</div>
+<div id="outline-container-preparation" class="outline-4">
+<h4 id="preparation"><span class="section-number-4">8.2.1.</span> Preparation</h4>
+<div class="outline-text-4" id="text-preparation">
+<div class="org-src-container">
+<pre class="src src-shell">git clone https://github.com/kaushalmodi/eless
+</pre>
+</div>
+<p>
+Also see the <a href="#requirements"><b>Requirements</b></a> section if you&rsquo;d like to build the <code>eless</code>
+script + documentation locally.
+</p>
+</div>
+</div>
+<div id="outline-container-building-eless" class="outline-4">
+<h4 id="building-eless"><span class="section-number-4">8.2.2.</span> Building <code>eless</code></h4>
+<div class="outline-text-4" id="text-building-eless">
+<div class="org-src-container">
+<pre class="src src-shell">make eless
+</pre>
+</div>
+</div>
+<div id="outline-container-sanity-check-of-the-tangled-eless" class="outline-5">
+<h5 id="sanity-check-of-the-tangled-eless"><span class="section-number-5">8.2.2.1.</span> Sanity check of the tangled <code>eless</code></h5>
+<div class="outline-text-5" id="text-sanity-check-of-the-tangled-eless">
+<ol class="org-ol">
+<li>Run the tangled <code>eless</code> through <a href="https://www.shellcheck.net/">shellcheck</a> to ensure that there are
+no errors.</li>
+<li>Ensure that <code>make test</code> passes. Add/update tests as needed.</li>
+</ol>
+</div>
+</div>
+</div>
+<div id="outline-container-building-documentation" class="outline-4">
+<h4 id="building-documentation"><span class="section-number-4">8.2.3.</span> Building documentation</h4>
+<div class="outline-text-4" id="text-building-documentation">
+<p>
+Below will generate/update the Info manual and <code>README.org</code> and
+<code>CONTRIBUTING.org</code> for Github.
+</p>
+<div class="org-src-container">
+<pre class="src src-shell">make doc
+</pre>
+</div>
+</div>
+<div id="outline-container-understand-the-changes" class="outline-5">
+<h5 id="understand-the-changes"><span class="section-number-5">8.2.3.1.</span> Understand the changes</h5>
+<div class="outline-text-5" id="text-understand-the-changes">
+<ul class="org-ul">
+<li>The randomly generated hyperlinks and section numbers in the Info
+document and HTML will be different.</li>
+<li>Other than that, you shouldn&rsquo;t see any unexpected changes.</li>
+</ul>
+</div>
+</div>
+</div>
+<div id="outline-container-build-everything" class="outline-4">
+<h4 id="build-everything"><span class="section-number-4">8.2.4.</span> Build everything</h4>
+<div class="outline-text-4" id="text-build-everything">
+<p>
+If you&rsquo;d like to build the script as well the documentation together,
+you can do:
+</p>
+<div class="org-src-container">
+<pre class="src src-shell">make all
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-submitting-pr" class="outline-4">
+<h4 id="submitting-pr"><span class="section-number-4">8.2.5.</span> Submitting PR</h4>
+<div class="outline-text-4" id="text-submitting-pr">
+<ul class="org-ul">
+<li>You can submit a PR once you have reviewed all the changes in the
+tangled <code>eless</code> script and documentation.</li>
+<li><code>make test</code> has to pass before a PR is merged.</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div id="outline-container-miscellaneous" class="outline-2">
+<h2 id="miscellaneous"><span class="section-number-2">9.</span> Miscellaneous</h2>
+<div class="outline-text-2" id="text-miscellaneous">
+</div>
+<div id="outline-container-example-eless-config-in-tcsh" class="outline-3">
+<h3 id="example-eless-config-in-tcsh"><span class="section-number-3">9.1.</span> Example <code>eless</code> config in <code>tcsh</code></h3>
+<div class="outline-text-3" id="text-example-eless-config-in-tcsh">
+<div class="org-src-container">
+<pre class="src src-shell">setenv PAGER eless <span class="org-comment-delimiter"># </span><span class="org-comment">Show man pages using eless (on non-macOS systems)</span>
+
+alias info  <span class="org-string">'\info \!* | eless'</span>
+
+alias diff  <span class="org-string">'\diff \!* | eless'</span>
+alias diffg <span class="org-string">'\diff \!* | eless --gui'</span>
+
+<span class="org-comment-delimiter"># </span><span class="org-comment">(MAN)pages in eless (G)UI mode. Note that will not work on macOS</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">systems.</span>
+alias mang <span class="org-string">'(setenv PAGER "eless --gui"; man \!*)'</span>
+
+<span class="org-comment-delimiter"># </span><span class="org-comment">For macOS systems, set PAGER to less and instead use the -P switch to set the</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">man pager to eless.</span>
+alias eman <span class="org-string">'(setenv PAGER less; man -P eless \!*)'</span>
+alias emang <span class="org-string">'(setenv PAGER less; man -P "eless --gui" \!*)'</span>
+
+alias ev eless
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-example-eless-config-in-bash" class="outline-3">
+<h3 id="example-eless-config-in-bash"><span class="section-number-3">9.2.</span> Example <code>eless</code> config in <code>bash</code></h3>
+<div class="outline-text-3" id="text-example-eless-config-in-bash">
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-builtin">export</span> <span class="org-variable-name">PAGER</span>=eless
+
+<span class="org-comment-delimiter"># </span><span class="org-comment">Note for macOS users using man:</span>
+<span class="org-comment-delimiter">#   </span><span class="org-comment">"PAGER=eless man ls", for example, would not work because</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">of the way how man handles the stream of man pages on those</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">systems. But with the below alias, "eman ls" will work instead.</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">(Ref: https://github.com/kaushalmodi/eless/issues/27)</span>
+alias <span class="org-variable-name">eman</span>=<span class="org-string">'PAGER=less man -P eless'</span>
+</pre>
+</div>
+</div>
+</div>
+<div id="outline-container-example-eless-config-in-zsh" class="outline-3">
+<h3 id="example-eless-config-in-zsh"><span class="section-number-3">9.3.</span> Example <code>eless</code> config in <code>zsh</code></h3>
+<div class="outline-text-3" id="text-example-eless-config-in-zsh">
+<div class="org-src-container">
+<pre class="src src-shell"><span class="org-builtin">export</span> <span class="org-variable-name">PAGER</span>=eless
+
+<span class="org-comment-delimiter"># </span><span class="org-comment">Note for macOS users using man:</span>
+<span class="org-comment-delimiter">#   </span><span class="org-comment">"PAGER=eless man ls", for example, would not work because</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">of the way how man handles the stream of man pages on those</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">systems. But with the below alias, "eman ls" will work instead.</span>
+<span class="org-comment-delimiter"># </span><span class="org-comment">(Ref: https://github.com/kaushalmodi/eless/issues/27)</span>
+alias <span class="org-variable-name">eman</span>=<span class="org-string">'PAGER=less man -P eless'</span>
+</pre>
+</div>
+</div>
+</div>
+</div>
+<div id="footnotes">
+<h2 class="footnotes">Footnotes: </h2>
+<div id="text-footnotes">
+
+<div class="footdef"><sup><a id="fn.1" class="footnum" href="#fnr.1" role="doc-backlink">1</a></sup> <div class="footpara" role="doc-footnote"><p class="footpara">
+<code>http://redsymbol.net/articles/unofficial-bash-strict-mode/</code>
+</p></div></div>
+
+
+</div>
+</div></div>
+<div id="postamble" class="status">
+Exported using <div style="display: inline" class="creator"><a href="https://www.gnu.org/software/emacs/">Emacs</a> 26.3 (<a href="https://orgmode.org">Org</a> mode 9.5.2)</div> by Kaushal Modi.
+</div>
+</body>
+</html>

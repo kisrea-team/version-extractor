@@ -1,0 +1,1770 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>App Buddy: Helper for my apps</title><script type="importmap">{"imports":{"/scripts/dom.js":"/scripts/dom.js?v=2b8924510f77a900","/scripts/edit-distance.js":"/scripts/edit-distance.js?v=979617cda20b3ce","/scripts/words.js":"/scripts/words.js?v=641ce14e563b1d5f"}}</script><link rel="modulepreload" href="/scripts/dom.js?v=2b8924510f77a900"><style>:root {
+	--accent: #73eaff;
+}
+</style><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="author" content="Sindre Sorhus"><meta name="generator" content="SiteKit, in Swift (https://github.com/sindresorhus/sindresorhus.github.com)"><meta name="twitter:site" content="@sindresorhus"><meta name="twitter:creator" content="@sindresorhus"><meta name="fediverse:creator" content="@sindresorhus@mastodon.social"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#07090e" media="(prefers-color-scheme: dark)"><meta name="color-scheme" content="light dark"><meta name="description" content="Export and import the settings of my apps to back them up or move them to another Mac, or export the settings of all apps at once."><meta name="robots" content="max-image-preview:large"><link rel="canonical" href="https://sindresorhus.com/app-buddy"><link rel="stylesheet" href="/assets/site.css?v=cbee3b44cc95d059"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="icon" href="/app-buddy/icon.png"><link rel="alternate" type="application/rss+xml" title="App Buddy Release Notes" href="/app-buddy/rss.xml"><link rel="alternate" type="application/rss+xml" title="Sindre Sorhus — Blog" href="/rss.xml"><link rel="alternate" type="application/rss+xml" title="Sindre Sorhus — New Apps" href="/rss-apps.xml"><link rel="alternate" type="application/rss+xml" title="Sindre Sorhus — New Guides" href="/rss-guides.xml"><link rel="alternate" type="application/rss+xml" title="Sindre Sorhus — New Repos" href="/rss-repos.xml"><link rel="alternate" type="text/markdown" href="/app-buddy.md"><script type="application/vnd.discord.component-embed+json" id="discord:component-embed">{"component":{"components":[{"accessory":{"media":{"url":"https://sindresorhus.com/app-buddy/icon.png"},"type":11},"components":[{"content":"## [App Buddy](https://sindresorhus.com/app-buddy)\nExport and import the settings of my apps to back them up or move them to another Mac, or export the settings of all apps at once.\n-# Free · Requires macOS 26 or later","type":10}],"type":9},{"items":[{"media":{"url":"https://sindresorhus.com/app-buddy/screenshot1.jpg"}}],"type":12},{"type":14},{"components":[{"label":"Download","style":5,"type":2,"url":"https://github.com/sindresorhus/app-buddy-meta/releases/latest/download/App.Buddy.zip"}],"type":1}],"type":17}}</script><link rel="describedby" href="/llms.txt"><link rel="search" type="application/opensearchdescription+xml" title="Sindre Sorhus" href="/opensearch.xml"><script type="speculationrules">{"prefetch":[{"eagerness":"moderate","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.*","/1999"]}},{"not":{"selector_matches":"a[href*=\":~:\"]"}}]}}],"prerender":[{"eagerness":"conservative","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/*.*","/1999","/apps/random","/guides/random","/feedback"]}},{"not":{"selector_matches":"a[href*=\":~:\"]"}}]}}]}</script><meta property="og:title" content="App Buddy: Helper for my apps"><meta property="og:type" content="website"><meta property="og:url" content="https://sindresorhus.com/app-buddy"><meta property="og:image" content="https://sindresorhus.com/og/app-buddy.jpg?v=febde9b74d96d347"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="App Buddy: Helper for my apps"><meta property="og:locale" content="en_US"><meta property="og:site_name" content="Sindre Sorhus"><meta property="og:description" content="Export and import the settings of my apps to back them up or move them to another Mac, or export the settings of all apps at once."><style>@layer components, elements;
+@layer components {
+	.app-page {
+		padding-top: 2rem;
+		padding-bottom: 4rem;
+		@media (width >= 40rem) {
+			padding-top: 4rem;
+			padding-bottom: 6rem;
+		}
+		@media (width >= 64rem) {
+			padding-top: 5rem;
+			padding-bottom: 7rem;
+			margin-top: -2.5rem;
+		}
+	}
+	.app-page-article {
+		scroll-margin-top: 100vh;
+		& > * + * {
+			margin-top: 5rem;
+		}
+	}
+	.site-search {
+		display: contents;
+	}
+	.site-search-button {
+		display: inline-flex;
+		flex-direction: row;
+		align-items: center;
+		padding: .375rem;
+		border-radius: 9999px;
+		color: var(--secondary-text);
+		transition: background-color .15s, color .15s;
+		flex-shrink: 0;
+		@media (pointer: coarse) {
+			padding: .75rem;
+			margin: -.375rem;
+		}
+		@media (hover: hover) {
+			&:hover {
+				background-color: var(--card);
+			}
+		}
+		&:focus-visible {
+			background-color: var(--card);
+		}
+		&:active {
+			background-color: var(--card);
+		}
+		@media (hover: hover) {
+			&:hover {
+				color: var(--primary-text);
+			}
+		}
+		&:focus-visible {
+			color: var(--primary-text);
+		}
+		&:active {
+			color: var(--primary-text);
+		}
+		&[aria-current] {
+			background-color: var(--card-hover);
+			color: var(--primary-text);
+			&:focus-visible {
+				box-shadow: inset 0 0 0 1px var(--secondary-text);
+			}
+		}
+		@media (scripting: none) {
+			display: none;
+		}
+		@media (width < 48rem) {
+			margin-inline-start: auto;
+			transition: filter .15s ease-in-out, visibility .15s ease-in-out;
+			filter: none;
+			visibility: visible;
+			transition-delay: .15s;
+			[data-app-hero-scrolled-away] & {
+				filter: opacity(0);
+				visibility: hidden;
+				transition-delay: 0s;
+			}
+		}
+		@media (width >= 48rem) {
+			order: 1;
+			margin-inline-start: .25rem;
+		}
+	}
+	.site-search-dialog {
+		margin: auto;
+		padding: 1.5rem;
+		border-radius: .75rem;
+		box-shadow: 0 16px 40px -16px light-dark(oklch(25% .05 264 / 30%), rgb(0 0 0 / 70%)), 0 0 0 1px light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 10%));
+		background-color: light-dark(#fff, oklch(23.2% .012 264));
+		border-radius: 1.5rem;
+		padding: 0;
+		margin: 1rem auto auto;
+		width: min(40rem, 100vw - (min(1.5rem, 24px) * 2));
+		max-height: 80dvh;
+		overflow: hidden;
+		color: var(--body-text);
+		visibility: visible;
+		&::backdrop {
+			background-color: light-dark(rgb(0 0 0 / 30%), rgb(0 0 0 / 60%));
+			backdrop-filter: blur(6px);
+		}
+		@media (prefers-reduced-transparency: reduce) {
+			&::backdrop {
+				backdrop-filter: none;
+			}
+		}
+		&:popover-open {
+			:root:has(&) {
+				overflow: hidden;
+			}
+		}
+		@media (width >= 48rem) {
+			margin: 12vh auto auto;
+		}
+		&:popover-open {
+			display: flex;
+			flex-direction: column;
+		}
+	}
+	.site-search-field-row {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: .75rem;
+		flex-shrink: 0;
+		padding: 1rem 1.25rem;
+		border-bottom: 1px solid var(--separator);
+		color: var(--secondary-text);
+		& > svg {
+			padding-right: .375rem;
+			padding-left: .375rem;
+			box-sizing: content-box;
+		}
+	}
+	.site-search-field {
+		flex: 1;
+		min-width: 0;
+		padding: 0;
+		border: 0 solid currentColor;
+		background-color: transparent;
+		appearance: none;
+		font-size: 1.125rem;
+		line-height: 1.55;
+		color: var(--primary-text);
+		&::placeholder {
+			color: var(--secondary-text);
+			opacity: 1;
+		}
+		&::-webkit-search-cancel-button {
+			display: none;
+		}
+	}
+	.site-search-scroller {
+		overflow: auto;
+		overscroll-behavior: contain;
+	}
+	.site-search-results {
+		display: flex;
+		flex-direction: column;
+		gap: .25rem;
+		padding: .5rem;
+		&:empty {
+			display: none;
+		}
+	}
+	.site-search-assistants {
+		margin: 0;
+		padding: .5rem 1.25rem 1rem;
+		font-size: .875rem;
+		line-height: 1.5;
+		color: var(--secondary-text);
+		a {
+			color: var(--primary-text);
+			font-weight: 500;
+			text-decoration: underline;
+			text-decoration-thickness: 2px;
+			text-decoration-color: light-dark(color-mix(in oklab, oklch(from var(--accent, var(--primary-500)) min(l, 0.65) c h) 50%, transparent), color-mix(in oklab, oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h) 55%, transparent));
+			text-underline-offset: .22em;
+			transition: text-decoration-color .15s;
+			@media (hover: hover) {
+				&:hover {
+					text-decoration-color: light-dark(oklch(from var(--accent, var(--primary-600)) min(l, 0.6) c h), oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h));
+				}
+			}
+			&:focus-visible {
+				text-decoration-color: light-dark(oklch(from var(--accent, var(--primary-600)) min(l, 0.6) c h), oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h));
+			}
+		}
+	}
+	.site-search-message {
+		display: flex;
+		flex-direction: column;
+		gap: .25rem;
+		margin: 0;
+		padding: 1rem 1.25rem;
+		color: var(--secondary-text);
+		overflow-wrap: anywhere;
+		a {
+			color: var(--primary-text);
+			font-weight: 500;
+			text-decoration: underline;
+			text-decoration-thickness: 2px;
+			text-decoration-color: light-dark(color-mix(in oklab, oklch(from var(--accent, var(--primary-500)) min(l, 0.65) c h) 50%, transparent), color-mix(in oklab, oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h) 55%, transparent));
+			text-underline-offset: .22em;
+			transition: text-decoration-color .15s;
+			@media (hover: hover) {
+				&:hover {
+					text-decoration-color: light-dark(oklch(from var(--accent, var(--primary-600)) min(l, 0.6) c h), oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h));
+				}
+			}
+			&:focus-visible {
+				text-decoration-color: light-dark(oklch(from var(--accent, var(--primary-600)) min(l, 0.6) c h), oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h));
+			}
+		}
+	}
+	.site-search-hint {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 1.25rem;
+		flex-wrap: wrap;
+		flex-shrink: 0;
+		margin: 0;
+		padding: .625rem 1.25rem;
+		border-top: 1px solid var(--separator);
+		font-size: .875rem;
+		line-height: 1.5;
+		color: var(--secondary-text);
+		kbd:not(:has(kbd)) {
+			font-family: inherit;
+			font-size: .8em;
+			background-color: light-dark(rgb(255 255 255 / 60%), rgb(255 255 255 / 6%));
+			color: var(--body-text);
+			border: 1px solid light-dark(var(--gray-300), rgb(255 255 255 / 15%));
+			box-shadow: inset 0 -1px 0 0 light-dark(var(--gray-300), rgb(255 255 255 / 15%));
+			border-radius: .375rem;
+			padding: .1em .45em;
+			text-wrap: nowrap;
+		}
+		@media (pointer: coarse) {
+			display: none;
+		}
+	}
+	.site-search-group-title {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		margin: 0;
+		padding: .75rem .75rem .375rem;
+		background-color: light-dark(#fff, oklch(23.2% .012 264));
+		font-size: .875rem;
+		line-height: 1.5;
+		font-weight: 600;
+		color: var(--secondary-text);
+	}
+	.site-search-group-list {
+		display: flex;
+		flex-direction: column;
+	}
+	.site-search-row {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: .75rem;
+		padding: .5rem .75rem;
+		border-radius: .75rem;
+		@media (hover: hover) {
+			&:hover {
+				& :where(.site-search-title) {
+					text-decoration: underline;
+				}
+			}
+		}
+		&:focus-visible {
+			background-color: var(--card-hover);
+		}
+		&:active {
+			background-color: var(--card);
+		}
+		&[data-state="best"] {
+			:is(.site-search-field-row):focus-within ~ :is(.site-search-scroller) & {
+				background-color: var(--card);
+			}
+		}
+	}
+	.site-search-more-button {
+		width: 100%;
+		text-align: start;
+		color: var(--secondary-text);
+		@media (hover: hover) {
+			&:hover {
+				& > span:last-child {
+					text-decoration: underline;
+				}
+			}
+		}
+	}
+	.site-search-icon {
+		width: 2rem;
+		height: 2rem;
+		flex-shrink: 0;
+		border-radius: 22.5%;
+	}
+	.site-search-symbol {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		flex-shrink: 0;
+		border-radius: 22.5%;
+		background-color: var(--card);
+		color: var(--secondary-text);
+	}
+	.site-search-text {
+		min-width: 0;
+	}
+	.site-search-title {
+		display: block;
+		font-weight: 500;
+		color: var(--primary-text);
+		& > strong {
+			font-weight: 700;
+		}
+	}
+	.site-search-detail {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		overflow: hidden;
+		font-size: .875rem;
+		line-height: 1.5;
+		color: var(--secondary-text);
+		& > strong {
+			font-weight: 600;
+			color: var(--primary-text);
+		}
+	}
+	.site-search-external-symbol {
+		margin-inline-start: auto;
+		color: var(--secondary-text);
+	}
+	.app-hero {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding-right: 1rem;
+		padding-left: 1rem;
+		text-align: center;
+		@media (width >= 40rem) {
+			padding-right: 1.5rem;
+			padding-left: 1.5rem;
+		}
+	}
+	.app-hero-icon {
+		width: 8rem;
+		height: 8rem;
+		margin-bottom: 1.25rem;
+		@media (width >= 40rem) {
+			width: 11rem;
+			height: 11rem;
+		}
+	}
+	.app-hero-title {
+		margin-bottom: .75rem;
+		font-size: clamp(2.5rem, 6vw, 3.75rem);
+		line-height: 1.04;
+		font-weight: 700;
+		letter-spacing: -.032em;
+		word-spacing: .08em;
+		color: var(--primary-text);
+		max-width: 100%;
+		hyphens: auto;
+		overflow-wrap: break-word;
+	}
+	.app-hero-subtitle {
+		max-width: 26em;
+		font-size: clamp(1.25rem, 3vw, 1.5rem);
+		line-height: 1.3;
+		font-weight: 500;
+		letter-spacing: -.01em;
+		color: var(--primary-text);
+		text-wrap: balance;
+		hanging-punctuation: first last;
+		@media (width >= 64rem) {
+			max-width: 32em;
+		}
+	}
+	.app-hero-introduction {
+		max-width: 35.5em;
+		margin: 1rem 0 0;
+		font-size: 1.125rem;
+		line-height: 1.55;
+		color: var(--secondary-text);
+		text-wrap: balance;
+		@media (width >= 80rem) {
+			font-size: 1.25rem;
+		}
+		a {
+			color: var(--primary-text);
+			font-weight: 500;
+			text-decoration: underline;
+			text-decoration-thickness: 2px;
+			text-decoration-color: light-dark(color-mix(in oklab, oklch(from var(--accent, var(--primary-500)) min(l, 0.65) c h) 50%, transparent), color-mix(in oklab, oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h) 55%, transparent));
+			text-underline-offset: .22em;
+			transition: text-decoration-color .15s;
+			@media (hover: hover) {
+				&:hover {
+					text-decoration-color: light-dark(oklch(from var(--accent, var(--primary-600)) min(l, 0.6) c h), oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h));
+				}
+			}
+			&:focus-visible {
+				text-decoration-color: light-dark(oklch(from var(--accent, var(--primary-600)) min(l, 0.6) c h), oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h));
+			}
+		}
+		kbd:not(:has(kbd)) {
+			font-family: inherit;
+			font-size: .8em;
+			background-color: light-dark(rgb(255 255 255 / 60%), rgb(255 255 255 / 6%));
+			color: var(--body-text);
+			border: 1px solid light-dark(var(--gray-300), rgb(255 255 255 / 15%));
+			box-shadow: inset 0 -1px 0 0 light-dark(var(--gray-300), rgb(255 255 255 / 15%));
+			border-radius: .375rem;
+			padding: .1em .45em;
+			text-wrap: nowrap;
+		}
+		& :where(code) {
+			font-size: .8889em;
+			padding: .125em .2em;
+			border-radius: .375rem;
+			background-color: light-dark(rgb(0 0 0 / 5%), rgb(255 255 255 / 9%));
+			color: var(--primary-text);
+			hyphens: none;
+		}
+		& :where(a code) {
+			color: inherit;
+		}
+	}
+	.app-hero-another-random-app {
+		display: none;
+		justify-content: center;
+		#another-random-app:target & {
+			display: flex;
+		}
+	}
+	.app-hero-another-random-app-button {
+		margin-top: 1.5rem;
+	}
+	.app-hero-dialog {
+		margin: auto;
+		padding: 1.5rem;
+		border-radius: .75rem;
+		box-shadow: 0 16px 40px -16px light-dark(oklch(25% .05 264 / 30%), rgb(0 0 0 / 70%)), 0 0 0 1px light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 10%));
+		background-color: light-dark(#fff, oklch(23.2% .012 264));
+		border-radius: 1.5rem;
+		max-width: 18rem;
+		font-size: .875rem;
+		line-height: 1.5;
+		color: var(--secondary-text);
+		text-align: center;
+		&::backdrop {
+			background-color: light-dark(rgb(0 0 0 / 30%), rgb(0 0 0 / 60%));
+			backdrop-filter: blur(6px);
+		}
+		@media (prefers-reduced-transparency: reduce) {
+			&::backdrop {
+				backdrop-filter: none;
+			}
+		}
+		&:popover-open {
+			:root:has(&) {
+				overflow: hidden;
+			}
+		}
+		&:popover-open {
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 1rem;
+		}
+	}
+	.app-hero-close-button {
+		position: absolute;
+		top: 1.375rem;
+		inset-inline-end: 1.375rem;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		padding: .375rem;
+		border-radius: 9999px;
+		color: var(--secondary-text);
+		background-color: var(--card);
+		transition: background-color .15s, color .15s;
+		@media (hover: hover) {
+			&:hover {
+				background-color: var(--card-hover);
+			}
+		}
+		&:focus-visible {
+			background-color: var(--card-hover);
+		}
+		&:active {
+			background-color: var(--card-hover);
+		}
+		@media (hover: hover) {
+			&:hover {
+				color: var(--primary-text);
+			}
+		}
+		&:focus-visible {
+			color: var(--primary-text);
+		}
+		&:active {
+			color: var(--primary-text);
+		}
+	}
+	.app-hero-share-title {
+		padding-right: 1.75rem;
+		padding-left: 1.75rem;
+		font-size: 1.1875rem;
+		line-height: 1.3;
+		font-weight: 600;
+		letter-spacing: -.01em;
+		color: var(--primary-text);
+	}
+	.app-hero-qr-code-image {
+		width: 176px;
+		height: 176px;
+		padding: 8px;
+		border-radius: .5rem;
+		color: var(--gray-900);
+		background-color: #fff;
+	}
+	.app-hero-share-card {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: .75rem;
+		border: 1px solid var(--separator);
+	}
+	.app-hero-downloads {
+		margin-top: .75rem;
+		font-size: .875rem;
+		line-height: 1.5;
+		font-variant-numeric: tabular-nums;
+	}
+	.app-hero-download-count {
+		font-weight: 600;
+		color: var(--body-text);
+	}
+	.app-hero-download-label {
+		color: var(--secondary-text);
+	}
+	.app-hero-details {
+		margin-top: 1rem;
+		font-size: .875rem;
+		line-height: 1.5;
+		color: var(--secondary-text);
+		font-variant-numeric: tabular-nums;
+	}
+	.app-hero-facts {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		@media (width >= 40rem) {
+			flex-direction: row;
+			flex-wrap: wrap;
+			justify-content: center;
+		}
+	}
+	.app-hero-fact {
+		text-wrap: balance;
+		@media (width >= 40rem) {
+			&:not(:last-child) {
+				&::after {
+					content: " · " / "";
+					position: relative;
+					top: -.075em;
+				}
+			}
+		}
+	}
+	.app-hero-fact-link {
+		text-decoration: none;
+		transition: color .15s;
+		text-decoration: underline;
+		text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+		@media (hover: hover) {
+			&:hover {
+				color: var(--primary-text);
+			}
+		}
+		&:focus-visible {
+			color: var(--primary-text);
+		}
+		@media (hover: hover) {
+			&:hover {
+				text-decoration-color: currentColor;
+			}
+		}
+		&:focus-visible {
+			text-decoration-color: currentColor;
+		}
+		@media (pointer: coarse) {
+			position: relative;
+			&::before {
+				content: "";
+				position: absolute;
+				top: 50%;
+				inset-inline-start: 50%;
+				width: max(100%, 2.75rem);
+				height: max(100%, 2.75rem);
+				translate: -50% -50%;
+			}
+		}
+	}
+	.overflow-menu {
+		display: contents;
+	}
+	.overflow-menu-container {
+		position: relative;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		padding-top: 2px;
+		border-radius: 9999px;
+		.icon {
+			pointer-events: none;
+			color: var(--overflow-menu-color, var(--link));
+		}
+		&:has(:focus-visible) {
+			background-color: var(--card-hover);
+		}
+		@media (pointer: coarse) {
+			padding: .75rem;
+			margin: -.75rem;
+		}
+	}
+	.overflow-menu-chip {
+		padding: .375rem .75rem;
+		border-radius: 9999px;
+		font-size: .875rem;
+		line-height: 1.5;
+		font-weight: 500;
+		text-wrap: nowrap;
+		color: var(--body-text);
+		background-color: var(--card);
+		display: inline-flex;
+		flex-direction: row;
+		align-items: center;
+		gap: .375rem;
+		min-height: calc(1lh + .75rem);
+		text-decoration: none;
+		transition: background-color .15s, color .15s;
+		margin: 0;
+		--overflow-menu-color: currentColor;
+		@media (hover: hover) {
+			&:hover {
+				background-color: var(--card-hover);
+			}
+		}
+		&:focus-visible {
+			background-color: var(--card-hover);
+		}
+		&:active {
+			background-color: var(--card-hover);
+		}
+		@media (hover: hover) {
+			&:hover {
+				color: var(--primary-text);
+			}
+		}
+		&:focus-visible {
+			color: var(--primary-text);
+		}
+		&:active {
+			color: var(--primary-text);
+		}
+	}
+	.overflow-menu-round-chip {
+		padding-right: 0;
+		padding-left: 0;
+		width: calc(1lh + .75rem);
+		height: calc(1lh + .75rem);
+		justify-content: center;
+	}
+	.overflow-menu-dots {
+		transition: background-color .15s, color .15s, box-shadow .15s;
+		box-shadow: 0 0 0 .375rem transparent;
+		@media (hover: hover) {
+			&:hover {
+				background-color: var(--card);
+			}
+		}
+		&:focus-visible {
+			background-color: var(--card);
+		}
+		&:active {
+			background-color: var(--card);
+		}
+		@media (hover: hover) {
+			&:hover {
+				color: var(--primary-text);
+			}
+		}
+		&:focus-visible {
+			color: var(--primary-text);
+		}
+		&:active {
+			color: var(--primary-text);
+		}
+		@media (hover: hover) {
+			&:hover {
+				box-shadow: 0 0 0 .375rem var(--card);
+			}
+		}
+	}
+	.overflow-menu-select {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		padding: 0;
+		opacity: 0;
+		cursor: pointer;
+		font-family: system-ui;
+		font-weight: 400;
+		color: FieldText;
+		background-color: Field;
+		@media (pointer: coarse) {
+			font-size: max(1rem, 100%);
+		}
+	}
+	.app-secondary-navigation {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		transition: filter .15s ease-in-out, visibility .15s ease-in-out;
+		filter: opacity(0);
+		visibility: hidden;
+		transition-delay: 0s;
+		max-width: 72rem;
+		margin-right: auto;
+		margin-left: auto;
+		margin-top: 0;
+		margin-bottom: 0;
+		padding: .75rem;
+		color: light-dark(var(--gray-600), var(--gray-200));
+		[data-app-hero-scrolled-away] & {
+			filter: none;
+			visibility: visible;
+			transition-delay: .15s;
+		}
+		@media (width < 48rem) {
+			padding-inline-start: min(1.5rem, 24px);
+			padding-inline-end: 4.25rem;
+			pointer-events: none;
+		}
+		@media (width >= 48rem) {
+			padding: .75rem min(1.5rem, 24px);
+		}
+	}
+	.app-secondary-navigation-identity {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: .75rem;
+		flex-shrink: 0;
+		padding: .25rem .5rem;
+		margin: -.25rem -.5rem;
+		border-radius: 9999px;
+		@media (width < 48rem) {
+			column-gap: .5rem;
+		}
+		&:focus-visible {
+			background-color: var(--card);
+		}
+		@media (width < 64rem) {
+			flex-shrink: 1;
+			min-width: 0;
+			max-height: 2.5rem;
+			flex-wrap: wrap;
+			row-gap: 2.5rem;
+			overflow: hidden;
+		}
+		@media (width < 48rem) {
+			pointer-events: auto;
+		}
+	}
+	.app-secondary-navigation-name {
+		display: inline;
+		font-size: 1.125rem;
+		line-height: 1.55;
+		font-weight: 700;
+		text-wrap: nowrap;
+		color: var(--primary-text);
+		@media (width < 64rem) {
+			flex-shrink: 0;
+		}
+		@media (width >= 48rem) and (width < 64rem) {
+			margin-inline-end: 1rem;
+		}
+	}
+	.app-secondary-navigation-link {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		text-wrap: nowrap;
+		padding: .375rem .75rem;
+		border-radius: 9999px;
+		font-size: .875rem;
+		line-height: 1.5;
+		font-weight: 500;
+		transition: background-color .15s, color .15s;
+		@media (hover: hover) {
+			&:hover {
+				background-color: var(--card);
+			}
+		}
+		&:focus-visible {
+			background-color: var(--card);
+		}
+		&:active {
+			background-color: var(--card);
+		}
+		@media (hover: hover) {
+			&:hover {
+				color: var(--primary-text);
+			}
+		}
+		&:focus-visible {
+			color: var(--primary-text);
+		}
+		&:active {
+			color: var(--primary-text);
+		}
+		&[aria-current] {
+			background-color: light-dark(color-mix(in oklab, var(--accent, var(--primary-500)) 16%, transparent), color-mix(in oklab, oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h) 16%, transparent));
+			color: var(--primary-text);
+			&:focus-visible {
+				box-shadow: inset 0 0 0 1px var(--secondary-text);
+			}
+		}
+		@media (width < 48rem) {
+			display: none;
+		}
+	}
+	.app-secondary-navigation-overflow {
+		display: flex;
+		padding-right: 1rem;
+		padding-left: 1rem;
+		--overflow-menu-color: currentColor;
+		@media (width < 48rem) {
+			display: none;
+		}
+	}
+	.app-secondary-navigation-get-button {
+		position: relative;
+		z-index: 10;
+		margin-inline-start: 1rem;
+		pointer-events: auto;
+	}
+	.app-icon {
+		display: inline-block;
+		flex-shrink: 0;
+		vertical-align: top;
+	}
+	.app-icon-image {
+		display: block;
+		height: auto;
+		max-width: 100%;
+		margin: 0;
+		clip-path: inset(1.2% round 22.5%);
+		background-color: light-dark(rgb(0 0 0 / 6%), rgb(255 255 255 / 10%));
+	}
+	.app-icon-small-shadow {
+		filter: drop-shadow(0 0 .5px light-dark(transparent, rgb(255 255 255 / 30%))) drop-shadow(0 2px 2px rgb(0 0 0 / 10%));
+	}
+	.app-icon-medium-shadow {
+		filter: drop-shadow(0 0 .5px light-dark(transparent, rgb(255 255 255 / 30%))) drop-shadow(0 4px 10px rgb(0 0 0 / 12%));
+	}
+	.app-icon-large-shadow {
+		filter: drop-shadow(0 0 .5px light-dark(transparent, rgb(255 255 255 / 30%))) drop-shadow(0 1px 2px rgb(0 0 0 / 15%)) drop-shadow(0 4px 10px rgb(0 0 0 / 10%)) drop-shadow(0 12px 28px rgb(0 0 0 / 7%)) drop-shadow(0 10px 24px light-dark(color-mix(in oklab, var(--accent, transparent) 50%, transparent), color-mix(in oklab, oklch(from var(--accent, transparent) max(l, 0.6) c h) 40%, transparent)));
+	}
+	.download-options {
+		display: flex;
+		flex-direction: row;
+		align-items: flex-start;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 1rem;
+		@media (width < 40rem) {
+			zoom: .9;
+		}
+	}
+	.share-button {
+		display: contents;
+	}
+	.copy-button {
+		display: contents;
+	}
+	.copy-button-labels {
+		display: grid;
+	}
+	.copy-button-label {
+		grid-area: 1 / 1;
+		transition: opacity .15s;
+		[data-state="copied"] & {
+			opacity: 0;
+		}
+	}
+	.copy-button-checkmark {
+		grid-area: 1 / 1;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: center;
+		opacity: 0;
+		scale: .5;
+		transition: opacity .25s cubic-bezier(.34, 1.56, .64, 1), scale .25s cubic-bezier(.34, 1.56, .64, 1);
+		[data-state="copied"] & {
+			opacity: 1;
+			scale: 1;
+		}
+	}
+	.chip-navigation {
+		text-align: center;
+		text-wrap: balance;
+		margin-bottom: -.5rem;
+		margin-inline-end: -.5rem;
+		& > a, & > span, & .overflow-menu-chip {
+			display: inline-flex;
+			vertical-align: middle;
+			margin-bottom: .5rem;
+			margin-inline-end: .5rem;
+		}
+	}
+	.chip-navigation-link {
+		padding: .375rem .875rem;
+		border-radius: 9999px;
+		font-size: .875rem;
+		line-height: 1.5;
+		font-weight: 500;
+		text-wrap: nowrap;
+		color: var(--body-text);
+		background-color: var(--card);
+		text-decoration: none;
+		transition: background-color .15s, color .15s;
+		@media (hover: hover) {
+			&:hover {
+				background-color: var(--card-hover);
+			}
+		}
+		&:focus-visible {
+			background-color: var(--card-hover);
+		}
+		&:active {
+			background-color: var(--card-hover);
+		}
+		@media (hover: hover) {
+			&:hover {
+				color: var(--primary-text);
+			}
+		}
+		&:focus-visible {
+			color: var(--primary-text);
+		}
+		&:active {
+			color: var(--primary-text);
+		}
+	}
+	.app-media {
+		display: block;
+		position: relative;
+		max-width: 64rem;
+		margin-right: auto;
+		margin-left: auto;
+		@media (hover: hover) {
+			&:hover {
+				.app-media-control:not(:disabled) {
+					opacity: 1;
+				}
+			}
+		}
+		&:focus-within {
+			.app-media-control:not(:disabled) {
+				opacity: 1;
+			}
+		}
+		@media (width >= 80rem) {
+			.app-media-control:not(:disabled) {
+				opacity: 1;
+			}
+		}
+	}
+	.app-media-scroller {
+		display: flex;
+		flex-direction: row;
+		align-items: flex-start;
+		gap: 1rem;
+		padding: 1.5rem 1.5rem 4rem;
+		margin: -1.5rem 0 -4rem;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+		overscroll-behavior-x: contain;
+		@media (width >= 48rem) {
+			gap: 3rem;
+			align-items: center;
+		}
+	}
+	.app-media-item {
+		position: relative;
+		flex-shrink: 0;
+		width: var(--phone-width);
+		scroll-snap-align: center;
+		&[data-state="paused"] {
+			&::after {
+				content: "";
+				position: absolute;
+				top: 50%;
+				inset-inline-start: 50%;
+				width: 4rem;
+				height: 4rem;
+				translate: -50% -50%;
+				background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http%3A//www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Ccircle%20cx='32'%20cy='32'%20r='32'%20fill='rgb(0%200%200%20/%2050%25)'/%3E%3Cpath%20d='M26%2020v24l19-12z'%20fill='white'/%3E%3C/svg%3E");
+				pointer-events: none;
+			}
+		}
+		& > video {
+			cursor: pointer;
+		}
+		@media (hover: hover) {
+			&:not([data-state="paused"]):has(video:hover) {
+				&::after {
+					content: "";
+					position: absolute;
+					top: 50%;
+					inset-inline-start: 50%;
+					width: 4rem;
+					height: 4rem;
+					translate: -50% -50%;
+					background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http%3A//www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Ccircle%20cx='32'%20cy='32'%20r='32'%20fill='rgb(0%200%200%20/%2050%25)'/%3E%3Crect%20x='22'%20y='20'%20width='7'%20height='24'%20rx='1.5'%20fill='white'/%3E%3Crect%20x='35'%20y='20'%20width='7'%20height='24'%20rx='1.5'%20fill='white'/%3E%3C/svg%3E");
+					pointer-events: none;
+				}
+			}
+		}
+		@media (width >= 48rem) {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			justify-content: center;
+			width: 100%;
+		}
+	}
+	.app-media-media {
+		margin: 0 auto;
+		border-radius: .75rem;
+		box-shadow: 0 16px 40px -16px light-dark(oklch(25% .05 264 / 30%), rgb(0 0 0 / 70%)), 0 0 0 1px light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 10%));
+		background-color: var(--card);
+		@media (width >= 48rem) {
+			max-width: var(--max-width);
+		}
+	}
+	.press-quotes {
+		max-width: 48rem;
+		margin-right: auto;
+		margin-left: auto;
+		padding-right: min(1.5rem, 24px);
+		padding-left: min(1.5rem, 24px);
+		display: grid;
+		row-gap: 3rem;
+		column-gap: 2.5rem;
+	}
+	.press-quotes-single {
+		@media (width >= 40rem) {
+			.quote-figure-text {
+				font-size: 1.375rem;
+				line-height: 1.45;
+			}
+		}
+	}
+	.quote-figure {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: .75rem;
+		margin: 0;
+		overflow-wrap: anywhere;
+		p, img, figcaption {
+			margin: 0;
+		}
+	}
+	.quote-figure-text {
+		display: flex;
+		flex-direction: column;
+		gap: .25rem;
+		margin: 0;
+		padding: 0;
+		border: none;
+		font-style: normal;
+		quotes: none;
+		font-size: 1rem;
+		line-height: 1.55;
+		font-weight: 400;
+		color: var(--primary-text);
+	}
+	.quote-figure-quotation-mark {
+		&::before {
+			content: "“" / "";
+			display: block;
+			height: 1.75rem;
+			font-family: ui-serif, "New York", "Georgia", serif;
+			font-size: 4rem;
+			line-height: 1;
+			font-weight: 700;
+			color: light-dark(oklch(from var(--accent, var(--primary-600)) min(l, 0.6) c h), var(--accent, var(--primary-400)));
+		}
+	}
+	.quote-figure-source {
+		font-size: .8125rem;
+		line-height: 1.5;
+		font-weight: 500;
+		color: var(--secondary-text);
+	}
+	.quote-figure-source-link {
+		text-decoration: none;
+		transition: color .15s;
+		@media (hover: hover) {
+			&:hover {
+				color: var(--primary-text);
+			}
+		}
+		&:focus-visible {
+			color: var(--primary-text);
+		}
+		&::after {
+			content: " ↗" / "";
+			font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+			font-weight: 400;
+			color: var(--secondary-text);
+			transition: color .15s;
+		}
+		@media (hover: hover) {
+			&:hover {
+				&::after {
+					color: light-dark(oklch(from var(--accent, var(--primary-600)) min(l, 0.6) c h), var(--accent, var(--primary-400)));
+				}
+			}
+		}
+		&:focus-visible {
+			&::after {
+				color: light-dark(oklch(from var(--accent, var(--primary-600)) min(l, 0.6) c h), var(--accent, var(--primary-400)));
+			}
+		}
+	}
+	.quote-figure-source-details {
+		display: block;
+	}
+	.quote-figure-attribution {
+		padding-top: .25rem;
+	}
+	.quote-figure-attribution-name {
+		font-family: ui-serif, "New York", "Georgia", serif;
+		font-size: 1.1875rem;
+		line-height: 1.3;
+		font-weight: 600;
+		letter-spacing: -.01em;
+		color: var(--primary-text);
+	}
+	.fact-line {
+		& > * {
+			display: inline-block;
+		}
+		& > :not(:last-child) {
+			&::after {
+				content: " · " / "";
+				position: relative;
+				top: -.075em;
+			}
+		}
+	}
+	.app-call-to-action {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding: 3rem 1.5rem;
+		background-image: radial-gradient(ellipse 120% 90% at 50% 0%, light-dark(color-mix(in oklab, var(--accent, var(--primary-500)) 16%, transparent), color-mix(in oklab, oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h) 12%, transparent)), light-dark(color-mix(in oklab, var(--accent, var(--primary-500)) 4%, transparent), color-mix(in oklab, oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h) 3%, transparent)));
+		border: 1px solid light-dark(color-mix(in oklab, var(--accent, var(--primary-500)) 25%, transparent), color-mix(in oklab, oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h) 20%, transparent));
+		--secondary-text: light-dark(var(--gray-600), var(--gray-400));
+		border-radius: 1.75rem;
+		text-align: center;
+		@media (width >= 51rem) {
+			max-width: calc(min(72rem, 100vw) - (min(1.5rem, 24px) * 2));
+			margin-right: auto;
+			margin-left: auto;
+		}
+		@media (prefers-contrast: more) {
+			--secondary-text: light-dark(var(--gray-700), var(--gray-300));
+		}
+		@media (width >= 40rem) {
+			padding: 4rem 2rem;
+		}
+		@media (width < 48rem) {
+			border-radius: 0;
+			border-right: 0 solid currentColor;
+			border-left: 0 solid currentColor;
+		}
+	}
+	.app-call-to-action-header {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	.app-call-to-action-icon {
+		width: 5.25rem;
+		height: 5.25rem;
+	}
+	.app-call-to-action-title {
+		margin-top: 1rem;
+		font-size: clamp(1.875rem, 4vw, 2.5rem);
+		line-height: 1.08;
+		font-weight: 700;
+		letter-spacing: -.026em;
+		word-spacing: .08em;
+		color: var(--primary-text);
+	}
+	.app-call-to-action-subtitle {
+		margin: .5rem 0 1.5rem;
+		font-size: 1.125rem;
+		line-height: 1.55;
+		color: var(--secondary-text);
+		text-wrap: balance;
+	}
+	.app-call-to-action-price {
+		margin-top: 1rem;
+		font-size: .875rem;
+		line-height: 1.5;
+		color: var(--secondary-text);
+	}
+	.app-call-to-action-facts {
+		margin-top: 3rem;
+	}
+	.app-facts {
+		max-width: 48rem;
+		margin-right: auto;
+		margin-left: auto;
+		width: 100%;
+		margin-bottom: 0;
+		@media (width < 40rem) {
+			& > :not(:first-child) {
+				border-top: 1px solid var(--separator);
+			}
+		}
+		@media (width >= 40rem) {
+			max-width: 40rem;
+			display: grid;
+			text-align: center;
+			row-gap: 1.5rem;
+			column-gap: 0;
+		}
+	}
+	.app-facts-four-columns {
+		@media (width >= 40rem) and (width < 64rem) {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+			& > * {
+				grid-column: span 2 / span 2;
+			}
+			& > :where(:nth-last-child(1):nth-child(3n + 1)) {
+				grid-column: 3 / span 2;
+			}
+			& > :where(:nth-last-child(2):nth-child(3n + 1)) {
+				grid-column: 2 / span 2;
+			}
+			& > :not(:nth-child(3n + 1)) {
+				border-inline-start: 1px solid var(--separator);
+			}
+		}
+		@media (width >= 64rem) {
+			max-width: 54rem;
+			grid-template-columns: repeat(8, minmax(0, 1fr));
+			& > * {
+				grid-column: span 2 / span 2;
+			}
+			& > :where(:nth-last-child(1):nth-child(4n + 1)) {
+				grid-column: 4 / span 2;
+			}
+			& > :where(:nth-last-child(2):nth-child(4n + 1)) {
+				grid-column: 3 / span 2;
+			}
+			& > :where(:nth-last-child(3):nth-child(4n + 1)) {
+				grid-column: 2 / span 2;
+			}
+			& > :not(:nth-child(4n + 1)) {
+				border-inline-start: 1px solid var(--separator);
+			}
+		}
+	}
+	.app-facts-fact {
+		display: flex;
+		flex-direction: row;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		padding-top: .75rem;
+		padding-bottom: .75rem;
+		@media (width >= 40rem) {
+			display: block;
+			padding: 0 .75rem;
+		}
+	}
+	.app-facts-label {
+		flex-shrink: 0;
+		font-size: .875rem;
+		line-height: 1.5;
+		color: var(--secondary-text);
+	}
+	.app-facts-value {
+		margin: 0;
+		text-align: end;
+		font-size: .875rem;
+		line-height: 1.5;
+		text-wrap: balance;
+		color: var(--body-text);
+		@media (width >= 40rem) {
+			margin-top: .25rem;
+			text-align: center;
+		}
+	}
+	.app-facts-link {
+		text-decoration: none;
+		transition: color .15s;
+		text-decoration: underline;
+		text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+		text-decoration-thickness: 1px;
+		text-underline-offset: 3px;
+		@media (hover: hover) {
+			&:hover {
+				color: var(--primary-text);
+			}
+		}
+		&:focus-visible {
+			color: var(--primary-text);
+		}
+		@media (hover: hover) {
+			&:hover {
+				text-decoration-color: currentColor;
+			}
+		}
+		&:focus-visible {
+			text-decoration-color: currentColor;
+		}
+		@media (pointer: coarse) {
+			position: relative;
+			&::before {
+				content: "";
+				position: absolute;
+				top: 50%;
+				inset-inline-start: 50%;
+				width: max(100%, 2.75rem);
+				height: max(100%, 2.75rem);
+				translate: -50% -50%;
+			}
+		}
+	}
+	.app-footer-links {
+		padding-right: min(1.5rem, 24px);
+		padding-left: min(1.5rem, 24px);
+		font-size: .875rem;
+		line-height: 1.5;
+		color: var(--secondary-text);
+		@media (width < 40rem) {
+			font-size: 1rem;
+			line-height: 1.55;
+		}
+	}
+	.app-footer-links-page-links {
+		max-width: calc(48rem - (min(1.5rem, 24px) * 2));
+		margin: 0 auto 3.5rem;
+		@media (width < 40rem) {
+			text-align: center;
+			text-wrap: balance;
+		}
+		@media (width >= 40rem) {
+			display: flex;
+			flex-direction: row;
+			justify-content: center;
+			flex-wrap: wrap;
+			row-gap: .5rem;
+			column-gap: 1.5rem;
+		}
+	}
+	.app-footer-links-page-link {
+		text-decoration: none;
+		transition: color .15s;
+		@media (hover: hover) {
+			&:hover {
+				color: var(--primary-text);
+			}
+		}
+		&:focus-visible {
+			color: var(--primary-text);
+		}
+		@media (width < 40rem) {
+			display: inline-block;
+			margin: .375rem .75rem;
+			text-wrap: nowrap;
+		}
+	}
+	.section-label {
+		margin-bottom: 1.5rem;
+		font-size: 1.125rem;
+		line-height: 1.55;
+		color: var(--secondary-text);
+		font-weight: 600;
+		text-align: center;
+	}
+	.app-grid {
+		display: grid;
+		grid-template-columns: repeat(1, minmax(0, 1fr));
+		gap: 1.25rem;
+		@media (width < 40rem) {
+			gap: 0;
+			margin-right: calc((min(1.5rem, 24px) * .5) * -1);
+			margin-left: calc((min(1.5rem, 24px) * .5) * -1);
+		}
+		@media (width >= 40rem) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+	.app-card {
+		position: relative;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: 1rem;
+		padding: 1.25rem;
+		background-color: var(--card);
+		border-radius: 1.5rem;
+		box-shadow: inset 0 0 0 1px light-dark(rgb(0 0 0 / 4%), rgb(255 255 255 / 6%)), inset 0 1px 0 0 light-dark(transparent, rgb(255 255 255 / 8%));
+		text-decoration: none;
+		--card-light: 0;
+		background-image: light-dark(radial-gradient(circle at 15% 40%, color-mix(in oklab, var(--accent, var(--primary-500)) calc(var(--card-light) * 10%), transparent), transparent 70%), radial-gradient(circle at 15% 40%, color-mix(in oklab, var(--accent, var(--primary-500)) calc(var(--card-light) * 17%), transparent), transparent 70%));
+		transition: background-color .15s, box-shadow .15s, --card-light .3s;
+		--card-hover: light-dark(color-mix(in oklch, rgb(0 0 0 / 4.5%), oklch(from var(--accent, var(--primary-500)) min(l, 0.65) c h) 6%), color-mix(in oklch, rgb(255 255 255 / 9.5%), oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h) 10%));
+		@media (prefers-contrast: more) {
+			box-shadow: inset 0 0 0 1px var(--separator);
+		}
+		@media (hover: hover) {
+			&:hover {
+				--card-light: 1;
+				background-color: var(--card-hover);
+				box-shadow: 0 20px 25px -5px light-dark(color-mix(in oklab, var(--accent, var(--primary-500)) 7%, transparent), color-mix(in oklab, var(--accent, var(--primary-500)) 12%, transparent)), 0 8px 10px -6px light-dark(color-mix(in oklab, var(--accent, var(--primary-500)) 7%, transparent), color-mix(in oklab, var(--accent, var(--primary-500)) 12%, transparent)), inset 0 0 0 1px light-dark(color-mix(in oklab, var(--accent, var(--primary-500)) 12%, transparent), color-mix(in oklab, oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h) 30%, transparent));
+			}
+		}
+		&:focus-visible {
+			--card-light: 1;
+			background-color: var(--card-hover);
+			box-shadow: 0 20px 25px -5px light-dark(color-mix(in oklab, var(--accent, var(--primary-500)) 7%, transparent), color-mix(in oklab, var(--accent, var(--primary-500)) 12%, transparent)), 0 8px 10px -6px light-dark(color-mix(in oklab, var(--accent, var(--primary-500)) 7%, transparent), color-mix(in oklab, var(--accent, var(--primary-500)) 12%, transparent)), inset 0 0 0 1px light-dark(color-mix(in oklab, var(--accent, var(--primary-500)) 12%, transparent), color-mix(in oklab, oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h) 30%, transparent));
+		}
+		&:has(:focus-visible) {
+			--card-light: 1;
+			background-color: var(--card-hover);
+			box-shadow: 0 20px 25px -5px light-dark(color-mix(in oklab, var(--accent, var(--primary-500)) 7%, transparent), color-mix(in oklab, var(--accent, var(--primary-500)) 12%, transparent)), 0 8px 10px -6px light-dark(color-mix(in oklab, var(--accent, var(--primary-500)) 7%, transparent), color-mix(in oklab, var(--accent, var(--primary-500)) 12%, transparent)), inset 0 0 0 1px light-dark(color-mix(in oklab, var(--accent, var(--primary-500)) 12%, transparent), color-mix(in oklab, oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h) 30%, transparent));
+		}
+		@media (prefers-contrast: more) {
+			--card-hover: light-dark(color-mix(in oklch, rgb(0 0 0 / 9%), oklch(from var(--accent, var(--primary-500)) min(l, 0.65) c h) 12%), color-mix(in oklch, rgb(255 255 255 / 17%), oklch(from var(--accent, var(--primary-400)) max(l, 0.6) c h) 10%));
+		}
+		@media (width < 40rem) {
+			padding: 1.5rem calc(min(1.5rem, 24px) * .5);
+			background-color: transparent;
+			box-shadow: none;
+			&::before {
+				content: "";
+				position: absolute;
+				top: 0;
+				inset-inline-start: calc(min(1.5rem, 24px) * .5);
+				inset-inline-end: calc(min(1.5rem, 24px) * .5);
+				border-top: 1px solid var(--separator);
+			}
+			&:first-child {
+				&::before {
+					display: none;
+				}
+			}
+		}
+		@media (width >= 40rem) and (width < 48rem) {
+			gap: .75rem;
+			padding: 1rem;
+		}
+		@media (width >= 80rem) {
+			gap: 1.5rem;
+			padding: 1.75rem;
+		}
+	}
+	@property --card-light {
+		syntax: "<number>";
+		inherits: false;
+		initial-value: 0;
+	}
+	.app-card-icon {
+		width: 80px;
+		height: 80px;
+		margin: -4px;
+		@media (width < 40rem) {
+			margin-inline-start: 0;
+		}
+		@media (width >= 40rem) and (width < 48rem) {
+			width: 64px;
+			height: 64px;
+		}
+		@media (width >= 80rem) {
+			width: 104px;
+			height: 104px;
+		}
+	}
+	.app-card-text {
+		display: flex;
+		flex-direction: column;
+		gap: .25rem;
+		min-width: 0;
+		overflow-wrap: break-word;
+	}
+	.app-card-title {
+		font-size: 1.1875rem;
+		line-height: 1.3;
+		font-weight: 600;
+		letter-spacing: -.01em;
+		color: var(--primary-text);
+		hyphens: auto;
+		overflow-wrap: break-word;
+		@media (width >= 64rem) {
+			font-size: 1.375rem;
+			line-height: 1.3;
+			font-weight: 600;
+			letter-spacing: -.015em;
+		}
+	}
+	.app-card-link {
+		color: inherit;
+		text-decoration: none;
+		&::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			border-radius: 1.5rem;
+		}
+	}
+	.app-card-subtitle {
+		font-size: 1rem;
+		line-height: 1.35;
+		color: var(--body-text);
+		text-wrap: balance;
+	}
+	.app-card-details {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: .375rem;
+		flex-wrap: wrap;
+		margin-top: .625rem;
+	}
+	.app-card-platforms {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: .25rem;
+		flex-wrap: wrap;
+		margin-inline-start: .125rem;
+		color: var(--secondary-text);
+	}
+	.badge {
+		display: inline-block;
+		padding-right: .375rem;
+		padding-left: .375rem;
+		border-radius: 9999px;
+		font-size: var(--badge-font-size, .6875rem);
+		font-weight: 700;
+		line-height: 1.5;
+		text-box: trim-both cap alphabetic;
+		padding-block: calc(.5lh - .5cap);
+	}
+	.badge-standard {
+		background-color: light-dark(rgb(0 0 0 / 7%), color-mix(in oklab, var(--gray-200) 13%, transparent));
+		color: light-dark(rgb(0 0 0 / 70%), var(--gray-100));
+	}
+}
+@layer elements {
+	.site-layout-9odsxd2 {
+		position: fixed;
+		top: .75rem;
+		inset-inline-start: .75rem;
+		z-index: 100;
+		translate: 0 -200%;
+		&:focus {
+			translate: 0;
+		}
+	}
+	.app-page-6r9cf68 {
+		margin-top: clamp(5.6rem, 17.5vw, 7rem);
+		margin-bottom: clamp(4.8rem, 15vw, 6rem);
+	}
+	.app-page-pt60znf {
+		margin-top: clamp(7.2rem, 22.5vw, 9rem);
+		.announcement-banner + & {
+			margin-top: 1.5rem;
+		}
+		@media (width < 51rem) {
+			border-radius: 0;
+			border-right: 0 solid currentColor;
+			border-left: 0 solid currentColor;
+		}
+	}
+	.app-page-x8xmzm9 {
+		margin-top: clamp(4rem, 12.5vw, 5rem);
+	}
+	.app-page-ewfvgwu {
+		margin-top: clamp(6.4rem, 20vw, 8rem);
+	}
+	.site-search-dyss5pu {
+		position: static;
+		flex-shrink: 0;
+		margin-inline-end: -.375rem;
+		@media (pointer: fine) {
+			display: none;
+		}
+	}
+	.site-search-o6veojc {
+		padding-bottom: 0;
+	}
+	.app-secondary-navigation-eg1u3kv {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: .25rem;
+	}
+	.jpegxl-picture-qm9a3xh {
+		display: contents;
+		& > source {
+			display: none;
+		}
+	}
+	.app-hero-1wf12i5 {
+		margin-top: 2rem;
+	}
+	.app-hero-tt9m69d {
+		text-wrap: balance;
+	}
+	.app-hero-qm9a3xh {
+		display: contents;
+		& > source {
+			display: none;
+		}
+	}
+	.app-hero-bab9hwy {
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: 1fr;
+		gap: .5rem;
+	}
+	.app-page-5o7ejbp {
+		font-size: .875rem;
+		line-height: 1.5;
+		color: var(--secondary-text);
+	}
+	.markdown-options-m73bnwb {
+		width: 1.1em;
+		height: 1.1em;
+		vertical-align: -.18em;
+		margin-inline-end: .3em;
+	}
+	.faq-page-5o7ejbp {
+		font-size: .875rem;
+		line-height: 1.5;
+		color: var(--secondary-text);
+	}
+	.qr-code-0yodhl6 {
+		grid-area: 1 / 1;
+		align-self: center;
+		justify-self: center;
+		width: 31%;
+		padding: 3%;
+		border-radius: 28%;
+		background-color: #fff;
+	}
+	.qr-code-dy1eqc9 {
+		display: grid;
+		& > svg {
+			grid-area: 1 / 1;
+		}
+	}
+	.app-media-b9bmod7 {
+		--max-width: min(100%, 1024px);
+		--phone-width: min(100%, 106.25vw, 112svh, 1024px);
+	}
+	.app-hero-e6byjvu {
+		margin-top: .5rem;
+	}
+	.related-apps-opanfqz {
+		max-width: 72rem;
+		margin-right: auto;
+		margin-left: auto;
+		padding-right: min(1.5rem, 24px);
+		padding-left: min(1.5rem, 24px);
+	}
+	.app-card-fewna66 {
+		--accent: #1ba4ec;
+	}
+	.app-card-lhm5cmt {
+		--accent: #fd6a6d;
+	}
+	.app-card-tck3ud8 {
+		--accent: #756afa;
+	}
+	.app-card-ler1wsb {
+		--accent: #16a4e8;
+	}
+	.site-footer-qi74dfc {
+		border-radius: 9999px;
+		&:focus-visible {
+			background-color: var(--card);
+		}
+	}
+	.site-search-21ajjkg {
+		@media (scripting: none) {
+			display: none;
+		}
+	}
+}
+</style><script src="https://gc.zgo.at/count.js" async data-goatcounter="https://sindresorhus.goatcounter.com/count"></script><script src="/scripts/site.js?v=7a193a5d7b940f7f" type="module" fetchpriority="low"></script><script src="/scripts/elements/SiteHeader.js?v=a8c94968a75a2c5d" type="module" fetchpriority="low"></script><script src="/scripts/elements/SiteSearch.js?v=bc78d34cea08f79b" type="module" fetchpriority="low"></script><script src="/scripts/elements/OverflowMenu.js?v=18379b0c65e55c92" type="module" fetchpriority="low"></script><script src="/scripts/elements/AppSecondaryNavigation.js?v=913107d7d82d9e4a" type="module" fetchpriority="low"></script><script src="/scripts/elements/ShareButton.js?v=7548dbb2435e87b1" type="module" fetchpriority="low"></script><script src="/scripts/elements/CopyButton.js?v=5caf54175985ca7c" type="module" fetchpriority="low"></script><script src="/scripts/elements/AppMedia.js?v=55cfcdd79e29826e" type="module" fetchpriority="low"></script></head><body><a href="#content" class="button button-primary button-small site-layout-9odsxd2">Skip to Content</a><site-header class="site-header" data-config="{&quot;tabletQuery&quot;:&quot;(width >= 48rem)&quot;}"><header data-nosnippet="" class="site-header-header"><div class="site-header-navigation site-header-navigation-replaced-by-app"><div class="site-header-top"><a href="/" aria-label="Sindre Sorhus" class="site-header-brand">Sindre Sorhus</a><site-search class="site-search" data-config="{&quot;assistantPrompt&quot;:&quot;Read https://sindresorhus.com/apps.md and https://sindresorhus.com/apps/faq.md. Answer this question about the apps of Sindre Sorhus only from these pages: “{query}”.&quot;,&quot;indexPath&quot;:&quot;/search.json&quot;}"><button data-part="button" type="button" popovertarget="site-search" aria-keyshortcuts="Meta+K Control+K /" aria-label="Search" class="site-search-button"><svg class="icon" width="1.25rem" height="1.25rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#search" /></svg></button><div data-part="dialog" id="site-search" popover role="dialog" aria-labelledby="site-search-title" tabindex="-1" class="site-search-dialog"><p id="site-search-title" class="visually-hidden">Search</p><div class="site-search-field-row"><svg class="icon" width="1.25rem" height="1.25rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#search" /></svg><input data-part="field" type="search" placeholder="Apps, guides, FAQs" autocomplete="off" enterkeyhint="search" autofocus autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Search" class="site-search-field"><button type="button" popovertarget="site-search" aria-label="Close" class="app-hero-close-button site-search-dyss5pu"><svg class="icon" width="1rem" height="1rem" stroke-width="1.5" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#close" /></svg></button></div><p data-part="status" role="status" class="visually-hidden"></p><div data-part="correctionNote" hidden class="site-search-message site-search-o6veojc"><p>Showing results for “<span data-part="correctedQuery"></span>”.</p></div><p data-part="partialNote" hidden class="site-search-message site-search-o6veojc">No exact match. Results with some of the words:</p><div data-part="empty" hidden class="site-search-message site-search-o6veojc"><p>No results for “<span data-part="emptyQuery"></span>”.</p><p>A question about an app? <a href="/feedback">Ask me</a>.</p></div><p data-part="loading" hidden class="site-search-message">Loading…</p><p data-part="loadError" hidden class="site-search-message">The search did not load. Check your connection, and open the search again.</p><div data-part="scroller" class="site-search-scroller"><div data-part="results" class="site-search-results"><div><p aria-hidden="true" class="site-search-group-title">Featured Apps</p><ul role="list" aria-label="Featured Apps" class="site-search-group-list"><li><a href="/text-lens" class="site-search-row"><img src="/text-lens/icon.png" alt="" width="32" height="32" loading="lazy" class="site-search-icon"><span class="site-search-text"><span class="site-search-title">Text Lens</span><span class="site-search-detail">Copy unselectable text on screen</span></span></a></li><li><a href="/supercharge" class="site-search-row"><img src="/supercharge/icon.png" alt="" width="32" height="32" loading="lazy" class="site-search-icon"><span class="site-search-text"><span class="site-search-title">Supercharge</span><span class="site-search-detail">Elevate your Mac experience</span></span></a></li><li><a href="/camera-preview" class="site-search-row"><img src="/camera-preview/icon.png" alt="" width="32" height="32" loading="lazy" class="site-search-icon"><span class="site-search-text"><span class="site-search-title">Camera Preview</span><span class="site-search-detail">Preview your webcam and take photos</span></span></a></li><li><a href="/velja" class="site-search-row"><img src="/velja/icon.png" alt="" width="32" height="32" loading="lazy" class="site-search-icon"><span class="site-search-text"><span class="site-search-title">Velja</span><span class="site-search-detail">Powerful browser picker</span></span></a></li></ul></div><div><p aria-hidden="true" class="site-search-group-title">Most Read Guides</p><ul role="list" aria-label="Most Read Guides" class="site-search-group-list"><li><a href="/guides/video-to-live-photo-iphone" class="site-search-row"><img src="/actions/icon.png" alt="" width="32" height="32" loading="lazy" class="site-search-icon"><span class="site-search-text"><span class="site-search-title">Turn a Video into a Live Photo on iPhone</span><span class="site-search-detail">Actions</span></span></a></li><li><a href="/guides/add-text-to-iphone-lock-screen" class="site-search-row"><img src="/any-text/icon.png" alt="" width="32" height="32" loading="lazy" class="site-search-icon"><span class="site-search-text"><span class="site-search-title">Put Text on the iPhone Lock Screen</span><span class="site-search-detail">Any Text</span></span></a></li><li><a href="/guides/photo-widget-iphone" class="site-search-row"><img src="/photo-widget/icon.png" alt="" width="32" height="32" loading="lazy" class="site-search-icon"><span class="site-search-text"><span class="site-search-title">Make a Widget with One Photo on iPhone</span><span class="site-search-detail">Photo Widget</span></span></a></li><li><a href="/guides/scan-qr-code-mac" class="site-search-row"><img src="/text-lens/icon.png" alt="" width="32" height="32" loading="lazy" class="site-search-icon"><span class="site-search-text"><span class="site-search-title">Scan a QR Code or Barcode on Mac</span><span class="site-search-detail">Text Lens and Supercharge</span></span></a></li></ul></div><div><p aria-hidden="true" class="site-search-group-title">Browse</p><ul role="list" aria-label="Browse" class="site-search-group-list"><li><a href="/apps" class="site-search-row"><span class="site-search-symbol"><svg class="icon" width="1.125rem" height="1.125rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#file" /></svg></span><span class="site-search-text"><span class="site-search-title">All Apps</span><span class="site-search-detail">64 apps for Mac, iPhone &amp; iPad, Apple Watch, and Apple Vision</span></span></a></li><li><a href="/guides" class="site-search-row"><span class="site-search-symbol"><svg class="icon" width="1.125rem" height="1.125rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#file" /></svg></span><span class="site-search-text"><span class="site-search-title">Guides</span><span class="site-search-detail">Short how-to guides for tasks on the Mac and iPhone</span></span></a></li><li><a href="/apps/faq" class="site-search-row"><span class="site-search-symbol"><svg class="icon" width="1.125rem" height="1.125rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#file" /></svg></span><span class="site-search-text"><span class="site-search-title">Frequently Asked Questions</span><span class="site-search-detail">Refunds, Family Sharing, privacy, and bug reports</span></span></a></li></ul></div></div><p data-part="assistants" hidden class="site-search-assistants">Not what you need? Ask <a href="https://chatgpt.com/?q=&amp;hints=search">ChatGPT</a> or <a href="https://claude.ai/new?q=">Claude</a> about my apps.</p></div><p aria-hidden="true" class="site-search-hint"><span><kbd>↑</kbd> <kbd>↓</kbd> to choose</span><span><kbd>Return</kbd> to open</span><span><kbd>Esc</kbd> to close</span></p><template data-part="groupTemplate"><div><p data-part="groupTitle" aria-hidden="true" class="site-search-group-title"></p><ul data-part="groupList" role="list" class="site-search-group-list"></ul></div></template><template data-part="resultTemplate"><li><a data-part="link" class="site-search-row"><img data-part="icon" alt="" width="32" height="32" class="site-search-icon"><span data-part="questionSymbol" hidden class="site-search-symbol"><svg class="icon" width="1.125rem" height="1.125rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#question-mark" /></svg></span><span data-part="pageSymbol" hidden class="site-search-symbol"><svg class="icon" width="1.125rem" height="1.125rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#file" /></svg></span><span data-part="githubSymbol" hidden class="site-search-symbol"><svg class="icon" width="1.125rem" height="1.125rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#github" /></svg></span><span class="site-search-text"><span data-part="title" class="site-search-title"></span><span data-part="detail" class="site-search-detail"></span></span><span data-part="externalSymbol" hidden aria-hidden="true" class="site-search-external-symbol">↗</span></a></li></template><template data-part="moreTemplate"><li><button data-part="moreButton" type="button" class="site-search-row site-search-more-button"><span class="site-search-symbol"><svg class="icon" width="1.125rem" height="1.125rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#ellipsis" /></svg></span><span data-part="moreLabel"></span></button></li></template></div></site-search><button type="button" popovertarget="site-menu" aria-label="Menu" class="site-header-menu-toggle"><span class="site-header-menu-icon"><svg class="icon" width="1.5rem" height="1.5rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#menu" /></svg></span><span class="site-header-close-icon"><svg class="icon" width="1.5rem" height="1.5rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#close" /></svg></span></button></div><nav id="site-menu" popover data-part="menu" aria-label="Primary" class="site-header-menu"><ul class="site-header-links"><li><a href="/apps" aria-current="true" class="site-header-link"><span>Apps</span></a></li><li><a href="/blog" class="site-header-link"><span>Blog</span></a></li><li><a href="/now" class="site-header-link"><span>Now</span></a></li><li><a href="/about" class="site-header-link"><span>About</span></a></li><li class="site-header-mobile-only"><a href="/contact" class="site-header-link"><span>Contact</span></a></li></ul><div class="site-header-app-sections"><p translate="no" aria-hidden="true" class="site-header-app-sections-title">App Buddy</p><ul role="list" aria-label="App Buddy sections" class="site-header-app-section-links"><li><a href="#faq" aria-label="FAQ of App Buddy" data-part="sectionLink" class="site-header-app-section-link">FAQ</a></li><li><a href="#older-versions" aria-label="Older Versions of App Buddy" data-part="sectionLink" class="site-header-app-section-link">Older Versions</a></li><li><a href="/feedback?product=App%20Buddy" class="site-header-app-section-link">Support</a></li><li><overflow-menu class="overflow-menu" share-title="App Buddy" share-url="https://sindresorhus.com/app-buddy"><div class="overflow-menu-container overflow-menu-chip overflow-menu-round-chip"><select aria-label="More about App Buddy" class="overflow-menu-select"><option value="" label="More" disabled selected></option><option value="/app-buddy/release-notes">Release Notes</option><option value="/app-buddy/privacy-policy">Privacy Policy</option><option value="/apps/terms">Terms of Use</option><hr><option value="/apps/random">Random App</option><hr><option value="#qr-code" data-menu-popover="">Show QR Code</option><option value="#share-popover" hidden disabled data-part="share" data-menu-popover="">Share…</option></select><svg class="icon" width="1.125rem" height="1.125rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#ellipsis" /></svg></div></overflow-menu></li></ul></div><div class="site-header-icon-links"><a href="/contact" aria-label="Contact" class="icon-link"><svg class="icon" width="1.25rem" height="1.25rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#mail" /></svg></a></div></nav></div><app-secondary-navigation class="app-secondary-navigation"><a href="#app-hero" aria-label="App Buddy" class="app-secondary-navigation-identity"><span class="app-icon app-icon-small-shadow"><picture class="jpegxl-picture-qm9a3xh"><source srcset="/app-buddy/icon.jxl" type="image/jxl"><img src="/app-buddy/icon.png" width="32" height="32" alt="" loading="lazy" class="app-icon-image"></picture></span><span translate="no" class="app-secondary-navigation-name">App Buddy</span></a><nav aria-label="App Buddy sections" class="app-secondary-navigation-eg1u3kv"><a href="#faq" aria-label="FAQ of App Buddy" data-part="sectionLink" class="app-secondary-navigation-link">FAQ</a><a href="#older-versions" aria-label="Older Versions of App Buddy" data-part="sectionLink" class="app-secondary-navigation-link">Older Versions</a><a href="/feedback?product=App%20Buddy" class="app-secondary-navigation-link">Support</a><div class="app-secondary-navigation-overflow"><overflow-menu class="overflow-menu" share-title="App Buddy" share-url="https://sindresorhus.com/app-buddy"><div class="overflow-menu-container overflow-menu-dots"><select aria-label="More about App Buddy" class="overflow-menu-select"><option value="" label="More" disabled selected></option><option value="/app-buddy/release-notes">Release Notes</option><option value="/app-buddy/privacy-policy">Privacy Policy</option><option value="/apps/terms">Terms of Use</option><hr><option value="/apps/random">Random App</option><hr><option value="#qr-code" data-menu-popover="">Show QR Code</option><option value="#share-popover" hidden disabled data-part="share" data-menu-popover="">Share…</option></select><svg class="icon" width="1.25rem" height="1.25rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#dots" /></svg></div></overflow-menu></div><a href="https://github.com/sindresorhus/app-buddy-meta/releases/latest/download/App.Buddy.zip" class="button button-primary button-small app-secondary-navigation-get-button">Get<span class="visually-hidden"> App Buddy</span></a></nav></app-secondary-navigation></header></site-header><main id="content"><section class="app-page"><article id="another-random-app" class="app-page-article"><header id="app-hero" class="app-hero"><span class="app-icon app-icon-large-shadow app-hero-icon"><picture class="jpegxl-picture-qm9a3xh"><source srcset="/app-buddy/icon.jxl" type="image/jxl"><img src="/app-buddy/icon.png" width="256" height="256" alt="App Buddy app icon" fetchpriority="high" id="app-icon" class="app-icon-image"></picture></span><h1 translate="no" class="app-hero-title">App Buddy</h1><p class="app-hero-subtitle">Helper for my apps</p><p class="app-hero-introduction">Export and import the settings of <a href="/apps">my apps</a> to back them up or move them to another Mac, or export the settings of all apps at once.</p><div class="app-hero-another-random-app"><a href="/apps/random" class="button button-secondary button-small app-hero-another-random-app-button"><svg class="icon" width="1.25rem" height="1.25rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#shuffle" /></svg>Another Random App</a></div><p class="app-hero-downloads"><span class="app-hero-download-count">7K+</span><span class="app-hero-download-label"> downloads</span></p><div class="download-options app-hero-1wf12i5"><a href="https://github.com/sindresorhus/app-buddy-meta/releases/latest/download/App.Buddy.zip" class="button button-primary button-large">Download</a></div><div class="app-hero-details"><ul role="list" class="app-hero-facts"><li class="app-hero-fact">Free</li><li class="app-hero-fact">Requires macOS 26 or later</li><li class="app-hero-fact"><a href="/app-buddy/privacy-policy" class="app-hero-fact-link">No personal data collected</a></li></ul></div><div id="qr-code" popover role="dialog" aria-labelledby="qr-code-caption" tabindex="-1" class="app-hero-dialog"><div class="qr-code-dy1eqc9 app-hero-qr-code-image"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 35 35" shape-rendering="crispEdges" role="img" aria-label="QR code that opens this page"><path fill="currentColor" d="M1 1h7v1h-7zM10 1h1v1h-1zM12 1h1v1h-1zM16 1h2v1h-2zM19 1h1v1h-1zM22 1h2v1h-2zM25 1h1v1h-1zM27 1h7v1h-7zM1 2h1v1h-1zM7 2h1v1h-1zM11 2h2v1h-2zM14 2h1v1h-1zM16 2h2v1h-2zM19 2h4v1h-4zM25 2h1v1h-1zM27 2h1v1h-1zM33 2h1v1h-1zM1 3h1v1h-1zM3 3h3v1h-3zM7 3h1v1h-1zM9 3h5v1h-5zM19 3h2v1h-2zM22 3h1v1h-1zM24 3h2v1h-2zM27 3h1v1h-1zM29 3h3v1h-3zM33 3h1v1h-1zM1 4h1v1h-1zM3 4h3v1h-3zM7 4h1v1h-1zM9 4h2v1h-2zM15 4h3v1h-3zM22 4h1v1h-1zM24 4h2v1h-2zM27 4h1v1h-1zM29 4h3v1h-3zM33 4h1v1h-1zM1 5h1v1h-1zM3 5h3v1h-3zM7 5h1v1h-1zM10 5h6v1h-6zM17 5h1v1h-1zM27 5h1v1h-1zM29 5h3v1h-3zM33 5h1v1h-1zM1 6h1v1h-1zM7 6h1v1h-1zM11 6h1v1h-1zM15 6h1v1h-1zM17 6h1v1h-1zM19 6h1v1h-1zM24 6h2v1h-2zM27 6h1v1h-1zM33 6h1v1h-1zM1 7h7v1h-7zM9 7h1v1h-1zM11 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM17 7h1v1h-1zM19 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM25 7h1v1h-1zM27 7h7v1h-7zM13 8h4v1h-4zM18 8h1v1h-1zM20 8h2v1h-2zM23 8h1v1h-1zM4 9h2v1h-2zM7 9h2v1h-2zM10 9h5v1h-5zM17 9h1v1h-1zM20 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM30 9h2v1h-2zM1 10h2v1h-2zM5 10h1v1h-1zM8 10h1v1h-1zM10 10h4v1h-4zM17 10h3v1h-3zM21 10h1v1h-1zM23 10h2v1h-2zM26 10h1v1h-1zM28 10h2v1h-2zM3 11h2v1h-2zM6 11h4v1h-4zM15 11h4v1h-4zM20 11h1v1h-1zM22 11h3v1h-3zM26 11h3v1h-3zM30 11h4v1h-4zM3 12h2v1h-2zM6 12h1v1h-1zM8 12h6v1h-6zM16 12h1v1h-1zM20 12h1v1h-1zM23 12h1v1h-1zM28 12h2v1h-2zM31 12h3v1h-3zM4 13h1v1h-1zM7 13h2v1h-2zM10 13h1v1h-1zM12 13h1v1h-1zM14 13h1v1h-1zM17 13h1v1h-1zM19 13h3v1h-3zM27 13h2v1h-2zM32 13h2v1h-2zM1 14h2v1h-2zM5 14h2v1h-2zM8 14h8v1h-8zM17 14h1v1h-1zM20 14h1v1h-1zM22 14h3v1h-3zM28 14h1v1h-1zM31 14h2v1h-2zM2 15h1v1h-1zM4 15h2v1h-2zM7 15h1v1h-1zM9 15h1v1h-1zM14 15h1v1h-1zM16 15h2v1h-2zM20 15h1v1h-1zM27 15h1v1h-1zM29 15h1v1h-1zM31 15h1v1h-1zM4 16h2v1h-2zM9 16h2v1h-2zM12 16h4v1h-4zM19 16h2v1h-2zM28 16h1v1h-1zM30 16h2v1h-2zM1 17h4v1h-4zM7 17h1v1h-1zM9 17h9v1h-9zM19 17h1v1h-1zM21 17h1v1h-1zM24 17h1v1h-1zM26 17h4v1h-4zM33 17h1v1h-1zM1 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM11 18h1v1h-1zM16 18h5v1h-5zM22 18h2v1h-2zM25 18h1v1h-1zM27 18h1v1h-1zM29 18h2v1h-2zM32 18h2v1h-2zM1 19h2v1h-2zM7 19h2v1h-2zM11 19h1v1h-1zM14 19h1v1h-1zM19 19h1v1h-1zM24 19h1v1h-1zM26 19h2v1h-2zM30 19h2v1h-2zM33 19h1v1h-1zM1 20h1v1h-1zM3 20h2v1h-2zM6 20h1v1h-1zM8 20h1v1h-1zM13 20h2v1h-2zM18 20h4v1h-4zM23 20h4v1h-4zM30 20h2v1h-2zM33 20h1v1h-1zM3 21h1v1h-1zM7 21h5v1h-5zM13 21h2v1h-2zM17 21h2v1h-2zM21 21h1v1h-1zM25 21h1v1h-1zM28 21h1v1h-1zM30 21h1v1h-1zM32 21h1v1h-1zM1 22h1v1h-1zM4 22h1v1h-1zM8 22h1v1h-1zM11 22h2v1h-2zM14 22h3v1h-3zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM26 22h1v1h-1zM28 22h2v1h-2zM1 23h1v1h-1zM4 23h1v1h-1zM6 23h6v1h-6zM14 23h3v1h-3zM19 23h3v1h-3zM23 23h2v1h-2zM27 23h3v1h-3zM31 23h3v1h-3zM1 24h1v1h-1zM4 24h2v1h-2zM10 24h1v1h-1zM13 24h1v1h-1zM21 24h1v1h-1zM24 24h1v1h-1zM28 24h1v1h-1zM31 24h1v1h-1zM33 24h1v1h-1zM1 25h3v1h-3zM5 25h3v1h-3zM10 25h2v1h-2zM14 25h2v1h-2zM18 25h4v1h-4zM24 25h7v1h-7zM32 25h2v1h-2zM9 26h1v1h-1zM11 26h1v1h-1zM13 26h1v1h-1zM15 26h1v1h-1zM19 26h2v1h-2zM22 26h1v1h-1zM25 26h1v1h-1zM29 26h3v1h-3zM1 27h7v1h-7zM9 27h5v1h-5zM15 27h1v1h-1zM17 27h3v1h-3zM22 27h4v1h-4zM27 27h1v1h-1zM29 27h3v1h-3zM1 28h1v1h-1zM7 28h1v1h-1zM11 28h2v1h-2zM15 28h1v1h-1zM17 28h1v1h-1zM19 28h2v1h-2zM24 28h2v1h-2zM29 28h4v1h-4zM1 29h1v1h-1zM3 29h3v1h-3zM7 29h1v1h-1zM9 29h1v1h-1zM12 29h1v1h-1zM17 29h1v1h-1zM19 29h1v1h-1zM22 29h1v1h-1zM24 29h6v1h-6zM32 29h1v1h-1zM1 30h1v1h-1zM3 30h3v1h-3zM7 30h1v1h-1zM9 30h3v1h-3zM13 30h1v1h-1zM16 30h4v1h-4zM23 30h1v1h-1zM26 30h1v1h-1zM28 30h1v1h-1zM30 30h2v1h-2zM33 30h1v1h-1zM1 31h1v1h-1zM3 31h3v1h-3zM7 31h1v1h-1zM12 31h4v1h-4zM17 31h1v1h-1zM21 31h1v1h-1zM24 31h2v1h-2zM29 31h5v1h-5zM1 32h1v1h-1zM7 32h1v1h-1zM10 32h1v1h-1zM16 32h2v1h-2zM19 32h2v1h-2zM26 32h2v1h-2zM31 32h3v1h-3zM1 33h7v1h-7zM11 33h1v1h-1zM15 33h1v1h-1zM17 33h1v1h-1zM19 33h2v1h-2zM24 33h4v1h-4zM29 33h1v1h-1z" /></svg><span class="app-icon app-icon-small-shadow qr-code-0yodhl6"><picture class="jpegxl-picture-qm9a3xh"><source srcset="/app-buddy/icon.jxl" type="image/jxl"><img src="/app-buddy/icon.png" width="40" height="40" alt="" loading="lazy" class="app-icon-image"></picture></span></div><p id="qr-code-caption" class="app-hero-tt9m69d">Scan with your phone to open this page</p><button type="button" popovertarget="qr-code" aria-label="Close" class="app-hero-close-button"><svg class="icon" width="1rem" height="1rem" stroke-width="1.5" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#close" /></svg></button></div><div id="share-popover" popover role="dialog" aria-labelledby="share-title" tabindex="-1" class="app-hero-dialog"><p id="share-title" class="app-hero-share-title">Share App Buddy</p><picture class="app-hero-qm9a3xh"><source media="(prefers-color-scheme: dark)" srcset="/og/app-buddy-dark.jpg"><img src="/og/app-buddy.jpg" width="1200" height="630" alt="" loading="lazy" class="app-hero-share-card"></picture><div class="app-hero-bab9hwy"><share-button class="share-button" share-title="App Buddy" share-url="https://sindresorhus.com/app-buddy"><button type="button" class="button button-primary button-small">Share…</button></share-button><copy-button class="copy-button" hidden text="https://sindresorhus.com/app-buddy"><button type="button" class="button button-secondary button-small"><span class="copy-button-labels"><span class="copy-button-label">Copy Link</span><span class="copy-button-checkmark"><svg class="icon" width="1.125rem" height="1.125rem" stroke-width="2.5" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#check" /></svg></span></span></button></copy-button></div><button type="button" popovertarget="share-popover" aria-label="Close" class="app-hero-close-button"><svg class="icon" width="1rem" height="1rem" stroke-width="1.5" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#close" /></svg></button></div><nav aria-label="App links" class="chip-navigation app-hero-1wf12i5"><a href="#faq" aria-label="FAQ of App Buddy" class="chip-navigation-link">FAQ</a><a href="#older-versions" aria-label="Older Versions of App Buddy" class="chip-navigation-link">Older Versions</a><a href="/feedback?product=App%20Buddy" class="chip-navigation-link">Support</a><overflow-menu class="overflow-menu" share-title="App Buddy" share-url="https://sindresorhus.com/app-buddy"><div class="overflow-menu-container overflow-menu-chip overflow-menu-round-chip"><select aria-label="More about App Buddy" class="overflow-menu-select"><option value="" label="More" disabled selected></option><option value="/app-buddy/release-notes">Release Notes</option><option value="/app-buddy/privacy-policy">Privacy Policy</option><option value="/apps/terms">Terms of Use</option><hr><option value="/apps/random">Random App</option><hr><option value="#qr-code" data-menu-popover="">Show QR Code</option><option value="#share-popover" hidden disabled data-part="share" data-menu-popover="">Share…</option></select><svg class="icon" width="1.125rem" height="1.125rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#ellipsis" /></svg></div></overflow-menu></nav></header><app-media class="app-media"><section data-part="scroller" tabindex="-1" aria-roledescription="carousel" aria-label="App Buddy screenshots" class="app-media-scroller"><div aria-roledescription="slide" role="group" aria-label="1 of 1" class="app-media-item app-media-b9bmod7"><picture class="jpegxl-picture-qm9a3xh"><source srcset="/app-buddy/screenshot1.jxl" type="image/jxl"><img src="/app-buddy/screenshot1.jpg" alt="App Buddy screenshot 1" decoding="async" width="2880" height="1800" class="app-media-media"></picture></div></section></app-media><section class="press-quotes press-quotes-single app-page-6r9cf68"><figure class="quote-figure"><blockquote cite="https://competencemac.com/macos-gerez-les-apps-developpees-par-sindre-sorhus-en-toute-simplicite/" class="quote-figure-text quote-figure-quotation-mark"><p>This utility lists the developer’s apps that you have installed on your Mac and lets you export and import the settings of each one. It is very handy if you use several Macs or move to a new computer and want to get the same settings back.</p></blockquote><figcaption class="quote-figure-source quote-figure-attribution"><span class="quote-figure-attribution-name"><a href="https://competencemac.com/macos-gerez-les-apps-developpees-par-sindre-sorhus-en-toute-simplicite/" class="quote-figure-source-link">Compétence Mac</a></span><span class="fact-line quote-figure-source-details"><span>2026</span><span>Translated from French</span></span></figcaption></figure></section><div data-link-previews="" class="prose"><p>For each app, you can also reset its privacy permissions, delete its data, uninstall it, relaunch or force quit it, and copy debug info, copy its crash reports to the Downloads folder, or sample the process to send with a bug report.</p>
+<p>It’s a separate app because some features are not possible in sandboxed apps, which most of my apps are.</p>
+<p>I welcome suggestions for what more useful support tools it could contain.</p>
+<p class="prose-side-note"><em>I also have future plans to make this app provide extra functionality for my sandboxed apps.</em></p>
+</div><div data-link-previews="" class="prose"><h2 id="faq" class="prose-anchored-heading" aria-label="Frequently Asked Questions">Frequently Asked Questions<a href="#faq" class="prose-heading-anchor" data-copy-link="" aria-label="Copy link to section: Frequently Asked Questions"></a></h2>
+<p class="app-page-5o7ejbp">You can also ask <a href="https://chatgpt.com/?q=Read%20https://sindresorhus.com/app-buddy.md,%20the%20page%20of%20the%20App%20Buddy%20app.%20Answer%20my%20questions%20about%20the%20app%20only%20from%20this%20page,%20and%20say%20when%20the%20page%20does%20not%20have%20the%20answer.%20Then%20ask%20me%20what%20I%20want%20to%20know.&amp;hints=search">ChatGPT</a> or <a href="https://claude.ai/new?q=Read%20https://sindresorhus.com/app-buddy.md,%20the%20page%20of%20the%20App%20Buddy%20app.%20Answer%20my%20questions%20about%20the%20app%20only%20from%20this%20page,%20and%20say%20when%20the%20page%20does%20not%20have%20the%20answer.%20Then%20ask%20me%20what%20I%20want%20to%20know.">Claude</a> about App Buddy. They get this page as text.</p><div class="prose-collapsible-sections">
+<div class="prose-anchored-section"><a href="#feedback" class="prose-heading-anchor" data-copy-link="" aria-label="Copy link to section: I have a feature request, bug report, or some feedback"></a><details id="feedback" class="prose-collapsible-section"><summary class="prose-collapsible-summary"><h3 class="prose-collapsible-title">I have a feature request, bug report, or some feedback</h3><span class="prose-collapsible-chevron" aria-hidden="true"></span></summary><div class="prose-collapsible-content">
+<p>Click the feedback button in the app or <a href="/feedback?product=App%20Buddy&amp;referrer=Website-FAQ">send it here</a>.</p>
+</div></details></div>
+<div class="prose-anchored-section"><a href="#can-it-support-apps-other-than-yours" class="prose-heading-anchor" data-copy-link="" aria-label="Copy link to section: Can it support apps other than yours?"></a><details id="can-it-support-apps-other-than-yours" class="prose-collapsible-section"><summary class="prose-collapsible-summary"><h3 class="prose-collapsible-title">Can it support apps other than yours?</h3><span class="prose-collapsible-chevron" aria-hidden="true"></span></summary><div class="prose-collapsible-content">
+<p>No. This is intended for my apps only.</p>
+<p>If you need app setting import/export for any apps, check out my<span class="prose-link-icon-space"> </span><a href="/supercharge"><span class="prose-link-icon"><span class="app-icon app-icon-small-shadow markdown-options-m73bnwb"><picture class="jpegxl-picture-qm9a3xh"><source srcset="/supercharge/icon.jxl" type="image/jxl"><img src="/supercharge/icon.png" width="32" height="32" alt="" loading="lazy" class="app-icon-image"></picture></span>Supercharge</span></a> app.</p>
+</div></details></div>
+<div class="prose-anchored-section"><a href="#not-in-app-store" class="prose-heading-anchor" data-copy-link="" aria-label="Copy link to section: Why is this not in the App Store?"></a><details id="not-in-app-store" class="prose-collapsible-section"><summary class="prose-collapsible-summary"><h3 class="prose-collapsible-title">Why is this not in the App Store?</h3><span class="prose-collapsible-chevron" aria-hidden="true"></span></summary><div class="prose-collapsible-content">
+<p>Much of the functionality would not be possible in the App Store because of <a href="/apps/faq#macos-sandbox">sandboxing</a>.</p>
+</div></details></div>
+<div class="prose-anchored-section"><a href="#can-you-localize-the-app-into-my-language" class="prose-heading-anchor" data-copy-link="" aria-label="Copy link to section: Can you localize the app into my language?"></a><details id="can-you-localize-the-app-into-my-language" class="prose-collapsible-section"><summary class="prose-collapsible-summary"><h3 class="prose-collapsible-title">Can you localize the app into my language?</h3><span class="prose-collapsible-chevron" aria-hidden="true"></span></summary><div class="prose-collapsible-content">
+<p>I don’t plan to localize the app.</p>
+</div></details></div>
+<a href="/apps/faq" class="prose-collapsible-more-link">More FAQs</a>
+</div>
+<p class="faq-page-5o7ejbp">Did not find the answer? <a href="/feedback?product=App%20Buddy&amp;referrer=Website-FAQ">Send me a message</a>. I read and reply to all messages.</p>
+<h2 id="older-versions" class="prose-anchored-heading" aria-label="Older Versions">Older Versions<a href="#older-versions" class="prose-heading-anchor" data-copy-link="" aria-label="Copy link to section: Older Versions"></a></h2>
+<ul>
+<li><a href="https://www.dropbox.com/scl/fi/tffgghwhnido39kz4z32k/App-Buddy-1.2.1-macOS-15-1769050534.zip?rlkey=00isw08dwxyri87dt360gstwi&amp;raw=1">1.2.1</a> for macOS 15 or later</li>
+</ul>
+<p class="prose-side-note"><em>Download the zip file to the Downloads folder, <span class="prose-hyphenated-word">double-click</span> it to unzip, and then move the app to the “Applications” folder.</em></p>
+</div><section id="get-app" data-no-link-preview="" class="app-call-to-action app-page-pt60znf"><div class="app-call-to-action-header"><span class="app-icon app-icon-medium-shadow app-call-to-action-icon"><picture class="jpegxl-picture-qm9a3xh"><source srcset="/app-buddy/icon.jxl" type="image/jxl"><img src="/app-buddy/icon.png" width="128" height="128" alt="" loading="lazy" class="app-icon-image"></picture></span><div><h2 class="app-call-to-action-title">Get <span translate="no">App Buddy</span></h2><p class="app-call-to-action-subtitle">Helper for my apps</p></div></div><div class="download-options app-hero-e6byjvu"><a href="https://github.com/sindresorhus/app-buddy-meta/releases/latest/download/App.Buddy.zip" class="button button-primary button-large">Download</a></div><p class="app-call-to-action-price">Free</p><dl class="app-facts app-facts-four-columns app-call-to-action-facts"><div class="app-facts-fact"><dt class="app-facts-label">Requires</dt><dd class="app-facts-value">macOS 26 or later</dd></div><div class="app-facts-fact"><dt class="app-facts-label">Released</dt><dd class="app-facts-value">October 2024</dd></div><div class="app-facts-fact"><dt class="app-facts-label">Privacy</dt><dd class="app-facts-value"><a href="/app-buddy/privacy-policy" class="app-facts-link">No personal data collected</a></dd></div><div class="app-facts-fact"><dt class="app-facts-label">Updated</dt><dd class="app-facts-value">January 2026</dd></div><div class="app-facts-fact"><dt class="app-facts-label">Version</dt><dd class="app-facts-value">1.3.0</dd></div><div class="app-facts-fact"><dt class="app-facts-label">Size</dt><dd class="app-facts-value">8 MB</dd></div><div class="app-facts-fact"><dt class="app-facts-label">Downloads</dt><dd class="app-facts-value">7K+</dd></div></dl></section><nav aria-label="More about App Buddy" class="app-footer-links app-page-x8xmzm9"><div class="app-footer-links-page-links"><a href="/app-buddy/release-notes" class="app-footer-links-page-link">Release Notes</a><a href="/app-buddy/privacy-policy" aria-label="Privacy Policy of App Buddy" class="app-footer-links-page-link">Privacy Policy</a><a href="/apps/terms" class="app-footer-links-page-link">Terms of Use</a></div></nav><aside aria-labelledby="related-apps" class="related-apps-opanfqz app-page-ewfvgwu"><h2 id="related-apps" class="section-label">You Might Also Like</h2><div class="app-grid"><div data-slug="icon-preview" class="app-card-fewna66 app-card"><span class="app-icon app-icon-small-shadow app-card-icon"><picture class="jpegxl-picture-qm9a3xh"><source srcset="/icon-preview/icon.jxl" type="image/jxl"><img src="/icon-preview/icon.png" width="128" height="128" alt="" loading="lazy" class="app-icon-image"></picture></span><div class="app-card-text"><h3 translate="no" class="app-card-title"><a href="/icon-preview" class="app-card-link">Icon Preview</a></h3><div class="app-card-subtitle">Preview your app icon and menu bar icon</div><div class="app-card-details"><span class="badge badge-standard">Free</span><span class="app-card-platforms"><svg class="icon" width=".9375rem" height=".9375rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#device-laptop" /></svg><span class="visually-hidden">macOS</span></span></div></div></div><div data-slug="week-number" class="app-card-lhm5cmt app-card"><span class="app-icon app-icon-small-shadow app-card-icon"><picture class="jpegxl-picture-qm9a3xh"><source srcset="/week-number/icon.jxl" type="image/jxl"><img src="/week-number/icon.png" width="128" height="128" alt="" loading="lazy" class="app-icon-image"></picture></span><div class="app-card-text"><h3 translate="no" class="app-card-title"><a href="/week-number" class="app-card-link">Week Number</a></h3><div class="app-card-subtitle">The current week number in your menu bar</div><div class="app-card-details"><span class="badge badge-standard">Free</span><span class="app-card-platforms"><svg class="icon" width=".9375rem" height=".9375rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#device-laptop" /></svg><span class="visually-hidden">macOS</span></span></div></div></div><div data-slug="ai-actions" class="app-card-tck3ud8 app-card"><span class="app-icon app-icon-small-shadow app-card-icon"><picture class="jpegxl-picture-qm9a3xh"><source srcset="/ai-actions/icon.jxl" type="image/jxl"><img src="/ai-actions/icon.png" width="128" height="128" alt="" loading="lazy" class="app-icon-image"></picture></span><div class="app-card-text"><h3 translate="no" class="app-card-title"><a href="/ai-actions" class="app-card-link">AI Actions</a></h3><div class="app-card-subtitle">AI actions for the Shortcuts app</div><div class="app-card-details"><span class="badge badge-standard">Free</span><span class="app-card-platforms"><svg class="icon" width=".9375rem" height=".9375rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#device-laptop" /></svg><svg class="icon" width=".9375rem" height=".9375rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#device-mobile" /></svg><svg class="icon" width=".9375rem" height=".9375rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#device-vision-pro" /></svg><span class="visually-hidden">macOS, iOS, visionOS</span></span></div></div></div><div data-slug="pasteboard-viewer" class="app-card-ler1wsb app-card"><span class="app-icon app-icon-small-shadow app-card-icon"><picture class="jpegxl-picture-qm9a3xh"><source srcset="/pasteboard-viewer/icon.jxl" type="image/jxl"><img src="/pasteboard-viewer/icon.png" width="128" height="128" alt="" loading="lazy" class="app-icon-image"></picture></span><div class="app-card-text"><h3 translate="no" class="app-card-title"><a href="/pasteboard-viewer" class="app-card-link">Pasteboard Viewer</a></h3><div class="app-card-subtitle">Inspect the system pasteboards</div><div class="app-card-details"><span class="badge badge-standard">Free</span><span class="badge badge-standard">Open Source</span><span class="app-card-platforms"><svg class="icon" width=".9375rem" height=".9375rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#device-laptop" /></svg><svg class="icon" width=".9375rem" height=".9375rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#device-mobile" /></svg><svg class="icon" width=".9375rem" height=".9375rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#device-vision-pro" /></svg><span class="visually-hidden">macOS, iOS, visionOS</span></span></div></div></div></div></aside></article></section><script type="application/ld+json">{"@context":"https://schema.org","@id":"https://sindresorhus.com/app-buddy#app","@type":"SoftwareApplication","applicationCategory":"UtilitiesApplication","author":{"@id":"https://sindresorhus.com/#person","@type":"Person","alternateName":"sindresorhus","familyName":"Sorhus","givenName":"Sindre","name":"Sindre Sorhus","sameAs":["https://github.com/sindresorhus","https://x.com/sindresorhus","https://mastodon.social/@sindresorhus","https://bsky.app/profile/sindresorhus.com","https://www.wikidata.org/wiki/Q103411228","https://apps.apple.com/developer/id328077650","https://www.npmjs.com/~sindresorhus"],"url":"https://sindresorhus.com"},"dateModified":"2026-01-22","datePublished":"2024-10-20","description":"Export and import the settings of my apps to back them up or move them to another Mac, or export the settings of all apps at once.","downloadUrl":"https://github.com/sindresorhus/app-buddy-meta/releases/latest/download/App.Buddy.zip","fileSize":"8 MB","image":"https://sindresorhus.com/app-buddy/icon.png","name":"App Buddy","offers":{"@type":"Offer","availability":"https://schema.org/InStock","price":0,"priceCurrency":"USD","seller":{"@id":"https://sindresorhus.com/#person","@type":"Person","name":"Sindre Sorhus"},"url":"https://github.com/sindresorhus/app-buddy-meta/releases/latest/download/App.Buddy.zip"},"operatingSystem":"macOS","releaseNotes":"https://sindresorhus.com/app-buddy/release-notes","screenshot":["https://sindresorhus.com/app-buddy/screenshot1.jpg"],"softwareRequirements":"macOS 26 or later","softwareVersion":"1.3.0","url":"https://sindresorhus.com/app-buddy"}</script></main><footer id="site-footer" data-nosnippet="" class="site-footer"><div class="site-footer-content"><nav aria-label="Breadcrumb" class="site-footer-breadcrumb"><ol class="site-footer-breadcrumb-items"><li class="site-footer-breadcrumb-item"><a href="/" aria-label="Home" class="site-footer-link site-footer-qi74dfc">🦄</a></li><li class="site-footer-breadcrumb-item"><a href="/apps" class="site-footer-link">Apps</a></li><li aria-current="page" class="site-footer-breadcrumb-item">App Buddy</li></ol><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://sindresorhus.com/apps","name":"Apps","position":1},{"@type":"ListItem","name":"App Buddy","position":2}]}</script></nav><nav aria-label="Site" class="site-footer-groups"><div><h2 class="site-footer-group-title">Apps</h2><ul class="site-footer-links"><li><a href="/apps" class="site-footer-link">All Apps</a></li><li><a href="/apps/free" class="site-footer-link">Free Apps</a></li><li><a href="/apps/paid" class="site-footer-link">Paid Apps</a></li><li><a href="/apps/macos" class="site-footer-link">Mac Apps</a></li><li><a href="/apps/ios" class="site-footer-link">iPhone &amp; iPad Apps</a></li><li><a href="/apps/menu-bar" class="site-footer-link">Menu Bar Apps</a></li><li><a href="/apps/reviews" class="site-footer-link">Wall of Love</a></li><li><a href="/apps/timeline" class="site-footer-link">Timeline</a></li><li><a href="/tiny-apps" class="site-footer-link">Tiny Apps</a></li></ul></div><div><h2 class="site-footer-group-title">Help</h2><ul class="site-footer-links"><li><button type="button" popovertarget="site-search" data-search-query="" class="site-search-21ajjkg site-footer-link">Search</button></li><li><a href="/apps/faq" class="site-footer-link">FAQ</a></li><li><a href="/guides" class="site-footer-link">Guides</a></li><li><a href="/feedback?product=App%20Buddy" class="site-footer-link">Feedback &amp; Support</a></li><li><a href="/contact" class="site-footer-link">Contact</a></li><li><a href="/apps/older-versions" class="site-footer-link">Older Versions</a></li><li><a href="/apps/discounts" class="site-footer-link">Discounts</a></li><li><a href="/apps/faq#refund" class="site-footer-link">Refunds</a></li><li><a href="/apps/terms" class="site-footer-link">Terms of Use</a></li><li><a href="/privacy" class="site-footer-link">Privacy Policy</a></li></ul></div><div><h2 class="site-footer-group-title">About</h2><ul class="site-footer-links"><li><a href="/about" class="site-footer-link">About Me</a></li><li><a href="/blog" class="site-footer-link">Blog</a></li><li><a href="/now" class="site-footer-link">Now</a></li><li><a href="/open-source" class="site-footer-link">Open Source</a></li><li><a href="/1999" class="site-footer-link">Visit 1999</a></li><li><a href="/donate" class="site-footer-link">Donate</a></li><li><a href="/supporters" class="site-footer-link">Supporters</a></li><li><a href="/feeds" class="site-footer-link">RSS Feeds</a></li><li><a href="/blog/swift-website" class="site-footer-link">How It’s Made</a></li><li><a href="https://github.com/sindresorhus/sindresorhus.github.com" data-source-link="" class="site-footer-link">Source Code</a></li></ul></div></nav><div><h2 class="site-footer-group-title">Follow</h2><ul class="site-footer-links"><li><a href="https://x.com/sindresorhus" rel="me" class="site-footer-link site-footer-social-link"><svg class="icon" width="1rem" height="1rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#x" /></svg>X (Twitter)</a></li><li><a href="https://mastodon.social/@sindresorhus" rel="me" class="site-footer-link site-footer-social-link"><svg class="icon" width="1rem" height="1rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#mastodon" /></svg>Mastodon</a></li><li><a href="https://bsky.app/profile/sindresorhus.com" rel="me" class="site-footer-link site-footer-social-link"><svg class="icon" width="1rem" height="1rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#bluesky" /></svg>Bluesky</a></li><li><a href="https://instagram.com/sindresorhus" rel="me" class="site-footer-link site-footer-social-link"><svg class="icon" width="1rem" height="1rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#instagram" /></svg>Instagram</a></li><li><a href="https://unsplash.com/@sindresorhus" rel="me" class="site-footer-link site-footer-social-link"><svg class="icon" width="1rem" height="1rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#unsplash" /></svg>Unsplash</a></li><li><a href="https://github.com/sindresorhus" rel="me" class="site-footer-link site-footer-social-link"><svg class="icon" width="1rem" height="1rem" stroke-width="2" aria-hidden="true"><use href="/assets/icons.svg?v=65a2c0533f2f0e58#github" /></svg>GitHub</a></li></ul></div><div class="site-footer-bottom"><q title="Apple, “Think Different” (1997)" class="site-footer-quote">The people who are crazy enough to think they can change the world are the ones who do</q></div></div></footer><template id="unicorn-template"><span aria-hidden="true" class="unicorn-easter-egg-unicorn"><span class="unicorn-easter-egg-hop">🦄</span></span></template><template id="link-preview-template" data-link-preview-data="/link-previews.json"><div popover="manual" aria-hidden="true" class="link-preview-card"><img data-part="icon" alt="" width="48" height="48" class="link-preview-icon"><span><span data-part="name" class="link-preview-name"></span><span data-part="subtitle" class="link-preview-subtitle"></span><span data-part="facts" class="link-preview-facts"></span></span></div></template></body></html>

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Type" content="text/html;charset=UTF-8" />
+<meta name="twitter:site" content="@openmw_org" />
+<meta name="description" content="Open source Elderscrolls 3: Morrowind engine reimplementation." />
+<title> OpenMW</title>
+<link rel="stylesheet" href="https://openmw.org/wp-content/themes/openmw/style.css" type="text/css" />
+<link rel="icon" href="https://openmw.org/wp-content/themes/openmw/images/favicon.png" />
+<link rel="icon" type="image/png" href="/favicon.png" />
+<link rel="pingback" href="https://openmw.org/xmlrpc.php" />
+<meta name='robots' content='max-image-preview:large' />
+<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+<style id="wp-emoji-styles-inline-css">
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+/*# sourceURL=wp-emoji-styles-inline-css */
+</style>
+<style id="wp-block-library-inline-css">
+:root{--wp-block-synced-color:#7a00df;--wp-block-synced-color--rgb:122,0,223;--wp-bound-block-color:var(--wp-block-synced-color);--wp-editor-canvas-background:#ddd;--wp-admin-theme-color:#3858e9;--wp-admin-theme-color--rgb:56,88,233;--wp-admin-theme-color-darker-10:#2145e6;--wp-admin-theme-color-darker-10--rgb:33.0384615385,68.7307692308,230.4615384615;--wp-admin-theme-color-darker-20:#183ad6;--wp-admin-theme-color-darker-20--rgb:23.6923076923,58.1538461538,214.3076923077;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){:root{--wp-admin-border-width-focus:1.5px}}body.admin-color-fresh{--wp-admin-theme-color:#007cba;--wp-admin-theme-color--rgb:0,124,186;--wp-admin-theme-color-darker-10:#006ba1;--wp-admin-theme-color-darker-10--rgb:0,107,160.5;--wp-admin-theme-color-darker-20:#005a87;--wp-admin-theme-color-darker-20--rgb:0,90,135;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){body.admin-color-fresh{--wp-admin-border-width-focus:1.5px}}.wp-element-button{cursor:pointer}:root .has-very-light-gray-background-color{background-color:#eee}:root .has-very-dark-gray-background-color{background-color:#313131}:root .has-very-light-gray-color{color:#eee}:root .has-very-dark-gray-color{color:#313131}:root .has-vivid-green-cyan-to-vivid-cyan-blue-gradient-background{background:linear-gradient(135deg,#00d084,#0693e3)}:root .has-purple-crush-gradient-background{background:linear-gradient(135deg,#34e2e4,#4721fb 50%,#ab1dfe)}:root .has-hazy-dawn-gradient-background{background:linear-gradient(135deg,#faaca8,#dad0ec)}:root .has-subdued-olive-gradient-background{background:linear-gradient(135deg,#fafae1,#67a671)}:root .has-atomic-cream-gradient-background{background:linear-gradient(135deg,#fdd79a,#004a59)}:root .has-nightshade-gradient-background{background:linear-gradient(135deg,#330968,#31cdcf)}:root .has-midnight-gradient-background{background:linear-gradient(135deg,#020381,#2874fc)}:root{--wp--preset--font-size--normal:16px;--wp--preset--font-size--huge:42px}.has-regular-font-size{font-size:1em}.has-larger-font-size{font-size:2.625em}.has-normal-font-size{font-size:var(--wp--preset--font-size--normal)}.has-huge-font-size{font-size:var(--wp--preset--font-size--huge)}:root .has-text-align-center{text-align:center}:root .has-text-align-left{text-align:left}:root .has-text-align-right{text-align:right}:root .has-inline-color,:root .has-link-color a,:root .has-text-color{-webkit-text-fill-color:currentColor}.has-fit-text{white-space:nowrap!important}#end-resizable-editor-section{display:none}.aligncenter{clear:both}.items-justified-left{justify-content:flex-start}.items-justified-center{justify-content:center}.items-justified-right{justify-content:flex-end}.items-justified-space-between{justify-content:space-between}.screen-reader-text{border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;overflow-wrap:normal!important;padding:0;position:absolute;width:1px;word-break:normal!important}.screen-reader-text:focus{background-color:#ddd;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}html :where(.has-border-color){border-style:solid}html :where([style^=border-color],[style*=";border-color"],[style*="; border-color"]){border-style:solid}html :where([style^=border-top-color],[style*=";border-top-color"],[style*="; border-top-color"]){border-top-style:solid}html :where([style^=border-right-color],[style*=";border-right-color"],[style*="; border-right-color"]){border-right-style:solid}html :where([style^=border-bottom-color],[style*=";border-bottom-color"],[style*="; border-bottom-color"]){border-bottom-style:solid}html :where([style^=border-left-color],[style*=";border-left-color"],[style*="; border-left-color"]){border-left-style:solid}html :where([style^=border-width],[style*=";border-width"],[style*="; border-width"]){border-style:solid}html :where([style^=border-top-width],[style*=";border-top-width"],[style*="; border-top-width"]){border-top-style:solid}html :where([style^=border-right-width],[style*=";border-right-width"],[style*="; border-right-width"]){border-right-style:solid}html :where([style^=border-bottom-width],[style*=";border-bottom-width"],[style*="; border-bottom-width"]){border-bottom-style:solid}html :where([style^=border-left-width],[style*=";border-left-width"],[style*="; border-left-width"]){border-left-style:solid}html :where(img[class*=wp-image-]){height:auto;max-width:100%}:where(figure){margin:0 0 1em}html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:var(--wp-admin--admin-bar--height,0px)}@media screen and (max-width:600px){html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:0px}}@supports (not (-webkit-backdrop-filter:blur(1px))) and (not (-moz-appearance:none)){mtd[columnalign=right]{text-align:-webkit-right}mtd[columnalign=left]{text-align:-webkit-left}menclose[notation~=top]{border-top:.065em solid;padding-top:.1em}menclose[notation~=bottom]{border-bottom:.065em solid;padding-bottom:.1em}}
+
+/*# sourceURL=/wp-includes/css/dist/block-library/common.min.css */
+</style>
+<style id="wp-block-archives-inline-css">
+.wp-block-archives{box-sizing:border-box}.wp-block-archives-dropdown label{display:block}
+/*# sourceURL=https://openmw.org/wp-includes/blocks/archives/style.min.css */
+</style>
+<style id="wp-block-categories-inline-css">
+.wp-block-categories{box-sizing:border-box}.wp-block-categories.alignleft{margin-right:2em}.wp-block-categories.alignright{margin-left:2em}.wp-block-categories.wp-block-categories-dropdown.aligncenter{text-align:center}:where(.wp-block-categories__label:not(.screen-reader-text)){display:block;width:100%}
+/*# sourceURL=https://openmw.org/wp-includes/blocks/categories/style.min.css */
+</style>
+<style id="wp-block-image-inline-css">
+.wp-block-image>a,.wp-block-image>figure>a{color:inherit;display:inline-block}.wp-block-image img{box-sizing:border-box;height:auto;max-width:100%;vertical-align:bottom}@media not (prefers-reduced-motion){.wp-block-image img.hide{visibility:hidden}.wp-block-image img.show{animation:show-content-image .4s}}.wp-block-image[style*=border-radius] img,.wp-block-image[style*=border-radius]>a{border-radius:inherit}.wp-block-image.has-custom-border img{box-sizing:border-box}.wp-block-image.aligncenter{text-align:center}.wp-block-image.alignfull>a,.wp-block-image.alignwide>a{width:100%}.wp-block-image.alignfull img,.wp-block-image.alignwide img{height:auto;width:100%}.wp-block-image .aligncenter,.wp-block-image .alignleft,.wp-block-image .alignright,.wp-block-image.aligncenter,.wp-block-image.alignleft,.wp-block-image.alignright{display:table}.wp-block-image .aligncenter>figcaption,.wp-block-image .alignleft>figcaption,.wp-block-image .alignright>figcaption,.wp-block-image.aligncenter>figcaption,.wp-block-image.alignleft>figcaption,.wp-block-image.alignright>figcaption{caption-side:bottom;display:table-caption}.wp-block-image .alignleft{float:left;margin:.5em 1em .5em 0}.wp-block-image .alignright{float:right;margin:.5em 0 .5em 1em}.wp-block-image .aligncenter{margin-left:auto;margin-right:auto}.wp-block-image :where(figcaption){margin-bottom:1em;margin-top:.5em}.wp-block-image.is-style-circle-mask img{border-radius:9999px}@supports (mask-image:none) or (-webkit-mask-image:none){.wp-block-image.is-style-circle-mask img{border-radius:0;mask-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50'/%3E%3C/svg%3E");mask-mode:alpha;mask-position:center;mask-repeat:no-repeat;mask-size:contain}}:root :where(.wp-block-image.is-style-rounded img,.wp-block-image .is-style-rounded img){border-radius:9999px}.wp-block-image figure{margin:0}.wp-lightbox-container{display:flex;flex-direction:column;position:relative}.wp-lightbox-container img{cursor:zoom-in}.wp-lightbox-container:has(img:hover) button{opacity:1}.wp-lightbox-container button{align-items:center;backdrop-filter:blur(16px) saturate(180%);background-color:rgba(90,90,90,.25);border:none;border-radius:4px;cursor:zoom-in;display:flex;height:20px;justify-content:center;opacity:0;padding:0;position:absolute;right:16px;text-align:center;top:16px;width:20px;z-index:100}@media not (prefers-reduced-motion){.wp-lightbox-container button{transition:opacity .2s ease}}.wp-lightbox-container button:focus-visible{outline:3px auto rgba(90,90,90,.25);outline:3px auto -webkit-focus-ring-color;outline-offset:3px}.wp-lightbox-container button:hover{cursor:pointer;opacity:1}.wp-lightbox-container button:focus{opacity:1}.wp-lightbox-container button:focus,.wp-lightbox-container button:hover,.wp-lightbox-container button:not(:hover):not(:active):not(.has-background){background-color:rgba(90,90,90,.25);border:none}.wp-lightbox-overlay{box-sizing:border-box;cursor:zoom-out;height:100vh;left:0;overflow:hidden;position:fixed;top:0;visibility:hidden;width:100%;z-index:100000}.wp-lightbox-overlay .wp-lightbox-close-button{align-items:center;cursor:pointer;display:flex;font-family:inherit;gap:8px;justify-content:center;line-height:1;min-height:40px;min-width:40px;padding:0 4px;position:absolute;right:calc(env(safe-area-inset-right) + 16px);top:calc(env(safe-area-inset-top) + 16px);z-index:5000000}.wp-lightbox-overlay .wp-lightbox-close-button:focus,.wp-lightbox-overlay .wp-lightbox-close-button:hover,.wp-lightbox-overlay .wp-lightbox-close-button:not(:hover):not(:active):not(.has-background){background:none;border:none}.wp-lightbox-overlay .wp-lightbox-close-button:has(.wp-lightbox-close-text:not([hidden])) .wp-lightbox-close-icon svg{height:1em;width:1em}.wp-lightbox-overlay .wp-lightbox-close-icon svg{display:block}.wp-lightbox-overlay .wp-lightbox-navigation-button-next,.wp-lightbox-overlay .wp-lightbox-navigation-button-prev{align-items:center;bottom:16px;cursor:pointer;display:flex;font-family:inherit;gap:4px;justify-content:center;line-height:1;min-height:40px;min-width:40px;padding:0 8px;position:absolute;z-index:2000002}.wp-lightbox-overlay .wp-lightbox-navigation-button-next[hidden],.wp-lightbox-overlay .wp-lightbox-navigation-button-prev[hidden]{display:none}@media (min-width:960px){.wp-lightbox-overlay .wp-lightbox-navigation-button-next,.wp-lightbox-overlay .wp-lightbox-navigation-button-prev{bottom:50%;transform:translateY(-50%)}}.wp-lightbox-overlay .wp-lightbox-navigation-button-next:focus,.wp-lightbox-overlay .wp-lightbox-navigation-button-next:hover,.wp-lightbox-overlay .wp-lightbox-navigation-button-next:not(:hover):not(:active):not(.has-background),.wp-lightbox-overlay .wp-lightbox-navigation-button-prev:focus,.wp-lightbox-overlay .wp-lightbox-navigation-button-prev:hover,.wp-lightbox-overlay .wp-lightbox-navigation-button-prev:not(:hover):not(:active):not(.has-background){background:none;border:none;padding:0 8px}.wp-lightbox-overlay .wp-lightbox-navigation-button-next:has(.wp-lightbox-navigation-text:not([hidden])) .wp-lightbox-navigation-icon svg,.wp-lightbox-overlay .wp-lightbox-navigation-button-prev:has(.wp-lightbox-navigation-text:not([hidden])) .wp-lightbox-navigation-icon svg{display:block;height:1.5em;width:1.5em}.wp-lightbox-overlay .wp-lightbox-navigation-button-prev{left:calc(env(safe-area-inset-left) + 16px)}.wp-lightbox-overlay .wp-lightbox-navigation-button-next{right:calc(env(safe-area-inset-right) + 16px)}.wp-lightbox-overlay .wp-lightbox-navigation-icon svg{vertical-align:middle}.wp-lightbox-overlay .lightbox-image-container{cursor:default;height:var(--wp--lightbox-container-height);left:50%;overflow:hidden;position:absolute;top:50%;transform:translate(calc(-50% + var(--wp--lightbox-drag-offset, 0px)),-50%);transform-origin:top left;width:var(--wp--lightbox-container-width);z-index:2000001}.wp-lightbox-overlay .wp-block-image{align-items:center;box-sizing:border-box;display:flex;height:100%;justify-content:center;margin:0;position:relative;transform-origin:0 0;width:100%;z-index:3000000}.wp-lightbox-overlay .wp-block-image img{height:var(--wp--lightbox-image-height);min-height:var(--wp--lightbox-image-height);min-width:var(--wp--lightbox-image-width);width:var(--wp--lightbox-image-width)}.wp-lightbox-overlay .wp-block-image figcaption{display:none}.wp-lightbox-overlay .lightbox-thumbnail-container{--wp--lightbox-image-width:var(--wp--lightbox-thumbnail-width);--wp--lightbox-image-height:var(--wp--lightbox-thumbnail-height)}.wp-lightbox-overlay button{background:none;border:none}.wp-lightbox-overlay .scrim{background-color:#fff;height:100%;opacity:.9;position:absolute;width:100%;z-index:2000000}.wp-lightbox-overlay.active{visibility:visible}@media not (prefers-reduced-motion){.wp-lightbox-overlay.active{animation:turn-on-visibility .25s both}.wp-lightbox-overlay.active img{animation:turn-on-visibility .35s both}.wp-lightbox-overlay.show-closing-animation:not(.active){animation:turn-off-visibility .35s both}.wp-lightbox-overlay.show-closing-animation:not(.active) img{animation:turn-off-visibility .25s both}.wp-lightbox-overlay.zoom.active{animation:none;opacity:1;visibility:visible}.wp-lightbox-overlay.zoom.active .lightbox-image-container{animation:lightbox-zoom-in .4s}.wp-lightbox-overlay.zoom.active .lightbox-image-container img{animation:none}.wp-lightbox-overlay.zoom.active .scrim{animation:turn-on-visibility .4s forwards}.wp-lightbox-overlay.zoom.show-closing-animation:not(.active){animation:none}.wp-lightbox-overlay.zoom.show-closing-animation:not(.active) .lightbox-image-container{animation:lightbox-zoom-out .4s}.wp-lightbox-overlay.zoom.show-closing-animation:not(.active) .lightbox-image-container img{animation:none}.wp-lightbox-overlay.zoom.show-closing-animation:not(.active) .scrim{animation:turn-off-visibility .4s forwards}}@keyframes show-content-image{0%{visibility:hidden}99%{visibility:hidden}to{visibility:visible}}@keyframes turn-on-visibility{0%{opacity:0}to{opacity:1}}@keyframes turn-off-visibility{0%{opacity:1;visibility:visible}99%{opacity:0;visibility:visible}to{opacity:0;visibility:hidden}}@keyframes lightbox-zoom-in{0%{clip-path:var(--wp--lightbox-initial-clip);transform:translate(calc((-100vw + var(--wp--lightbox-scrollbar-width))/2 + var(--wp--lightbox-initial-left-position)),calc(-50vh + var(--wp--lightbox-initial-top-position))) scale(var(--wp--lightbox-scale))}to{clip-path:inset(0);transform:translate(-50%,-50%) scale(1)}}@keyframes lightbox-zoom-out{0%{clip-path:inset(0);transform:translate(-50%,-50%) scale(1);visibility:visible}99%{visibility:visible}to{clip-path:var(--wp--lightbox-initial-clip);transform:translate(calc((-100vw + var(--wp--lightbox-scrollbar-width))/2 + var(--wp--lightbox-initial-left-position)),calc(-50vh + var(--wp--lightbox-initial-top-position))) scale(var(--wp--lightbox-scale));visibility:hidden}}
+/*# sourceURL=https://openmw.org/wp-includes/blocks/image/style.min.css */
+</style>
+<style id="wp-block-list-inline-css">
+ol,ul{box-sizing:border-box}:root :where(.wp-block-list.has-background){padding:var(--wp--style--block-background-padding,1.25em 2.375em)}
+/*# sourceURL=https://openmw.org/wp-includes/blocks/list/style.min.css */
+</style>
+<style id="wp-block-paragraph-inline-css">
+.is-small-text{font-size:.875em}.is-regular-text{font-size:1em}.is-large-text{font-size:2.25em}.is-larger-text{font-size:3em}.has-drop-cap:not(:focus):first-letter{float:left;font-size:8.4em;font-style:normal;font-weight:100;line-height:.68;margin:.05em .1em 0 0;text-transform:uppercase}body.rtl .has-drop-cap:not(:focus):first-letter{float:none;margin-left:.1em}p.has-drop-cap.has-background{overflow:hidden}:root :where(p.has-background){padding:var(--wp--style--block-background-padding,1.25em 2.375em)}:where(p.has-text-color:not(.has-link-color)) a{color:inherit}p.has-text-align-left[style*="writing-mode:vertical-lr"],p.has-text-align-right[style*="writing-mode:vertical-rl"]{rotate:180deg}
+/*# sourceURL=https://openmw.org/wp-includes/blocks/paragraph/style.min.css */
+</style>
+<style id="wp-block-search-inline-css">
+.wp-block-search__button{margin-left:10px;word-break:normal}.wp-block-search__button.has-icon{line-height:0}.wp-block-search__button svg{fill:currentColor;height:1.25em;min-height:24px;min-width:24px;vertical-align:text-bottom;width:1.25em}:where(.wp-block-search__button){border:1px solid #ccc;padding:6px 10px}.wp-block-search__inside-wrapper{display:flex;flex:auto;flex-wrap:nowrap;max-width:100%}:where(.wp-block-search__label){width:100%}.wp-block-search.wp-block-search__button-only .wp-block-search__button{box-sizing:border-box;display:flex;flex-shrink:0;justify-content:center;margin-left:0;max-width:100%}.wp-block-search.wp-block-search__button-only .wp-block-search__inside-wrapper{min-width:0!important;transition-property:width}.wp-block-search.wp-block-search__button-only .wp-block-search__input{flex-basis:100%;transition-duration:.3s}.wp-block-search.wp-block-search__button-only.wp-block-search__searchfield-hidden,.wp-block-search.wp-block-search__button-only.wp-block-search__searchfield-hidden .wp-block-search__inside-wrapper{overflow:hidden}.wp-block-search.wp-block-search__button-only.wp-block-search__searchfield-hidden .wp-block-search__input{border-left-width:0!important;border-right-width:0!important;flex-basis:0;flex-grow:0;margin:0;min-width:0!important;padding-left:0!important;padding-right:0!important;width:0!important}.wp-block-search.wp-block-search__button-only.wp-block-search__searchfield-hidden:focus-within{overflow:visible}.wp-block-search.wp-block-search__button-only.wp-block-search__searchfield-hidden:focus-within .wp-block-search__inside-wrapper{overflow:visible}:where(.wp-block-search__input){appearance:none;border:1px solid #949494;flex-grow:1;font-family:inherit;font-size:inherit;font-style:inherit;font-weight:inherit;letter-spacing:inherit;line-height:inherit;margin-left:0;margin-right:0;min-width:3rem;padding:8px;text-decoration:unset!important;text-transform:inherit}:where(.wp-block-search__button-inside .wp-block-search__inside-wrapper){background-color:#fff;border:1px solid #949494;box-sizing:border-box;padding:4px}:where(.wp-block-search__button-inside .wp-block-search__inside-wrapper) .wp-block-search__input{border:none;border-radius:0;padding:0 4px}:where(.wp-block-search__button-inside .wp-block-search__inside-wrapper) .wp-block-search__input:focus{outline:none}:where(.wp-block-search__button-inside .wp-block-search__inside-wrapper) :where(.wp-block-search__button){padding:4px 8px}.wp-block-search.aligncenter .wp-block-search__inside-wrapper{margin:auto}.wp-block[data-align=right] .wp-block-search.wp-block-search__button-only .wp-block-search__inside-wrapper{float:right}
+/*# sourceURL=https://openmw.org/wp-includes/blocks/search/style.min.css */
+</style>
+<style id="wp-block-embed-inline-css">
+.wp-block-embed.alignleft,.wp-block-embed.alignright,.wp-block[data-align=left]>[data-type="core/embed"],.wp-block[data-align=right]>[data-type="core/embed"]{max-width:360px;width:100%}.wp-block-embed.alignleft .wp-block-embed__wrapper,.wp-block-embed.alignright .wp-block-embed__wrapper,.wp-block[data-align=left]>[data-type="core/embed"] .wp-block-embed__wrapper,.wp-block[data-align=right]>[data-type="core/embed"] .wp-block-embed__wrapper{min-width:280px}:root :where(.wp-block-cover .wp-block-embed){min-height:240px;min-width:320px}.wp-block-group.is-layout-flex .wp-block-embed{flex:1 1 0%}:root :where(.wp-block-group.is-layout-flex .wp-block-embed){min-width:0}.wp-block-embed{overflow-wrap:break-word}.wp-block-embed :where(figcaption){margin-bottom:1em;margin-top:.5em}.wp-block-embed iframe{max-width:100%}.wp-block-embed__wrapper{position:relative}.wp-embed-responsive .wp-has-aspect-ratio .wp-block-embed__wrapper:before{content:"";display:block;padding-top:50%}.wp-embed-responsive .wp-has-aspect-ratio iframe{bottom:0;height:100%;left:0;position:absolute;right:0;top:0;width:100%}.wp-embed-responsive .wp-embed-aspect-21-9 .wp-block-embed__wrapper:before{padding-top:42.85%}.wp-embed-responsive .wp-embed-aspect-18-9 .wp-block-embed__wrapper:before{padding-top:50%}.wp-embed-responsive .wp-embed-aspect-16-9 .wp-block-embed__wrapper:before{padding-top:56.25%}.wp-embed-responsive .wp-embed-aspect-4-3 .wp-block-embed__wrapper:before{padding-top:75%}.wp-embed-responsive .wp-embed-aspect-1-1 .wp-block-embed__wrapper:before{padding-top:100%}.wp-embed-responsive .wp-embed-aspect-9-16 .wp-block-embed__wrapper:before{padding-top:177.77%}.wp-embed-responsive .wp-embed-aspect-1-2 .wp-block-embed__wrapper:before{padding-top:200%}
+/*# sourceURL=https://openmw.org/wp-includes/blocks/embed/style.min.css */
+</style>
+
+<style id="classic-theme-styles-inline-css">
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+/*# sourceURL=/wp-includes/css/classic-themes.min.css */
+</style>
+
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--text-shadow--light: 0.05em 0.05em 0.1em rgba(0, 0, 0, 0.3);--wp--preset--text-shadow--strong: 0.1em 0.1em 0.25em rgba(0, 0, 0, 0.5);--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:where(body) { margin: 0; }:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{padding-top: 0px;padding-right: 0px;padding-bottom: 0px;padding-left: 0px;}:root :where(.wp-element-button, .wp-block-button__link){background-color: #32373c;border-width: 0;color: #fff;font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}.has-light-text-shadow{text-shadow: var(--wp--preset--text-shadow--light) !important;}.has-strong-text-shadow{text-shadow: var(--wp--preset--text-shadow--strong) !important;}
+/*# sourceURL=global-styles-inline-css */
+</style>
+
+<style id="jetpack-stats-inline-css">
+img#wpstats{display:none}
+/*# sourceURL=jetpack-stats-inline-css */
+</style>
+<link rel="https://api.w.org/" href="https://openmw.org/wp-json/" /><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://openmw.org/xmlrpc.php?rsd" />
+
+<!-- Jetpack Open Graph Tags -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="OpenMW" />
+<meta property="og:description" content="OpenMW is an open-source open-world RPG game engine that supports playing Morrowind." />
+<meta property="og:url" content="https://openmw.org/" />
+<meta property="og:site_name" content="OpenMW" />
+<meta property="og:image" content="https://openmw.org/wp-content/uploads/2021/06/cropped-openmw.png" />
+<meta property="og:image:width" content="512" />
+<meta property="og:image:height" content="512" />
+<meta property="og:image:alt" content="" />
+<meta property="og:locale" content="en_US" />
+
+<!-- End Jetpack Open Graph Tags -->
+<link rel="icon" href="https://openmw.org/wp-content/uploads/2021/06/cropped-openmw-32x32.png" sizes="32x32" />
+<link rel="icon" href="https://openmw.org/wp-content/uploads/2021/06/cropped-openmw-192x192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="https://openmw.org/wp-content/uploads/2021/06/cropped-openmw-180x180.png" />
+<meta name="msapplication-TileImage" content="https://openmw.org/wp-content/uploads/2021/06/cropped-openmw-270x270.png" />
+<style id="wp-custom-css">
+.jetpack-lazy-image {
+	max-width: 100%;
+}
+</style>
+<link rel="alternate" type="application/rss+xml" title="RSS 2.0" href="https://openmw.org/feed/" />
+<link rel="alternate" type="application/atom+xml" title="Atom 0.3" href="https://openmw.org/feed/atom/" />
+<link rel='stylesheet' id='jetpack-swiper-library-css' href='https://openmw.org/wp-content/plugins/jetpack/_inc/blocks/swiper.css?ver=16.5' media='all' />
+<link rel='stylesheet' id='jetpack-carousel-css' href='https://openmw.org/wp-content/plugins/jetpack/modules/carousel/jetpack-carousel.css?ver=16.5' media='all' />
+
+</head>
+<body>
+    <div class="body">
+        <div class="header">
+            <a href="https://openmw.org/"><div class="title"><!-- OpenMW --></div></a>
+            <div id="nav">
+                <a href="https://openmw.org/faq/">FAQ</a>
+<a href="https://openmw.org/downloads/">Downloads</a>
+<a href="https://gitlab.com/OpenMW/openmw">Source Code</a>
+<a href="https://gitlab.com/OpenMW/openmw/issues">Issue Tracker</a>
+<a href="https://openmw.org/media/">Media</a>
+<a href="https://wiki.openmw.org/">Wiki</a>
+<a href="https://forum.openmw.org/">Forum</a>
+<a href="https://openmw.org/the-team/">The Team</a>
+            </div>
+            <div id="imageCredit">image &copy;Maxim Nikolaev</div>
+        </div>
+  <div id="nav-above" class="bodyElement">
+    <div class="bodyElementSubtitle">
+      <a href="https://openmw.org/page/2/" ><span class="meta-nav">&larr;</span> Older posts</a>          </div>
+  </div><!-- #nav-above -->
+        <div class="bodyElement">
+            <div class="bodyElementTitle">
+                <a href="https://openmw.org/2026/openmw-0-52-0-is-now-in-rc-phase/">
+                OpenMW 0.52.0 is now in RC-phase!</a>
+                <span class="bodyElementSubtitle">
+                    2026-11-02 - capo                </span>
+            </div>
+            
+<p class="wp-block-paragraph">Hello! How have you been? We are treating (or tricking?) you with the start of Release Candidate (RC) testing for the next stable release of our open-source engine. You can grab a build from the latest round of releases <a href="https://github.com/OpenMW/openmw/releases" data-type="link" data-id="https://github.com/OpenMW/openmw/releases">on GitHub</a>.<br /><br />This upcoming edition of OpenMW expands the <strong>Load</strong> context from the last release—allowing modders to create custom skills, attributes, and weather—and introduces <strong>clustered lighting</strong>, which removes the standard per-object light limit without tanking your performance. It also fixes a number of water and transparency rendering issues and brings slight improvements to combat AI.<br /><br />It <em>also</em> fixes gravity being 0.01% off. Become friends with the full preliminary changelog in <a href="https://github.com/OpenMW/openmw/releases/tag/openmw-52-rc1" data-type="link" data-id="https://github.com/OpenMW/openmw/releases/tag/openmw-52-rc1">the description of the first RC round</a>.<br /><br />These public builds help us catch crashes, freezes and regressions before launch so the final release is as stable as possible. Please report anything that seems off <a href="https://gitlab.com/OpenMW/openmw/-/work_items">on our issue tracker</a>, or let us know if it&#8217;s running smoothly for you.<br /><br /><strong>A few things to keep in mind before you jump in:</strong></p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>Please read the known issues section</strong> in the RC notes. If you’re certain it&#8217;s an issue listed there, there&#8217;s no need to report it again.</li>
+
+
+
+<li><strong>The saved game format has changed since 0.51.0.</strong> Your existing 0.51.0 saves will load in 0.52.0, but once you save in 0.52.0, you cannot go back to 0.51.0 and load that newer save there. Keep a &#8220;pre-RC&#8221; save around just in case.</li>
+
+
+
+<li>Breaking changes to the scripting API are very minor, but double-check that your Lua mods are updated.</li>
+
+
+
+<li>Forward-pass shader replacements <strong>must be</strong> updated (we removed some more remnants of the fixed-function pipeline). Post-processing shaders, however, should be fine.</li>
+
+
+
+<li>HUD mods need updates to support the new gamepad mouse-emulation cursor.</li>
+
+
+
+<li>The new generic Linux builds should theoretically work on older systems like Ubuntu 22.04 and Debian 12, but may not like certain older CPUs. Let us know if this ends up being a dealbreaker for your setup.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Install it like a standard release via the installer or unpacking into a new folder. Your configuration and saves will stay in their normal location, though if you are using a portable install, remember to set that up again for the new build.<br /><br />If you&#8217;re too spooked to dial into Mexico (+52), the current stable release (0.51.0) is still available from <a href="https://openmw.org/downloads" data-type="link" data-id="https://openmw.org/downloads">our Downloads page</a>.<br /><br />To join in on the forum discussion, head over to the <a href="https://forum.openmw.org/viewtopic.php?p=75971">release topic</a> on our forums.</p>
+
+
+
+<p class="wp-block-paragraph">See you on release day!</p>
+                            2026-11-02 - capo -                 <a href="https://openmw.org/2026/openmw-0-52-0-is-now-in-rc-phase/#comments">
+                No pingbacks so far.</a>
+                    </div>
+            <div class="bodyElement">
+            <div class="bodyElementTitle">
+                <a href="https://openmw.org/2026/the-light-of-magnus-whats-coming-in-openmw-0-52-0/">
+                The Light of Magnus: What&#8217;s coming in OpenMW 0.52.0</a>
+                <span class="bodyElementSubtitle">
+                    2026-08-20 - capo                </span>
+            </div>
+            
+<p class="wp-block-paragraph">Well-lit, traveller! This is a rare development blog post sighting. We haven&#8217;t had one of those <a href="https://openmw.org/2022/shiny-new-things-are-coming/">in a while</a>&#8230; While version 0.52.0 of our open-source engine is still baking in the oven and will take some time to finish, we&#8217;d like to talk about some of the exciting changes coming with it.</p>
+
+
+
+ <a href="https://openmw.org/2026/the-light-of-magnus-whats-coming-in-openmw-0-52-0/#more-7026" class="more-link"><span aria-label="Continue reading The Light of Magnus: What&#8217;s coming in OpenMW 0.52.0">(more&hellip;)</span></a>                            2026-08-20 - capo -                 <a href="https://openmw.org/2026/the-light-of-magnus-whats-coming-in-openmw-0-52-0/#comments">
+                No pingbacks so far.</a>
+                    </div>
+            <div class="bodyElement">
+            <div class="bodyElementTitle">
+                <a href="https://openmw.org/2026/openmw-0-51-0-released/">
+                OpenMW 0.51.0 Released!</a>
+                <span class="bodyElementSubtitle">
+                    2026-06-19 - capo                </span>
+            </div>
+            
+<p class="wp-block-paragraph">The OpenMW team is proud to announce the release of version 0.51.0 of our open-source engine! Grab it from our <a href="https://openmw.org/downloads/">Downloads Page</a> for all supported operating systems.</p>
+
+
+
+<p class="wp-block-paragraph">This release allows modders to create magic effects through our scripting API and introduces terrain vertex painting to our content file editor. It also fixes many Lua-related crashes and addresses a few minor annoyances with gamepad menu navigation introduced in the previous release.</p>
+
+
+
+<figure class="wp-block-embed is-type-video is-provider-youtube wp-block-embed-youtube wp-embed-aspect-16-9 wp-has-aspect-ratio"><div class="wp-block-embed__wrapper">
+<iframe loading="lazy" title="OpenMW 0.51.0 Release Announcement" width="500" height="281" src="https://www.youtube.com/embed/eZEYi7047pQ?feature=oembed" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+</div></figure>
+
+
+
+<p class="wp-block-paragraph">Check out the release video by the astounding <a href="https://www.youtube.com/@Gitshiver">Gitshiver</a> (also <a href="https://peertube.linuxrocks.online/w/2CjuRXQDyXatNDoDmQZaM2" data-type="link" data-id="https://peertube.linuxrocks.online/w/2CjuRXQDyXatNDoDmQZaM2">available on PeerTube</a>), and keep reading to learn more about what we have in store for Morrowind&#8217;s 24th anniversary!</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Things to Keep in Mind</strong></p>
+
+
+
+<ul class="wp-block-list">
+<li>As always, it is generally safe to keep using your existing saves, configuration files, and mod setups in the new release.</li>
+
+
+
+<li>To avoid issues, please update any shader mods and mods that implement new UI widgets through OpenMW-Lua. If you still experience slowdowns or visual artifacts, try to narrow down the mods responsible and contact their authors.</li>
+
+
+
+<li>The saved game format has changed since version 0.50.0. You cannot load newer saves in older releases.</li>
+
+
+
+<li>Have a great time.</li>
+</ul>
+
+
+
+ <a href="https://openmw.org/2026/openmw-0-51-0-released/#more-6979" class="more-link"><span aria-label="Continue reading OpenMW 0.51.0 Released!">(more&hellip;)</span></a>                            2026-06-19 - capo -                 <a href="https://openmw.org/2026/openmw-0-51-0-released/#comments">
+                No pingbacks so far.</a>
+                    </div>
+            <div class="bodyElement">
+            <div class="bodyElementTitle">
+                <a href="https://openmw.org/2026/openmw-0-51-0-is-now-in-rc-phase/">
+                OpenMW 0.51.0 is now in RC-phase!</a>
+                <span class="bodyElementSubtitle">
+                    2026-04-24 - capo                </span>
+            </div>
+            
+<p class="wp-block-paragraph">It&#8217;s been nearly half a year since <a href="https://openmw.org/2025/openmw-0-50-0-released/" data-type="link" data-id="https://openmw.org/2025/openmw-0-50-0-released/">0.50.0 landed</a> back in early November, but we&#8217;ve almost reached Area 51, and we&#8217;re ready to share the first release candidate (RC) builds of the next release of our open-source engine! Grab one from our <a href="https://github.com/OpenMW/openmw/releases" data-type="link" data-id="https://github.com/OpenMW/openmw/releases">GitHub releases page</a>.</p>
+
+
+
+<p class="wp-block-paragraph">0.51.0 introduces a new script context to our Lua scripting API, the <strong>Load</strong> context. Fabulous secret powers bestowed on Load scripts allow them to inject and modify game data right after it is loaded. Most notably, this includes spell effects—which allows mods to add spells that don&#8217;t rely on the built-in effects.</p>
+
+
+
+<p class="wp-block-paragraph">0.51.0 also fixes game-breaking dialogue issues in Russian and Polish Morrowind, introduces BC7 texture compression support for DDS files, adds terrain vertex painting to our editor, and more.</p>
+
+
+
+<p class="wp-block-paragraph">As usual, our intention for the RC period is to have you try to break it — run into any uncaught crashes, freezes, regressions, or other unexpected issues, and report them to us on <a href="https://gitlab.com/OpenMW/openmw/issues" data-type="link" data-id="https://gitlab.com/OpenMW/openmw/issues">our issue tracker</a>. If you <em>don&#8217;t</em> run into any issues, tell us too!</p>
+
+
+
+<p class="wp-block-paragraph">The RC1 prerelease description includes a preliminary list of changes. Do give it a read.</p>
+
+
+
+<p class="wp-block-paragraph">A few things to keep in mind before you jump in:</p>
+
+
+
+<ul class="wp-block-list">
+<li><strong>The saved game format has changed since 0.50.0.</strong> Your existing 0.50.0 saves will load in 0.51.0, but once you save in 0.51.0, you cannot go back to 0.50.0 and load that newer save there. Consider keeping a &#8220;pre-RC&#8221; save around.</li>
+
+
+
+<li>The scripting API hasn&#8217;t had meaningful breaking changes, but asterisks apply: mods with a UI that were written in a suboptimal way may be an annoyance for the new widget validation. Double-check that all of those are up-to-date.</li>
+
+
+
+<li>Shader mods, including some post-processing shaders and those that replace the built-in forward pass shaders, must be updated due to certain texture handling changes.</li>
+
+
+
+<li><strong>Please read the known issues section</strong> in the RC notes. Some issues you don&#8217;t, in fact, have to report, assuming you&#8217;re 100% sure it&#8217;s an issue listed there.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">You install it like you would install a stable release: run the installer or unpack the archive into a new directory. If you were using a portable install, remember to set that up again for the new build; your configuration and saves are otherwise stored in their normal location.</p>
+
+
+
+<p class="wp-block-paragraph">If you&#8217;re not curious or brave, the current stable release 0.50.0 is, of course, still available from our <a href="https://openmw.org/downloads/" data-type="link" data-id="https://openmw.org/downloads/">Downloads page</a>.</p>
+
+
+
+<p class="wp-block-paragraph">To join in on the forum discussion, head over to the <a href="https://forum.openmw.org/viewtopic.php?t=8403" data-type="link" data-id="https://forum.openmw.org/viewtopic.php?t=8403">release topic.</a></p>
+
+
+
+<p class="wp-block-paragraph">We&#8217;ll see you later—hopefully, on release day!</p>
+                            2026-04-24 - capo -                 <a href="https://openmw.org/2026/openmw-0-51-0-is-now-in-rc-phase/#comments">
+                No pingbacks so far.</a>
+                    </div>
+            <div class="bodyElement">
+            <div class="bodyElementTitle">
+                <a href="https://openmw.org/2025/openmw-0-50-0-released/">
+                OpenMW 0.50.0 Released!</a>
+                <span class="bodyElementSubtitle">
+                    2025-11-07 - capo                </span>
+            </div>
+            
+<p class="wp-block-paragraph">The OpenMW team is proud to announce the release of version 0.50.0 of our open-source engine! Grab it from our <a href="https://openmw.org/downloads/">Downloads Page</a> for all supported operating systems.</p>
+
+
+
+<figure class="wp-block-image size-large"><a href="https://openmw.org/wp-content/uploads/2025/11/image.png"><img loading="lazy" decoding="async" width="1024" height="576" data-attachment-id="6898" data-permalink="https://openmw.org/2025/openmw-0-50-0-released/image-39/" data-orig-file="https://openmw.org/wp-content/uploads/2025/11/image.png" data-orig-size="1600,900" data-comments-opened="0" data-image-title="image" data-image-description="" data-image-caption="" data-large-file="https://openmw.org/wp-content/uploads/2025/11/image-1024x576.png" src="https://openmw.org/wp-content/uploads/2025/11/image-1024x576.png" alt="" class="wp-image-6898" srcset="https://openmw.org/wp-content/uploads/2025/11/image-1024x576.png 1024w, https://openmw.org/wp-content/uploads/2025/11/image-300x169.png 300w, https://openmw.org/wp-content/uploads/2025/11/image-768x432.png 768w, https://openmw.org/wp-content/uploads/2025/11/image-1536x864.png 1536w, https://openmw.org/wp-content/uploads/2025/11/image.png 1600w" sizes="auto, (max-width: 1024px) 100vw, 1024px" /></a></figure>
+
+
+
+<p class="wp-block-paragraph">This round number release overhauls the gamepad experience, makes foundational steps in dehardcoding combat, further expands our Lua scripting API and, among the host of user interface fix-ups, introduces the highly requested quick item transfer.</p>
+
+
+
+<p class="wp-block-paragraph">Keep reading to learn more about what 0.50.0 brings, polishes and translates into Polish!</p>
+
+
+
+ <a href="https://openmw.org/2025/openmw-0-50-0-released/#more-6887" class="more-link"><span aria-label="Continue reading OpenMW 0.50.0 Released!">(more&hellip;)</span></a>                            2025-11-07 - capo -                 <a href="https://openmw.org/2025/openmw-0-50-0-released/#comments">
+                No pingbacks so far.</a>
+                    </div>
+      <div id="nav-below" class="bodyElement">
+    <div class="bodyElementSubtitle">
+      <a href="https://openmw.org/page/2/" ><span class="meta-nav">&larr;</span> Older posts</a>          </div>
+  </div><!-- #nav-below -->
+    <div id="sidebar">
+    <ul>
+        <li id="custom_html-2" class="widget_text widget widget_custom_html"><h2 class="widgettitle">Follow us</h2>
+<div class="textwidget custom-html-widget"><div style="padding-left:10px;">
+
+<a href="//gitlab.com/OpenMW/openmw/-/starrers">
+        <img height=20 width=90 alt=github_star src="//img.shields.io/badge/dynamic/json?style=social&logo=gitlab&label=Stars&query=%24.star_count&url=https%3A%2F%2Fgitlab.com%2Fapi%2Fv4%2Fprojects%2F7107382"/>
+</a>
+
+<a href="//github.com/OpenMW/openmw/stargazers">
+        <img height=20 width=90 alt=github_star src="//img.shields.io/github/stars/openmw/openmw?style=social"/>
+</a>
+
+
+<a href="//web.libera.chat/#openmw">
+  	<img height=20 alt=irc_badge src="//img.shields.io/badge/irc-libera.chat-green?style=social"/>                                                                                                             
+</a>
+
+<a href="https://matrix.to/#/#openmw-space:matrix.org">
+        <img height=20 width=110 alt="Matrix" src="https://img.shields.io/matrix/openmw:matrix.org?label=matrix&style=social&logo=matrix"/>
+</a>
+
+<a href="https://discord.gg/YegsVV3aRb">
+        <img height=20 width=125 alt=Discord src="//img.shields.io/discord/260439894298460160?label=discord&style=social&logo=discord"/>
+</a>
+
+<a href="//twitter.com/intent/user?screen_name=Openmw_org">
+        <img alt=twitter_follow src="//img.shields.io/twitter/follow/openmw_org?style=social&label=openmw_org"/>
+</a>
+
+
+<a rel="me" href="https://mastodon.gamedev.place/@openmw">
+        <img height=20 alt=mastodon_badge src="//img.shields.io/mastodon/follow/109591552483354049?domain=https%3A%2F%2Fmastodon.gamedev.place&style=social"/>                                                                                                             
+</a>
+
+<a href="//reddit.com/r/openmw">
+        <img height=20 width=155 alt=reddit_badge src="//img.shields.io/reddit/subreddit-subscribers/openmw?style=social"/>
+</a>
+
+<a href="//openmw.org/feed/">
+        <img height=20  alt=rss_badge  src="//img.shields.io/badge/rss-feed-white"/>
+</a>
+
+<a href="//openmw.org/feed/atom">
+        <img height=20  alt=atom_badge  src="//img.shields.io/badge/atom-feed-white"/>
+</a>
+
+</div></div></li>
+<li id="block-8" class="widget widget_block widget_search"><form role="search" method="get" action="https://openmw.org/" class="wp-block-search__button-outside wp-block-search__text-button aligncenter wp-block-search" ><label class="wp-block-search__label screen-reader-text" for="wp-block-search__input-1" >Search</label><div class="wp-block-search__inside-wrapper"  style="width: 75%"><input class="wp-block-search__input" id="wp-block-search__input-1" placeholder="" value="" type="search" name="s" required /><button aria-label="Search" class="wp-block-search__button wp-element-button" type="submit" >Search</button></div></form></li>
+<li id="block-4" class="widget widget_block widget_categories"><ul class="wp-block-categories-list wp-block-categories-taxonomy-category wp-block-categories has-small-font-size">	<li class="cat-item cat-item-489"><a href="https://openmw.org/category/1st-of-april/">1st of April</a> (1)
+</li>
+	<li class="cat-item cat-item-488"><a href="https://openmw.org/category/congratulations/">Congratulations</a> (6)
+</li>
+	<li class="cat-item cat-item-70"><a href="https://openmw.org/category/infra/">Infrastructure</a> (15)
+</li>
+	<li class="cat-item cat-item-487"><a href="https://openmw.org/category/interview/">Interview</a> (16)
+</li>
+	<li class="cat-item cat-item-21"><a href="https://openmw.org/category/news/">News</a> (190)
+</li>
+	<li class="cat-item cat-item-22"><a href="https://openmw.org/category/release/">Release</a> (56)
+</li>
+	<li class="cat-item cat-item-1"><a href="https://openmw.org/category/uncategorized/">Uncategorized</a> (1)
+</li>
+</ul></li>
+<li id="block-10" class="widget widget_block widget_archive"><ul class="wp-block-archives-list wp-block-archives">	<li><a href='https://openmw.org/2026/11/'>November 2026</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2026/08/'>August 2026</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2026/06/'>June 2026</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2026/04/'>April 2026</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2025/11/'>November 2025</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2025/09/'>September 2025</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2025/07/'>July 2025</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2025/06/'>June 2025</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2025/02/'>February 2025</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2025/01/'>January 2025</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2024/11/'>November 2024</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2024/05/'>May 2024</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2024/04/'>April 2024</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2024/03/'>March 2024</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2024/02/'>February 2024</a>&nbsp;(4)</li>
+	<li><a href='https://openmw.org/2024/01/'>January 2024</a>&nbsp;(3)</li>
+	<li><a href='https://openmw.org/2023/07/'>July 2023</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2022/09/'>September 2022</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2022/05/'>May 2022</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2022/04/'>April 2022</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2021/12/'>December 2021</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2021/11/'>November 2021</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2021/06/'>June 2021</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2021/03/'>March 2021</a>&nbsp;(3)</li>
+	<li><a href='https://openmw.org/2020/11/'>November 2020</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2020/08/'>August 2020</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2020/06/'>June 2020</a>&nbsp;(3)</li>
+	<li><a href='https://openmw.org/2020/02/'>February 2020</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2019/11/'>November 2019</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2019/09/'>September 2019</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2019/06/'>June 2019</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2019/03/'>March 2019</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2019/02/'>February 2019</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2018/11/'>November 2018</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2018/10/'>October 2018</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2018/09/'>September 2018</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2018/07/'>July 2018</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2018/06/'>June 2018</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2018/03/'>March 2018</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2018/02/'>February 2018</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2017/12/'>December 2017</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2017/10/'>October 2017</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2017/09/'>September 2017</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2017/08/'>August 2017</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2017/07/'>July 2017</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2017/03/'>March 2017</a>&nbsp;(3)</li>
+	<li><a href='https://openmw.org/2017/02/'>February 2017</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2016/12/'>December 2016</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2016/11/'>November 2016</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2016/10/'>October 2016</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2016/09/'>September 2016</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2016/05/'>May 2016</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2016/03/'>March 2016</a>&nbsp;(3)</li>
+	<li><a href='https://openmw.org/2016/01/'>January 2016</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2015/11/'>November 2015</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2015/09/'>September 2015</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2015/07/'>July 2015</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2015/06/'>June 2015</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2015/05/'>May 2015</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2015/04/'>April 2015</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2015/03/'>March 2015</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2015/02/'>February 2015</a>&nbsp;(4)</li>
+	<li><a href='https://openmw.org/2015/01/'>January 2015</a>&nbsp;(1)</li>
+	<li><a href='https://openmw.org/2014/12/'>December 2014</a>&nbsp;(3)</li>
+	<li><a href='https://openmw.org/2014/11/'>November 2014</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2014/10/'>October 2014</a>&nbsp;(3)</li>
+	<li><a href='https://openmw.org/2014/09/'>September 2014</a>&nbsp;(3)</li>
+	<li><a href='https://openmw.org/2014/08/'>August 2014</a>&nbsp;(3)</li>
+	<li><a href='https://openmw.org/2014/07/'>July 2014</a>&nbsp;(4)</li>
+	<li><a href='https://openmw.org/2014/06/'>June 2014</a>&nbsp;(4)</li>
+	<li><a href='https://openmw.org/2014/05/'>May 2014</a>&nbsp;(5)</li>
+	<li><a href='https://openmw.org/2014/04/'>April 2014</a>&nbsp;(4)</li>
+	<li><a href='https://openmw.org/2014/03/'>March 2014</a>&nbsp;(7)</li>
+	<li><a href='https://openmw.org/2014/02/'>February 2014</a>&nbsp;(3)</li>
+	<li><a href='https://openmw.org/2014/01/'>January 2014</a>&nbsp;(5)</li>
+	<li><a href='https://openmw.org/2013/12/'>December 2013</a>&nbsp;(5)</li>
+	<li><a href='https://openmw.org/2013/11/'>November 2013</a>&nbsp;(5)</li>
+	<li><a href='https://openmw.org/2013/10/'>October 2013</a>&nbsp;(3)</li>
+	<li><a href='https://openmw.org/2013/09/'>September 2013</a>&nbsp;(5)</li>
+	<li><a href='https://openmw.org/2013/08/'>August 2013</a>&nbsp;(7)</li>
+	<li><a href='https://openmw.org/2013/07/'>July 2013</a>&nbsp;(4)</li>
+	<li><a href='https://openmw.org/2013/06/'>June 2013</a>&nbsp;(5)</li>
+	<li><a href='https://openmw.org/2013/05/'>May 2013</a>&nbsp;(7)</li>
+	<li><a href='https://openmw.org/2013/04/'>April 2013</a>&nbsp;(6)</li>
+	<li><a href='https://openmw.org/2013/03/'>March 2013</a>&nbsp;(7)</li>
+	<li><a href='https://openmw.org/2013/02/'>February 2013</a>&nbsp;(4)</li>
+	<li><a href='https://openmw.org/2013/01/'>January 2013</a>&nbsp;(4)</li>
+	<li><a href='https://openmw.org/2012/12/'>December 2012</a>&nbsp;(3)</li>
+	<li><a href='https://openmw.org/2012/11/'>November 2012</a>&nbsp;(5)</li>
+	<li><a href='https://openmw.org/2012/10/'>October 2012</a>&nbsp;(5)</li>
+	<li><a href='https://openmw.org/2012/09/'>September 2012</a>&nbsp;(5)</li>
+	<li><a href='https://openmw.org/2012/08/'>August 2012</a>&nbsp;(5)</li>
+	<li><a href='https://openmw.org/2012/07/'>July 2012</a>&nbsp;(8)</li>
+	<li><a href='https://openmw.org/2012/06/'>June 2012</a>&nbsp;(5)</li>
+	<li><a href='https://openmw.org/2012/05/'>May 2012</a>&nbsp;(5)</li>
+	<li><a href='https://openmw.org/2012/04/'>April 2012</a>&nbsp;(2)</li>
+	<li><a href='https://openmw.org/2012/03/'>March 2012</a>&nbsp;(4)</li>
+	<li><a href='https://openmw.org/2012/02/'>February 2012</a>&nbsp;(4)</li>
+	<li><a href='https://openmw.org/2012/01/'>January 2012</a>&nbsp;(7)</li>
+	<li><a href='https://openmw.org/2011/12/'>December 2011</a>&nbsp;(5)</li>
+	<li><a href='https://openmw.org/2011/11/'>November 2011</a>&nbsp;(4)</li>
+	<li><a href='https://openmw.org/2011/10/'>October 2011</a>&nbsp;(5)</li>
+	<li><a href='https://openmw.org/2011/09/'>September 2011</a>&nbsp;(5)</li>
+	<li><a href='https://openmw.org/2011/08/'>August 2011</a>&nbsp;(4)</li>
+</ul></li>
+    </ul>
+</div>
+    <div id="footer">
+        Copyrights &copy; 2008-2026 OpenMW | Wordpress theme by raevol | Website logo by Necrod <br />
+        <div class="center">
+        <br/>Hosting kindly provided by:<br/><br/>
+        <a href="//www.futureweb.be">
+          <img loading="lazy" height=75px width=150px src="https://openmw.org/wp-content/themes/openmw/images/futureweb-logo.png" alt="Futureweb logo"/>
+        </a>
+        </div>
+    </div>
+    </div>
+
+<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/openmw/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+<link rel="prefetch" href="https://openmw.org/wp-content/plugins/jetpack/_inc/blocks/swiper.js" as="script" />
+		<div id="jp-carousel-loading-overlay" style="display: none;">
+			<div id="jp-carousel-loading-wrapper">
+				<span id="jp-carousel-library-loading"><svg class="jetpack-spinner" width="40" height="40" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="46" fill="none" stroke="#ddd" stroke-width="8"/><path d="M 50 4 A 46 46 0 0 1 96 50" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" dur="1.4s" from="0 50 50" to="360 50 50" repeatCount="indefinite"/></path></svg></span>
+			</div>
+		</div>
+		<div class="jp-carousel-overlay" style="display: none;">
+
+		<div class="jp-carousel-container">
+			<!-- The Carousel Swiper -->
+			<div
+				class="jp-carousel-wrap swiper jp-carousel-swiper-container jp-carousel-transitions"
+				itemscope
+				itemtype="https://schema.org/ImageGallery">
+				<div class="jp-carousel swiper-wrapper"></div>
+				<div class="jp-swiper-button-prev swiper-button-prev">
+					<svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+						<mask id="maskPrev" mask-type="alpha" maskUnits="userSpaceOnUse" x="8" y="6" width="9" height="12">
+							<path d="M16.2072 16.59L11.6496 12L16.2072 7.41L14.8041 6L8.8335 12L14.8041 18L16.2072 16.59Z" fill="white"/>
+						</mask>
+						<g mask="url(#maskPrev)">
+							<rect x="0.579102" width="23.8823" height="24" fill="#FFFFFF"/>
+						</g>
+					</svg>
+				</div>
+				<div class="jp-swiper-button-next swiper-button-next">
+					<svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+						<mask id="maskNext" mask-type="alpha" maskUnits="userSpaceOnUse" x="8" y="6" width="8" height="12">
+							<path d="M8.59814 16.59L13.1557 12L8.59814 7.41L10.0012 6L15.9718 12L10.0012 18L8.59814 16.59Z" fill="white"/>
+						</mask>
+						<g mask="url(#maskNext)">
+							<rect x="0.34375" width="23.8822" height="24" fill="#FFFFFF"/>
+						</g>
+					</svg>
+				</div>
+			</div>
+			<!-- The main close buton -->
+			<div class="jp-carousel-close-hint">
+				<svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+					<mask id="maskClose" mask-type="alpha" maskUnits="userSpaceOnUse" x="5" y="5" width="15" height="14">
+						<path d="M19.3166 6.41L17.9135 5L12.3509 10.59L6.78834 5L5.38525 6.41L10.9478 12L5.38525 17.59L6.78834 19L12.3509 13.41L17.9135 19L19.3166 17.59L13.754 12L19.3166 6.41Z" fill="white"/>
+					</mask>
+					<g mask="url(#maskClose)">
+						<rect x="0.409668" width="23.8823" height="24" fill="#FFFFFF"/>
+					</g>
+				</svg>
+			</div>
+			<!-- Image info, comments and meta -->
+			<div class="jp-carousel-info">
+				<div class="jp-carousel-info-footer">
+					<div class="jp-carousel-pagination-container">
+						<div class="jp-swiper-pagination swiper-pagination"></div>
+						<div class="jp-carousel-pagination"></div>
+					</div>
+					<div class="jp-carousel-photo-title-container">
+						<div class="jp-carousel-photo-caption"></div>
+					</div>
+					<div class="jp-carousel-photo-icons-container">
+						<a href="#" class="jp-carousel-icon-btn jp-carousel-icon-info" aria-label="Toggle photo metadata visibility">
+							<span class="jp-carousel-icon">
+								<svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+									<mask id="maskInfo" mask-type="alpha" maskUnits="userSpaceOnUse" x="2" y="2" width="21" height="20">
+										<path fill-rule="evenodd" clip-rule="evenodd" d="M12.7537 2C7.26076 2 2.80273 6.48 2.80273 12C2.80273 17.52 7.26076 22 12.7537 22C18.2466 22 22.7046 17.52 22.7046 12C22.7046 6.48 18.2466 2 12.7537 2ZM11.7586 7V9H13.7488V7H11.7586ZM11.7586 11V17H13.7488V11H11.7586ZM4.79292 12C4.79292 16.41 8.36531 20 12.7537 20C17.142 20 20.7144 16.41 20.7144 12C20.7144 7.59 17.142 4 12.7537 4C8.36531 4 4.79292 7.59 4.79292 12Z" fill="white"/>
+									</mask>
+									<g mask="url(#maskInfo)">
+										<rect x="0.8125" width="23.8823" height="24" fill="#FFFFFF"/>
+									</g>
+								</svg>
+							</span>
+						</a>
+											</div>
+				</div>
+				<div class="jp-carousel-info-extra">
+					<div class="jp-carousel-info-content-wrapper">
+						<div class="jp-carousel-photo-title-container">
+							<div class="jp-carousel-photo-title"></div>
+						</div>
+						<div class="jp-carousel-comments-wrapper">
+													</div>
+						<div class="jp-carousel-image-meta">
+							<div class="jp-carousel-title-and-caption">
+								<div class="jp-carousel-photo-info">
+									<div class="jp-carousel-caption" itemprop="caption description"></div>
+								</div>
+
+								<div class="jp-carousel-photo-description"></div>
+							</div>
+							<a class="jp-carousel-image-download" href="#" aria-label="Download image" target="_blank" style="display: none;">
+								<svg width="25" height="24" viewBox="0 0 25 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+									<mask id="mask0" mask-type="alpha" maskUnits="userSpaceOnUse" x="3" y="3" width="19" height="18">
+										<path fill-rule="evenodd" clip-rule="evenodd" d="M5.84615 5V19H19.7775V12H21.7677V19C21.7677 20.1 20.8721 21 19.7775 21H5.84615C4.74159 21 3.85596 20.1 3.85596 19V5C3.85596 3.9 4.74159 3 5.84615 3H12.8118V5H5.84615ZM14.802 5V3H21.7677V10H19.7775V6.41L9.99569 16.24L8.59261 14.83L18.3744 5H14.802Z" fill="white"/>
+									</mask>
+									<g mask="url(#mask0)">
+										<rect x="0.870605" width="23.8823" height="24" fill="#FFFFFF"/>
+									</g>
+								</svg>
+								<span class="jp-carousel-download-text"></span>
+							</a>
+							<div class="jp-carousel-image-map" style="display: none;"></div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		</div>
+		<script id="jetpack-stats-js-before">
+_stq = window._stq || [];
+_stq.push([ "view", {"v":"ext","blog":"153380295","post":"0","tz":"1","srv":"openmw.org","arch_home":"1","j":"1:16.5"} ]);
+_stq.push([ "clickTrackerInit", "153380295", "0" ]);
+//# sourceURL=jetpack-stats-js-before
+</script>
+<script data-wp-strategy="defer" defer fetchpriority="low" id="jetpack-stats-js" src="https://stats.wp.com/e-202650.js"></script>
+<script id="jetpack-carousel-js-extra">
+var jetpackSwiperLibraryPath = {"url":"https://openmw.org/wp-content/plugins/jetpack/_inc/blocks/swiper.js"};
+var jetpackCarouselStrings = {"widths":[370,700,1000,1200,1400,2000],"is_logged_in":"","lang":"en","ajaxurl":"https://openmw.org/wp-admin/admin-ajax.php","nonce":"f9f5de3917","display_exif":"0","display_comments":"0","single_image_gallery":"1","single_image_gallery_media_file":"","background_color":"black","comment":"Comment","post_comment":"Post Comment","write_comment":"Write a Comment...","image_label":"Open image in full-screen.","download_original":"View full size \u003Cspan class=\"photo-size\"\u003E{0}\u003Cspan class=\"photo-size-times\"\u003E\u00d7\u003C/span\u003E{1}\u003C/span\u003E","no_comment_text":"Please be sure to submit some text with your comment.","no_comment_email":"Please provide an email address to comment.","no_comment_author":"Please provide your name to comment.","comment_post_error":"Sorry, but there was an error posting your comment. Please try again later.","comment_approved":"Your comment was approved.","comment_unapproved":"Your comment is in moderation.","camera":"Camera","aperture":"Aperture","shutter_speed":"Shutter Speed","focal_length":"Focal Length","copyright":"Copyright","comment_registration":"1","require_name_email":"1","login_url":"https://openmw.org/wp-login.php?redirect_to=https%3A%2F%2Fopenmw.org%2F2025%2Fopenmw-0-50-0-released%2F","blog_id":"1","meta_data":["camera","aperture","shutter_speed","focal_length","copyright"]};
+//# sourceURL=jetpack-carousel-js-extra
+</script>
+<script id="jetpack-carousel-js" src="https://openmw.org/wp-content/plugins/jetpack/_inc/build/carousel/jetpack-carousel.min.js?ver=16.5"></script>
+<script id="wp-emoji-settings" type="application/json">
+{"baseUrl":"https://s.w.org/images/core/emoji/17.0.2/72x72/","ext":".png","svgUrl":"https://s.w.org/images/core/emoji/17.0.2/svg/","svgExt":".svg","source":{"concatemoji":"https://openmw.org/wp-includes/js/wp-emoji-release.min.js?ver=7.2"}}
+</script>
+<script type="module">
+/*! This file is auto-generated */
+var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof HTMLScriptElement))throw new Error("Element missing: "+e);const o=JSON.parse(t.text),s=(window._wpemojiSettings=o,"wpEmojiSettingsSupports"),i=["flag","emoji"];function c(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(s,JSON.stringify(t))}catch(e){}}function p(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0);const r=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);return t.every((e,t)=>e===r[t])}function f(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var n=e.getImageData(16,16,1,1);for(let e=0;e<n.data.length;e++)if(0!==n.data[e])return!1;return!0}function u(e,t,n,r){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!r(e,"\ud83e\udec8")}}function l(e,t,n,r){let a;if(!(a=("undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):document.createElement("canvas")).getContext("2d",{willReadFrequently:!0})))throw new Error("Unable to obtain a 2D context for the emoji support tests.");a.textBaseline="top",a.font="600 32px Arial";const o={};return e.forEach(e=>{o[e]=t(a,e,n,r)}),o}function g(e){var t=document.createElement("script");t.src=e,t.defer=!0,document.head.appendChild(t)}o.supports={everything:!0,everythingExceptFlag:!0},new Promise(t=>{var e=function(){try{var e=sessionStorage.getItem(s);if(null===e)return null;var t=JSON.parse(e);if("object"==typeof t&&"number"==typeof t.timestamp&&(new Date).valueOf()<t.timestamp+604800&&"object"==typeof t.supportTests)return t.supportTests}catch(e){}return null}();if(e)t(e);else{if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&"function"==typeof URL.createObjectURL&&"undefined"!=typeof Blob)try{var n="postMessage("+l.toString()+"("+[JSON.stringify(i),u.toString(),p.toString(),f.toString()].join(",")+"));",r=new Blob([n],{type:"text/javascript"});const a=new Worker(URL.createObjectURL(r),{name:"wpTestEmojiSupports"});return void(a.onmessage=e=>{c(e.data),a.terminate(),t(e.data)})}catch(e){}e=l(i,u,p,f);c(e),t(e)}}).then(e=>{for(const a in e){var t=a,n=e[t];o.supports[t]=n,o.supports.everything=o.supports.everything&&n,"flag"!==t&&(o.supports.everythingExceptFlag=o.supports.everythingExceptFlag&&n)}var r;o.supports.everythingExceptFlag=o.supports.everythingExceptFlag&&!o.supports.flag,o.supports.everything||((r=o.source||{}).concatemoji?g(r.concatemoji):r.wpemoji&&r.twemoji&&(g(r.twemoji),g(r.wpemoji)))});
+//# sourceURL=https://openmw.org/wp-includes/js/wp-emoji-loader.min.js
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a695a607ab8f1f07',t:'MTc5NzE3MjAzNQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a695a607ab8f1f07',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

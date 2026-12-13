@@ -1,0 +1,679 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BYVQRZ0DFC"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-BYVQRZ0DFC');
+</script>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
+<title>chronyd on MacOS X</title>
+<meta name="keywords" content="" />
+<meta name="description" content="" />
+<link href="styles.css" rel="stylesheet" type="text/css" />
+
+<script type="text/javascript">
+
+  var _gaq = _gaq || [];
+  _gaq.push(['_setAccount', 'UA-24520390-1']);
+  _gaq.push(['_trackPageview']);
+
+  (function() {
+    var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
+    ga.src = ('https:' == document.location.protocol ? 'https://ssl' : 'http://www') + '.google-analytics.com/ga.js';
+    var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
+  })();
+
+</script>
+<script data-ad-client="ca-pub-4019259340233047" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+
+</head>
+<body>
+
+<div id="main">
+<!-- header begins -->
+<div id="minorheader">
+	<div id="minorlogo">
+		<h1>Time Keeping - chrony</h1>
+		<h2><a href="http://www.whatroute.net/" id="whatroute">Bryan Christianson</a></h2>
+	</div>
+	<div id="buttons">
+		<ul>
+		<li class="first"><a href="index.html"  title="">Home</a></li>
+		<li><a href="download.html" title="">Download</a></li>
+		<li><a href="othersoftware.html" title="">Other Software</a></li>
+		<li><a href="timekeeping.html" title="">Timekeeping</a></li>
+		<li><a href="faq.html" title="">FAQ</a></li>
+		<li><a href="about.html" title="">About</a></li>
+		<li><a href="donate.html" title="">Donate</a></li>
+		<li><a href="contact.html" title="">Contact</a></li>
+		</ul>
+	</div>
+</div>
+<!-- header ends -->
+<!-- content begins -->
+<div id="cont_top"></div>
+<div id="content">
+	<div id="left">
+<!-- comment out macupdate ads
+		<script type='text/javascript'>
+			var mu_affiliate = 2687; // your affiliate number
+			var mu_alternate_url = ""; // if no promo is available, where to obtain impression
+			var mu_alternate_width = 468; // specify the dimensions of content from url above
+			var mu_alternate_height = 60;
+		</script>
+		<script type='text/javascript' src='http://affil.mupromo.com/ext/ads/promo468x60-static.js'></script>
+-->
+<script type="text/javascript"><!--
+google_ad_client = "ca-pub-4019259340233047";
+/* Whatroute */
+google_ad_slot = "8035362785";
+google_ad_width = 468;
+google_ad_height = 60;
+//-->
+</script>
+<script type="text/javascript"
+src="https://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+		<br />
+		<div class="text">
+			<h2>ChronyControl - install and configure chronyd on macOS</h2>
+			<br />
+			<img src="images/chronycontrolclock.png" alt="chronycontrol icon" height="128" width="128"/>
+			<table>
+			<tr><td><a href="#download">Download</a></td></tr>
+			<tr><td><a href="#overview">Overview</a></td></tr>
+			<tr><td><a href="#installed">Files Installed by ChronyControl</a></td></tr>
+			<tr><td><a href="#chronycontrol">ChronyControl</a></td></tr>
+			<tr><td><a href="#macosdateandtime">macOS Date &amp; Time</a></td></tr>
+			<tr><td><a href="#logrotation">Rotating chronyd logs</a></td></tr>
+			<tr><td><a href="#chronycontrolsettings">ChronyControl Settings</a></td></tr>
+			<tr><td><a href="#trackinggraph">Tracking Graph</a></td></tr>
+			</table>
+			<br />
+			<p>
+			<a href="https://www.jeffgeerling.com/blog/2025/using-gps-most-accurate-time-possible-on-mac#comment-35609">
+			Jeff Geerling</a> has written a really terrific overview of
+			<a href="https://www.jeffgeerling.com/blog/2025/using-gps-most-accurate-time-possible-on-mac#comment-35609">
+			Using GPS for the most accurate time possible on a Mac</a>.
+			<br />
+			I recommend reading this if you are investigating a macOS NTP/GPS implementation.
+			</p>
+			<br />
+
+			<a id="download"><span>Download</span></a> <br />
+            <p>
+            ChronyControl 1.7.0 - 28 August 2026 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.7.0.zip">chronycontrol-1.7.0.zip</a>
+            <h3>Changes</h3>
+                <p>
+                These changes may cause some grief. Please read any dialogs carefully and follow the instructions.
+                <br/>
+                If problems persist you can safely revert to the previous version.
+                <br/>
+                Troubleshooting guide at: <a href="https://www.whatroute.net/helper_registration.html">https://www.whatroute.net/helper_registration.html</a>
+                </p>
+                
+				<ul>
+					<li>Minimum deployment is macOS Sonoma (14.6).</li>
+					<li>Use Sparkle 2.9.6</li>
+					<li>Update chrony to chrony-4.9
+						<br />
+						Changelog at <a href="https://chrony-project.org/news.html">https://chrony-project.org/news.html</a>
+						</li>
+					<li>Helper (chronyhelper) recoded in Swift using NSXPCConnection classes.</li>
+					<li>Client connections to helper are verified using code signing requirements in place of PID verification.</li>
+				</ul>
+            </p><br />
+			<p>
+            ChronyControl 1.6.2 - 20 November 2025 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.6.2.zip">chronycontrol-1.6.2.zip</a>
+            <h3>Changes</h3>
+                    Requires macOS 11.5 (Big Sur) or later.
+                    <ul>
+                        <li>Update to Sparkle 2.8.1</li>
+                        <li>Compile with Xcode 26.1.1</li>
+                        <li>Rebuild as universal application</li>
+                    </ul>
+            </p><br />
+			<p>
+			ChronyControl 1.6.1 - 28 August 2025 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.6.1.zip">chronycontrol-1.6.1.zip</a>
+			<h3>Changes</h3>
+					Requires macOS 11.5 (Big Sur) or later.
+					<ul>
+					<li>Updated to chrony-4.8<br />
+					    Changelog at <a href="https://chrony-project.org/news.html">https://chrony-project.org/news.html</a></li>
+					<li>Adjust control layouts for macOS Tahoe.</li>
+					<li>Use gnutls-3.8.10</li>
+					</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.6.0 - 12 June 2025 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.6.0.zip">chronycontrol-1.6.0.zip</a>
+			<h3>Changes</h3>
+					Requires macOS 11.5 (Big Sur) or later.
+					<ul>
+					<li>Updated to chrony-4.7<br />
+					    Changelog at <a href="https://chrony-project.org/news.html">https://chrony-project.org/news.html</a></li>
+					<li>Change start at login mechanism to use modern approach using SMAppService.</li>
+					<li>Send syslog messages to /var/log/chronyd.log. See Settings/Advance to enable/disable.</li>
+					<li>Added commands to File menu for viewing /var/log/chronyd.log.</li>
+					<li>chronywake waits for network available before sending commands to chronyc.</li>
+					<li>Added 'reload sources' chronyc command to the Action menu.</li>
+					</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.5.1 - 9 October, 2024 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.5.1.zip">chronycontrol-1.5.1.zip</a>
+			<h3>Changes</h3>
+					Requires macOS 11.5 (Big Sur) or later.
+					<ul>
+					<li>Updated to chrony-4.6.1<br />
+					    Changelog at <a href="https://chrony-project.org/news.html">https://chrony-project.org/news.html</a></li>
+					<li>Updated for Xcode 16 and macOS Sequoia</li>
+					</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.5.0 - 3 September, 2024 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.5.0.zip">chronycontrol-1.5.0.zip</a>
+			<br/>
+			<h3>Changes</h3>
+			<ul>
+					<li>Updated to chrony-4.6<br />
+					    Changelog at <a href="https://chrony-project.org/news.html">https://chrony-project.org/news.html</a></li>
+					<li>Updated to Sparkle-2.6.4.</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.4.15 - 15 May, 2024 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.4.15.zip">chronycontrol-1.4.15.zip</a>
+			<br/>
+			<h3>Changes</h3>
+			<ul>
+					<li>Built with Xcode 15.4</li>
+					<li>Ensure built as Universal Binary.</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.4.14 - 8 May, 2024 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.4.14.zip">chronycontrol-1.4.14.zip</a>
+			<br/>
+			<h3>Changes</h3>
+			<ul>
+					<li>Built with Xcode 15.3</li>
+					<li>Build chronyd with gnutls-3.8.5</li>
+					<li>Uses Sparkle 2.6.2 - fixes a Sparkle security issue.</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.4.13 - 6 Feb, 2024 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.4.13.zip">chronycontrol-1.4.13.zip</a>
+			<br/>
+			<h3>Changes</h3>
+			<ul>
+				<li>Built with Xcode 15.2</li>
+				<li>Build chronyd with gnutls-3.8.3</li>
+				<li>Use macOS accelerate framework to generate the frequency spectrum.</li>
+				<li>Display static library versions in output of version command.</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.4.12 - 13 Dec, 2023 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.4.12.zip">chronycontrol-1.4.12.zip</a>
+			<br/>
+			<h3>Changes</h3>
+			<ul>
+				<li>Embedded chrony updated to chrony-4.5. See changelog at <a href="https://chrony-project.org/news.html">Changelog</a></li>
+				<li>Update gnutls to gnutls-3.8.2</li>
+				<li>Built with Xcode 15.1 - should now run on macOS 10.13 (High Sierra) and macOS 10.14 (Mojave).</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.4.11 - 10 August, 2023 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.4.11.zip">chronycontrol-1.4.11.zip</a>
+			<br/>
+			<h3>Changes</h3>
+			<ul>
+				<li>Embedded chrony updated to chrony-4.4. See changelog at <a href="https://chrony-project.org/news.html">Changelog</a></li>
+				<li>Reinstall chrony using new domain chrony-project.org.</li>
+				<li>Update libraries to nettle-3.9 gmp-6.3.0 gnutls-3.8.1</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.4.10 - 12 May, 2023 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.4.10.zip">chronycontrol-1.4.10.zip</a>
+			<br/>
+			<h4>Changes</h4>
+				<ul>
+				<li>Use Sparkle 2.4.1.</li>
+				<li>Config file syntax checking is much faster.</li>
+				<li>Plot NTP root dispersion on the tracking graph.</li>
+				<li>Updated PayPal button to follow the new PayPal rules.</li>
+				<li>chronyd compiled with gnutls-3.8.0.</li>
+				</ul>
+			<h4>Integration with gpsd and GPSDConfig</h4>
+				<ul>
+				<li>Added setting to restart gpsd when chronyd is restarted.</li>
+				<li>Added toolbar button to launch GPSDConfig if it is installed.</li>
+				</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.4.9 - 22 Feb, 2023 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.4.9.zip">chronycontrol-1.4.9.zip</a>
+			<br/>
+			<h4>Changes</h4>
+				<ul>
+					<li>Use Sparkle 2.3.2.</li>
+					<li>Added setting to run chronyd with the '-x' option.<br/>
+						This option runs chronyd as an NTP server but disables updating the local system clock.<br/>
+						Some users may find this to be useful.</li>
+				</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.4.8 - 12 Jan, 2023 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.4.8.zip">chronycontrol-1.4.8.zip</a>
+			<br/>
+			<h4>Changes</h4>
+				<ul>
+					<li>Requires macOS 10.13 (High Sierra) or later.</li>
+					<li>Build with Xcode 14.2.</li>
+					<li>Use Sparkle 2.3.1.</li>
+					<li>Added chronyc authdata -a command.</li>
+					<li>Installing chrony software (chronyc, chronyd) was blocking the main thread.</li>
+				</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.4.7 - 21 Nov, 2022 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.4.7.zip">chronycontrol-1.4.7.zip</a>
+			<br/>
+			<h4>Changes</h4>
+				<ul>
+					<li>Added Step Time command.</li>
+				</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.4.6 - 1 Sept, 2022 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.4.6.zip">chronycontrol-1.4.6.zip</a>
+			<br/>
+			<h4>Changes</h4>
+				<ul>
+					<li>Updated to chrony-4.3. See <a href="https://chrony.tuxfamily.org/news.html">Chrony News</a></li>
+					<li>Build with Xcode 13.4</li>
+					<li>Added View/Show Log commands.</li>
+					<li>Updated to Sparkle-2.2.1.</li>
+					<li>Minimum deployment is macOS 10.11 (El Capitan).</li>
+				</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.4.5 - 17 Dec, 2021 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.4.5.zip">chronycontrol-1.4.5.zip</a>
+			<br/>
+			<h4>Changes</h4>
+				<ul>
+					<li>Updated to chrony-4.2. See <a href="https://chrony.tuxfamily.org/news.html">Chrony News</a></li>
+					<li>Build with Xcode 13.2</li>
+					<li>Added 'chronyc clients' command.</li>
+				</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.4.4 - 18 June, 2021 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.4.4.zip">chronycontrol-1.4.4.zip</a>
+			<br/>
+			<h4>Changes</h4>
+				<ul>
+					<li>Added daemon chronywake to (optionally) re-sync system clock when the host wakes from a sleeping state.</li>
+				</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.4.3 - 19 May, 2021 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.4.3.zip">chronycontrol-1.4.3.zip</a>
+			<br/>
+			<h4>Changes</h4>
+				<ul>
+					<li>chronyd is built with the --enable-ntp-signd option to enable clients to query the time using signed NTP requests.
+				</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.4.2 - 14 May, 2021 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.4.2.zip">chronycontrol-1.4.2.zip</a>
+			<br/>
+			<h4>Changes</h4>
+				<ul>
+					<li>Upstream chrony-4.1 has been released.  Upstream changelog at <a href="https://chrony.tuxfamily.org/news.html">chrony News</a>.</li>
+					<li>NTS support is built with gmp-6.2.1 gnutls-3.7.1 nettle-3.7.2 libtasn1-4.16.0 libtomcrypt-1.18.2</li>
+					<li>Universal binary - runs natively on Apple Intel and Apple Silicon (arm64) machines.</li>
+					<li>Built with Xcode 12.5 for macOS 10.10 (Yosemite) thru macOS 11 (Big Sur).</li>
+				</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.4.1 - 18 November, 2020 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.4.1.zip">chronycontrol-1.4.1.zip</a>
+			<br/>
+			<h4>Enhancements</h4>
+				<ul>
+				<li>Build as a universal binary application including chronyc, chronyd</li>
+				</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.4.0 - 8 October, 2020 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.4.0.zip">chronycontrol-1.4.0.zip</a>
+			<br/>
+			<h4>Enhancements</h4>
+				This is a major release of chrony, with new support for the NTS protocol.
+				<ul>
+				<li>chrony-4.0 has been released. See the chrony <a href="https://chrony.tuxfamily.org/news.html">changelog</a> for details.</li>
+				</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.3.3 - 15 May, 2019 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.3.3.zip">chronycontrol-1.3.3.zip</a>
+			<br/>
+			<h4>Enhancements</h4>
+				<ul>
+				<li>chrony-3.5 has been released.</li>
+				</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.3.2 - 2 April, 2019 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.3.2.zip">chronycontrol-1.3.2.zip</a>
+			<br/>
+			<h4>Enhancements</h4>
+				<ul>
+				<li>Compiled with Xcode 10.2, Swift 5.0 for macOS 10.10 or later.</li>
+				<li>Installation of Swift 5 runtime library no longer required.</li>
+				</ul>
+			<h4>Fixed</h4>
+				<ul>
+				<li>Possible crash at startup.</li>
+				</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.3.1 - 28 March, 2019 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.3.1.zip">chronycontrol-1.3.1.zip</a>
+			<br/>
+			<p>
+			<b>Note</b> Running ChronyControl on macOS versions less than 10.14.4 will now require you to manually install the Swift 5 runtime library.
+			You will be prompted when you first launch ChronyControl.
+			</p>
+			<ul>
+			<li>Compiled with Xcode 10.2, Swift 5.0 for macOS 10.10 or later.</li>
+			<li>ChronyControl is notarized by Apple.</li>
+			<li>Re-launch if the application has been translocated.</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.3.0 - 20 September, 2018 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.3.0.zip">chronycontrol-1.3.0.zip</a>
+			<br/>
+			<ul>
+				<li>Updated embedded chrony/chronyd to version 3.4.</li>
+				<li>Compiled with Xcode 10, Swift 4.2 for macOS 10.10 or later.</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.2.2 - 14 June, 2018 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.2.2.zip">chronycontrol-1.2.2.zip</a>
+			<br/>
+			<ul>
+			<li>Updated embedded chrony/chronyd to version 3.3</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.2.1 - 16 September, 2017 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.2.1.zip">chronycontrol-1.2.1.zip</a>
+			<br/>
+			<ul>
+			<li>Updated embedded chrony to version 3.2</li>
+			<li>Updated to Swift 4.</li>
+			<li>Updated for High Sierra.</li>
+			<li>Fixed crash at start on El Capitan.</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.1.6 - 31 January, 2017 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.1.6.zip">chronycontrol-1.1.6.zip</a>
+			<br/>
+			<ul>
+			<li>Updated embedded chrony to version 3.1</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.1.5 - 18 January, 2017 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.1.5.zip">chronycontrol-1.1.5.zip</a>
+			<br/>
+			<ul>
+			<li>Updated embedded chrony to version 3.0</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.1.4 - 22 November, 2016 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.1.4.zip">chronycontrol-1.1.4.zip</a>
+			<br/>
+			<ul>
+			<li>Updated embedded chrony to version 2.4.1</li>
+			<li>Compiled with Xcode 8.1</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.1.3 - 7 June, 2016 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.1.3.zip">chronycontrol-1.1.3.zip</a>
+			<br/>
+			<ul>
+			<li>Updated embedded chrony to version 2.4.</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.1.2 - 17 Feb, 2016 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.1.2.zip">chronycontrol-1.1.2.zip</a>
+			<br/>
+			<ul>
+			<li>Updated embedded chrony to version 2.3.</li>
+			<li>Fixed directory ownership when chronyd user is changed.</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.1.1 - 16 Feb, 2016 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.1.1.zip">chronycontrol-1.1.1.zip</a>
+			<br/>
+			<ul>
+			<li>Fix unexpected quit if chrony config file has not been installed</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.1.0 - 11 Feb, 2016 - Download <a href="https://www.whatroute.net/software/chronycontrol-1.1.0.zip">chronycontrol-1.1.0.zip</a>
+			<br/>
+			<ul>
+			<li>chrony snapshot git 2.3-pre1-8-g910663c.</li>
+			<li>Included Sparkle framework for future updates.</li>
+			<li>Set chrony file locations (configuration and executables in preferences.<br/>
+			This should allow ChronyControl to work with chrony installed manually or via Macports</li>
+			<li>Configuration file editor embedded.</li>
+			<li>Preliminary version of offset spectral analysis.</li>
+			<li>Interface overhaul</li>
+			</ul>
+			</p><br />
+			<p>
+			ChronyControl 1.0.0 - Download <a href="software/chronycontrol-1.0.0.zip">chronycontrol-1.0.0.zip</a>
+			<br/>
+			<ul>
+			<li>Initial release - embedded chrony software is current (19 August, 2015) git snapshot</li>
+			</ul>
+			</p><br />
+			<a id="serversetup"><span>Overview</span></a> <br />
+			<p>
+			macOS includes <a href="http://www.ntp.org/"  target="_blank">ntpd</a>, probably the most widely used software for keeping a computer clock synchronised with other
+			computers/clocks on the internet. However, unless the Mac is online for extended periods of time, ntpd can be very slow to synchronise with other
+			clocks and the system time may be at wild variance with true time.
+			<br />
+			<br />
+			The <a href="http://chrony.tuxfamily.org/" target="_blank">chrony</a> software addresses the issues associated with ntpd. This is fully explained in
+			the <a href="http://chrony.tuxfamily.org/faq.html" target="_blank">FAQ</a>
+			<br />
+			<br />
+			chrony has now been ported to MacOS X, and I have written a tool, ChronyControl, that will provide a straight forward means of installing and monitoring the daemon.
+			</p><br />
+			
+			<a id="installed"><span>Files Installed by ChronyControl</span></a> <br />
+			ChronyControl will install the chrony software and associated files on your Macintosh
+			<ul>
+			<li>chronyd - <i>/usr/local/sbin/chronyd</i></li>
+			<li>chronyc - <i>/usr/local/bin/chronyc</i></li>
+			<li>chronylogrotate.sh - <i>/usr/local/bin/chronylogrotate.sh</i></li>
+			<li>chrony.conf - <i>/etc/chrony.d/chrony.conf</i></li>
+			<li>launchd plist -  <i>/Library/LaunchDaemons/org.tuxfamily.chronyd.plist</i></li>
+			<li>launchd plist -  <i>/Library/LaunchDaemons/org.tuxfamily.chronyc.plist</i></li>
+			<li>privileged helper - <i>/Library/PrivilegedHelperTools/net.whatroute.chronyhelper</i></li>
+			<li>privileged helper - <i>/Library/LaunchDaemons/net.whatroute.chronyhelper.plist</i></li>
+			<li>wake from sleep - <i>/Library/LaunchDaemons/net.whatroute.chronywake.plist</i></li>
+			<li>wake from sleep - <i>/usr/local/bin/chronywake</i></li>
+ 			</ul>
+ 			<br />
+ 			<p>
+			After installation you can also monitor and configure the chrony software from the command line,
+			as you would on any other Unix system. The commands are documented at
+			the <a href="https://chrony-project.org/" target="_blank">chrony</a> website.
+			</p><br />
+			
+			<a id="chronycontrol"><span>ChronyControl</span></a> <br />
+			<p>
+			<img src="images/ChronyControl.png" alt="screenshot-ChronyControl" height="448" width="679"/>
+			<br />
+			<br />
+			ChronyControl is primarily a front end to the chronyc tool delivered with the chrony software. It can show the overall server performance (tracking) and the state of individual remote time servers
+			<br />
+			<br />
+			ChronyControl bundles the most recent version of chrony (chronyc and chronyd) and, via the Settings button, can configure and install chronyd.
+			<br />
+			<br />
+			The upper clock displays the current time of your Mac. The centre hub of the clock will be red if <b>chronyd</b> is not running, orange if the daemon is running but is in an unsynchronised state, and green when chronyd is synchronised and disciplining the system clock.
+			<br />
+			<br />
+			The <b>chronyc</b> popup button enables you choose between the <em>tracking</em>, <em>sources</em> and <em>sourcestats</em> chronyc commands.
+			<br />
+			<br />
+			The popup button labeled <b>Last offset</b> below the performance meter in the screenshot, sends the corresponding value from the output of the <em>tracking</em> command to the meter.
+			<br />
+			<br />
+			Click the padlock icon (you'll be prompted for your login/password) to enable the <b>Settings</b> button.
+			</p><br />
+			
+			<a id="macosdateandtime"><span>MacOS X Date &amp; Time</span></a> <br />
+			<p>
+			ChronyControl will disable "Set date and time automatically" in the System Preferences "Date &amp; Time" panel. This terminates the ntpd daemon and prevents it from running. If you re-enable the setting, there is no guarantee as to which daemon, ntpd or chronyd, will be disciplining the system clock. Should you wish to go back to using ntpd, you should <b>Uninstall chronyd</b> (see below in ChronyControl Settings) before re-enabling the option in System Preferences.
+			</p><br />
+			
+			<a id="logrotation"><span>Rotating chronyd logs</span></a> <br />
+			<p>
+			chronyd will (by default although this may be adjusted in the chrony.conf settings file) store
+			statistics to the log files in the directory <em>/var/log/chrony</em> . ChronyControl installs a launchd job to rotate
+			these logs on a daily basis, deleting the oldest (10 days) files.
+			</p><br />
+			
+			<a id="chronycontrolsettings"><span>ChronyControl Settings</span></a> <br />
+			<p>
+			These are privileged operations. You must first authenticate by pressing the small padlock in the lower left corner of the window in order to be able to use the <b>Settings</b> button to display the following window.
+			<br />
+			<br />			
+			<img src="images/chronycontrol-settings.png" alt="screenshot-ChronyControl Settings"/>
+			<br />
+			<br />
+			Responses from the privileged helper to your button presses will be shown in the text field, <b>Helper Response</b>
+			<br />
+			<br />
+			You may be further prompted for your login/password when you click the buttons if the smaller 'helper' program has not yet been installed or is to be updated.
+			<table border="1" align="left" cellspacing="5">
+			<tr align="left"><th width="150px">Button</th><th width="300px">Description</th><tr>
+			<tr valign="top">
+				<td><b>Edit Configuration</b></td>
+				<td>Open the chronyd configuration file in the TextEdit editor. It's a plain 					text file and must not be changed to any other format. At the top of 					the file is a default set of ntp servers. These may be changed to your 					preferred servers.			
+					<br />
+					A detailed description of the attributes used in the configuration 					file	can be found at <a href="http://chrony.tuxfamily.org/manual.html#Configuration-file">the chrony site</a>
+					<br />
+					<b>WARNING</b> You should not change any of the other attributes, file paths or directories specified in the file. The launchd configuration files installed by ChronyControl assume that files will be located at the paths specified in the distributed configuration. This restriction will become more flexible in a later release of ChronyControl.
+				</td>
+			</tr>
+			<tr valign="top">
+				<td><b>Install Configuration</b></td>
+				<td>Copy the configuration file to /etc/chrony.d/chrony.conf</td>
+			</tr>
+			<tr valign="top">
+				<td><b>Install chronyd</b></td>
+				<td>Install chronyd to /usr/local/sbin and a launchd plist to automate starting chronyd
+				<br />
+				Install chronyc in /usr/local/bin
+				<br />
+				Install chronylogrotate.sh to /usr/local/bin and a launchd plist to run the script on a daily basis
+				</td>
+			</tr>
+			<tr valign="top">
+				<td><b>Uninstall chronyd</b></td>
+				<td>Stop the daemon (if its running) and remove the components installed above</td>
+			</tr>
+			<tr valign="top">
+				<td><b>Stop chronyd</b></td>
+				<td>Terminate the chronyd daemon</td>
+			</tr>
+			<tr valign="top">
+				<td><b>Start chronyd</b></td>
+				<td>ummmmm .....</td>
+			</tr>
+			<tr valign="top">
+				<td><b>Dismiss</b></td>
+				<td>Close the Settings window and return to the main ChronyControl screen</td>
+			</tr>
+			</table>
+			</p><br />
+			
+			<a id="trackinggraph"><span>Tracking Graphs</span></a> <br />
+			<p>
+			The values shown in the <i>tracking</i> display can be displayed graphically as shown in the screen shots below. Select <b>Tracking</b> from the <b>Windows</b> menu to display the graphs.
+			</p><p>
+			The source of data for these graphs is the log file <i>/var/log/chrony/tracking.log</i>
+			</p><p>
+			The graph is updated in real time as chronyd adds records to the log file.
+			</p><p>
+			Explanation of the colours and data range settings can be seen by clicking the Legend button as shown in the second screen shot.
+			</p><p>
+			Controls on the right hand side can be used to zoom/re-scale the graph for either finer granularity or to gain an overview of the data.
+			</p><p>
+			<br />
+			<br />			
+			<img src="images/tracking.png" alt="screenshot-tracking graph"/>
+			<br />
+			<br />
+			<br />
+			Exposing the Legend control.
+			<br />			
+			<img src="images/tracking-legend.png" alt="screenshot-tracking legend graph"/>
+			<br />
+			<br />
+			</p><br />
+		</div>
+	</div>
+	<div id="right">
+		<ul>
+          <li>
+          	<a href="https://www.vpsserver.com/?affcode=7d9af7066e65" target="_blank">
+          	<img src="images/vpsserver-125x125.gif"></a>
+          </li>
+			<li><span class="dat"></span>
+			Follow WhatRoute on twitter<br />
+		<a href="https://www.twitter.com/whatroute"><img src="https://twitter-badges.s3.amazonaws.com/twitter-b.png" alt="Follow whatroute on Twitter"/></a>
+			</li>
+		</ul>
+		<br />
+		<br />
+		<h1>Donations</h1>
+		<ul>
+		<li><a href="https://www.patreon.com/whatroute"><img src="images/become_a_patron_button.png" width="128"></a></li>
+		<li><span class="dat">If you have found this software to be useful ...</span><br />
+			... please consider making a donation to ensure the ongoing development and maintenance of the software.<br />
+			<br />
+<form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_top">
+<input type="hidden" name="cmd" value="_s-xclick">
+<input type="hidden" name="hosted_button_id" value="RD3SXN7TCNPUW">
+<input type="image" src="https://www.paypalobjects.com/en_US/i/btn/btn_buynowCC_LG.gif" border="0" name="submit" alt="PayPal - The safer, easier way to pay online!">
+<img alt="" border="0" src="https://www.paypalobjects.com/en_US/i/scr/pixel.gif" width="1" height="1">
+</form>
+
+<br/>
+<br/>
+<!-- Google ads -->
+<script type="text/javascript"><!--
+google_ad_client = "ca-pub-4019259340233047";
+/* whatroute-download */
+google_ad_slot = "7169331136";
+google_ad_width = 200;
+google_ad_height = 200;
+//-->
+</script>
+<script type="text/javascript"
+src="https://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+		</li>
+		</ul>
+	</div>
+	<div style="clear: both"><img src="images/spaser.gif" alt="" width="1" height="1" /></div>
+</div>
+<div id="cont_bot"></div>
+<!-- footer begins -->
+<div id="footer">
+	Copyright  2010. Designed by <a href="http://www.metamorphozis.com/" title="Flash Templates">Flash Templates</a><br />
+	<a href="#">Privacy Policy</a> | <a href="#">Terms of Use</a> | <a href="http://validator.w3.org/check/referer" title="This page validates as XHTML 1.0 Transitional"><abbr title="eXtensible HyperText Markup Language">XHTML</abbr></a> | <a href="http://jigsaw.w3.org/css-validator/check/referer" title="This page validates as CSS"><abbr title="Cascading Style Sheets">CSS</abbr></a>
+</div>
+<!-- footer ends -->
+<!-- main ends -->
+</div>
+</body>
+</html>

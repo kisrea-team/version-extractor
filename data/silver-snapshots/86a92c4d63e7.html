@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>PgBouncer - lightweight connection pooler for PostgreSQL</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="/js/jquery.min.js"></script>
+  <script src="/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/toc.js"></script>
+  <script src="/js/main.js"></script>
+  <link href="/css/bootstrap.min.css" rel="stylesheet">
+  <link href="/css/theme.css" rel="stylesheet">
+  <link rel="alternate" type="application/atom+xml" title="News feed" href="/feed.xml">
+  <link rel="icon" type="image/svg+xml" href="/images/pgbouncer-logo.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+</head>
+
+<body>
+
+  <nav class="navbar navbar-expand-lg navbar-dark fixed-top bg-dark">
+    <div class="container-fluid">
+      <a class="navbar-brand d-flex align-items-center" href="/">
+        <img src="/images/pgbouncer-logo.svg" alt="" class="navbar-logo">
+        PgBouncer
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+          data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
+          aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" href="/">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/features.html">Features</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              Documentation
+            </a>
+            <ul class="dropdown-menu dropdown-menu-dark ">
+              <li><a class="dropdown-item" href="/faq.html">FAQ</a></li>
+              <li><a class="dropdown-item" href="/config.html">Configuration</a></li>
+              <li><a class="dropdown-item" href="/usage.html">Usage</a></li>
+              <li><a class="dropdown-item" href="/install.html">Install</a></li>
+              <li><a class="dropdown-item" href="/changelog.html">Changelog</a></li>
+            </ul>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/downloads/">Downloads</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/community.html">Community</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/archive.html">Archive</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+
+<div class="container container-left">
+    <div class="row">
+        <div class="col-md-3 d-none d-lg-block">
+            <div class="sidebar card">
+  <div class="card-body">
+    Lightweight connection pooler for PostgreSQL
+  </div>
+</div>
+
+<div class="sidebar card">
+  <div class="card-body">
+    <h1>News</h1>
+    <ul>
+      
+        <li><a href="/2026/10/pgbouncer-1-26-1">PgBouncer 1.26.1</a></li>
+      
+        <li><a href="/2026/09/pgbouncer-1-26-0">PgBouncer 1.26.0</a></li>
+      
+        <li><a href="/2026/05/pgbouncer-1-25-2">PgBouncer 1.25.2</a></li>
+      
+        <li><a href="/2025/12/pgbouncer-1.25-1">PgBouncer 1.25.1</a></li>
+      
+        <li><a href="/2025/11/pgbouncer-1.25-0">PgBouncer 1.25.0</a></li>
+      
+    </ul>
+  </div>
+</div>
+
+<div class="sidebar card">
+  <div class="card-body">
+    <h1>Documentation</h1>
+<ul>
+  <li><a href="/faq.html">FAQ</a></li>
+  <li><a href="/config.html">Configuration</a></li>
+  <li><a href="/usage.html">Usage</a></li>
+  <li><a href="/install.html">Install</a></li>
+  <li><a href="/changelog.html">Changelog</a></li>
+</ul>
+
+  </div>
+</div>
+
+        </div>
+        <div class="col-md-6">
+            
+<div class="article">
+  <div class="card">
+    <div class="card-body">
+
+      <h1><a href="/2026/10/pgbouncer-1-26-1">Oct 14, 2026 - PgBouncer 1.26.1</a></h1>
+      
+      <div class="content">
+          <p>PgBouncer 1.26.1 has been released. This release fixes three CVEs:</p>
+
+<ol>
+  <li>CVE-2026-107350: Authentication bypass, allowing a client that knows the password of one SCRAM user to log in as any other SCRAM user, including admins and backend superusers. Caused by a second StartupMessage being processed during SCRAM authentication when connecting to a non-existent database.</li>
+  <li>CVE-2026-107349: DoS due to infinite loop, triggerable by unauthenticated clients. Caused by an empty option name in the startup <code class="language-plaintext highlighter-rouge">options</code> parameter, when <code class="language-plaintext highlighter-rouge">ignore_startup_parameters</code> is non-empty, regardless of whether it contains <code class="language-plaintext highlighter-rouge">options</code>.</li>
+  <li>CVE-2026-107348: DoS due to infinite loop, triggerable by unauthenticated clients. Caused by an integer overflow in the packet buffer growth logic, only when <code class="language-plaintext highlighter-rouge">max_packet_size</code> is set above its default.</li>
+</ol>
+
+<p>It also makes <code class="language-plaintext highlighter-rouge">ignore_startup_parameters</code> take precedence over tracked parameters, so that <code class="language-plaintext highlighter-rouge">ignore_startup_parameters = search_path</code> restores the 1.25 behaviour of ignoring <code class="language-plaintext highlighter-rouge">search_path</code>.</p>
+
+<p>See the full details in the <a href="/changelog.html#pgbouncer-126x">changelog</a>.</p>
+
+<p>Download here:
+<a href="/downloads/files/1.26.1/pgbouncer-1.26.1.tar.gz">pgbouncer-1.26.1.tar.gz</a>
+(<a href="/downloads/files/1.26.1/pgbouncer-1.26.1.tar.gz.sha256">sha256</a>)</p>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="article">
+  <div class="card">
+    <div class="card-body">
+
+      <h1><a href="/2026/09/pgbouncer-1-26-0">Sep 23, 2026 - PgBouncer 1.26.0</a></h1>
+      
+      <div class="content">
+          <p>PgBouncer 1.26.0 has been released. This release fixes three CVEs:</p>
+
+<ol>
+  <li>CVE-2026-19888: DoS due to crash, triggerable by unauthenticated clients. Caused by a SCRAM client-final-message without a nonce.</li>
+  <li>CVE-2026-6668: DoS due to infinite loop, triggerable by unauthenticated clients. Caused by an integer overflow in the packet buffer growth logic.</li>
+  <li>CVE-2026-6669: DoS due to unbounded work during login, triggerable by a malicious PostgreSQL server. Caused by an unbounded SCRAM iteration count.</li>
+</ol>
+
+<p>It also tracks <code class="language-plaintext highlighter-rouge">search_path</code> and <code class="language-plaintext highlighter-rouge">default_transaction_read_only</code> by default, adds the <code class="language-plaintext highlighter-rouge">pool_idle_timeout</code> setting, allows <code class="language-plaintext highlighter-rouge">query_wait_timeout</code> to be set per user and database, adds meson build support, and removes the deprecated online restart (<code class="language-plaintext highlighter-rouge">-R</code>) functionality.</p>
+
+<p>See the full details in the <a href="/changelog.html#pgbouncer-126x">changelog</a>.</p>
+
+<p>Download here:
+<a href="/downloads/files/1.26.0/pgbouncer-1.26.0.tar.gz">pgbouncer-1.26.0.tar.gz</a>
+(<a href="/downloads/files/1.26.0/pgbouncer-1.26.0.tar.gz.sha256">sha256</a>)</p>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="article">
+  <div class="card">
+    <div class="card-body">
+
+      <h1><a href="/2026/05/pgbouncer-1-25-2">May 8, 2026 - PgBouncer 1.25.2</a></h1>
+      
+      <div class="content">
+          <p>PgBouncer 1.25.2 has been released.  This release fixes several security issues and contains a few minor documentation corrections.</p>
+
+<p>See the full details in the <a href="/changelog.html#pgbouncer-125x">changelog</a>.</p>
+
+<p>Download here:
+<a href="/downloads/files/1.25.2/pgbouncer-1.25.2.tar.gz">pgbouncer-1.25.2.tar.gz</a>
+(<a href="/downloads/files/1.25.2/pgbouncer-1.25.2.tar.gz.sha256">sha256</a>)</p>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="pagination">
+  <div class="btn-group" role="group">
+    
+      <span class="btn btn-light disabled">Newer</span>
+    
+    <span class="btn btn-light disabled">Page: 1 of 13</span>
+    <a class="btn btn-light" href="/page2" class="next">Older</a>
+  </div>
+</div>
+
+        </div>
+        <div class="col-md-3">
+            
+        </div>
+    </div>
+</div>
+
+<div class="container">
+  <footer class="d-flex flex-wrap justify-content-between align-items-center py-3 my-4 border-top">
+    <p class="col-md-12 mb-0 text-body-secondary">
+      Website &copy; 2026 PgBouncer Authors.
+      Design &copy; <a href="https://github.com/scotte/jekyll-clean">Scott Emmons</a>
+    </p>
+  </footer>
+</div>
+
+
+
+
+
+
+</body>
+</html>
+

@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html
+    PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+    "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+  <title>kstart</title>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <link rel="stylesheet" href="/~eagle/styles/software.css" type="text/css" />
+  <link rel="previous" href="../krb5-strength/" title="krb5-strength" />
+  <link rel="next" href="../pam-krb5/" title="pam-krb5" />
+  <link rel="up" href="../" title="Software" />
+  <link rel="top" href="../../" />
+</head>
+
+<!-- Spun from index.th by DocKnot v8.0.1 on 2025-03-30 04:25:00 -0000 -->
+
+<body>
+<table class="navbar"><tr>
+  <td class="navleft">&lt;&nbsp;<a href="../krb5-strength/">krb5-strength</a></td>
+  <td>
+    <a href="../../">Russ Allbery</a>
+    &gt; <a href="../">Software</a>
+  </td>
+  <td class="navright"><a href="../pam-krb5/">pam-krb5</a>&nbsp;&gt;</td>
+</tr></table>
+
+<h1>kstart</h1>
+
+<div class="sidebar">
+    <h2>Download</h2>
+
+    <p>
+kstart 4.3<br />
+     <a href="https://archives.eyrie.org/software/kerberos/kstart-4.3.tar.gz">tar.gz</a>
+     (<a href="https://archives.eyrie.org/software/kerberos/kstart-4.3.tar.gz.asc">signature</a>)<br />
+     <a href="https://archives.eyrie.org/software/kerberos/kstart-4.3.tar.xz">tar.xz</a>
+     (<a href="https://archives.eyrie.org/software/kerberos/kstart-4.3.tar.xz.asc">signature</a>)<br />
+    Released 2021-08-31
+</p>
+
+<p>
+    <a href="https://packages.debian.org/source/sid/kstart">Debian packages</a> <br />
+    <a href="https://archives.eyrie.org/software/ARCHIVE/kstart/">Archive</a>
+</p>
+
+    <h2>Documentation</h2>
+
+<p>
+    <a href="readme.html">General overview</a> <br />
+    <a href="news.html">Change summary</a> <br />
+    <a href="k5start.html">k5start manual page</a> <br />
+    <a href="krenew.html">krenew manual page</a>
+</p>
+
+    <h2>Development</h2>
+
+<p>
+    <a href="todo.html">To-do list</a> <br />
+    <a href="https://github.com/rra/kstart">GitHub</a> <br />
+    <a href="https://github.com/rra/kstart/issues">Bug tracker</a> <br />
+    <a href="https://git.eyrie.org/?p=kerberos/kstart.git">Git repository</a> <br />
+    <a href="https://www.openhub.net/p/kstart">Open HUB code analysis</a> <br />
+    <a href="https://tracker.debian.org/pkg/kstart">Debian package tracker</a>
+</p></div>
+
+<h2>Blurb</h2>
+
+<p>
+k5start and krenew are modified versions of kinit which add support for
+running as a daemon to maintain a ticket cache, running a command with
+credentials from a keytab and maintaining a ticket cache until that
+command completes, obtaining AFS tokens (via an external aklog) after
+obtaining tickets, and creating an AFS PAG for a command.  They are
+primarily useful in conjunction with long-running jobs; for moving ticket
+handling code out of servers, cron jobs, or daemons; and to obtain tickets
+and AFS tokens with a single command.
+</p>
+
+<h2>Description</h2>
+
+<p>
+k5start is a modified version of kinit.  It can be used as a substitute
+for kinit (with some additional helpful options), but it can also obtain
+credentials automatically from a keytab.  It can run as a daemon, waking
+up periodically to refresh credentials using that keytab, and can also
+check for the validity of tickets and only refresh if they're no longer
+valid.
+</p>
+
+<p>
+Some of these capabilities have been included in Kerberos's kinit, but the
+ability to maintain tickets while running as a daemon has not and is
+useful for servers that need to use Kerberos.  Using kstart allows the
+ticket handling to be moved out of the server into a separate process
+dedicated just to that purpose.
+</p>
+
+<p>
+k5start can optionally run an external program whenever the ticket is
+refreshed to obtain an AFS token, and therefore can be used in conjunction
+with a program like aklog or afslog to maintain an AFS token.  When built
+with support for AFS PAGs, it can also put the program in its own PAG so
+that its authentication doesn't affect any other programs.
+</p>
+
+<p>
+krenew is identical to k5start except that rather than obtaining new
+tickets from a password or keytab, it renews an existing renewable ticket
+cache.  It can be used to periodically renew tickets and optionally AFS
+tokens for long-running processes in cases where using a keytab is
+inappropriate (such as users running their own jobs with their own
+credentials).
+</p>
+
+<h2>Requirements</h2>
+
+<p>
+As Kerberos programs, k5start and krenew require Kerberos libraries to
+link against.  They have only been thoroughly tested with the MIT Kerberos
+and Heimdal libraries on Debian, but should work with the included
+Kerberos libraries on many other platforms.
+</p>
+
+<p>
+Other than that, all you should need is a suitable C compiler.  Neither
+program has been tested on non-Unix systems.
+</p>
+
+<p>
+If you want the <code>-t</code> option to work, you need a program to obtain AFS
+tokens from Kerberos tickets.  You can specify the program to use on your
+system with the <code>--with-aklog</code> option to configure; if that option is
+not given, the first of aklog or afslog that is found on your path at
+configure time will be used.
+</p>
+
+<p>
+For AFS PAG support, one of Linux, Mac OS X, Solaris 11, the kafs library
+that comes with either Heimdal or KTH Kerberos, the kopenafs library that
+comes with newer OpenAFS, AFS header files (on any other platform besides
+AIX or IRIX), or AFS libraries (on AIX and IRIX) is required.  AIX
+binaries with AFS PAG support may not run on AIX systems that do not have
+an AFS client installed due to how AIX handles system calls.
+</p>
+
+<p>
+To bootstrap from a Git checkout, or if you change the Automake files and
+need to regenerate Makefile.in, you will need Automake 1.11 or later.  For
+bootstrap or if you change configure.ac or any of the m4 files it includes
+and need to regenerate configure or config.h.in, you will need Autoconf
+2.64 or later.  Perl is also required to generate manual pages from a
+fresh Git checkout.
+</p>
+
+<h2>Download</h2>
+
+<p>
+The distribution:
+</p>
+
+<table>
+      <tr>
+    <td>kstart 4.3</td>
+    <td>2021-08-31</td>
+    <td><a href="https://archives.eyrie.org/software/kerberos/kstart-4.3.tar.gz">tar.gz</a>
+        (<a href="https://archives.eyrie.org/software/kerberos/kstart-4.3.tar.gz.asc">PGP signature</a>)</td>
+    <td><a href="https://archives.eyrie.org/software/kerberos/kstart-4.3.tar.xz">tar.xz</a>
+        (<a href="https://archives.eyrie.org/software/kerberos/kstart-4.3.tar.xz.asc">PGP signature</a>)</td>
+  </tr></table>
+
+<p>
+An <a href="https://archives.eyrie.org/software/ARCHIVE/kstart/">archive of
+older releases</a> is also available.
+</p>
+
+<p>
+A Debian package (named kstart) is available from Debian as of Debian 4.0
+(etch).  It includes k5start, and krenew built with setpag support and
+<code>/usr/bin/aklog</code> as the aklog path.  See the
+<a href="https://tracker.debian.org/pkg/kstart">Debian package tracker</a> for
+more information.
+</p>
+
+<p>
+kstart is maintained using the Git version control system.  To check out
+the current development tree, see
+<a href="https://github.com/rra/kstart">GitHub</a> or clone:
+</p>
+
+<pre>    https://git.eyrie.org/git/kerberos/kstart.git</pre>
+
+<p>
+Pull requests on GitHub are welcome.  You can also
+<a href="https://git.eyrie.org/?p=kerberos/kstart.git">browse the current
+development source</a>.
+</p>
+
+<h2>Documentation</h2>
+
+<p>
+User documentation:
+</p>
+
+<ul>
+<li class="packed"><a href="readme.html">README</a></li>
+<li class="packed"><a href="news.html">Change summary</a></li>
+<li class="packed"><a href="k5start.html">k5start manual page</a></li>
+<li class="packed"><a href="krenew.html">krenew manual page</a></li>
+<li class="packed"><a href="license.html">License and copyright</a></li>
+</ul>
+
+<p>
+Developer documentation:
+</p>
+
+<ul>
+<li class="packed"><a href="todo.html">To-do list</a></li>
+<li class="packed"><a href="https://github.com/rra/kstart">GitHub</a></li>
+<li class="packed"><a href="https://github.com/rra/kstart/issues">Bug tracker</a></li>
+<li class="packed"><a href="https://www.openhub.net/p/kstart">Open HUB code analysis</a></li>
+</ul>
+
+<h2>License</h2>
+
+<p>
+The kstart package as a whole is covered by the following copyright and
+license:
+</p>
+
+<blockquote><p>
+    Copyright 2015, 2021
+        Russ Allbery &lt;eagle@eyrie.org&gt;
+</p>
+
+<p>
+    Copyright 1995-1997, 1999-2002, 2004-2012, 2014
+        The Board of Trustees of the Leland Stanford Junior University
+</p>
+
+<p>
+    Permission is hereby granted, free of charge, to any person obtaining
+    a copy of this software and associated documentation files (the
+    "Software"), to deal in the Software without restriction, including
+    without limitation the rights to use, copy, modify, merge, publish,
+    distribute, sublicense, and/or sell copies of the Software, and to
+    permit persons to whom the Software is furnished to do so, subject to
+    the following conditions:
+</p>
+
+<p>
+    The above copyright notice and this permission notice shall be
+    included in all copies or substantial portions of the Software.
+</p>
+
+<p>
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+    EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+</p></blockquote>
+
+<p>
+Some individual source files are covered by other, compatible licenses.
+For complete copyright and license information, see the file
+<a href="license.html">LICENSE</a> in the kstart source distribution.
+</p>
+
+<table class="navbar"><tr>
+  <td class="navleft">&lt;&nbsp;<a href="../krb5-strength/">krb5-strength</a></td>
+  <td>
+    <a href="../../">Russ Allbery</a>
+    &gt; <a href="../">Software</a>
+  </td>
+  <td class="navright"><a href="../pam-krb5/">pam-krb5</a>&nbsp;&gt;</td>
+</tr></table>
+
+<address>
+  Last <a href="https://www.eyrie.org/~eagle/software/docknot/">spun</a>
+  2025-03-30 from thread modified 2021-11-21
+</address>
+</body>
+</html>

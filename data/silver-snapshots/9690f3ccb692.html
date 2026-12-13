@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Lmod: A New Environment Module System &#8212; Lmod 9.5.1 documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/nature.css?v=0f882399" />
+    <script src="_static/documentation_options.js?v=c29a3569"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="User Guide for Lmod" href="010_user.html" /> 
+  <script async type="text/javascript" src="/_/static/javascript/readthedocs-addons.js"></script><meta name="readthedocs-project-slug" content="lmod" /><meta name="readthedocs-version-slug" content="latest" /><meta name="readthedocs-resolver-filename" content="/" /><meta name="readthedocs-http-status" content="200" /></head><body>
+    <div class="related" role="navigation" aria-label="related navigation">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="genindex.html" title="General Index"
+             accesskey="I">index</a></li>
+        <li class="right" >
+          <a href="010_user.html" title="User Guide for Lmod"
+             accesskey="N">next</a> |</li>
+        <li class="nav-item nav-item-0"><a href="#">Lmod 9.5.1 documentation</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">Lmod: A New Environment Module System</a></li> 
+      </ul>
+    </div>  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          <div class="body" role="main">
+            
+  <section id="lmod-a-new-environment-module-system">
+<h1>Lmod: A New Environment Module System<a class="headerlink" href="#lmod-a-new-environment-module-system" title="Link to this heading">¶</a></h1>
+</section>
+<section id="monthly-zoom-meeting">
+<h1>Monthly Zoom Meeting<a class="headerlink" href="#monthly-zoom-meeting" title="Link to this heading">¶</a></h1>
+<blockquote>
+<div><p><strong>NOTE</strong>
+Lmod is holding Monthly Zoom meeting to discuss various topics.
+Typically it is the first Tuesday of the Month at 9:30 U.S. Central (which
+is 14:30 UTC or 15:30 UTC in the winter months). Beginners are
+welcome.  There is always a Q/A session at the beginning. Topic
+announcements are sent to the Lmod mailing list.</p>
+<p>See: <a class="reference external" href="https://github.com/TACC/Lmod/wiki">https://github.com/TACC/Lmod/wiki</a> for details.</p>
+</div></blockquote>
+<section id="purpose">
+<h2>PURPOSE<a class="headerlink" href="#purpose" title="Link to this heading">¶</a></h2>
+<p>Lmod is a Lua based module system that easily handles the MODULEPATH
+Hierarchical problem. Environment Modules provide a convenient way to
+dynamically change the users’ environment through modulefiles. This
+includes easily adding or removing directories to the PATH environment
+variable. Modulefiles for Library packages provide environment
+variables that specify where the library and header files can be
+found.</p>
+</section>
+<section id="overview">
+<h2>OVERVIEW<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
+<p>This guide is written to explain what Environment Modules are and why
+they are very useful for both users and system administrators. Lmod is
+an implementation of Environment Modules, much of what is said here is
+true for any environment modules system but there are many features
+which are unique to Lmod.</p>
+<p>Environment Modules provide a convenient way to dynamically change the
+users’ environment through modulefiles. This includes easily adding or
+removing directories to the PATH environment variable.</p>
+<p>A modulefile contains the necessary information to allow a user to run
+a particular application or provide access to a particular
+library. All of this can be done dynamically without logging out and
+back in. Modulefiles for applications modify the user’s path to make
+access easy. Modulefiles for Library packages provide environment
+variables that specify where the library and header files can be
+found.</p>
+<p>Packages can be loaded and unloaded cleanly through the module
+system. All the popular shells are supported: bash, ksh, rc, csh, tcsh,
+fish, zsh, nushell.  Also available for perl, python, lisp, cmake, and R.</p>
+<p>It is also very easy to switch between different versions of a package
+or remove it.</p>
+</section>
+<section id="lmod-web-sites">
+<h2>Lmod Web Sites<a class="headerlink" href="#lmod-web-sites" title="Link to this heading">¶</a></h2>
+<blockquote>
+<div><ul class="simple">
+<li><p>Documentation:          <a class="reference external" href="https://lmod.readthedocs.io/en/latest/">https://lmod.readthedocs.io/en/latest/</a></p></li>
+<li><p>GitHub:                 <a class="reference external" href="https://github.com/TACC/Lmod">https://github.com/TACC/Lmod</a></p></li>
+<li><p>SourceForge:            <a class="reference external" href="https://lmod.sf.net">https://lmod.sf.net</a></p></li>
+<li><p>TACC Homepage:          <a class="reference external" href="https://www.tacc.utexas.edu/research-development/tacc-projects/lmod">https://www.tacc.utexas.edu/research-development/tacc-projects/lmod</a></p></li>
+<li><p>Lmod Test Suite:        <a class="reference external" href="https://github.com/rtmclay/Lmod_test_suite">https://github.com/rtmclay/Lmod_test_suite</a></p></li>
+<li><p>Join Lmod Mailing list: <a class="reference external" href="https://sourceforge.net/projects/lmod/lists/lmod-users">https://sourceforge.net/projects/lmod/lists/lmod-users</a></p></li>
+</ul>
+</div></blockquote>
+<p>The most up-to-date source is at github. There is a secondary git repo
+found at SourceForge. Both repos are the same. Stable releases in the
+form of tar files can be found at sourceforge. All label versions found
+at the git repos have passed Lmod’s regression test suite.</p>
+</section>
+<section id="introduction-to-lmod">
+<h2>Introduction to Lmod<a class="headerlink" href="#introduction-to-lmod" title="Link to this heading">¶</a></h2>
+<p>If you are new to Lmod then please read the User Guide and possibly
+the Frequently Asked Questions Guide.   Users who wish to read about
+how to have their own personal modules should read the Advanced User Guide.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="010_user.html">User Guide for Lmod</a></li>
+<li class="toctree-l1"><a class="reference internal" href="015_writing_modules.html">An Introduction to Writing Modulefiles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="040_FAQ.html">Frequently Asked Questions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="020_advanced.html">Advanced User Guide for Personal Modulefiles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="025_new.html">New Features in Lmod</a></li>
+</ul>
+</div>
+</section>
+<section id="installing-lmod">
+<h2>Installing Lmod<a class="headerlink" href="#installing-lmod" title="Link to this heading">¶</a></h2>
+<p>Anyone wishing to install Lmod on a personal computer or for a system
+should read the Installation Guide as well as the Transitioning to
+Lmod Guide.  The rest of the guides can be read as needed.</p>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="030_installing.html">Installing Lua and Lmod</a></li>
+<li class="toctree-l1"><a class="reference internal" href="045_transition.html">How to Transition to Lmod (or how to test Lmod without installing it for all)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="050_lua_modulefiles.html">Lua Modulefile Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="051_tcl_modulefiles.html">TCL Modulefile Functions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="052_Environment_Variables.html">Lmod Environment variables</a></li>
+<li class="toctree-l1"><a class="reference internal" href="055_module_names.html">Module names and module naming conventions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="060_locating.html">How Lmod Picks which Modulefiles to Load</a></li>
+<li class="toctree-l1"><a class="reference internal" href="070_standard_modules.html">Providing A Standard Set Of Modules for all Users</a></li>
+<li class="toctree-l1"><a class="reference internal" href="073_tmod_to_lmod.html">Converting from TCL/C Environment Modules to Lmod</a></li>
+</ul>
+</div>
+</section>
+<section id="advanced-topics">
+<h2>Advanced Topics<a class="headerlink" href="#advanced-topics" title="Link to this heading">¶</a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="075_bug_reporting.html">How to report a bug in Lmod</a></li>
+<li class="toctree-l1"><a class="reference internal" href="077_ref_counting.html">Rules for PATH-like variables</a></li>
+<li class="toctree-l1"><a class="reference internal" href="079_hidden_modules.html">Hidden Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="079_hidden_modules.html#dot-leading-version-directories-and-lmod-dot-hidden-load-alias">Dot-leading version directories and <code class="docutils literal notranslate"><span class="pre">LMOD_DOT_HIDDEN_LOAD_ALIAS</span></code></a></li>
+<li class="toctree-l1"><a class="reference internal" href="080_hierarchy.html">How to use a Software Module hierarchy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="090_configuring_lmod.html">Configuring Lmod for your site</a></li>
+<li class="toctree-l1"><a class="reference internal" href="093_modulerc.html">Site and user control of defaults, aliases and hidden modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="093_modulerc.html#hide-a-more-powerful-way-to-hide-modules">hide{}: a more powerful way to hide modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="093_modulerc.html#forbid-a-way-to-mark-modules-as-visible-but-unloadable">forbid{}: a way to mark modules as visible but unloadable</a></li>
+<li class="toctree-l1"><a class="reference internal" href="093_modulerc.html#hideregex-hiding-modules-with-lua-regular-expression">hideRegex{}: hiding modules with Lua regular expression</a></li>
+<li class="toctree-l1"><a class="reference internal" href="093_modulerc.html#forbidregex-forbidding-modules-with-lua-regular-expression">forbidRegex{}: forbidding modules with Lua regular expression</a></li>
+<li class="toctree-l1"><a class="reference internal" href="093_modulerc.html#tcl-modulerc-files">TCL .modulerc files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="095_tcl2lua.html">How does Lmod convert TCL modulefile into Lua</a></li>
+<li class="toctree-l1"><a class="reference internal" href="098_dependent_modules.html">Dependent Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="100_modulefile_examples.html">Modulefile Examples from simple to complex</a></li>
+<li class="toctree-l1"><a class="reference internal" href="105_terse_output.html">Terse output for computer programs</a></li>
+<li class="toctree-l1"><a class="reference internal" href="106_markdown_help.html">Markdown in Module Help and Whatis</a></li>
+<li class="toctree-l1"><a class="reference internal" href="110_lmod_mpi_parallel_filesystem.html">The Interaction between Modules, MPI and Parallel Filesystems</a></li>
+<li class="toctree-l1"><a class="reference internal" href="120_shared_home_directories.html">Lmod on Shared Home File Systems</a></li>
+<li class="toctree-l1"><a class="reference internal" href="125_personal_spider_cache.html">User Spider Cache</a></li>
+<li class="toctree-l1"><a class="reference internal" href="130_spider_cache.html">System Spider Cache</a></li>
+<li class="toctree-l1"><a class="reference internal" href="135_module_spider.html">Using the module spider command</a></li>
+<li class="toctree-l1"><a class="reference internal" href="136_spider.html">The spider tool</a></li>
+<li class="toctree-l1"><a class="reference internal" href="140_deprecating_modules.html">Deprecating Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="145_properties.html">Module Properties</a></li>
+<li class="toctree-l1"><a class="reference internal" href="160_debugging_modulefiles.html">Debugging Modulefiles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="165_debugging_lmod.html">Debugging Lmod</a></li>
+<li class="toctree-l1"><a class="reference internal" href="170_hooks.html">SitePackage.lua and hooks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="185_localization.html">Lmod Localization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="190_Integration_of_EasyBuild_and_Lmod.html">Integration of EasyBuild and Lmod</a></li>
+<li class="toctree-l1"><a class="reference internal" href="200_avail_custom.html">Providing Custom Labels for Avail</a></li>
+<li class="toctree-l1"><a class="reference internal" href="210_load_storms.html">Load Storms: Long load times or Fails to Load</a></li>
+<li class="toctree-l1"><a class="reference internal" href="220_tracing.html">Tracing Lmod</a></li>
+<li class="toctree-l1"><a class="reference internal" href="240_sticky_modules.html">Sticky Modules</a></li>
+<li class="toctree-l1"><a class="reference internal" href="250_site_package.html">Modify Lmod behavior with SitePackage.lua</a></li>
+<li class="toctree-l1"><a class="reference internal" href="260_sh_to_modulefile.html">Shell scripts and Lmod</a></li>
+<li class="toctree-l1"><a class="reference internal" href="300_tracking_module_usage.html">Tracking Module Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="301_converting_to_gen2.html">Converting to Gen2 of the Lmod database</a></li>
+<li class="toctree-l1"><a class="reference internal" href="310_settarg.html">Combining modules and build systems with settarg</a></li>
+<li class="toctree-l1"><a class="reference internal" href="320_improving_perf.html">Improving performance of Lmod</a></li>
+<li class="toctree-l1"><a class="reference internal" href="330_extensions.html">Module Extensions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="340_inherit.html">A Personal Hierarchy Mirroring the System Hierarchy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="350_community.html">Support Community Modules Collections Safely</a></li>
+<li class="toctree-l1"><a class="reference internal" href="360_check_syntax.html">Checking Syntax in Your Sites Modulefiles</a></li>
+<li class="toctree-l1"><a class="reference internal" href="370_irreversible.html">Mode Select: Irreversible Module Actions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="370_irreversible.html#tcl-modulefiles-support">TCL modulefiles support</a></li>
+</ul>
+</div>
+</section>
+<section id="overview-and-internal-structure-of-lmod">
+<h2>Overview and Internal Structure of Lmod<a class="headerlink" href="#overview-and-internal-structure-of-lmod" title="Link to this heading">¶</a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="440_lmod_overview.html">Lmod Internal Overview</a></li>
+<li class="toctree-l1"><a class="reference internal" href="440_lmod_overview.html#visual-summary-of-internal-steps">Visual Summary of Internal Steps</a></li>
+<li class="toctree-l1"><a class="reference internal" href="441_lmod_glossary.html">Lmod Glossary</a></li>
+<li class="toctree-l1"><a class="reference internal" href="444_code_conventions.html">Lmod Code Conventions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="442_testing.html">Lmod Regression Testing Guide</a></li>
+<li class="toctree-l1"><a class="reference internal" href="443_structure.html">Lmod Detailed Architecture and Directory Structure</a></li>
+<li class="toctree-l1"><a class="reference internal" href="450_mname_resolution_deepdive.html">From Module Name to Module Path: The Journey of an MName Object</a></li>
+<li class="toctree-l1"><a class="reference internal" href="451_mcp_deepdive.html">The Conductor: How the <cite>mcp</cite> (Main Control Program) Object Works</a></li>
+<li class="toctree-l1"><a class="reference internal" href="452_sandbox_deepdive.html">Lmod Sandbox Deep Dive</a></li>
+<li class="toctree-l1"><a class="reference internal" href="453_github_actions.html">Github Actions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="454_framestack_deepdive.html">FrameStk: The Engine of Reversible State</a></li>
+<li class="toctree-l1"><a class="reference internal" href="455_mt_deepdive.html">MT: The Module Table</a></li>
+<li class="toctree-l1"><a class="reference internal" href="456_vart_deepdive.html">varT: The Variable Table</a></li>
+<li class="toctree-l1"><a class="reference internal" href="457_markdown_deepdive.html">Markdown Detection and Processing in Help and Whatis</a></li>
+</ul>
+</div>
+</section>
+<section id="topics-yet-to-be-written">
+<h2>Topics yet to be written<a class="headerlink" href="#topics-yet-to-be-written" title="Link to this heading">¶</a></h2>
+<ol class="arabic simple">
+<li><p>Optional Software layout, two digit rule</p></li>
+<li><p>Advanced Topics: priority path,</p></li>
+</ol>
+</section>
+</section>
+<section id="indices-and-tables">
+<h1>Indices and tables<a class="headerlink" href="#indices-and-tables" title="Link to this heading">¶</a></h1>
+<ul class="simple">
+<li><p><a class="reference internal" href="genindex.html"><span class="std std-ref">Index</span></a></p></li>
+<li><p><a class="reference internal" href="py-modindex.html"><span class="std std-ref">Module Index</span></a></p></li>
+<li><p><a class="reference internal" href="search.html"><span class="std std-ref">Search Page</span></a></p></li>
+</ul>
+</section>
+
+
+            <div class="clearer"></div>
+          </div>
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="#">
+              <img class="logo" src="_static/Lmod-4color@2x.png" alt="Logo"/>
+            </a></p>
+  <div>
+    <h3><a href="#">Table of Contents</a></h3>
+    <ul>
+<li><a class="reference internal" href="#">Lmod: A New Environment Module System</a></li>
+<li><a class="reference internal" href="#monthly-zoom-meeting">Monthly Zoom Meeting</a><ul>
+<li><a class="reference internal" href="#purpose">PURPOSE</a></li>
+<li><a class="reference internal" href="#overview">OVERVIEW</a></li>
+<li><a class="reference internal" href="#lmod-web-sites">Lmod Web Sites</a></li>
+<li><a class="reference internal" href="#introduction-to-lmod">Introduction to Lmod</a></li>
+<li><a class="reference internal" href="#installing-lmod">Installing Lmod</a></li>
+<li><a class="reference internal" href="#advanced-topics">Advanced Topics</a></li>
+<li><a class="reference internal" href="#overview-and-internal-structure-of-lmod">Overview and Internal Structure of Lmod</a></li>
+<li><a class="reference internal" href="#topics-yet-to-be-written">Topics yet to be written</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#indices-and-tables">Indices and tables</a></li>
+</ul>
+
+  </div>
+  <div>
+    <h4>Next topic</h4>
+    <p class="topless"><a href="010_user.html"
+                          title="next chapter">User Guide for Lmod</a></p>
+  </div>
+  <div role="note" aria-label="source link">
+    <h3>This Page</h3>
+    <ul class="this-page-menu">
+      <li><a href="_sources/index.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="related" role="navigation" aria-label="related navigation">
+      <h3>Navigation</h3>
+      <ul>
+        <li class="right" style="margin-right: 10px">
+          <a href="genindex.html" title="General Index"
+             >index</a></li>
+        <li class="right" >
+          <a href="010_user.html" title="User Guide for Lmod"
+             >next</a> |</li>
+        <li class="nav-item nav-item-0"><a href="#">Lmod 9.5.1 documentation</a> &#187;</li>
+        <li class="nav-item nav-item-this"><a href="">Lmod: A New Environment Module System</a></li> 
+      </ul>
+    </div>
+    <div class="footer" role="contentinfo">
+    &#169; Copyright 2021, Robert McLay.
+      Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 7.3.7.
+    </div>
+  </body>
+</html>

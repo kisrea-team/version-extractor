@@ -1,0 +1,123 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN"
+"http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+<meta http-equiv="content-type" content="text/html; charset=US-ASCII">
+<title>Halibut: yet another free document preparation system</title>
+<link rel="stylesheet" type="text/css" href="../sitestyle.css" name="Simon Tatham's Home Page Style"></head>
+<body>
+<h1>Halibut: yet another free document preparation system</h1>
+<p>
+Halibut is a documentation production system, with elements similar to TeX, debiandoc-sgml, TeXinfo, and others. It is primarily targeted at people producing software manuals.
+</p>
+<h2><a name="Whatdoesitdo"></a>What does it do?</h2>
+<p>
+Halibut reads documentation source in a single input format, and produces multiple output formats containing the same text. The supported output formats are:
+</p>
+<ul><li>
+Plain ASCII text
+</li>
+<li>
+HTML
+</li>
+<li>
+PDF
+</li>
+<li>
+PostScript
+</li>
+<li>
+Unix <code>man</code> pages
+</li>
+<li>
+Unix <code>info</code>, generated directly as <code>.info</code> files rather than <code>.texi</code> sources
+</li>
+<li>
+Windows HTML Help (<code>.CHM</code> files), generated directly without needing a separate help compiler.
+</li>
+<li>
+Windows WinHelp (old-style <code>.HLP</code> files), also generated directly.
+</li>
+</ul>
+<p>
+Other notable features include:
+</p>
+<ul><li>
+Hypertext cross-references are ubiquitous where possible. In particular, the HTML and PDF output both have hyperlinks in every reference between sections, and throughout the index and contents sections. (It seems daft to me that so many PDF documents fail to have this; it's one of the most useful features of PDF.)
+</li>
+<li>
+Support for international characters via Unicode, with the ability to fall back to an alternative representation. For example, you can write <code>\u00F6{oe}</code>, and in output formats that support it you will see &#8216;&#246;&#8217; whereas in those that don't you will see &#8216;oe&#8217;.
+</li>
+<li>
+Comprehensive indexing support. Indexing is easy in the simple case: as you write the manual, you just wrap a word or two in <code>\i{this wrapper}</code>, and those words will appear in the index. More complex indexing is also supported, such as
+<ul><li>
+adding references to things you never explicitly said
+</li>
+<li>
+rewriting the appearance of index entries for a consistent style
+</li>
+<li>
+duplicating index entries to several places because you don't know which concept they'll be looked up under
+</li>
+<li>
+merging references to several things into one combined list.
+</li>
+</ul>
+
+</li>
+<li>
+Portability. The Halibut source code is portable ANSI C (apart from a dependency on having at least a 32-bit platform), so it should run without change on Unix, Windows, BeOS, MacOS, VMS, or whatever other (non-16-bit) OS you fancy. (Well, you might have trouble outputting PDF under VMS, due to file typing issues. I dunno.)
+</li>
+<li>
+Configurability. Each output format supplies configuration directives, so it is easy to tailor the HTML output (say) to contain a standard header with links to other parts of a site, or to use a style sheet, or whatever.
+</li>
+</ul>
+<h2><a name="Sowhydidntyoujustuse"></a>So why didn't you just use&#8230;</h2>
+<p>
+A common question is why I had to write a new documentation system rather than using an existing one.
+</p>
+<p>
+<em>TeX</em> is fundamentally geared towards typesetting on to a printed page, so it didn't seem feasible to get it to output any of the more markup-oriented formats such as <code>man</code> pages and Windows Help.
+</p>
+<p>
+<em>TeXinfo</em> can generate both printed manuals and on-line help, but neither one is very pretty IMO; and the on-line help output is limited to <code>info</code> format, which I didn't fancy post-processing into Windows Help, HTML etc.
+</p>
+<p>
+<em>debiandoc-sgml</em> generates a good range of file formats, suggesting that it would probably not have been too hard to hack in a couple more; but when I looked at it I didn't see indexing support at anything like the level I wanted. Indexing is a big and tricky task, and I would hate to hack index support into a document producer <em>after</em> it was written; better to design it in from scratch.
+</p>
+<p>
+<em>DocBook</em> wasn't well known enough for me to have heard of it when this project started. When it was later brought to my attention, I looked at the DocBook input format and simply didn't like it. For a start, it just involved too much typing for my taste: all the keywords are far too long (<code>&lt;appendix&gt;</code> rather than <code>\A</code>, for example), and the SGML/XML syntax requires you to type each keyword <em>again</em> when you close the section. I just prefer the TeX-like backslash-and-braces markup syntax to the HTMLish angle-brackets-and-slashes one. I was also suspicious of DocBook's very detailed semantic markup such as individually annotating things like people's names; I find writing manuals hard enough work as it is, without having to write as much metadata as text. Perhaps, if anyone asks for it, I might consider writing a DocBook output format for Halibut, so that Halibut input can be conveniently translated <em>into</em> DocBook format.
+</p>
+<h2><a name="Wheredidthiscrazyideacomefrom"></a>Where did this crazy idea come from?</h2>
+<p>
+This crazy idea came to me while I was working on <a href="https://www.nasm.us/">NASM</a>, and wanted the documentation to be available on the project's web site as well as in printable and online-viewable formats. I hacked together a Perl implementation of most of the Halibut concepts, without any real design, and it worked well enough to get the NASM manual off the ground.
+</p>
+<p>
+However, the Perl version (which is still distributed in the current NASM archive as far as I know) had serious limitations, most noticeably that it was extremely slow. Also the code was very hard to maintain (largely because I wrote a lot of the parser as line-noise regexps), the index management had some good ideas but implemented them in fundamentally broken ways &#8230; It just didn't seem sensible to continue trying to put features into it. So I rewrote it from the ground up in portable C, learning from all my mistakes in the original Perl version (&#8216;build one to throw away&#8217;).
+</p>
+<h2><a name="WhyonearthHalibutWhatrelevancedoesthenamehavetoanything"></a>Why on earth &#8216;Halibut&#8217;? What relevance does the name have to anything?</h2>
+<p>
+Historical reasons. It's probably better not to ask.
+</p>
+<h2><a name="Whatisitscurrentstatus"></a>What is its current status?</h2>
+<p>
+Halibut 1.3 was released on 2021-10-30, and supports all of the features described above.
+</p>
+<p>
+You can download the release source code here [<a href="halibut-1.3/halibut-1.3.tar.gz"><code>halibut-1.3.tar.gz</code></a>], or you can read the release documentation online in <a href="halibut-1.3/">HTML</a>, <a href="halibut-1.3/halibut.pdf">PDF</a> or <a href="halibut-1.3/halibut.txt">plain text</a>.
+</p>
+<p>
+If you're using Windows, you can also download a <a href="halibut-1.3/halibut.exe">Windows executable</a>, and the same documentation again in the form of a <a href="halibut-1.3/halibut.chm">Windows HTML Help file</a>.
+</p>
+<p>
+Alternatively, if you want to keep up to date with the very latest development, you can check the development sources out from our <code>git</code> repository. This uses <code>git submodule</code>, so in order to check out everything you need, you'll need the <code>--recursive</code> option:
+</p>
+<pre><code>git clone --recursive https://git.tartarus.org/simon/halibut.git
+</code></pre>
+<p>
+Alternatively, you can browse the repository on the web, <a href="https://git.tartarus.org/?p=simon/halibut.git">here</a>.
+</p>
+
+<hr><address> Page maintained by <a href="mailto:&#97;&#110;&#97;&#107;&#105;&#110;&#64;&#112;&#111;&#98;&#111;&#120;&#46;&#99;&#111;&#109;">Simon Tatham</a>. <br> (last modified on <!--LASTMOD-->Sat Oct 30 10:27:25 2021<!--END-->) 
+</address></body>
+</html>

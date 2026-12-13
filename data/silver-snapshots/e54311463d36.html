@@ -1,0 +1,132 @@
+<html>
+
+<head>
+<title>The gzip Recovery Toolkit</title>
+<meta name="description" content="Tools to recovery corrupted gzip/tarball files">
+</head>
+
+<body bgcolor=white>
+<h1>The gzip Recovery Toolkit</h1>
+
+<p>
+So you thought you had your files backed up - until
+it came time to restore. Then you found out that you had bad sectors and
+you've lost almost everything because gzip craps out 10% of the way through
+your archive.  The gzip Recovery Toolkit has a program - gzrecover - that
+attempts to skip over bad data in a gzip archive.  This saved me from 
+exactly the above situation.  Hopefully it will help you as well.
+
+<p>
+<b>I'm very eager for feedback on this program</b>.  If you download
+and try it, I'd appreciate and email letting me know what your results were.
+My email is
+<a href="mailto:arenn@urbanophile.com">arenn@urbanophile.com</a>.
+Thanks.
+
+<p>
+<h3>ATTENTION</h3>
+<p>
+<i>99% of "corrupted" gzip archives are caused by transferring
+the file via FTP in ASCII mode instead of binary mode.  Please re-transfer
+the file in the correct mode first before attempting to recover from a file
+you believe is corrupted.</i>
+
+<p>
+<h3>Disclaimer and Warning</h3>
+<p>
+This program is provided AS IS with absolutely NO WARRANTY.  It is not
+guaranteed to recover anything from your file, nor is what it does recover
+guaranteed to be good data.  The bigger your file, the more likely that
+something will be extracted from it.  Also keep in mind that this program
+gets faked out and is likely to "recover" some bad data.  Everything
+should be manually verified.
+
+
+<p>
+<h3>Downloading and Installing</h3>
+<p>
+Note that version 0.8 contains major bug fixes and improvements. See the
+<a href="/arenn/hacking/gzrt/ChangeLog">ChangeLog</a> for details.  Upgrading
+is recommended. The old version is provided in the event you run into troubles
+with the new release.
+<p>
+You need the following packages:
+<ul>
+<li><a href="gzrt-0.8.tar.gz">gzrt-0.8.tar.gz</a> (2013-10-03)
+<li><a href="gzrt-0.7.tar.gz">gzrt-0.7.tar.gz</a> (previous release)
+- gzrt sources
+<li><a href="https://github.com/arenn/gzrt">github repository</a>
+<li><a href="http://www.gzip.org/zlib/">zlib</a> - You might already have this.
+<li><a href="ftp://ftp.gnu.org/pub/gnu/cpio/cpio-2.6.tar.gz">GNU cpio</a> (version 2.6 or higher) -
+Only if your archive is a compressed tar file and you don't already have this (try "cpio --version" to find out)
+</ul>
+
+<p>
+First, build and install zlib if necessary.  Next, unpack the gzrt sources.
+Then cd to the gzrt directory and build the gzrecover program by typing
+<code>make</code>.  Install manually by copying to the directory of your
+choice. 
+
+<h3>Usage</h3>
+<p>
+Run gzrecover on a corrupted .gz file. If you leave the filename blank,
+gzrecover will read from the standard input.  Anything that can be read from
+the file will be written to a file with the same name, but with a
+.recovered appended (any .gz is stripped).  You can override this with
+the -o <output file> option. The default filename when reading from the
+standard input is "stdin.recovered". To write recovered data to the standard
+output, use the -p option. (Note that -p and -o cannot be used together).
+
+<p>
+To get a verbose readout of exactly where
+gzrecover is finding bad bytes, use the -v option to enable verbose mode.
+This will probably overflow your screen with text so best to redirect the
+stderr stream to a file.  Once gzrecover has finished, you will need to manually
+verify any data recovered as it is quite likely that our output file is
+corrupt and has some garbage data in it.  Note that gzrecover will take
+longer than regular gunzip. The more corrupt your data the longer it takes.
+
+If your archive is a tarball, read on.
+
+<p>
+For tarballs, the tar program will choke because GNU tar cannot handle
+errors in the file format.  Fortunately, GNU cpio (tested at version 2.6
+or higher) handles corrupted files out of the box.
+<p>
+Here's an example:
+<p>
+<pre>
+$ ls *.gz
+my-corrupted-backup.tar.gz
+$ gzrecover my-corrupted-backup.tar.gz
+$ ls *.recovered
+my-corrupted-backup.tar.recovered
+$ cpio -F my-corrupted-backup.tar.recovered -i -v
+</pre>
+
+<p>
+Note that newer versions of cpio can spew voluminous error messages to your
+terminal. You may want to redirect the stderr stream to /dev/null.
+Also, cpio might take quite a long while to run.
+
+<p>
+<h3>Copyright</h3>
+<p>
+The gzip Recovery Toolkit v0.8<br>
+Copyright (c) 2002-2013 Aaron M. Renn (<a 
+href="mailto:arenn@urbanophile.com">arenn@urbanophile.com</a>)
+<p>
+The gzrecover program is licensed under the 
+<a href="http://www.gnu.org/licenses/gpl.html">GNU General Public License</a>.
+
+<p>
+<HR>
+<FONT SIZE=-1>
+Copyright &copy; 2003-2013 Aaron M. Renn
+(<A HREF="mailto:arenn@urbanophile.com">arenn@urbanophile.com</A>)
+All Rights Reserved<BR>
+
+</FONT>
+
+</body>
+</html>

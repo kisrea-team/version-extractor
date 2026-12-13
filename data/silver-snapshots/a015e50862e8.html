@@ -1,0 +1,2170 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Spectra — Spec-Driven Development</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="description" content="Spectra is a spec-driven development toolkit for coding agents, made of skills, a desktop app, and a CLI, for managing specs, changes, and task progress. Structure your thinking before you code.">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Spectra">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="canonical" href="https://spectra.5xcamp.us/">
+    <link rel="alternate" hreflang="en" href="https://spectra.5xcamp.us/">
+<link rel="alternate" hreflang="ja" href="https://spectra.5xcamp.us/?locale=ja">
+<link rel="alternate" hreflang="zh-Hant" href="https://spectra.5xcamp.us/?locale=tw">
+<link rel="alternate" hreflang="x-default" href="https://spectra.5xcamp.us/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Spectra">
+    <meta property="og:title" content="Spectra — Spec-Driven Development">
+    <meta property="og:description" content="A spec-driven development toolkit for coding agents: skills, a desktop app, and a CLI that keep every change in your repo from proposal to archive.">
+    <meta property="og:url" content="https://spectra.5xcamp.us/">
+    <meta property="og:image" content="https://spectra.5xcamp.us/assets/og-image-6aa86ad4.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Spectra isometric illustration connecting specification documents, a task checklist, and a terminal with a red path">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:locale:alternate" content="ja_JP">
+    <meta property="og:locale:alternate" content="zh_TW">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Spectra — Spec-Driven Development">
+    <meta name="twitter:description" content="A spec-driven development toolkit for coding agents: skills, a desktop app, and a CLI that keep every change in your repo from proposal to archive.">
+    <meta name="twitter:image" content="https://spectra.5xcamp.us/assets/og-image-6aa86ad4.png">
+    <meta name="twitter:image:alt" content="Spectra isometric illustration connecting specification documents, a task checklist, and a terminal with a red path">
+    <meta name="csrf-param" content="authenticity_token" />
+<meta name="csrf-token" content="EfNQbXWkowFVHh-z1d0SPIuZau3e26zi3PdpXT-aA8hMVsYFG7c_FEgHcqFBy71C8N35P5uC6oGjI7oxF1wyIw" />
+    
+
+    
+
+    <link rel="icon" type="image/png" href="/assets/favicon-b7fb711b.png">
+
+    <link rel="stylesheet" href="/vite/assets/application-BDyIm2FP.css" data-turbo-track="reload" />
+    
+    <script src="/vite/assets/application-BtsYZM1W.js" crossorigin="" type="module" data-turbo-track="reload"></script>
+    <script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[{"@type":"SoftwareApplication","name":"Spectra","description":"Spectra is a spec-driven development toolkit for coding agents, made of skills, a desktop app, and a CLI, for managing specs, changes, and task progress. Structure your thinking before you code.","url":"https://spectra.5xcamp.us/","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Windows, Linux","softwareVersion":"3.0","downloadUrl":"https://github.com/kaochenlong/spectra-app/releases","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Chien-Long Kao","url":"https://kaochenlong.com"}},{"@type":"WebPage","name":"Spectra — Spec-Driven Development","description":"Spectra is a spec-driven development toolkit for coding agents, made of skills, a desktop app, and a CLI, for managing specs, changes, and task progress. Structure your thinking before you code.","url":"https://spectra.5xcamp.us/","inLanguage":"en"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is Spectra?","acceptedAnswer":{"@type":"Answer","text":"A spec-driven development toolkit made of three parts: skills for coding agents, a desktop app, and a CLI. It's free to use."}},{"@type":"Question","name":"What is spec-driven development (SDD)?","acceptedAnswer":{"@type":"Answer","text":"You write what you're about to build as a proposal, specs, and tasks first, then let the agent implement from them. When the requirement changes midway, the change goes back into the specs instead of staying only in the conversation."}},{"@type":"Question","name":"Which coding agents are supported?","acceptedAnswer":{"@type":"Answer","text":"Claude Code, Codex, Cursor, GitHub Copilot, Antigravity, and JetBrains Junie."}},{"@type":"Question","name":"Which platforms are supported?","acceptedAnswer":{"@type":"Answer","text":"The desktop app runs on macOS (Apple Silicon and Intel) and Windows. On Linux, use spxa from npm."}},{"@type":"Question","name":"Where are the specs stored?","acceptedAnswer":{"@type":"Answer","text":"In your project's repo; new projects use docs/spectra/ by default. Everything is Markdown, versioned with git."}}]}]}
+</script>
+
+  </head>
+
+  <body class="antialiased bg-spectra-bg text-spectra-text">
+    <header class="fixed top-0 inset-x-0 z-50 border-b border-spectra-divider bg-spectra-bg/90 backdrop-blur" data-controller="mobile-menu">
+  <div class="max-w-[1200px] mx-auto h-16 px-[clamp(20px,4vw,40px)] flex items-center gap-7">
+    <a href="/" class="flex items-center gap-2.5 text-spectra-text-strong">
+      <img alt="" class="w-[30px] h-[30px]" src="/assets/logo-06670f93.png" />
+      <span class="font-semibold text-lg tracking-[-0.01em]">Spectra</span>
+    </a>
+    <nav aria-label="Main navigation" class="hidden md:flex items-center gap-6 text-[14.5px]">
+        <a href="/#how" class="leading-[44px] text-spectra-nav hover:text-spectra-text transition-colors">How it works</a>
+        <a href="/#workflow" class="leading-[44px] text-spectra-nav hover:text-spectra-text transition-colors">Workflow</a>
+        <a href="/#app" class="leading-[44px] text-spectra-nav hover:text-spectra-text transition-colors">Desktop app</a>
+        <a href="/#cli" class="leading-[44px] text-spectra-nav hover:text-spectra-text transition-colors">CLI</a>
+        <a href="/#faq" class="leading-[44px] text-spectra-nav hover:text-spectra-text transition-colors">FAQ</a>
+    </nav>
+    <div class="hidden md:flex ml-auto items-center gap-1">
+      <a href="https://github.com/kaochenlong/spectra-app" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 h-11 px-2.5 text-sm text-spectra-label hover:text-spectra-text transition-colors">
+        <svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 fill-current"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+
+        <span class="sr-only">GitHub</span>
+          <span class="inline-flex items-center gap-1 font-mono text-[13px]">
+            <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-3.5 h-3.5 fill-current" stroke-width="2" aria-hidden="true">
+  <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
+</svg>
+
+            781
+          </span>
+      </a>
+      <div class="relative" data-controller="locale-dropdown">
+  <button type="button" data-action="locale-dropdown#toggle" class="flex items-center gap-1.5 text-sm text-spectra-label hover:text-spectra-text transition-colors cursor-pointer h-11 px-2.5">
+    <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-4 h-4" stroke-width="2">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+  <path d="M2 12h20" />
+</svg>
+
+    EN
+    <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-3.5 h-3.5" stroke-width="2">
+  <path d="m6 9 6 6 6-6" />
+</svg>
+
+  </button>
+  <div data-locale-dropdown-target="menu" class="hidden absolute right-0 top-full mt-2 py-1 min-w-[120px] bg-spectra-bg border border-spectra-border rounded-lg shadow-lg">
+      <a class="flex items-center gap-2 px-3 py-1.5 text-sm text-spectra-text font-medium hover:bg-spectra-border/30 transition-colors" data-turbo="false" data-action="locale-dropdown#close" href="/?locale=en">
+        <span>EN</span>
+        <span class="text-spectra-muted text-xs">English</span>
+</a>      <a class="flex items-center gap-2 px-3 py-1.5 text-sm text-spectra-muted hover:text-spectra-text hover:bg-spectra-border/30 transition-colors" data-turbo="false" data-action="locale-dropdown#close" href="/?locale=ja">
+        <span>あ</span>
+        <span class="text-spectra-muted text-xs">日本語</span>
+</a>      <a class="flex items-center gap-2 px-3 py-1.5 text-sm text-spectra-muted hover:text-spectra-text hover:bg-spectra-border/30 transition-colors" data-turbo="false" data-action="locale-dropdown#close" href="/?locale=tw">
+        <span>中</span>
+        <span class="text-spectra-muted text-xs">繁體中文</span>
+</a>  </div>
+</div>
+
+      <a href="/#download" class="ml-1.5 inline-flex items-center h-11 px-[18px] rounded-[10px] bg-spectra-accent hover:bg-spectra-accent-dim text-white font-semibold text-[14.5px] transition-colors">Download for free</a>
+    </div>
+    <button type="button" data-action="mobile-menu#toggle" class="md:hidden ml-auto w-11 h-11 inline-flex items-center justify-center text-spectra-label hover:text-spectra-text transition-colors" aria-label="Menu">
+      <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-5 h-5" stroke-width="2">
+  <path d="M4 5h16" />
+  <path d="M4 12h16" />
+  <path d="M4 19h16" />
+</svg>
+
+    </button>
+  </div>
+  <div data-mobile-menu-target="menu" class="hidden md:hidden border-t border-spectra-divider bg-spectra-bg">
+    <nav aria-label="Main navigation" class="px-[clamp(20px,4vw,40px)] py-3 flex flex-col">
+        <a href="/#how" data-action="mobile-menu#close" class="leading-[44px] text-[15px] text-spectra-nav hover:text-spectra-text">How it works</a>
+        <a href="/#workflow" data-action="mobile-menu#close" class="leading-[44px] text-[15px] text-spectra-nav hover:text-spectra-text">Workflow</a>
+        <a href="/#app" data-action="mobile-menu#close" class="leading-[44px] text-[15px] text-spectra-nav hover:text-spectra-text">Desktop app</a>
+        <a href="/#cli" data-action="mobile-menu#close" class="leading-[44px] text-[15px] text-spectra-nav hover:text-spectra-text">CLI</a>
+        <a href="/#faq" data-action="mobile-menu#close" class="leading-[44px] text-[15px] text-spectra-nav hover:text-spectra-text">FAQ</a>
+      <div class="flex items-center gap-2 py-1">
+        <div class="relative" data-controller="locale-dropdown">
+  <button type="button" data-action="locale-dropdown#toggle" class="flex items-center gap-1.5 text-sm text-spectra-label hover:text-spectra-text transition-colors cursor-pointer h-11 pr-2.5">
+    <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-4 h-4" stroke-width="2">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+  <path d="M2 12h20" />
+</svg>
+
+    EN
+    <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-3.5 h-3.5" stroke-width="2">
+  <path d="m6 9 6 6 6-6" />
+</svg>
+
+  </button>
+  <div data-locale-dropdown-target="menu" class="hidden absolute left-0 bottom-full mb-2 py-1 min-w-[120px] bg-spectra-bg border border-spectra-border rounded-lg shadow-lg">
+      <a class="flex items-center gap-2 px-3 py-1.5 text-sm text-spectra-text font-medium hover:bg-spectra-border/30 transition-colors" data-turbo="false" data-action="locale-dropdown#close" href="/?locale=en">
+        <span>EN</span>
+        <span class="text-spectra-muted text-xs">English</span>
+</a>      <a class="flex items-center gap-2 px-3 py-1.5 text-sm text-spectra-muted hover:text-spectra-text hover:bg-spectra-border/30 transition-colors" data-turbo="false" data-action="locale-dropdown#close" href="/?locale=ja">
+        <span>あ</span>
+        <span class="text-spectra-muted text-xs">日本語</span>
+</a>      <a class="flex items-center gap-2 px-3 py-1.5 text-sm text-spectra-muted hover:text-spectra-text hover:bg-spectra-border/30 transition-colors" data-turbo="false" data-action="locale-dropdown#close" href="/?locale=tw">
+        <span>中</span>
+        <span class="text-spectra-muted text-xs">繁體中文</span>
+</a>  </div>
+</div>
+
+        <a href="https://github.com/kaochenlong/spectra-app" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 h-11 px-2.5 text-sm text-spectra-label hover:text-spectra-text transition-colors">
+          <svg aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 fill-current"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+
+          <span>GitHub</span>
+            <span class="inline-flex items-center gap-1 font-mono text-[13px] text-spectra-muted">
+              <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-3.5 h-3.5 fill-current" stroke-width="2" aria-hidden="true">
+  <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
+</svg>
+
+              781
+            </span>
+        </a>
+      </div>
+      <a href="/#download" data-action="mobile-menu#close" class="mt-2 inline-flex items-center justify-center h-11 rounded-[10px] bg-spectra-accent hover:bg-spectra-accent-dim text-white font-semibold text-[15px] transition-colors">Download for free</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section id="hero" class="max-w-[1200px] mx-auto px-[clamp(20px,4vw,40px)] pt-[152px] pb-24 flex flex-wrap items-center gap-x-14 gap-y-12">
+  <div class="flex-[1_1_400px] min-w-0">
+    <div class="inline-flex items-center gap-2 px-3.5 py-[5px] rounded-full border border-spectra-border bg-spectra-chip font-mono text-[12.5px] text-spectra-text-dim">
+      <span class="w-[7px] h-[7px] rounded-full bg-spectra-glow shadow-[0_0_10px_var(--color-spectra-glow)]" aria-hidden="true"></span>
+      v3.0 · Works with 6 coding agents
+    </div>
+    <h1 class="mt-[26px] text-[clamp(40px,4.6vw,64px)] leading-[1.12] font-bold tracking-[-0.025em] text-spectra-text">
+      Structure your thinking<br>before you code.
+    </h1>
+    <p class="mt-[22px] text-lg leading-[1.8] text-spectra-text-dim text-pretty">Spectra is a spec-driven development toolkit for coding agents: skills that guide your agent, a desktop app, and a CLI. Your agent writes proposals, specs, and tasks; you follow progress, review specs, and archive finished changes in the app.</p>
+    <div class="mt-7 flex flex-wrap gap-3">
+      <a href="#download" class="inline-flex items-center gap-2.5 h-[52px] px-6 rounded-xl bg-spectra-accent hover:bg-spectra-accent-dim text-white text-base font-semibold shadow-[0_10px_30px_-10px_rgba(229,72,77,0.6)] transition-colors">
+        Download for free
+        <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[18px] h-[18px]" stroke-width="2" aria-hidden="true">
+  <path d="M12 15V3" />
+  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+  <path d="m7 10 5 5 5-5" />
+</svg>
+
+      </a>
+      <a href="#workflow" class="inline-flex items-center h-[52px] px-[22px] rounded-xl border border-spectra-control hover:border-spectra-muted text-spectra-text text-base font-medium transition-colors">See the workflow</a>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-spectra-muted">
+      <span>Just the CLI and skills:</span>
+      <span class="inline-flex max-w-full min-w-0 items-center pl-3.5 rounded-[10px] border border-spectra-border bg-spectra-surface font-mono text-[13.5px] text-spectra-text"
+            data-controller="clipboard"
+            data-clipboard-command-value="npm install -g @kaochenlong/spxa">
+        <code class="min-w-0 overflow-x-auto whitespace-nowrap"><span class="text-spectra-prompt">$</span> npm install -g @kaochenlong/spxa</code>
+        <button type="button" data-action="clipboard#copy" aria-label="Copy the npm command" class="w-[42px] h-10 flex-none inline-flex items-center justify-center text-spectra-muted hover:text-spectra-text transition-colors">
+          <span data-clipboard-target="copyIcon"><!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[15px] h-[15px]" stroke-width="2" aria-hidden="true">
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg>
+</span>
+          <span data-clipboard-target="checkIcon" class="hidden text-spectra-success"><!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[15px] h-[15px]" stroke-width="2" aria-hidden="true">
+  <path d="M20 6 9 17l-5-5" />
+</svg>
+</span>
+        </button>
+      </span>
+    </div>
+  </div>
+  <div data-controller="skill-palette" class="flex-[1.25_1_540px] min-w-0 rounded-2xl border border-spectra-border bg-spectra-panel overflow-hidden shadow-[0_40px_80px_-40px_rgba(0,0,0,0.9),0_0_90px_-50px_rgba(229,72,77,0.55)]">
+  <div class="flex items-center gap-2.5 px-[18px] py-3.5 border-b border-spectra-panel-divider">
+    <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[17px] h-[17px] text-spectra-muted" stroke-width="2" aria-hidden="true">
+  <path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />
+</svg>
+
+    <span class="font-mono text-base text-spectra-text-strong whitespace-nowrap">/spectra-<span class="inline-block w-2 h-[18px] ml-0.5 align-[-3px] bg-spectra-prompt" aria-hidden="true"></span></span>
+    <span class="ml-auto text-[12.5px] text-spectra-muted">12 skills · click one to see what it does</span>
+  </div>
+  <div class="flex flex-wrap">
+    <div class="flex-[1_1_230px] min-w-0 pt-1.5 px-2 pb-2.5">
+        <div class="pt-2.5 px-2.5 pb-1 text-[11.5px] tracking-[0.04em] text-spectra-muted">Plan</div>
+          <button type="button"
+                  data-skill-palette-target="item"
+                  data-skill-id="discuss"
+                  data-action="skill-palette#select"
+                  aria-pressed="false"
+                  class="group w-full min-h-9 flex items-center gap-1.5 px-2.5 rounded-lg text-left font-mono text-[13.5px] text-spectra-text-dim hover:text-spectra-text aria-pressed:bg-spectra-raised aria-pressed:text-spectra-text-strong transition-colors">
+            <span class="w-2.5 flex-none text-spectra-prompt invisible group-aria-pressed:visible" aria-hidden="true">›</span>/spectra-discuss
+          </button>
+          <button type="button"
+                  data-skill-palette-target="item"
+                  data-skill-id="propose"
+                  data-action="skill-palette#select"
+                  aria-pressed="true"
+                  class="group w-full min-h-9 flex items-center gap-1.5 px-2.5 rounded-lg text-left font-mono text-[13.5px] text-spectra-text-dim hover:text-spectra-text aria-pressed:bg-spectra-raised aria-pressed:text-spectra-text-strong transition-colors">
+            <span class="w-2.5 flex-none text-spectra-prompt invisible group-aria-pressed:visible" aria-hidden="true">›</span>/spectra-propose
+          </button>
+        <div class="pt-2.5 px-2.5 pb-1 text-[11.5px] tracking-[0.04em] text-spectra-muted">Implement</div>
+          <button type="button"
+                  data-skill-palette-target="item"
+                  data-skill-id="apply"
+                  data-action="skill-palette#select"
+                  aria-pressed="false"
+                  class="group w-full min-h-9 flex items-center gap-1.5 px-2.5 rounded-lg text-left font-mono text-[13.5px] text-spectra-text-dim hover:text-spectra-text aria-pressed:bg-spectra-raised aria-pressed:text-spectra-text-strong transition-colors">
+            <span class="w-2.5 flex-none text-spectra-prompt invisible group-aria-pressed:visible" aria-hidden="true">›</span>/spectra-apply
+          </button>
+          <button type="button"
+                  data-skill-palette-target="item"
+                  data-skill-id="ingest"
+                  data-action="skill-palette#select"
+                  aria-pressed="false"
+                  class="group w-full min-h-9 flex items-center gap-1.5 px-2.5 rounded-lg text-left font-mono text-[13.5px] text-spectra-text-dim hover:text-spectra-text aria-pressed:bg-spectra-raised aria-pressed:text-spectra-text-strong transition-colors">
+            <span class="w-2.5 flex-none text-spectra-prompt invisible group-aria-pressed:visible" aria-hidden="true">›</span>/spectra-ingest
+          </button>
+        <div class="pt-2.5 px-2.5 pb-1 text-[11.5px] tracking-[0.04em] text-spectra-muted">Quality gate</div>
+          <button type="button"
+                  data-skill-palette-target="item"
+                  data-skill-id="verify"
+                  data-action="skill-palette#select"
+                  aria-pressed="false"
+                  class="group w-full min-h-9 flex items-center gap-1.5 px-2.5 rounded-lg text-left font-mono text-[13.5px] text-spectra-text-dim hover:text-spectra-text aria-pressed:bg-spectra-raised aria-pressed:text-spectra-text-strong transition-colors">
+            <span class="w-2.5 flex-none text-spectra-prompt invisible group-aria-pressed:visible" aria-hidden="true">›</span>/spectra-verify
+          </button>
+          <button type="button"
+                  data-skill-palette-target="item"
+                  data-skill-id="review"
+                  data-action="skill-palette#select"
+                  aria-pressed="false"
+                  class="group w-full min-h-9 flex items-center gap-1.5 px-2.5 rounded-lg text-left font-mono text-[13.5px] text-spectra-text-dim hover:text-spectra-text aria-pressed:bg-spectra-raised aria-pressed:text-spectra-text-strong transition-colors">
+            <span class="w-2.5 flex-none text-spectra-prompt invisible group-aria-pressed:visible" aria-hidden="true">›</span>/spectra-review
+          </button>
+          <button type="button"
+                  data-skill-palette-target="item"
+                  data-skill-id="analyze"
+                  data-action="skill-palette#select"
+                  aria-pressed="false"
+                  class="group w-full min-h-9 flex items-center gap-1.5 px-2.5 rounded-lg text-left font-mono text-[13.5px] text-spectra-text-dim hover:text-spectra-text aria-pressed:bg-spectra-raised aria-pressed:text-spectra-text-strong transition-colors">
+            <span class="w-2.5 flex-none text-spectra-prompt invisible group-aria-pressed:visible" aria-hidden="true">›</span>/spectra-analyze
+          </button>
+          <button type="button"
+                  data-skill-palette-target="item"
+                  data-skill-id="audit"
+                  data-action="skill-palette#select"
+                  aria-pressed="false"
+                  class="group w-full min-h-9 flex items-center gap-1.5 px-2.5 rounded-lg text-left font-mono text-[13.5px] text-spectra-text-dim hover:text-spectra-text aria-pressed:bg-spectra-raised aria-pressed:text-spectra-text-strong transition-colors">
+            <span class="w-2.5 flex-none text-spectra-prompt invisible group-aria-pressed:visible" aria-hidden="true">›</span>/spectra-audit
+          </button>
+          <button type="button"
+                  data-skill-palette-target="item"
+                  data-skill-id="drift"
+                  data-action="skill-palette#select"
+                  aria-pressed="false"
+                  class="group w-full min-h-9 flex items-center gap-1.5 px-2.5 rounded-lg text-left font-mono text-[13.5px] text-spectra-text-dim hover:text-spectra-text aria-pressed:bg-spectra-raised aria-pressed:text-spectra-text-strong transition-colors">
+            <span class="w-2.5 flex-none text-spectra-prompt invisible group-aria-pressed:visible" aria-hidden="true">›</span>/spectra-drift
+          </button>
+          <button type="button"
+                  data-skill-palette-target="item"
+                  data-skill-id="debug"
+                  data-action="skill-palette#select"
+                  aria-pressed="false"
+                  class="group w-full min-h-9 flex items-center gap-1.5 px-2.5 rounded-lg text-left font-mono text-[13.5px] text-spectra-text-dim hover:text-spectra-text aria-pressed:bg-spectra-raised aria-pressed:text-spectra-text-strong transition-colors">
+            <span class="w-2.5 flex-none text-spectra-prompt invisible group-aria-pressed:visible" aria-hidden="true">›</span>/spectra-debug
+          </button>
+        <div class="pt-2.5 px-2.5 pb-1 text-[11.5px] tracking-[0.04em] text-spectra-muted">Finish</div>
+          <button type="button"
+                  data-skill-palette-target="item"
+                  data-skill-id="archive"
+                  data-action="skill-palette#select"
+                  aria-pressed="false"
+                  class="group w-full min-h-9 flex items-center gap-1.5 px-2.5 rounded-lg text-left font-mono text-[13.5px] text-spectra-text-dim hover:text-spectra-text aria-pressed:bg-spectra-raised aria-pressed:text-spectra-text-strong transition-colors">
+            <span class="w-2.5 flex-none text-spectra-prompt invisible group-aria-pressed:visible" aria-hidden="true">›</span>/spectra-archive
+          </button>
+          <button type="button"
+                  data-skill-palette-target="item"
+                  data-skill-id="commit"
+                  data-action="skill-palette#select"
+                  aria-pressed="false"
+                  class="group w-full min-h-9 flex items-center gap-1.5 px-2.5 rounded-lg text-left font-mono text-[13.5px] text-spectra-text-dim hover:text-spectra-text aria-pressed:bg-spectra-raised aria-pressed:text-spectra-text-strong transition-colors">
+            <span class="w-2.5 flex-none text-spectra-prompt invisible group-aria-pressed:visible" aria-hidden="true">›</span>/spectra-commit
+          </button>
+    </div>
+    <div aria-live="polite" class="flex-[1_1_260px] min-w-0 py-[22px] px-6 border-l border-spectra-panel-divider bg-spectra-surface">
+          <div data-skill-palette-target="preview" data-skill-id="discuss" hidden="hidden">
+            <span class="inline-block px-[9px] py-0.5 rounded-full bg-spectra-glow/12 font-mono text-[11.5px] text-spectra-accent-text">Plan</span>
+            <div class="mt-3 font-mono text-[19px] font-semibold text-spectra-text-strong">/spectra-discuss</div>
+            <p class="mt-2 text-[14.5px] leading-[1.7] text-spectra-label">Clarifies requirements and compares approaches before proposing. It does not touch code, and before writing any document it says which files it will change and waits for your approval.</p>
+            <div class="mt-[18px] text-xs text-spectra-muted">When to use</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">The requirement is still fuzzy and you want to settle the direction first.</p>
+            <div class="mt-3.5 text-xs text-spectra-muted">After it runs</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">The conclusion can go straight into propose.</p>
+            <div class="mt-[18px] px-3 py-2 rounded-lg border border-spectra-line bg-spectra-bg font-mono text-[13px] text-spectra-text"><span class="text-spectra-prompt" aria-hidden="true">›</span> /spectra-discuss</div>
+</div>          <div data-skill-palette-target="preview" data-skill-id="propose">
+            <span class="inline-block px-[9px] py-0.5 rounded-full bg-spectra-glow/12 font-mono text-[11.5px] text-spectra-accent-text">Plan</span>
+            <div class="mt-3 font-mono text-[19px] font-semibold text-spectra-text-strong">/spectra-propose</div>
+            <p class="mt-2 text-[14.5px] leading-[1.7] text-spectra-label">Writes a complete change: proposal, design, tasks, and the specs this change modifies.</p>
+            <div class="mt-[18px] text-xs text-spectra-muted">When to use</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">You are about to build or change something and want the plan written down first.</p>
+            <div class="mt-3.5 text-xs text-spectra-muted">After it runs</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">The change is parked and waits in the app&#39;s change list for your review.</p>
+            <div class="mt-[18px] px-3 py-2 rounded-lg border border-spectra-line bg-spectra-bg font-mono text-[13px] text-spectra-text"><span class="text-spectra-prompt" aria-hidden="true">›</span> /spectra-propose</div>
+</div>          <div data-skill-palette-target="preview" data-skill-id="apply" hidden="hidden">
+            <span class="inline-block px-[9px] py-0.5 rounded-full bg-spectra-glow/12 font-mono text-[11.5px] text-spectra-accent-text">Implement</span>
+            <div class="mt-3 font-mono text-[19px] font-semibold text-spectra-text-strong">/spectra-apply</div>
+            <p class="mt-2 text-[14.5px] leading-[1.7] text-spectra-label">Implements the tasks one by one, or resumes a change that is halfway done.</p>
+            <div class="mt-[18px] text-xs text-spectra-muted">When to use</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">The proposal has been reviewed and you are ready to start.</p>
+            <div class="mt-3.5 text-xs text-spectra-muted">After it runs</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">Tasks get checked off one by one, and the app shows the progress.</p>
+            <div class="mt-[18px] px-3 py-2 rounded-lg border border-spectra-line bg-spectra-bg font-mono text-[13px] text-spectra-text"><span class="text-spectra-prompt" aria-hidden="true">›</span> /spectra-apply</div>
+</div>          <div data-skill-palette-target="preview" data-skill-id="ingest" hidden="hidden">
+            <span class="inline-block px-[9px] py-0.5 rounded-full bg-spectra-glow/12 font-mono text-[11.5px] text-spectra-accent-text">Implement</span>
+            <div class="mt-3 font-mono text-[19px] font-semibold text-spectra-text-strong">/spectra-ingest</div>
+            <p class="mt-2 text-[14.5px] leading-[1.7] text-spectra-label">Writes requirements or plans that changed midway back into the change.</p>
+            <div class="mt-[18px] text-xs text-spectra-muted">When to use</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">You changed the approach during implementation, or the requirement moved.</p>
+            <div class="mt-3.5 text-xs text-spectra-muted">After it runs</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">The proposal, design, specs, and tasks are updated to match.</p>
+            <div class="mt-[18px] px-3 py-2 rounded-lg border border-spectra-line bg-spectra-bg font-mono text-[13px] text-spectra-text"><span class="text-spectra-prompt" aria-hidden="true">›</span> /spectra-ingest</div>
+</div>          <div data-skill-palette-target="preview" data-skill-id="verify" hidden="hidden">
+            <span class="inline-block px-[9px] py-0.5 rounded-full bg-spectra-glow/12 font-mono text-[11.5px] text-spectra-accent-text">Quality gate</span>
+            <div class="mt-3 font-mono text-[19px] font-semibold text-spectra-text-strong">/spectra-verify</div>
+            <p class="mt-2 text-[14.5px] leading-[1.7] text-spectra-label">Before archiving, checks the code against this change&#39;s specs, tasks, and design.</p>
+            <div class="mt-[18px] text-xs text-spectra-muted">When to use</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">The tasks are done and you are about to archive.</p>
+            <div class="mt-3.5 text-xs text-spectra-muted">After it runs</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">You get a check report.</p>
+            <div class="mt-[18px] px-3 py-2 rounded-lg border border-spectra-line bg-spectra-bg font-mono text-[13px] text-spectra-text"><span class="text-spectra-prompt" aria-hidden="true">›</span> /spectra-verify</div>
+</div>          <div data-skill-palette-target="preview" data-skill-id="review" hidden="hidden">
+            <span class="inline-block px-[9px] py-0.5 rounded-full bg-spectra-glow/12 font-mono text-[11.5px] text-spectra-accent-text">Quality gate</span>
+            <div class="mt-3 font-mono text-[19px] font-semibold text-spectra-text-strong">/spectra-review</div>
+            <p class="mt-2 text-[14.5px] leading-[1.7] text-spectra-label">Reads the proposal, design, and tasks first, then reviews the implementation.</p>
+            <div class="mt-[18px] text-xs text-spectra-muted">When to use</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">The implementation is finished and you want a code review.</p>
+            <div class="mt-3.5 text-xs text-spectra-muted">After it runs</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">It only reports and never edits files; every finding states what it is based on.</p>
+            <div class="mt-[18px] px-3 py-2 rounded-lg border border-spectra-line bg-spectra-bg font-mono text-[13px] text-spectra-text"><span class="text-spectra-prompt" aria-hidden="true">›</span> /spectra-review</div>
+</div>          <div data-skill-palette-target="preview" data-skill-id="analyze" hidden="hidden">
+            <span class="inline-block px-[9px] py-0.5 rounded-full bg-spectra-glow/12 font-mono text-[11.5px] text-spectra-accent-text">Quality gate</span>
+            <div class="mt-3 font-mono text-[19px] font-semibold text-spectra-text-strong">/spectra-analyze</div>
+            <p class="mt-2 text-[14.5px] leading-[1.7] text-spectra-label">Finds contradictions and gaps across the proposal, design, specs, and tasks.</p>
+            <div class="mt-[18px] text-xs text-spectra-muted">When to use</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">Before coding, to confirm the documents agree with each other.</p>
+            <div class="mt-3.5 text-xs text-spectra-muted">After it runs</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">Lists contradictions and gaps. It only reports and never blocks the workflow.</p>
+            <div class="mt-[18px] px-3 py-2 rounded-lg border border-spectra-line bg-spectra-bg font-mono text-[13px] text-spectra-text"><span class="text-spectra-prompt" aria-hidden="true">›</span> /spectra-analyze</div>
+</div>          <div data-skill-palette-target="preview" data-skill-id="audit" hidden="hidden">
+            <span class="inline-block px-[9px] py-0.5 rounded-full bg-spectra-glow/12 font-mono text-[11.5px] text-spectra-accent-text">Quality gate</span>
+            <div class="mt-3 font-mono text-[19px] font-semibold text-spectra-text-strong">/spectra-audit</div>
+            <p class="mt-2 text-[14.5px] leading-[1.7] text-spectra-label">Checks the changed code for security problems.</p>
+            <div class="mt-[18px] text-xs text-spectra-muted">When to use</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">When you need a security check.</p>
+            <div class="mt-3.5 text-xs text-spectra-muted">After it runs</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">Lists the security problems it found.</p>
+            <div class="mt-[18px] px-3 py-2 rounded-lg border border-spectra-line bg-spectra-bg font-mono text-[13px] text-spectra-text"><span class="text-spectra-prompt" aria-hidden="true">›</span> /spectra-audit</div>
+</div>          <div data-skill-palette-target="preview" data-skill-id="drift" hidden="hidden">
+            <span class="inline-block px-[9px] py-0.5 rounded-full bg-spectra-glow/12 font-mono text-[11.5px] text-spectra-accent-text">Quality gate</span>
+            <div class="mt-3 font-mono text-[19px] font-semibold text-spectra-text-strong">/spectra-drift</div>
+            <p class="mt-2 text-[14.5px] leading-[1.7] text-spectra-label">Detects drift between a change and the current codebase.</p>
+            <div class="mt-[18px] text-xs text-spectra-muted">When to use</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">Before resuming a change that has been sitting for a while.</p>
+            <div class="mt-3.5 text-xs text-spectra-muted">After it runs</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">Scores time, structure, tasks, and environment and suggests the next step. It only reports and never blocks the workflow.</p>
+            <div class="mt-[18px] px-3 py-2 rounded-lg border border-spectra-line bg-spectra-bg font-mono text-[13px] text-spectra-text"><span class="text-spectra-prompt" aria-hidden="true">›</span> /spectra-drift</div>
+</div>          <div data-skill-palette-target="preview" data-skill-id="debug" hidden="hidden">
+            <span class="inline-block px-[9px] py-0.5 rounded-full bg-spectra-glow/12 font-mono text-[11.5px] text-spectra-accent-text">Quality gate</span>
+            <div class="mt-3 font-mono text-[19px] font-semibold text-spectra-text-strong">/spectra-debug</div>
+            <p class="mt-2 text-[14.5px] leading-[1.7] text-spectra-label">Builds a repeatable reproduction of the failure first, then ranks hypotheses by evidence.</p>
+            <div class="mt-[18px] text-xs text-spectra-muted">When to use</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">You hit a bug, or two attempts did not fix it.</p>
+            <div class="mt-3.5 text-xs text-spectra-muted">After it runs</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">A reproducible failure comes before any fix.</p>
+            <div class="mt-[18px] px-3 py-2 rounded-lg border border-spectra-line bg-spectra-bg font-mono text-[13px] text-spectra-text"><span class="text-spectra-prompt" aria-hidden="true">›</span> /spectra-debug</div>
+</div>          <div data-skill-palette-target="preview" data-skill-id="archive" hidden="hidden">
+            <span class="inline-block px-[9px] py-0.5 rounded-full bg-spectra-glow/12 font-mono text-[11.5px] text-spectra-accent-text">Finish</span>
+            <div class="mt-3 font-mono text-[19px] font-semibold text-spectra-text-strong">/spectra-archive</div>
+            <p class="mt-2 text-[14.5px] leading-[1.7] text-spectra-label">Archives the change and merges its spec changes into the main specs.</p>
+            <div class="mt-[18px] text-xs text-spectra-muted">When to use</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">Every task is done and checked.</p>
+            <div class="mt-3.5 text-xs text-spectra-muted">After it runs</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">The change moves to Completed, and the main specs are updated.</p>
+            <div class="mt-[18px] px-3 py-2 rounded-lg border border-spectra-line bg-spectra-bg font-mono text-[13px] text-spectra-text"><span class="text-spectra-prompt" aria-hidden="true">›</span> /spectra-archive</div>
+</div>          <div data-skill-palette-target="preview" data-skill-id="commit" hidden="hidden">
+            <span class="inline-block px-[9px] py-0.5 rounded-full bg-spectra-glow/12 font-mono text-[11.5px] text-spectra-accent-text">Finish</span>
+            <div class="mt-3 font-mono text-[19px] font-semibold text-spectra-text-strong">/spectra-commit</div>
+            <p class="mt-2 text-[14.5px] leading-[1.7] text-spectra-label">Commits only the files that belong to this change, following the repository&#39;s existing commit style.</p>
+            <div class="mt-[18px] text-xs text-spectra-muted">When to use</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">You are ready to commit this change.</p>
+            <div class="mt-3.5 text-xs text-spectra-muted">After it runs</div>
+            <p class="mt-1 text-sm leading-[1.7] text-spectra-text-dim">Anything else you had staged stays out of the commit.</p>
+            <div class="mt-[18px] px-3 py-2 rounded-lg border border-spectra-line bg-spectra-bg font-mono text-[13px] text-spectra-text"><span class="text-spectra-prompt" aria-hidden="true">›</span> /spectra-commit</div>
+</div>    </div>
+  </div>
+  <div class="px-[18px] py-2.5 border-t border-spectra-panel-divider text-[12.5px] text-spectra-muted">In Codex, use the $ prefix instead, e.g. $spectra-apply</div>
+</div>
+
+</section>
+
+  <section id="agents" aria-labelledby="agents-label" class="border-y border-spectra-divider">
+  <div class="max-w-[1200px] mx-auto px-[clamp(20px,4vw,40px)] py-[22px] flex flex-wrap items-center justify-center gap-x-3 gap-y-2.5">
+    <span id="agents-label" class="mr-1.5 text-sm text-spectra-muted">Works with these coding agents</span>
+    <ul class="flex flex-wrap justify-center gap-x-3 gap-y-2.5">
+        <li class="px-3.5 py-1.5 rounded-full border border-spectra-border bg-spectra-surface font-mono text-[13px] text-spectra-text">Claude Code</li>
+        <li class="px-3.5 py-1.5 rounded-full border border-spectra-border bg-spectra-surface font-mono text-[13px] text-spectra-text">Codex</li>
+        <li class="px-3.5 py-1.5 rounded-full border border-spectra-border bg-spectra-surface font-mono text-[13px] text-spectra-text">Cursor</li>
+        <li class="px-3.5 py-1.5 rounded-full border border-spectra-border bg-spectra-surface font-mono text-[13px] text-spectra-text">GitHub Copilot</li>
+        <li class="px-3.5 py-1.5 rounded-full border border-spectra-border bg-spectra-surface font-mono text-[13px] text-spectra-text">Antigravity</li>
+        <li class="px-3.5 py-1.5 rounded-full border border-spectra-border bg-spectra-surface font-mono text-[13px] text-spectra-text">JetBrains Junie</li>
+    </ul>
+  </div>
+</section>
+
+  <section id="how" class="max-w-[1200px] mx-auto px-[clamp(20px,4vw,40px)]">
+  <div class="pt-24 flex flex-wrap gap-x-16 gap-y-8">
+    <div class="flex-[1_1_300px] max-w-[380px]">
+      <div class="font-mono text-[13px] text-spectra-accent-text">01 / How it works</div>
+<h2 class="mt-3.5 text-[clamp(30px,3.2vw,40px)] leading-[1.2] font-bold tracking-[-0.02em]">One toolkit, three ways in</h2>
+  <p class="mt-3.5 text-[16.5px] leading-[1.8] text-spectra-text-dim text-pretty">Your agent follows the workflow through skills, you see the results in the desktop app, and the CLI puts the same checks into your scripts.</p>
+
+    </div>
+    <ul class="flex-[2_1_520px] min-w-0 border-t border-spectra-border">
+        <li class="flex flex-wrap gap-x-5 gap-y-3.5 py-6 border-b border-spectra-border">
+          <span class="w-10 h-10 flex-none inline-flex items-center justify-center rounded-[10px] border border-spectra-border bg-spectra-raised text-spectra-accent-text">
+            <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-5 h-5" stroke-width="2" aria-hidden="true">
+  <path d="M12 8V4H8" />
+  <rect width="16" height="12" x="4" y="8" rx="2" />
+  <path d="M2 14h2" />
+  <path d="M20 14h2" />
+  <path d="M15 13v2" />
+  <path d="M9 13v2" />
+</svg>
+
+          </span>
+          <div class="flex-[1_1_260px] min-w-0">
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h3 class="text-xl font-semibold">Skill</h3>
+              <span class="font-mono text-xs text-spectra-muted">For coding agents</span>
+            </div>
+            <p class="mt-1.5 text-[15px] leading-[1.75] text-spectra-text-dim">Install 12 skills into your project. From discussion and proposal to implementation and archive, your agent follows the same workflow at every step.</p>
+          </div>
+          <code class="self-center px-3 py-2 rounded-lg border border-spectra-line bg-spectra-surface font-mono text-[13px] text-spectra-text"><span class="text-spectra-prompt">›</span> /spectra-propose</code>
+        </li>
+        <li class="flex flex-wrap gap-x-5 gap-y-3.5 py-6 border-b border-spectra-border">
+          <span class="w-10 h-10 flex-none inline-flex items-center justify-center rounded-[10px] border border-spectra-border bg-spectra-raised text-spectra-accent-text">
+            <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-5 h-5" stroke-width="2" aria-hidden="true">
+  <rect width="20" height="14" x="2" y="3" rx="2" />
+  <line x1="8" x2="16" y1="21" y2="21" />
+  <line x1="12" x2="12" y1="17" y2="21" />
+</svg>
+
+          </span>
+          <div class="flex-[1_1_260px] min-w-0">
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h3 class="text-xl font-semibold">Desktop app</h3>
+              <span class="font-mono text-xs text-spectra-muted">For you</span>
+            </div>
+            <p class="mt-1.5 text-[15px] leading-[1.75] text-spectra-text-dim">Changes, specs, and task progress in one window. Check off tasks, read specs, and archive without digging through Markdown yourself.</p>
+          </div>
+          <code class="self-center px-3 py-2 rounded-lg border border-spectra-line bg-spectra-surface font-mono text-[13px] text-spectra-text-dim">macOS · Windows</code>
+        </li>
+        <li class="flex flex-wrap gap-x-5 gap-y-3.5 py-6 border-b border-spectra-border">
+          <span class="w-10 h-10 flex-none inline-flex items-center justify-center rounded-[10px] border border-spectra-border bg-spectra-raised text-spectra-accent-text">
+            <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-5 h-5" stroke-width="2" aria-hidden="true">
+  <path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg>
+
+          </span>
+          <div class="flex-[1_1_260px] min-w-0">
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h3 class="text-xl font-semibold">CLI</h3>
+              <span class="font-mono text-xs text-spectra-muted">For terminals and scripts</span>
+            </div>
+            <p class="mt-1.5 text-[15px] leading-[1.75] text-spectra-text-dim">The desktop app ships with the spectra command. Don&#39;t want the app? Install spxa from npm; it runs on Linux too.</p>
+          </div>
+          <code class="self-center px-3 py-2 rounded-lg border border-spectra-line bg-spectra-surface font-mono text-[13px] text-spectra-text"><span class="text-spectra-prompt">$</span> spectra validate</code>
+        </li>
+    </ul>
+  </div>
+</section>
+
+  <section id="why" class="max-w-[1200px] mx-auto px-[clamp(20px,4vw,40px)]">
+  <div class="pt-24 flex flex-wrap gap-x-16 gap-y-8">
+    <div class="flex-[1_1_300px] max-w-[380px]">
+      <div class="font-mono text-[13px] text-spectra-accent-text">02 / Why</div>
+<h2 class="mt-3.5 text-[clamp(30px,3.2vw,40px)] leading-[1.2] font-bold tracking-[-0.02em]">When there are no specs</h2>
+  <p class="mt-3.5 text-[16.5px] leading-[1.8] text-spectra-text-dim text-pretty">AI writes code fast, but without structure it creates as many problems as it solves.</p>
+
+    </div>
+    <div class="flex-[2_1_520px] min-w-0">
+      <div class="flex flex-wrap gap-x-6 pb-2.5 border-b border-spectra-border font-mono text-xs">
+        <span class="flex-[1_1_240px] text-spectra-accent-text">Without specs</span>
+        <span class="flex-[1_1_240px] text-spectra-text">With Spectra</span>
+      </div>
+        <div class="flex flex-wrap gap-x-6 gap-y-3 py-[22px] border-b border-spectra-border">
+          <div class="flex-[1_1_240px] min-w-0">
+            <h3 class="text-[17px] font-semibold text-spectra-label">Context gets lost</h3>
+            <p class="mt-1.5 text-[14.5px] leading-[1.75] text-spectra-subtle">With every new conversation, the agent forgets the earlier decisions, constraints, and reasons.</p>
+          </div>
+          <div class="flex-[1_1_240px] min-w-0">
+            <h3 class="text-[17px] font-semibold">Specs keep the context</h3>
+            <p class="mt-1.5 text-[14.5px] leading-[1.75] text-spectra-text-dim">Specs and each change&#39;s proposal, design, and tasks are files in the repo, so the next session can read them.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-x-6 gap-y-3 py-[22px] border-b border-spectra-border">
+          <div class="flex-[1_1_240px] min-w-0">
+            <h3 class="text-[17px] font-semibold text-spectra-label">Scope keeps growing</h3>
+            <p class="mt-1.5 text-[14.5px] leading-[1.75] text-spectra-subtle">A small feature turns into a big refactor along the way, and no one can say what it was supposed to do.</p>
+          </div>
+          <div class="flex-[1_1_240px] min-w-0">
+            <h3 class="text-[17px] font-semibold">Proposals set the boundaries</h3>
+            <p class="mt-1.5 text-[14.5px] leading-[1.75] text-spectra-text-dim">Every change starts with a proposal that spells out what it will do and what it won&#39;t (Non-Goals).</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-x-6 gap-y-3 py-[22px] border-b border-spectra-border">
+          <div class="flex-[1_1_240px] min-w-0">
+            <h3 class="text-[17px] font-semibold text-spectra-label">AI drifts from the design</h3>
+            <p class="mt-1.5 text-[14.5px] leading-[1.75] text-spectra-subtle">Compiling doesn&#39;t mean it&#39;s what you wanted. The code slowly drifts away from the original architecture.</p>
+          </div>
+          <div class="flex-[1_1_240px] min-w-0">
+            <h3 class="text-[17px] font-semibold">Checked against the specs before archiving</h3>
+            <p class="mt-1.5 text-[14.5px] leading-[1.75] text-spectra-text-dim">The agent implements against the specs and tasks, and verify and review check it again before archiving.</p>
+          </div>
+        </div>
+    </div>
+  </div>
+</section>
+
+  <section id="workflow" class="max-w-[1200px] mx-auto px-[clamp(20px,4vw,40px)]">
+  <div class="pt-24 flex flex-wrap items-end gap-x-16 gap-y-5">
+    <div class="flex-[1_1_300px] max-w-[380px]">
+      <div class="font-mono text-[13px] text-spectra-accent-text">03 / Workflow</div>
+<h2 class="mt-3.5 text-[clamp(30px,3.2vw,40px)] leading-[1.2] font-bold tracking-[-0.02em]">Between the plan and the implementation</h2>
+
+    </div>
+    <p class="flex-[2_1_520px] min-w-0 text-[16.5px] leading-[1.8] text-spectra-text-dim text-pretty">You keep using Plan Mode the way you do now. Once the plan is ready, it becomes a proposal you review, then gets implemented task by task. If the implementation changes along the way, the specs are synced, and the change is archived at the end. Each skill is explained in the command palette at the top.</p>
+  </div>
+  <div class="mt-10">
+    <div data-controller="workflow-diagram">
+  <div class="mb-4 flex flex-wrap items-center gap-x-3.5 gap-y-2.5">
+    <div class="flex gap-1.5">
+      <button type="button" data-action="workflow-diagram#prev" aria-label="Previous step" class="w-11 h-11 inline-flex items-center justify-center rounded-[10px] border border-spectra-control text-spectra-text hover:border-spectra-muted transition-colors">
+        <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[18px] h-[18px]" stroke-width="2" aria-hidden="true">
+  <path d="m15 18-6-6 6-6" />
+</svg>
+
+      </button>
+      <button type="button" data-action="workflow-diagram#next" aria-label="Next step" class="w-11 h-11 inline-flex items-center justify-center rounded-[10px] border border-spectra-control text-spectra-text hover:border-spectra-muted transition-colors">
+        <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[18px] h-[18px]" stroke-width="2" aria-hidden="true">
+  <path d="m9 18 6-6-6-6" />
+</svg>
+
+      </button>
+    </div>
+    <div class="flex flex-wrap items-center gap-x-2.5 gap-y-2">
+      <span id="workflow-branch-label" class="text-sm text-spectra-muted">Did the implementation change?</span>
+      <div role="group" aria-labelledby="workflow-branch-label" class="flex gap-0.5 p-[3px] rounded-[10px] bg-[#1D1E22]">
+          <button type="button"
+                  data-workflow-diagram-target="branchButton"
+                  data-path="yes"
+                  data-action="workflow-diagram#setBranch"
+                  aria-pressed="true"
+                  class="min-w-[52px] h-[38px] px-3.5 rounded-[10px] text-sm font-semibold text-spectra-subtle aria-pressed:bg-spectra-dot aria-pressed:text-white transition-colors">Yes</button>
+          <button type="button"
+                  data-workflow-diagram-target="branchButton"
+                  data-path="no"
+                  data-action="workflow-diagram#setBranch"
+                  aria-pressed="false"
+                  class="min-w-[52px] h-[38px] px-3.5 rounded-[10px] text-sm font-semibold text-spectra-subtle aria-pressed:bg-spectra-dot aria-pressed:text-white transition-colors">No</button>
+      </div>
+    </div>
+    <span class="ml-auto text-[13.5px] text-spectra-muted">Click any step to see what it does</span>
+  </div>
+
+  <div class="overflow-x-auto">
+    <div class="relative w-[1120px] h-[468px] rounded-2xl border border-spectra-border bg-spectra-panel bg-[radial-gradient(circle,#24262B_1px,transparent_1.4px)] bg-size-[16px_16px] overflow-hidden">
+      <ol>
+          <li data-workflow-diagram-target="column"
+              data-column="1"
+              data-active="false"
+              class="group absolute top-0 h-full w-[126px] pt-2.5 flex flex-col items-center gap-1.5 border-l border-dashed border-[#25272D] transition-colors duration-[350ms] ease-[ease] data-[active=true]:bg-spectra-glow/9"
+              style="left: 112px;">
+            <span aria-hidden="true" class="w-7 h-7 rounded-full inline-flex items-center justify-center font-mono text-[13px] font-bold bg-[#25262B] text-spectra-text transition-colors duration-[350ms] ease-[ease] group-data-[active=true]:bg-[#D3363C] group-data-[active=true]:text-white">1</span>
+            <span class="text-[13px] leading-[18px] font-medium text-spectra-text-dim">Plan Mode</span>
+          </li>
+          <li data-workflow-diagram-target="column"
+              data-column="2"
+              data-active="false"
+              class="group absolute top-0 h-full w-[126px] pt-2.5 flex flex-col items-center gap-1.5 border-l border-dashed border-[#25272D] transition-colors duration-[350ms] ease-[ease] data-[active=true]:bg-spectra-glow/9"
+              style="left: 238px;">
+            <span aria-hidden="true" class="w-7 h-7 rounded-full inline-flex items-center justify-center font-mono text-[13px] font-bold bg-[#25262B] text-spectra-text transition-colors duration-[350ms] ease-[ease] group-data-[active=true]:bg-[#D3363C] group-data-[active=true]:text-white">2</span>
+            <span class="text-[13px] leading-[18px] font-medium text-spectra-text-dim">Create Plan</span>
+          </li>
+          <li data-workflow-diagram-target="column"
+              data-column="3"
+              data-active="true"
+              class="group absolute top-0 h-full w-[126px] pt-2.5 flex flex-col items-center gap-1.5 border-l border-dashed border-[#25272D] transition-colors duration-[350ms] ease-[ease] data-[active=true]:bg-spectra-glow/9"
+              style="left: 364px;">
+            <span aria-hidden="true" class="w-7 h-7 rounded-full inline-flex items-center justify-center font-mono text-[13px] font-bold bg-[#25262B] text-spectra-text transition-colors duration-[350ms] ease-[ease] group-data-[active=true]:bg-[#D3363C] group-data-[active=true]:text-white">3</span>
+            <span class="text-[13px] leading-[18px] font-medium text-spectra-text-dim">Proposal</span>
+          </li>
+          <li data-workflow-diagram-target="column"
+              data-column="4"
+              data-active="false"
+              class="group absolute top-0 h-full w-[126px] pt-2.5 flex flex-col items-center gap-1.5 border-l border-dashed border-[#25272D] transition-colors duration-[350ms] ease-[ease] data-[active=true]:bg-spectra-glow/9"
+              style="left: 490px;">
+            <span aria-hidden="true" class="w-7 h-7 rounded-full inline-flex items-center justify-center font-mono text-[13px] font-bold bg-[#25262B] text-spectra-text transition-colors duration-[350ms] ease-[ease] group-data-[active=true]:bg-[#D3363C] group-data-[active=true]:text-white">4</span>
+            <span class="text-[13px] leading-[18px] font-medium text-spectra-text-dim">Review</span>
+          </li>
+          <li data-workflow-diagram-target="column"
+              data-column="5"
+              data-active="false"
+              class="group absolute top-0 h-full w-[126px] pt-2.5 flex flex-col items-center gap-1.5 border-l border-dashed border-[#25272D] transition-colors duration-[350ms] ease-[ease] data-[active=true]:bg-spectra-glow/9"
+              style="left: 616px;">
+            <span aria-hidden="true" class="w-7 h-7 rounded-full inline-flex items-center justify-center font-mono text-[13px] font-bold bg-[#25262B] text-spectra-text transition-colors duration-[350ms] ease-[ease] group-data-[active=true]:bg-[#D3363C] group-data-[active=true]:text-white">5</span>
+            <span class="text-[13px] leading-[18px] font-medium text-spectra-text-dim">Implement</span>
+          </li>
+          <li data-workflow-diagram-target="column"
+              data-column="6"
+              data-active="false"
+              class="group absolute top-0 h-full w-[126px] pt-2.5 flex flex-col items-center gap-1.5 border-l border-dashed border-[#25272D] transition-colors duration-[350ms] ease-[ease] data-[active=true]:bg-spectra-glow/9"
+              style="left: 742px;">
+            <span aria-hidden="true" class="w-7 h-7 rounded-full inline-flex items-center justify-center font-mono text-[13px] font-bold bg-[#25262B] text-spectra-text transition-colors duration-[350ms] ease-[ease] group-data-[active=true]:bg-[#D3363C] group-data-[active=true]:text-white">6</span>
+            <span class="text-[13px] leading-[18px] font-medium text-spectra-text-dim">Adjust</span>
+          </li>
+          <li data-workflow-diagram-target="column"
+              data-column="7"
+              data-active="false"
+              class="group absolute top-0 h-full w-[126px] pt-2.5 flex flex-col items-center gap-1.5 border-l border-dashed border-[#25272D] transition-colors duration-[350ms] ease-[ease] data-[active=true]:bg-spectra-glow/9"
+              style="left: 868px;">
+            <span aria-hidden="true" class="w-7 h-7 rounded-full inline-flex items-center justify-center font-mono text-[13px] font-bold bg-[#25262B] text-spectra-text transition-colors duration-[350ms] ease-[ease] group-data-[active=true]:bg-[#D3363C] group-data-[active=true]:text-white">7</span>
+            <span class="text-[13px] leading-[18px] font-medium text-spectra-text-dim">Archive</span>
+          </li>
+          <li data-workflow-diagram-target="column"
+              data-column="8"
+              data-active="false"
+              class="group absolute top-0 h-full w-[126px] pt-2.5 flex flex-col items-center gap-1.5 border-l border-dashed border-[#25272D] transition-colors duration-[350ms] ease-[ease] data-[active=true]:bg-spectra-glow/9"
+              style="left: 994px;">
+            <span aria-hidden="true" class="w-7 h-7 rounded-full inline-flex items-center justify-center font-mono text-[13px] font-bold bg-[#25262B] text-spectra-text transition-colors duration-[350ms] ease-[ease] group-data-[active=true]:bg-[#D3363C] group-data-[active=true]:text-white">8</span>
+            <span class="text-[13px] leading-[18px] font-medium text-spectra-text-dim">Done</span>
+          </li>
+      </ol>
+
+        <svg data-workflow-diagram-target="edge" data-edge-id="g1-g2" data-lit="true" role="img" aria-label="General flow: from Plan Mode to Create Plan" width="31" height="8" viewBox="0 0 31 8" class="absolute overflow-visible transition-colors duration-[350ms] ease-[ease] text-spectra-dot data-[lit=true]:text-spectra-text" style="left: 222px; top: 134px;">
+          <path d="M 0 4 L 27 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="23,0 31,4 23,8" fill="currentColor" />
+</svg>        <svg data-workflow-diagram-target="edge" data-edge-id="g2-g5" data-lit="false" role="img" aria-label="General flow: from Create Plan straight to Implement" width="283" height="8" viewBox="0 0 283 8" class="absolute overflow-visible transition-colors duration-[350ms] ease-[ease] text-spectra-dot data-[lit=true]:text-spectra-text" style="left: 348px; top: 134px;">
+          <path d="M 0 4 L 279 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="275,0 283,4 275,8" fill="currentColor" />
+</svg>        <svg data-workflow-diagram-target="edge" data-edge-id="g5-g8" data-lit="false" role="img" aria-label="General flow: from Implement to Done" width="283" height="8" viewBox="0 0 283 8" class="absolute overflow-visible transition-colors duration-[350ms] ease-[ease] text-spectra-dot data-[lit=true]:text-spectra-text" style="left: 726px; top: 134px;">
+          <path d="M 0 4 L 279 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="275,0 283,4 275,8" fill="currentColor" />
+</svg>        <svg data-workflow-diagram-target="edge" data-edge-id="s1-s2" data-lit="true" role="img" aria-label="Spectra: from Plan Mode to Create Plan" width="31" height="8" viewBox="0 0 31 8" class="absolute overflow-visible transition-colors duration-[350ms] ease-[ease] text-[#5A2A2D] data-[lit=true]:text-[#FF5A60]" style="left: 222px; top: 262px;">
+          <path d="M 0 4 L 27 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="23,0 31,4 23,8" fill="currentColor" />
+</svg>        <svg data-workflow-diagram-target="edge" data-edge-id="s2-s3" data-lit="true" role="img" aria-label="Spectra: from Create Plan to /spectra-propose" width="31" height="8" viewBox="0 0 31 8" class="absolute overflow-visible transition-colors duration-[350ms] ease-[ease] text-[#5A2A2D] data-[lit=true]:text-[#FF5A60]" style="left: 348px; top: 262px;">
+          <path d="M 0 4 L 27 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="23,0 31,4 23,8" fill="currentColor" />
+</svg>        <svg data-workflow-diagram-target="edge" data-edge-id="s3-s4" data-lit="false" role="img" aria-label="Spectra: from /spectra-propose to parked" width="31" height="8" viewBox="0 0 31 8" class="absolute overflow-visible transition-colors duration-[350ms] ease-[ease] text-[#5A2A2D] data-[lit=true]:text-[#FF5A60]" style="left: 474px; top: 262px;">
+          <path d="M 0 4 L 27 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="23,0 31,4 23,8" fill="currentColor" />
+</svg>        <svg data-workflow-diagram-target="edge" data-edge-id="s4-s5" data-lit="false" role="img" aria-label="Spectra: from parked to /spectra-apply" width="31" height="8" viewBox="0 0 31 8" class="absolute overflow-visible transition-colors duration-[350ms] ease-[ease] text-[#5A2A2D] data-[lit=true]:text-[#FF5A60]" style="left: 600px; top: 262px;">
+          <path d="M 0 4 L 27 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="23,0 31,4 23,8" fill="currentColor" />
+</svg>        <svg data-workflow-diagram-target="edge" data-edge-id="s5-s6" data-lit="false" role="img" aria-label="Spectra: from /spectra-apply to Adjust?" width="31" height="8" viewBox="0 0 31 8" class="absolute overflow-visible transition-colors duration-[350ms] ease-[ease] text-[#5A2A2D] data-[lit=true]:text-[#FF5A60]" style="left: 726px; top: 262px;">
+          <path d="M 0 4 L 27 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="23,0 31,4 23,8" fill="currentColor" />
+</svg>        <svg data-workflow-diagram-target="edge" data-edge-id="s6-s7" data-lit="false" role="img" aria-label="Spectra: when the implementation did not change, from Adjust? to /spectra-archive" width="31" height="8" viewBox="0 0 31 8" class="absolute overflow-visible transition-colors duration-[350ms] ease-[ease] text-[#5A2A2D] data-[lit=true]:text-[#FF5A60]" style="left: 852px; top: 262px;">
+          <path d="M 0 4 L 27 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="23,0 31,4 23,8" fill="currentColor" />
+</svg>        <svg data-workflow-diagram-target="edge" data-edge-id="s7-s8" data-lit="false" role="img" aria-label="Spectra: from /spectra-archive to Done" width="31" height="8" viewBox="0 0 31 8" class="absolute overflow-visible transition-colors duration-[350ms] ease-[ease] text-[#5A2A2D] data-[lit=true]:text-[#FF5A60]" style="left: 978px; top: 262px;">
+          <path d="M 0 4 L 27 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="23,0 31,4 23,8" fill="currentColor" />
+</svg>        <svg data-workflow-diagram-target="edge" data-edge-id="s6-b6" data-lit="false" role="img" aria-label="Spectra: when the implementation changed, from Adjust? to /spectra-ingest" width="8" height="39" viewBox="0 0 8 39" class="absolute overflow-visible transition-colors duration-[350ms] ease-[ease] text-[#5A2A2D] data-[lit=true]:text-[#FF5A60]" style="left: 801px; top: 312px;">
+          <path d="M 4 0 L 4 35" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="0,31 4,39 8,31" fill="currentColor" />
+</svg>        <svg data-workflow-diagram-target="edge" data-edge-id="b6-s7" data-lit="false" aria-hidden="true" width="79" height="8" viewBox="0 0 79 8" class="absolute overflow-visible transition-colors duration-[350ms] ease-[ease] text-[#5A2A2D] data-[lit=true]:text-[#FF5A60]" style="left: 852px; top: 394px;">
+          <path d="M 0 4 L 79 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+</svg>        <svg data-workflow-diagram-target="edge" data-edge-id="b6-s7" data-lit="false" role="img" aria-label="Spectra: from /spectra-ingest to /spectra-archive" width="8" height="85" viewBox="0 0 8 85" class="absolute overflow-visible transition-colors duration-[350ms] ease-[ease] text-[#5A2A2D] data-[lit=true]:text-[#FF5A60]" style="left: 927px; top: 313px;">
+          <path d="M 4 85 L 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            <polygon points="0,8 4,0 8,8" fill="currentColor" />
+</svg>        <svg data-workflow-diagram-target="edge" data-edge-id="b2-s3" data-lit="false" aria-hidden="true" width="79" height="8" viewBox="0 0 79 8" class="absolute overflow-visible transition-colors duration-[350ms] ease-[ease] text-[#5A2A2D] data-[lit=true]:text-[#FF5A60]" style="left: 348px; top: 394px;">
+          <path d="M 0 4 L 79 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" />
+</svg>        <svg data-workflow-diagram-target="edge" data-edge-id="b2-s3" data-lit="false" role="img" aria-label="Spectra: from /spectra-discuss to /spectra-propose (optional)" width="8" height="85" viewBox="0 0 8 85" class="absolute overflow-visible transition-colors duration-[350ms] ease-[ease] text-[#5A2A2D] data-[lit=true]:text-[#FF5A60]" style="left: 423px; top: 313px;">
+          <path d="M 4 85 L 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5" />
+            <polygon points="0,8 4,0 8,8" fill="currentColor" />
+</svg>
+        <button type="button"
+                data-workflow-diagram-target="node"
+                data-node-id="g1"
+                data-action="workflow-diagram#pick"
+                data-state="visited"
+                aria-pressed="false"
+                class="group absolute w-[94px] h-[92px] px-1.5 py-2 flex flex-col items-center justify-center gap-[7px] text-center rounded-xl border transition-all duration-[350ms] ease-[ease] data-[state=active]:-translate-y-[3px] border-[#2F3137] bg-[#1A1B1F] text-spectra-text data-[state=visited]:border-spectra-muted data-[state=peer]:border-spectra-text data-[state=peer]:bg-[#24252A] data-[state=peer]:text-white data-[state=peer]:shadow-[0_0_0_4px_rgba(236,236,238,0.08)] data-[state=active]:border-spectra-text data-[state=active]:bg-spectra-text data-[state=active]:text-spectra-bg data-[state=active]:shadow-[0_0_28px_rgba(236,236,238,0.16)]"
+                style="left: 128px; top: 92px;">
+          <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[17px] h-[17px]" stroke-width="2" aria-hidden="true">
+  <path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg>
+
+          <span class="text-[13px] font-semibold leading-[1.25]">
+            Plan Mode
+          </span>
+        </button>
+        <button type="button"
+                data-workflow-diagram-target="node"
+                data-node-id="g2"
+                data-action="workflow-diagram#pick"
+                data-state="visited"
+                aria-pressed="false"
+                class="group absolute w-[94px] h-[92px] px-1.5 py-2 flex flex-col items-center justify-center gap-[7px] text-center rounded-xl border transition-all duration-[350ms] ease-[ease] data-[state=active]:-translate-y-[3px] border-[#2F3137] bg-[#1A1B1F] text-spectra-text data-[state=visited]:border-spectra-muted data-[state=peer]:border-spectra-text data-[state=peer]:bg-[#24252A] data-[state=peer]:text-white data-[state=peer]:shadow-[0_0_0_4px_rgba(236,236,238,0.08)] data-[state=active]:border-spectra-text data-[state=active]:bg-spectra-text data-[state=active]:text-spectra-bg data-[state=active]:shadow-[0_0_28px_rgba(236,236,238,0.16)]"
+                style="left: 254px; top: 92px;">
+          <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[17px] h-[17px]" stroke-width="2" aria-hidden="true">
+  <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+  <path d="m9 14 2 2 4-4" />
+</svg>
+
+          <span class="text-[13px] font-semibold leading-[1.25]">
+            Create Plan
+              <span class="block mt-[3px] font-body text-[11px] font-normal transition-colors duration-[350ms] ease-[ease] text-spectra-subtle group-data-[state=visited]:text-spectra-text-dim group-data-[state=peer]:text-spectra-label group-data-[state=active]:text-[#3A3B40]">Lay out steps</span>
+          </span>
+        </button>
+        <button type="button"
+                data-workflow-diagram-target="node"
+                data-node-id="g5"
+                data-action="workflow-diagram#pick"
+                data-state="idle"
+                aria-pressed="false"
+                class="group absolute w-[94px] h-[92px] px-1.5 py-2 flex flex-col items-center justify-center gap-[7px] text-center rounded-xl border transition-all duration-[350ms] ease-[ease] data-[state=active]:-translate-y-[3px] border-[#2F3137] bg-[#1A1B1F] text-spectra-text data-[state=visited]:border-spectra-muted data-[state=peer]:border-spectra-text data-[state=peer]:bg-[#24252A] data-[state=peer]:text-white data-[state=peer]:shadow-[0_0_0_4px_rgba(236,236,238,0.08)] data-[state=active]:border-spectra-text data-[state=active]:bg-spectra-text data-[state=active]:text-spectra-bg data-[state=active]:shadow-[0_0_28px_rgba(236,236,238,0.16)]"
+                style="left: 632px; top: 92px;">
+          <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[17px] h-[17px]" stroke-width="2" aria-hidden="true">
+  <path d="m16 18 6-6-6-6" />
+  <path d="m8 6-6 6 6 6" />
+</svg>
+
+          <span class="text-[13px] font-semibold leading-[1.25]">
+            Implement
+              <span class="block mt-[3px] font-body text-[11px] font-normal transition-colors duration-[350ms] ease-[ease] text-spectra-subtle group-data-[state=visited]:text-spectra-text-dim group-data-[state=peer]:text-spectra-label group-data-[state=active]:text-[#3A3B40]">Start building</span>
+          </span>
+        </button>
+        <button type="button"
+                data-workflow-diagram-target="node"
+                data-node-id="g8"
+                data-action="workflow-diagram#pick"
+                data-state="idle"
+                aria-pressed="false"
+                class="group absolute w-[94px] h-[92px] px-1.5 py-2 flex flex-col items-center justify-center gap-[7px] text-center rounded-xl border transition-all duration-[350ms] ease-[ease] data-[state=active]:-translate-y-[3px] border-[#2F3137] bg-[#1A1B1F] text-spectra-text data-[state=visited]:border-spectra-muted data-[state=peer]:border-spectra-text data-[state=peer]:bg-[#24252A] data-[state=peer]:text-white data-[state=peer]:shadow-[0_0_0_4px_rgba(236,236,238,0.08)] data-[state=active]:border-spectra-text data-[state=active]:bg-spectra-text data-[state=active]:text-spectra-bg data-[state=active]:shadow-[0_0_28px_rgba(236,236,238,0.16)]"
+                style="left: 1010px; top: 92px;">
+          <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[17px] h-[17px]" stroke-width="2" aria-hidden="true">
+  <circle cx="12" cy="12" r="10" />
+  <path d="m9 12 2 2 4-4" />
+</svg>
+
+          <span class="text-[13px] font-semibold leading-[1.25]">
+            Done
+              <span class="block mt-[3px] font-body text-[11px] font-normal transition-colors duration-[350ms] ease-[ease] text-spectra-subtle group-data-[state=visited]:text-spectra-text-dim group-data-[state=peer]:text-spectra-label group-data-[state=active]:text-[#3A3B40]">Wrap up</span>
+          </span>
+        </button>
+        <button type="button"
+                data-workflow-diagram-target="node"
+                data-node-id="s1"
+                data-action="workflow-diagram#pick"
+                data-state="visited"
+                aria-pressed="false"
+                class="group absolute w-[94px] h-[92px] px-1.5 py-2 flex flex-col items-center justify-center gap-[7px] text-center rounded-xl border transition-all duration-[350ms] ease-[ease] data-[state=active]:-translate-y-[3px] border-[#2F3137] bg-[#1A1B1F] text-spectra-text data-[state=visited]:border-spectra-muted data-[state=peer]:border-spectra-text data-[state=peer]:bg-[#24252A] data-[state=peer]:text-white data-[state=peer]:shadow-[0_0_0_4px_rgba(236,236,238,0.08)] data-[state=active]:border-spectra-text data-[state=active]:bg-spectra-text data-[state=active]:text-spectra-bg data-[state=active]:shadow-[0_0_28px_rgba(236,236,238,0.16)]"
+                style="left: 128px; top: 220px;">
+          <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[17px] h-[17px]" stroke-width="2" aria-hidden="true">
+  <path d="M12 19h8" />
+  <path d="m4 17 6-6-6-6" />
+</svg>
+
+          <span class="text-[13px] font-semibold leading-[1.25]">
+            Plan Mode
+          </span>
+        </button>
+        <button type="button"
+                data-workflow-diagram-target="node"
+                data-node-id="s2"
+                data-action="workflow-diagram#pick"
+                data-state="visited"
+                aria-pressed="false"
+                class="group absolute w-[94px] h-[92px] px-1.5 py-2 flex flex-col items-center justify-center gap-[7px] text-center rounded-xl border transition-all duration-[350ms] ease-[ease] data-[state=active]:-translate-y-[3px] border-[#2F3137] bg-[#1A1B1F] text-spectra-text data-[state=visited]:border-spectra-muted data-[state=peer]:border-spectra-text data-[state=peer]:bg-[#24252A] data-[state=peer]:text-white data-[state=peer]:shadow-[0_0_0_4px_rgba(236,236,238,0.08)] data-[state=active]:border-spectra-text data-[state=active]:bg-spectra-text data-[state=active]:text-spectra-bg data-[state=active]:shadow-[0_0_28px_rgba(236,236,238,0.16)]"
+                style="left: 254px; top: 220px;">
+          <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[17px] h-[17px]" stroke-width="2" aria-hidden="true">
+  <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
+  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+  <path d="m9 14 2 2 4-4" />
+</svg>
+
+          <span class="text-[13px] font-semibold leading-[1.25]">
+            Create Plan
+              <span class="block mt-[3px] font-body text-[11px] font-normal transition-colors duration-[350ms] ease-[ease] text-spectra-subtle group-data-[state=visited]:text-spectra-text-dim group-data-[state=peer]:text-spectra-label group-data-[state=active]:text-[#3A3B40]">Lay out steps</span>
+          </span>
+        </button>
+        <button type="button"
+                data-workflow-diagram-target="node"
+                data-node-id="s3"
+                data-action="workflow-diagram#pick"
+                data-state="active"
+                aria-pressed="true"
+                class="group absolute w-[94px] h-[92px] px-1.5 py-2 flex flex-col items-center justify-center gap-[7px] text-center rounded-xl border transition-all duration-[350ms] ease-[ease] data-[state=active]:-translate-y-[3px] border-[#5A2A2D] bg-[#21171A] text-[#F2C9CB] data-[state=visited]:border-[#A63A3F] data-[state=visited]:bg-[#2E1A1D] data-[state=visited]:text-[#FBE0E1] data-[state=active]:border-[#FF7A7F] data-[state=active]:bg-[#D3363C] data-[state=active]:text-white data-[state=active]:shadow-[0_0_0_4px_rgba(229,72,77,0.18),0_0_36px_rgba(229,72,77,0.5)]"
+                style="left: 380px; top: 220px;">
+          <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[17px] h-[17px]" stroke-width="2" aria-hidden="true">
+  <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10 9H8" />
+  <path d="M16 13H8" />
+  <path d="M16 17H8" />
+</svg>
+
+          <span class="font-mono text-[12.5px] font-semibold leading-[1.25]">
+            /spectra-<br>propose
+              <span class="block mt-[3px] font-body text-[11px] font-normal transition-colors duration-[350ms] ease-[ease] text-[#B98E90] group-data-[state=visited]:text-[#D9A9AB] group-data-[state=active]:text-white">Write the proposal</span>
+          </span>
+        </button>
+        <button type="button"
+                data-workflow-diagram-target="node"
+                data-node-id="s4"
+                data-action="workflow-diagram#pick"
+                data-state="idle"
+                aria-pressed="false"
+                class="group absolute w-[94px] h-[92px] px-1.5 py-2 flex flex-col items-center justify-center gap-[7px] text-center rounded-xl border transition-all duration-[350ms] ease-[ease] data-[state=active]:-translate-y-[3px] border-[#5A2A2D] bg-[#21171A] text-[#F2C9CB] data-[state=visited]:border-[#A63A3F] data-[state=visited]:bg-[#2E1A1D] data-[state=visited]:text-[#FBE0E1] data-[state=active]:border-[#FF7A7F] data-[state=active]:bg-[#D3363C] data-[state=active]:text-white data-[state=active]:shadow-[0_0_0_4px_rgba(229,72,77,0.18),0_0_36px_rgba(229,72,77,0.5)]"
+                style="left: 506px; top: 220px;">
+          <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[17px] h-[17px]" stroke-width="2" aria-hidden="true">
+  <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+  <circle cx="12" cy="12" r="3" />
+</svg>
+
+          <span class="font-mono text-[12.5px] font-semibold leading-[1.25]">
+            parked
+              <span class="block mt-[3px] font-body text-[11px] font-normal transition-colors duration-[350ms] ease-[ease] text-[#B98E90] group-data-[state=visited]:text-[#D9A9AB] group-data-[state=active]:text-white">Review first</span>
+          </span>
+        </button>
+        <button type="button"
+                data-workflow-diagram-target="node"
+                data-node-id="s5"
+                data-action="workflow-diagram#pick"
+                data-state="idle"
+                aria-pressed="false"
+                class="group absolute w-[94px] h-[92px] px-1.5 py-2 flex flex-col items-center justify-center gap-[7px] text-center rounded-xl border transition-all duration-[350ms] ease-[ease] data-[state=active]:-translate-y-[3px] border-[#5A2A2D] bg-[#21171A] text-[#F2C9CB] data-[state=visited]:border-[#A63A3F] data-[state=visited]:bg-[#2E1A1D] data-[state=visited]:text-[#FBE0E1] data-[state=active]:border-[#FF7A7F] data-[state=active]:bg-[#D3363C] data-[state=active]:text-white data-[state=active]:shadow-[0_0_0_4px_rgba(229,72,77,0.18),0_0_36px_rgba(229,72,77,0.5)]"
+                style="left: 632px; top: 220px;">
+          <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[17px] h-[17px]" stroke-width="2" aria-hidden="true">
+  <path d="m16 18 6-6-6-6" />
+  <path d="m8 6-6 6 6 6" />
+</svg>
+
+          <span class="font-mono text-[12.5px] font-semibold leading-[1.25]">
+            /spectra-<br>apply
+              <span class="block mt-[3px] font-body text-[11px] font-normal transition-colors duration-[350ms] ease-[ease] text-[#B98E90] group-data-[state=visited]:text-[#D9A9AB] group-data-[state=active]:text-white">Follow the tasks</span>
+          </span>
+        </button>
+        <button type="button"
+                data-workflow-diagram-target="node"
+                data-node-id="s6"
+                data-action="workflow-diagram#pick"
+                data-state="idle"
+                aria-pressed="false"
+                class="group absolute w-[94px] h-[92px] px-1.5 py-2 flex flex-col items-center justify-center gap-[7px] text-center rounded-xl border transition-all duration-[350ms] ease-[ease] data-[state=active]:-translate-y-[3px] border-[#5A2A2D] bg-[#21171A] text-[#F2C9CB] data-[state=visited]:border-[#A63A3F] data-[state=visited]:bg-[#2E1A1D] data-[state=visited]:text-[#FBE0E1] data-[state=active]:border-[#FF7A7F] data-[state=active]:bg-[#D3363C] data-[state=active]:text-white data-[state=active]:shadow-[0_0_0_4px_rgba(229,72,77,0.18),0_0_36px_rgba(229,72,77,0.5)]"
+                style="left: 758px; top: 220px;">
+          <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[17px] h-[17px]" stroke-width="2" aria-hidden="true">
+  <circle cx="12" cy="12" r="10" />
+  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+  <path d="M12 17h.01" />
+</svg>
+
+          <span class="text-[13px] font-semibold leading-[1.25]">
+            Adjust?
+              <span class="block mt-[3px] font-body text-[11px] font-normal transition-colors duration-[350ms] ease-[ease] text-[#B98E90] group-data-[state=visited]:text-[#D9A9AB] group-data-[state=active]:text-white">Implementation changed</span>
+          </span>
+        </button>
+        <button type="button"
+                data-workflow-diagram-target="node"
+                data-node-id="s7"
+                data-action="workflow-diagram#pick"
+                data-state="idle"
+                aria-pressed="false"
+                class="group absolute w-[94px] h-[92px] px-1.5 py-2 flex flex-col items-center justify-center gap-[7px] text-center rounded-xl border transition-all duration-[350ms] ease-[ease] data-[state=active]:-translate-y-[3px] border-[#5A2A2D] bg-[#21171A] text-[#F2C9CB] data-[state=visited]:border-[#A63A3F] data-[state=visited]:bg-[#2E1A1D] data-[state=visited]:text-[#FBE0E1] data-[state=active]:border-[#FF7A7F] data-[state=active]:bg-[#D3363C] data-[state=active]:text-white data-[state=active]:shadow-[0_0_0_4px_rgba(229,72,77,0.18),0_0_36px_rgba(229,72,77,0.5)]"
+                style="left: 884px; top: 220px;">
+          <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[17px] h-[17px]" stroke-width="2" aria-hidden="true">
+  <rect width="20" height="5" x="2" y="3" rx="1" />
+  <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+  <path d="M10 12h4" />
+</svg>
+
+          <span class="font-mono text-[12.5px] font-semibold leading-[1.25]">
+            /spectra-<br>archive
+              <span class="block mt-[3px] font-body text-[11px] font-normal transition-colors duration-[350ms] ease-[ease] text-[#B98E90] group-data-[state=visited]:text-[#D9A9AB] group-data-[state=active]:text-white">Archive</span>
+          </span>
+        </button>
+        <button type="button"
+                data-workflow-diagram-target="node"
+                data-node-id="s8"
+                data-action="workflow-diagram#pick"
+                data-state="idle"
+                aria-pressed="false"
+                class="group absolute w-[94px] h-[92px] px-1.5 py-2 flex flex-col items-center justify-center gap-[7px] text-center rounded-xl border transition-all duration-[350ms] ease-[ease] data-[state=active]:-translate-y-[3px] border-[#2F3137] bg-[#1A1B1F] text-spectra-text data-[state=visited]:border-spectra-muted data-[state=peer]:border-spectra-text data-[state=peer]:bg-[#24252A] data-[state=peer]:text-white data-[state=peer]:shadow-[0_0_0_4px_rgba(236,236,238,0.08)] data-[state=active]:border-spectra-text data-[state=active]:bg-spectra-text data-[state=active]:text-spectra-bg data-[state=active]:shadow-[0_0_28px_rgba(236,236,238,0.16)]"
+                style="left: 1010px; top: 220px;">
+          <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[17px] h-[17px]" stroke-width="2" aria-hidden="true">
+  <circle cx="12" cy="12" r="10" />
+  <path d="m9 12 2 2 4-4" />
+</svg>
+
+          <span class="text-[13px] font-semibold leading-[1.25]">
+            Done
+              <span class="block mt-[3px] font-body text-[11px] font-normal transition-colors duration-[350ms] ease-[ease] text-spectra-subtle group-data-[state=visited]:text-spectra-text-dim group-data-[state=peer]:text-spectra-label group-data-[state=active]:text-[#3A3B40]">Wrap up</span>
+          </span>
+        </button>
+        <button type="button"
+                data-workflow-diagram-target="node"
+                data-node-id="b2"
+                data-action="workflow-diagram#pick"
+                data-state="idle"
+                aria-pressed="false"
+                class="group absolute w-[94px] h-[92px] px-1.5 py-2 flex flex-col items-center justify-center gap-[7px] text-center rounded-xl border transition-all duration-[350ms] ease-[ease] data-[state=active]:-translate-y-[3px] border-[#5A2A2D] bg-[#21171A] text-[#F2C9CB] data-[state=visited]:border-[#A63A3F] data-[state=visited]:bg-[#2E1A1D] data-[state=visited]:text-[#FBE0E1] data-[state=active]:border-[#FF7A7F] data-[state=active]:bg-[#D3363C] data-[state=active]:text-white data-[state=active]:shadow-[0_0_0_4px_rgba(229,72,77,0.18),0_0_36px_rgba(229,72,77,0.5)]"
+                style="left: 254px; top: 352px;">
+          <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[17px] h-[17px]" stroke-width="2" aria-hidden="true">
+  <path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" />
+</svg>
+
+          <span class="font-mono text-[12.5px] font-semibold leading-[1.25]">
+            /spectra-<br>discuss
+              <span class="block mt-[3px] font-body text-[11px] font-normal transition-colors duration-[350ms] ease-[ease] text-[#B98E90] group-data-[state=visited]:text-[#D9A9AB] group-data-[state=active]:text-white">Discuss first</span>
+          </span>
+        </button>
+        <button type="button"
+                data-workflow-diagram-target="node"
+                data-node-id="b6"
+                data-action="workflow-diagram#pick"
+                data-state="idle"
+                aria-pressed="false"
+                class="group absolute w-[94px] h-[92px] px-1.5 py-2 flex flex-col items-center justify-center gap-[7px] text-center rounded-xl border transition-all duration-[350ms] ease-[ease] data-[state=active]:-translate-y-[3px] border-[#5A2A2D] bg-[#21171A] text-[#F2C9CB] data-[state=visited]:border-[#A63A3F] data-[state=visited]:bg-[#2E1A1D] data-[state=visited]:text-[#FBE0E1] data-[state=active]:border-[#FF7A7F] data-[state=active]:bg-[#D3363C] data-[state=active]:text-white data-[state=active]:shadow-[0_0_0_4px_rgba(229,72,77,0.18),0_0_36px_rgba(229,72,77,0.5)]"
+                style="left: 758px; top: 352px;">
+          <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[17px] h-[17px]" stroke-width="2" aria-hidden="true">
+  <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+  <path d="M21 3v5h-5" />
+  <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+  <path d="M8 16H3v5" />
+</svg>
+
+          <span class="font-mono text-[12.5px] font-semibold leading-[1.25]">
+            /spectra-<br>ingest
+              <span class="block mt-[3px] font-body text-[11px] font-normal transition-colors duration-[350ms] ease-[ease] text-[#B98E90] group-data-[state=visited]:text-[#D9A9AB] group-data-[state=active]:text-white">Sync the specs</span>
+          </span>
+        </button>
+
+      <div class="absolute w-[200px] text-center text-xs leading-4 text-spectra-muted" style="left: 390px; top: 110px;">No proposal, no review</div>
+      <div class="absolute w-[200px] text-center text-xs leading-4 text-spectra-muted" style="left: 768px; top: 110px;">No sync, no archive</div>
+      <div class="absolute w-[18px] flex justify-center whitespace-nowrap text-[13px] leading-4 font-bold text-spectra-accent-text" style="left: 859px; top: 242px;">No</div>
+      <div class="absolute w-[18px] flex justify-center whitespace-nowrap text-[13px] leading-4 font-bold text-spectra-accent-text" style="left: 817px; top: 324px;">Yes</div>
+      <div class="absolute w-[94px] text-center text-[11.5px] leading-4 text-spectra-muted" style="left: 254px; top: 324px;">Optional</div>
+
+      <div data-lane="general" class="absolute w-[92px] h-9 rounded-[10px] inline-flex items-center justify-center bg-[#25262B] text-spectra-text text-[13px] font-bold" style="left: 8px; top: 120px;">General flow</div>
+      <div data-lane="spectra" class="absolute w-[92px] h-9 rounded-[10px] inline-flex items-center justify-center gap-1.5 bg-spectra-accent text-white text-[13px] font-bold" style="left: 8px; top: 248px;"><img alt="" class="w-[18px] h-[18px]" src="/assets/logo-06670f93.png" />Spectra</div>
+    </div>
+  </div>
+
+  <div aria-live="polite" class="mt-4 px-[26px] py-[22px] rounded-2xl border border-spectra-border bg-spectra-surface">
+      <div data-workflow-diagram-target="info" data-node-id="g1" hidden="hidden" class="flex flex-wrap gap-x-9 gap-y-[18px]">
+        <div class="flex-[0_1_230px] min-w-0">
+          <div class="font-mono text-[12.5px] font-semibold text-spectra-accent-text">1 · Plan Mode</div>
+          <div class="mt-1.5 text-xl font-bold leading-[1.3] ">Plan Mode</div>
+          <div class="mt-0.5 text-sm text-spectra-text-dim">General flow</div>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">This step</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">Work out what to build in your coding agent&#39;s Plan Mode.</p>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">Compared with the general flow</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">This step is the same on both sides. Spectra takes over from the next one.</p>
+        </div>
+</div>      <div data-workflow-diagram-target="info" data-node-id="g2" hidden="hidden" class="flex flex-wrap gap-x-9 gap-y-[18px]">
+        <div class="flex-[0_1_230px] min-w-0">
+          <div class="font-mono text-[12.5px] font-semibold text-spectra-accent-text">2 · Create Plan</div>
+          <div class="mt-1.5 text-xl font-bold leading-[1.3] ">Create Plan</div>
+          <div class="mt-0.5 text-sm text-spectra-text-dim">General flow</div>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">This step</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">The agent turns the requirement into steps.</p>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">Compared with the general flow</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">The general flow starts building right away, and the plan only lives in the conversation.</p>
+        </div>
+</div>      <div data-workflow-diagram-target="info" data-node-id="g5" hidden="hidden" class="flex flex-wrap gap-x-9 gap-y-[18px]">
+        <div class="flex-[0_1_230px] min-w-0">
+          <div class="font-mono text-[12.5px] font-semibold text-spectra-accent-text">5 · Implement</div>
+          <div class="mt-1.5 text-xl font-bold leading-[1.3] ">Implement</div>
+          <div class="mt-0.5 text-sm text-spectra-text-dim">General flow · Start building</div>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">This step</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">Build straight from the plan.</p>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">Compared with the general flow</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">Spectra adds two steps before this one: a proposal and a review.</p>
+        </div>
+</div>      <div data-workflow-diagram-target="info" data-node-id="g8" hidden="hidden" class="flex flex-wrap gap-x-9 gap-y-[18px]">
+        <div class="flex-[0_1_230px] min-w-0">
+          <div class="font-mono text-[12.5px] font-semibold text-spectra-accent-text">8 · Done</div>
+          <div class="mt-1.5 text-xl font-bold leading-[1.3] ">Done</div>
+          <div class="mt-0.5 text-sm text-spectra-text-dim">General flow · Wrap up</div>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">This step</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">Finish and wrap up.</p>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">Compared with the general flow</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">The next session has no way to find out why it was built this way.</p>
+        </div>
+</div>      <div data-workflow-diagram-target="info" data-node-id="s1" hidden="hidden" class="flex flex-wrap gap-x-9 gap-y-[18px]">
+        <div class="flex-[0_1_230px] min-w-0">
+          <div class="font-mono text-[12.5px] font-semibold text-spectra-accent-text">1 · Plan Mode</div>
+          <div class="mt-1.5 text-xl font-bold leading-[1.3] ">Plan Mode</div>
+          <div class="mt-0.5 text-sm text-spectra-text-dim">Same as usual</div>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">This step</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">Work out what to build in your coding agent&#39;s Plan Mode.</p>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">Compared with the general flow</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">This step is the same on both sides. Spectra doesn&#39;t change how you already work.</p>
+        </div>
+</div>      <div data-workflow-diagram-target="info" data-node-id="s2" hidden="hidden" class="flex flex-wrap gap-x-9 gap-y-[18px]">
+        <div class="flex-[0_1_230px] min-w-0">
+          <div class="font-mono text-[12.5px] font-semibold text-spectra-accent-text">2 · Create Plan</div>
+          <div class="mt-1.5 text-xl font-bold leading-[1.3] ">Create Plan</div>
+          <div class="mt-0.5 text-sm text-spectra-text-dim">Lay out steps</div>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">This step</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">The agent turns the requirement into steps.</p>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">Compared with the general flow</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">The general flow starts building next; Spectra first writes the plan up as a proposal.</p>
+        </div>
+</div>      <div data-workflow-diagram-target="info" data-node-id="s3" class="flex flex-wrap gap-x-9 gap-y-[18px]">
+        <div class="flex-[0_1_230px] min-w-0">
+          <div class="font-mono text-[12.5px] font-semibold text-spectra-accent-text">3 · Proposal</div>
+          <div class="mt-1.5 text-xl font-bold leading-[1.3] font-mono">/spectra-propose</div>
+          <div class="mt-0.5 text-sm text-spectra-text-dim">Write the proposal</div>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">This step</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">Turns the plan into a formal change: proposal, design, tasks, and the specs this change modifies, all saved in the repo.</p>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">Compared with the general flow</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">The general flow has no such step, so the next session can&#39;t read this plan.</p>
+        </div>
+</div>      <div data-workflow-diagram-target="info" data-node-id="s4" hidden="hidden" class="flex flex-wrap gap-x-9 gap-y-[18px]">
+        <div class="flex-[0_1_230px] min-w-0">
+          <div class="font-mono text-[12.5px] font-semibold text-spectra-accent-text">4 · Review</div>
+          <div class="mt-1.5 text-xl font-bold leading-[1.3] font-mono">parked</div>
+          <div class="mt-0.5 text-sm text-spectra-text-dim">Review first</div>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">This step</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">A finished proposal is parked first. You read and edit it in the app, and start once you&#39;re sure.</p>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">Compared with the general flow</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">The general flow has no review; the agent starts building as soon as it has a plan.</p>
+        </div>
+</div>      <div data-workflow-diagram-target="info" data-node-id="s5" hidden="hidden" class="flex flex-wrap gap-x-9 gap-y-[18px]">
+        <div class="flex-[0_1_230px] min-w-0">
+          <div class="font-mono text-[12.5px] font-semibold text-spectra-accent-text">5 · Implement</div>
+          <div class="mt-1.5 text-xl font-bold leading-[1.3] font-mono">/spectra-apply</div>
+          <div class="mt-0.5 text-sm text-spectra-text-dim">Follow the tasks</div>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">This step</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">The agent implements the tasks one by one, and the task progress in the app updates along the way.</p>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">Compared with the general flow</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">The general flow also starts building in this column, but without tasks to check against.</p>
+        </div>
+</div>      <div data-workflow-diagram-target="info" data-node-id="s6" hidden="hidden" class="flex flex-wrap gap-x-9 gap-y-[18px]">
+        <div class="flex-[0_1_230px] min-w-0">
+          <div class="font-mono text-[12.5px] font-semibold text-spectra-accent-text">6 · Adjust</div>
+          <div class="mt-1.5 text-xl font-bold leading-[1.3] ">Adjust?</div>
+          <div class="mt-0.5 text-sm text-spectra-text-dim">Implementation changed</div>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">This step</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">Did the implementation change the original design? If so, sync the specs first; if not, archive right away.</p>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">Compared with the general flow</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">The general flow never asks this question.</p>
+        </div>
+</div>      <div data-workflow-diagram-target="info" data-node-id="s7" hidden="hidden" class="flex flex-wrap gap-x-9 gap-y-[18px]">
+        <div class="flex-[0_1_230px] min-w-0">
+          <div class="font-mono text-[12.5px] font-semibold text-spectra-accent-text">7 · Archive</div>
+          <div class="mt-1.5 text-xl font-bold leading-[1.3] font-mono">/spectra-archive</div>
+          <div class="mt-0.5 text-sm text-spectra-text-dim">Archive</div>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">This step</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">Archives the change and merges its spec changes into the main specs. You can run /spectra-verify or /spectra-review before archiving.</p>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">Compared with the general flow</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">The general flow just ends, leaving no record.</p>
+        </div>
+</div>      <div data-workflow-diagram-target="info" data-node-id="s8" hidden="hidden" class="flex flex-wrap gap-x-9 gap-y-[18px]">
+        <div class="flex-[0_1_230px] min-w-0">
+          <div class="font-mono text-[12.5px] font-semibold text-spectra-accent-text">8 · Done</div>
+          <div class="mt-1.5 text-xl font-bold leading-[1.3] ">Done</div>
+          <div class="mt-0.5 text-sm text-spectra-text-dim">Wrap up</div>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">This step</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">The change moves to Completed, where you can still search and share it.</p>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">Compared with the general flow</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">Both sides are done. The difference is whether the specs were kept.</p>
+        </div>
+</div>      <div data-workflow-diagram-target="info" data-node-id="b2" hidden="hidden" class="flex flex-wrap gap-x-9 gap-y-[18px]">
+        <div class="flex-[0_1_230px] min-w-0">
+          <div class="font-mono text-[12.5px] font-semibold text-spectra-accent-text">Optional</div>
+          <div class="mt-1.5 text-xl font-bold leading-[1.3] font-mono">/spectra-discuss</div>
+          <div class="mt-0.5 text-sm text-spectra-text-dim">Discuss first</div>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">This step</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">When the requirement is still fuzzy, discuss it and compare approaches first. It doesn&#39;t change code, and the conclusion goes to propose.</p>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">Compared with the general flow</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">If the requirement is clear, skip it and go straight to propose.</p>
+        </div>
+</div>      <div data-workflow-diagram-target="info" data-node-id="b6" hidden="hidden" class="flex flex-wrap gap-x-9 gap-y-[18px]">
+        <div class="flex-[0_1_230px] min-w-0">
+          <div class="font-mono text-[12.5px] font-semibold text-spectra-accent-text">6 · Adjust</div>
+          <div class="mt-1.5 text-xl font-bold leading-[1.3] font-mono">/spectra-ingest</div>
+          <div class="mt-0.5 text-sm text-spectra-text-dim">Sync the specs</div>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">This step</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">Writes the changes made during implementation back into the specs and tasks, so the documents match the code.</p>
+        </div>
+        <div class="flex-[1_1_280px] min-w-0">
+          <div class="text-[12.5px] text-spectra-muted">Compared with the general flow</div>
+          <p class="mt-1.5 text-[15.5px] leading-[1.75]">In the general flow, only that one conversation remembers what changed.</p>
+        </div>
+</div>  </div>
+</div>
+
+  </div>
+</section>
+
+  <section id="repo" class="max-w-[1200px] mx-auto px-[clamp(20px,4vw,40px)]">
+  <div class="pt-24 flex flex-wrap items-start gap-x-16 gap-y-8">
+    <div class="flex-[1_1_300px] max-w-[380px]">
+      <div class="font-mono text-[13px] text-spectra-accent-text">04 / Files</div>
+<h2 class="mt-3.5 text-[clamp(30px,3.2vw,40px)] leading-[1.2] font-bold tracking-[-0.02em]">The specs live in your repo</h2>
+  <p class="mt-3.5 text-[16.5px] leading-[1.8] text-spectra-text-dim text-pretty">Each change is a folder full of Markdown. Any agent can read it, and git tracks it. New projects use docs/spectra/ by default.</p>
+
+      <dl class="mt-8 flex flex-wrap gap-x-10 gap-y-5">
+        <div class="flex flex-col-reverse">
+          <dt class="mt-1.5 text-sm text-spectra-subtle">archived changes</dt>
+          <dd class="font-mono text-[40px] font-semibold leading-[1.1] text-spectra-text-strong">596</dd>
+        </div>
+        <div class="flex flex-col-reverse">
+          <dt class="mt-1.5 text-sm text-spectra-subtle">specs</dt>
+          <dd class="font-mono text-[40px] font-semibold leading-[1.1] text-spectra-text-strong">246</dd>
+        </div>
+      </dl>
+      <p class="mt-3 text-[13.5px] text-spectra-muted">Spectra&#39;s own repo is built with Spectra (as of November 2026).</p>
+    </div>
+    <div class="rounded-[14px] border border-spectra-border bg-spectra-terminal overflow-hidden flex-[2_1_520px] min-w-0">
+  <div class="h-10 flex items-center gap-2 px-3.5 border-b border-spectra-divider bg-spectra-terminal-bar">
+      <span class="w-[11px] h-[11px] rounded-full bg-spectra-dot" aria-hidden="true"></span>
+      <span class="w-[11px] h-[11px] rounded-full bg-spectra-dot" aria-hidden="true"></span>
+      <span class="w-[11px] h-[11px] rounded-full bg-spectra-dot" aria-hidden="true"></span>
+  </div>
+  
+<pre class="overflow-x-auto px-5 py-[18px] font-mono text-[13.5px] leading-[1.85] text-spectra-text-dim"><span class="text-spectra-prompt">$</span> <span class="text-spectra-text-strong">tree docs/spectra</span>
+<span class="text-spectra-text-strong">docs/spectra</span>
+├── <span class="text-spectra-text-strong">specs</span>
+│   └── <span class="text-spectra-text-strong">theme</span>
+│       └── spec.md
+└── <span class="text-spectra-text-strong">changes</span>
+    ├── <span class="text-spectra-accent-text">add-dark-mode</span>
+    │   ├── proposal.md
+    │   ├── design.md
+    │   ├── tasks.md
+    │   └── specs/theme/spec.md
+    └── <span class="text-spectra-text-strong">archive</span>
+        └── 2026-11-02-add-csv-export</pre>
+
+</div>
+  </div>
+</section>
+
+  <section id="app" class="max-w-[1200px] mx-auto px-[clamp(20px,4vw,40px)]">
+  <div class="pt-24 flex flex-wrap items-start gap-x-16 gap-y-8">
+    <div class="flex-[1_1_300px] max-w-[380px]">
+      <div class="font-mono text-[13px] text-spectra-accent-text">05 / Desktop app</div>
+<h2 class="mt-3.5 text-[clamp(30px,3.2vw,40px)] leading-[1.2] font-bold tracking-[-0.02em]">Open the app and see where things stand</h2>
+  <p class="mt-3.5 text-[16.5px] leading-[1.8] text-spectra-text-dim text-pretty">Your agent writes the changes; the app doesn&#39;t create them. It shows you where things stand, lets you check off tasks, and archives finished work.</p>
+
+      <div class="mt-7 rounded-xl border border-spectra-border overflow-hidden">
+        <div id="app-shortcuts-label" class="px-3.5 py-2.5 border-b border-spectra-panel-divider bg-spectra-panel text-[12.5px] text-spectra-muted">Keyboard shortcuts (use Ctrl on Windows)</div>
+        <dl aria-labelledby="app-shortcuts-label" class="px-3.5 pt-1 pb-2">
+            <div class="flex items-center gap-3 py-[7px]">
+              <dt class="flex-[0_0_72px]"><kbd class="px-[7px] py-0.5 rounded-md border border-spectra-control bg-spectra-raised font-mono text-xs text-spectra-text">⌘E</kbd></dt>
+              <dd class="text-sm text-spectra-text-dim">Changes page</dd>
+            </div>
+            <div class="flex items-center gap-3 py-[7px]">
+              <dt class="flex-[0_0_72px]"><kbd class="px-[7px] py-0.5 rounded-md border border-spectra-control bg-spectra-raised font-mono text-xs text-spectra-text">⌘T</kbd></dt>
+              <dd class="text-sm text-spectra-text-dim">Quick memo</dd>
+            </div>
+            <div class="flex items-center gap-3 py-[7px]">
+              <dt class="flex-[0_0_72px]"><kbd class="px-[7px] py-0.5 rounded-md border border-spectra-control bg-spectra-raised font-mono text-xs text-spectra-text">⌘D</kbd></dt>
+              <dd class="text-sm text-spectra-text-dim">Toggle compact mode</dd>
+            </div>
+            <div class="flex items-center gap-3 py-[7px]">
+              <dt class="flex-[0_0_72px]"><kbd class="px-[7px] py-0.5 rounded-md border border-spectra-control bg-spectra-raised font-mono text-xs text-spectra-text">⌘O</kbd></dt>
+              <dd class="text-sm text-spectra-text-dim">Open a project</dd>
+            </div>
+            <div class="flex items-center gap-3 py-[7px]">
+              <dt class="flex-[0_0_72px]"><kbd class="px-[7px] py-0.5 rounded-md border border-spectra-control bg-spectra-raised font-mono text-xs text-spectra-text">⌘1–7</kbd></dt>
+              <dd class="text-sm text-spectra-text-dim">Switch between open projects</dd>
+            </div>
+            <div class="flex items-center gap-3 py-[7px]">
+              <dt class="flex-[0_0_72px]"><kbd class="px-[7px] py-0.5 rounded-md border border-spectra-control bg-spectra-raised font-mono text-xs text-spectra-text">⌘,</kbd></dt>
+              <dd class="text-sm text-spectra-text-dim">Settings</dd>
+            </div>
+            <div class="flex items-center gap-3 py-[7px]">
+              <dt class="flex-[0_0_72px]"><kbd class="px-[7px] py-0.5 rounded-md border border-spectra-control bg-spectra-raised font-mono text-xs text-spectra-text">n ⇧N</kbd></dt>
+              <dd class="text-sm text-spectra-text-dim">Next / previous unfinished task in the Tasks tab</dd>
+            </div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="flex-[2_1_520px] min-w-0 flex flex-wrap gap-[18px]">
+      <div class="flex-[1_1_100%] gap-5 min-w-0 p-6 flex flex-col rounded-2xl border border-spectra-border bg-spectra-surface">
+  <div>
+    <h3 class="text-[17px] font-semibold">In-progress work stays on top</h3>
+    <p class="mt-1.5 text-[14.5px] leading-[1.7] text-spectra-subtle">The spotlight card shows task progress. Open it to switch between the proposal, design, tasks, and specs.</p>
+  </div>
+  <div aria-hidden="true" inert class="leading-[1.4]">
+    
+        <div class="flex flex-wrap items-start gap-[18px]">
+          <div class="flex-[0_1_250px] p-3.5 rounded-xl border-[1.5px] border-spectra-glow bg-[#242529] shadow-[0_6px_18px_-6px_rgba(229,72,77,0.4)]">
+            <span class="inline-flex items-center gap-[5px] px-2 py-0.5 rounded-full bg-spectra-glow/16 text-[11px] font-semibold text-spectra-accent-text"><span class="w-[5px] h-[5px] rounded-full bg-spectra-prompt"></span>In Progress</span>
+            <div class="mt-2 text-sm font-semibold text-[#F4F4F5]">add-dark-mode</div>
+            <div class="mt-3 h-1 rounded-[3px] bg-[#2C2D32] overflow-hidden"><div class="h-full w-[62.5%] bg-spectra-success"></div></div>
+            <div class="mt-1.5 flex justify-between font-mono text-[11px] text-[#8B8D95]">
+              <span>5 / 8 tasks</span>
+              <span>4 min ago</span>
+            </div>
+          </div>
+          <div class="flex-[1_1_220px] min-w-0">
+            <div class="flex gap-[18px] border-b border-spectra-border text-[13px] text-[#8B8D95]">
+              <span class="pb-[9px]">Proposal</span>
+              <span class="pb-[9px]">Design</span>
+              <span class="pb-2 -mb-px border-b-2 border-spectra-glow font-semibold text-spectra-prompt">Tasks 5/8</span>
+              <span class="pb-[9px]">Specs</span>
+            </div>
+            <div class="mt-3 flex flex-col gap-2">
+              <div class="h-2 w-[92%] rounded bg-[#2C2D32]"></div>
+              <div class="h-2 w-[74%] rounded bg-[#2C2D32]"></div>
+              <div class="h-2 w-[83%] rounded bg-[#2C2D32]"></div>
+            </div>
+          </div>
+        </div>
+
+  </div>
+</div>
+
+      <div class="flex-[1_1_280px] gap-[18px] min-w-0 p-6 flex flex-col rounded-2xl border border-spectra-border bg-spectra-surface">
+  <div>
+    <h3 class="text-[17px] font-semibold">Tasks follow tasks.md</h3>
+    <p class="mt-1.5 text-[14.5px] leading-[1.7] text-spectra-subtle">When the agent checks off an item, the app updates right away. You can also check items off in the app.</p>
+  </div>
+  <div aria-hidden="true" inert class="leading-[1.4]">
+    
+        <div class="flex items-center gap-2 pb-1.5">
+          <span class="text-[12.5px] font-bold text-[#E4E4E7]">2. Component colors</span>
+          <span class="flex-1 h-px bg-spectra-border"></span>
+          <span class="px-2 py-px rounded-full bg-[#2C2D32] font-mono text-[10.5px] text-[#8B8D95]">3/4</span>
+        </div>
+        <div class="flex items-center gap-2.5 py-[9px] border-b border-[#242529]">
+          <span class="w-[17px] h-[17px] flex-none flex items-center justify-center rounded-[5px] bg-spectra-success text-spectra-bg"><!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[11px] h-[11px]" stroke-width="3.5" aria-hidden="true">
+  <path d="M20 6 9 17l-5-5" />
+</svg>
+</span>
+          <span class="text-[12.5px] text-[#6B6D75] line-through">2.3 Charts read the theme colors</span>
+        </div>
+        <div class="flex items-center gap-2.5 py-[9px]">
+          <span class="w-[17px] h-[17px] flex-none rounded-[5px] border-[1.5px] border-[#4A4C54]"></span>
+          <span class="text-[12.5px] text-[#E4E4E7]">2.4 Dark highlighting for code blocks</span>
+        </div>
+
+  </div>
+</div>
+
+      <div class="flex-[1_1_280px] gap-[18px] min-w-0 p-6 flex flex-col rounded-2xl border border-spectra-border bg-spectra-surface">
+  <div>
+    <h3 class="text-[17px] font-semibold">Specs that read like specs</h3>
+    <p class="mt-1.5 text-[14.5px] leading-[1.7] text-spectra-subtle">Requirements and Scenarios are split into cards, with their conditions lined up.</p>
+  </div>
+  <div aria-hidden="true" inert class="leading-[1.4]">
+    
+        <div class="p-3.5 rounded-[10px] border border-[#2E3036] bg-[#1A1B1E] text-[12.5px] leading-[1.45] text-spectra-label">
+          <div class="flex items-center gap-2">
+            <span class="px-1.5 py-px rounded bg-[#2C2D32] font-mono text-[10px] text-[#8B8D95]">R1</span>
+            <span class="text-[13px] font-semibold text-[#F4F4F5]">Theme follows the system setting</span>
+          </div>
+          <div class="mt-2.5 flex flex-col gap-1.5">
+            <div class="flex items-center gap-2"><span class="flex-none w-11 py-px rounded text-center font-mono text-[10px] font-semibold text-[#F5C76B] bg-[rgba(245,183,49,0.12)]">WHEN</span>The OS switches to dark</div>
+            <div class="flex items-center gap-2"><span class="flex-none w-11 py-px rounded text-center font-mono text-[10px] font-semibold text-[#6EE7A0] bg-[rgba(74,222,128,0.12)]">THEN</span>The interface uses the dark theme</div>
+          </div>
+        </div>
+
+  </div>
+</div>
+
+      <div class="flex-[1_1_280px] gap-[18px] min-w-0 p-6 flex flex-col rounded-2xl border border-spectra-border bg-spectra-surface">
+  <div>
+    <h3 class="text-[17px] font-semibold">Several projects at once</h3>
+    <p class="mt-1.5 text-[14.5px] leading-[1.7] text-spectra-subtle">Switch projects from the left rail; each project keeps its own progress.</p>
+  </div>
+  <div aria-hidden="true" inert class="leading-[1.4]">
+    
+        <div class="flex flex-wrap items-center gap-3 px-1 py-1.5">
+          <span class="w-11 h-11 flex items-center justify-center rounded-xl bg-spectra-glow text-white text-sm font-bold shadow-[0_0_0_2px_#16171A,0_0_0_4px_#E5484D]">Re</span>
+          <span class="w-11 h-11 flex items-center justify-center rounded-xl border border-[#2F3137] bg-[#232428] text-[#8EA5FF] text-sm font-bold">Bl</span>
+          <span class="w-11 h-11 flex items-center justify-center rounded-xl border border-[#2F3137] bg-[#232428] text-[#5EE39A] text-sm font-bold">Ap</span>
+          <span class="w-11 h-11 flex items-center justify-center rounded-xl border border-dashed border-spectra-dot text-[#6B6D75] text-xl">+</span>
+        </div>
+
+  </div>
+</div>
+
+      <div class="flex-[1_1_280px] gap-[18px] min-w-0 p-6 flex flex-col rounded-2xl border border-spectra-border bg-spectra-surface">
+  <div>
+    <h3 class="text-[17px] font-semibold">Keep it beside your editor</h3>
+    <p class="mt-1.5 text-[14.5px] leading-[1.7] text-spectra-subtle">Press ⌘D to shrink it into a small floating panel that shows progress.</p>
+  </div>
+  <div aria-hidden="true" inert class="leading-[1.4]">
+    
+        <div class="w-full max-w-[260px] p-2 rounded-xl border border-spectra-control bg-[#1D1E21] shadow-[0_16px_30px_-16px_rgba(0,0,0,0.9)]">
+          <div class="flex flex-col gap-1.5">
+              <div class="px-2 py-1.5 rounded-md bg-[#242529] border border-dashed border-spectra-glow/70">
+                <div class="flex items-center gap-1.5">
+                    <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-3 h-3 flex-none text-spectra-prompt" stroke-width="2" aria-hidden="true">
+  <path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z" />
+  <path d="M16.5 18c1-2 2.5-5 2.5-9a7 7 0 0 0-7-7H6.635a1 1 0 0 0-.768 1.64L7 5l-2.32 5.802a2 2 0 0 0 .95 2.526l2.87 1.456" />
+  <path d="m15 5 1.425-1.425" />
+  <path d="m17 8 1.53-1.53" />
+  <path d="M9.713 12.185 7 18" />
+</svg>
+
+                  <span class="flex-1 min-w-0 truncate text-[12.5px] font-medium text-[#F4F4F5]">add-dark-mode</span>
+                  <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[11px] h-[11px] flex-none text-[#8B8D95]" stroke-width="2" aria-hidden="true">
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg>
+
+                </div>
+                <div class="mt-1 flex items-center gap-2">
+                  <span class="flex-1 h-[5px] rounded-full bg-[#2C2D32] overflow-hidden"><span class="block h-full bg-spectra-success" style="width: 62.5%;"></span></span>
+                  <span class="font-mono text-[10.5px] text-[#8B8D95]">5/8</span>
+                  <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-3 h-3 flex-none text-[#8B8D95]" stroke-width="2" aria-hidden="true">
+  <rect width="20" height="5" x="2" y="3" rx="1" />
+  <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+  <path d="M10 12h4" />
+</svg>
+
+                </div>
+              </div>
+              <div class="px-2 py-1.5 rounded-md bg-[#242529] border border-transparent">
+                <div class="flex items-center gap-1.5">
+                  <span class="flex-1 min-w-0 truncate text-[12.5px] font-medium text-[#F4F4F5]">refine-search</span>
+                  <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[11px] h-[11px] flex-none text-[#8B8D95]" stroke-width="2" aria-hidden="true">
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg>
+
+                </div>
+                <div class="mt-1 flex items-center gap-2">
+                  <span class="flex-1 h-[5px] rounded-full bg-[#2C2D32] overflow-hidden"><span class="block h-full bg-spectra-success" style="width: 33.3%;"></span></span>
+                  <span class="font-mono text-[10.5px] text-[#8B8D95]">2/6</span>
+                  <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-3 h-3 flex-none text-[#8B8D95]" stroke-width="2" aria-hidden="true">
+  <rect width="20" height="5" x="2" y="3" rx="1" />
+  <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+  <path d="M10 12h4" />
+</svg>
+
+                </div>
+              </div>
+              <div class="px-2 py-1.5 rounded-md bg-[#242529] border border-transparent">
+                <div class="flex items-center gap-1.5">
+                  <span class="flex-1 min-w-0 truncate text-[12.5px] font-medium text-[#F4F4F5]">add-csv-export</span>
+                  <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[11px] h-[11px] flex-none text-[#8B8D95]" stroke-width="2" aria-hidden="true">
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg>
+
+                </div>
+                <div class="mt-1 flex items-center gap-2">
+                  <span class="flex-1 h-[5px] rounded-full bg-[#2C2D32] overflow-hidden"><span class="block h-full bg-spectra-success" style="width: 100.0%;"></span></span>
+                  <span class="font-mono text-[10.5px] text-[#8B8D95]">8/8</span>
+                  <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-3 h-3 flex-none text-spectra-success" stroke-width="2" aria-hidden="true">
+  <rect width="20" height="5" x="2" y="3" rx="1" />
+  <path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8" />
+  <path d="M10 12h4" />
+</svg>
+
+                </div>
+              </div>
+          </div>
+          <div class="mt-2 pt-2 flex items-center justify-center gap-1.5 border-t border-[#2C2D32] text-[11px] text-[#8B8D95]">
+            <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-3 h-3" stroke-width="2" aria-hidden="true">
+  <path d="M13 5h8" />
+  <path d="M13 12h8" />
+  <path d="M13 19h8" />
+  <path d="m3 17 2 2 4-4" />
+  <rect x="3" y="4" width="6" height="6" rx="1" />
+</svg>
+Memo
+          </div>
+        </div>
+
+  </div>
+</div>
+
+      <p class="flex-[1_1_100%] text-sm text-spectra-muted">Also: full-text search and sharing for archived changes · Light and Dark appearances · English, 日本語, 繁體中文, 简体中文</p>
+    </div>
+  </div>
+</section>
+
+  <section id="cli" class="max-w-[1200px] mx-auto px-[clamp(20px,4vw,40px)]">
+  <div class="pt-24 flex flex-wrap items-start gap-x-16 gap-y-8">
+    <div class="flex-[1_1_300px] max-w-[380px]">
+      <div class="font-mono text-[13px] text-spectra-accent-text">06 / CLI</div>
+<h2 class="mt-3.5 text-[clamp(30px,3.2vw,40px)] leading-[1.2] font-bold tracking-[-0.02em]">Check it from the terminal too</h2>
+  <p class="mt-3.5 text-[16.5px] leading-[1.8] text-spectra-text-dim text-pretty">The desktop app ships with the spectra command. Run the pre-archive checks in your terminal first; analyze, validate, and scope all take <span class='whitespace-nowrap'>--json</span>, so they plug into CI.</p>
+
+      <div class="mt-6 px-5 py-[18px] rounded-[14px] border border-spectra-border bg-spectra-surface">
+        <h3 class="text-[15px] font-semibold">Don&#39;t want the desktop app?</h3>
+        <p class="mt-1.5 text-[14.5px] leading-[1.7] text-spectra-subtle">The npm version of the command is called spxa, and it runs on macOS, Linux, and Windows.</p>
+        <div class="mt-3 px-3 py-[9px] overflow-x-auto whitespace-nowrap rounded-lg border border-spectra-line bg-spectra-bg font-mono text-[13px]"><span class="text-spectra-prompt">$</span> npm install -g @kaochenlong/spxa</div>
+      </div>
+    </div>
+    <div class="rounded-[14px] border border-spectra-border bg-spectra-terminal overflow-hidden flex-[2_1_520px] min-w-0">
+  <div class="h-10 flex items-center gap-2 px-3.5 border-b border-spectra-divider bg-spectra-terminal-bar">
+      <span class="w-[11px] h-[11px] rounded-full bg-spectra-dot" aria-hidden="true"></span>
+      <span class="w-[11px] h-[11px] rounded-full bg-spectra-dot" aria-hidden="true"></span>
+      <span class="w-[11px] h-[11px] rounded-full bg-spectra-dot" aria-hidden="true"></span>
+      <span class="ml-2 font-mono text-xs text-spectra-muted">~/recipe-box</span>
+  </div>
+  
+<pre class="overflow-x-auto px-5 py-[18px] font-mono text-[13px] leading-[1.8] text-spectra-text-dim"><span class="text-spectra-prompt">$</span> <span class="text-spectra-text-strong">spectra validate add-dark-mode</span>
+<span class="text-spectra-success">✓</span> add-dark-mode — valid
+
+<span class="text-spectra-prompt">$</span> <span class="text-spectra-text-strong">spectra analyze add-dark-mode</span>
+Change: add-dark-mode
+
+  <span class="text-spectra-success">✓</span> Coverage       Clean (0 findings)
+  <span class="text-spectra-success">✓</span> Consistency    Clean (0 findings)
+  <span class="text-spectra-success">✓</span> Ambiguity      Clean (0 findings)
+  <span class="text-spectra-success">✓</span> Gaps           Clean (0 findings)
+  <span class="text-spectra-success">✓</span> Localization   Clean (0 findings)
+
+  Analyzed: proposal, specs, design, tasks
+
+  <span class="text-spectra-success">✓</span> No issues found
+
+<span class="text-spectra-prompt">$</span> <span class="text-spectra-text-strong">spectra scope --change add-dark-mode</span>
+Scope: touched_tracking (Resolved)
+  "src/theme/store.ts": [Unstaged]
+  "src/styles/tokens.css": [Staged]
+
+<span class="text-spectra-prompt">$</span> <span class="text-spectra-text-strong">spectra archive add-dark-mode --preview</span>
+Archive preview: add-dark-mode
+Incomplete tasks: 3
+Spec updates: 1</pre>
+
+</div>
+  </div>
+</section>
+
+  <section id="faq" class="max-w-[1200px] mx-auto px-[clamp(20px,4vw,40px)]">
+  <div class="pt-24 flex flex-wrap items-start gap-x-16 gap-y-8">
+    <div class="flex-[1_1_300px] max-w-[380px]">
+      <div class="font-mono text-[13px] text-spectra-accent-text">07 / FAQ</div>
+<h2 class="mt-3.5 text-[clamp(30px,3.2vw,40px)] leading-[1.2] font-bold tracking-[-0.02em]">Frequently asked questions</h2>
+
+    </div>
+    <div data-controller="accordion" class="flex-[2_1_520px] min-w-0 border-t border-spectra-divider">
+        <div data-accordion-target="item" class="border-b border-spectra-divider">
+          <h3>
+            <button type="button"
+                    data-action="accordion#toggle"
+                    aria-expanded="true"
+                    aria-controls="faq-answer-0"
+                    class="group w-full min-h-16 flex items-center justify-between gap-4 px-1 py-4 text-left text-[17px] font-semibold text-spectra-text">
+              What is Spectra?
+              <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[18px] h-[18px] flex-none text-spectra-muted transition-transform duration-[250ms] ease-[ease] group-aria-expanded:rotate-180" stroke-width="2" aria-hidden="true">
+  <path d="m6 9 6 6 6-6" />
+</svg>
+
+            </button>
+          </h3>
+          <div id="faq-answer-0" data-content="true">
+            <p class="px-1 pb-[22px] text-[15.5px] leading-[1.8] text-spectra-text-dim">A spec-driven development toolkit made of three parts: skills for coding agents, a desktop app, and a CLI. It&#39;s free to use.</p>
+</div>        </div>
+        <div data-accordion-target="item" class="border-b border-spectra-divider">
+          <h3>
+            <button type="button"
+                    data-action="accordion#toggle"
+                    aria-expanded="false"
+                    aria-controls="faq-answer-1"
+                    class="group w-full min-h-16 flex items-center justify-between gap-4 px-1 py-4 text-left text-[17px] font-semibold text-spectra-text">
+              What is spec-driven development (SDD)?
+              <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[18px] h-[18px] flex-none text-spectra-muted transition-transform duration-[250ms] ease-[ease] group-aria-expanded:rotate-180" stroke-width="2" aria-hidden="true">
+  <path d="m6 9 6 6 6-6" />
+</svg>
+
+            </button>
+          </h3>
+          <div id="faq-answer-1" data-content="true" hidden="hidden">
+            <p class="px-1 pb-[22px] text-[15.5px] leading-[1.8] text-spectra-text-dim">You write what you&#39;re about to build as a proposal, specs, and tasks first, then let the agent implement from them. When the requirement changes midway, the change goes back into the specs instead of staying only in the conversation.</p>
+</div>        </div>
+        <div data-accordion-target="item" class="border-b border-spectra-divider">
+          <h3>
+            <button type="button"
+                    data-action="accordion#toggle"
+                    aria-expanded="false"
+                    aria-controls="faq-answer-2"
+                    class="group w-full min-h-16 flex items-center justify-between gap-4 px-1 py-4 text-left text-[17px] font-semibold text-spectra-text">
+              Which coding agents are supported?
+              <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[18px] h-[18px] flex-none text-spectra-muted transition-transform duration-[250ms] ease-[ease] group-aria-expanded:rotate-180" stroke-width="2" aria-hidden="true">
+  <path d="m6 9 6 6 6-6" />
+</svg>
+
+            </button>
+          </h3>
+          <div id="faq-answer-2" data-content="true" hidden="hidden">
+            <p class="px-1 pb-[22px] text-[15.5px] leading-[1.8] text-spectra-text-dim">Claude Code, Codex, Cursor, GitHub Copilot, Antigravity, and JetBrains Junie.</p>
+</div>        </div>
+        <div data-accordion-target="item" class="border-b border-spectra-divider">
+          <h3>
+            <button type="button"
+                    data-action="accordion#toggle"
+                    aria-expanded="false"
+                    aria-controls="faq-answer-3"
+                    class="group w-full min-h-16 flex items-center justify-between gap-4 px-1 py-4 text-left text-[17px] font-semibold text-spectra-text">
+              Which platforms are supported?
+              <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[18px] h-[18px] flex-none text-spectra-muted transition-transform duration-[250ms] ease-[ease] group-aria-expanded:rotate-180" stroke-width="2" aria-hidden="true">
+  <path d="m6 9 6 6 6-6" />
+</svg>
+
+            </button>
+          </h3>
+          <div id="faq-answer-3" data-content="true" hidden="hidden">
+            <p class="px-1 pb-[22px] text-[15.5px] leading-[1.8] text-spectra-text-dim">The desktop app runs on macOS (Apple Silicon and Intel) and Windows. On Linux, use spxa from npm.</p>
+</div>        </div>
+        <div data-accordion-target="item" class="border-b border-spectra-divider">
+          <h3>
+            <button type="button"
+                    data-action="accordion#toggle"
+                    aria-expanded="false"
+                    aria-controls="faq-answer-4"
+                    class="group w-full min-h-16 flex items-center justify-between gap-4 px-1 py-4 text-left text-[17px] font-semibold text-spectra-text">
+              Where are the specs stored?
+              <!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[18px] h-[18px] flex-none text-spectra-muted transition-transform duration-[250ms] ease-[ease] group-aria-expanded:rotate-180" stroke-width="2" aria-hidden="true">
+  <path d="m6 9 6 6 6-6" />
+</svg>
+
+            </button>
+          </h3>
+          <div id="faq-answer-4" data-content="true" hidden="hidden">
+            <p class="px-1 pb-[22px] text-[15.5px] leading-[1.8] text-spectra-text-dim">In your project&#39;s repo; new projects use docs/spectra/ by default. Everything is Markdown, versioned with git.</p>
+</div>        </div>
+    </div>
+  </div>
+</section>
+
+  <section id="download" class="max-w-[1200px] mx-auto px-[clamp(20px,4vw,40px)] pb-28">
+  <div class="pt-24 flex flex-wrap items-start gap-x-16 gap-y-8">
+    <div class="flex-[1_1_300px] max-w-[380px]">
+      <div class="font-mono text-[13px] text-spectra-accent-text">08 / Download</div>
+<h2 class="mt-3.5 text-[clamp(30px,3.2vw,40px)] leading-[1.2] font-bold tracking-[-0.02em]">Download for free</h2>
+  <p class="mt-3.5 text-[16.5px] leading-[1.8] text-spectra-text-dim text-pretty">The desktop app runs on macOS and Windows. If you only want the CLI and skills, install them with npm.</p>
+
+      <div class="mt-5 text-[15px]">
+        <a target="_blank" rel="noopener noreferrer" class="font-medium text-spectra-accent-text hover:text-spectra-accent-hover transition-colors" href="https://github.com/kaochenlong/spectra-app/releases">All releases and changelogs</a>
+      </div>
+    </div>
+    <div class="flex-[2_1_520px] min-w-0 flex flex-col gap-3.5">
+      <div class="px-6 py-[22px] flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-spectra-border bg-spectra-surface">
+        <div class="flex-[0_0_150px]">
+          <h3 class="text-xl font-semibold">macOS</h3>
+          <div class="text-[13.5px] text-spectra-subtle">Apple Silicon, Intel</div>
+        </div>
+        <div class="flex-[1_1_300px] min-w-0">
+          <div class="flex items-center justify-between pl-3.5 rounded-[10px] border border-spectra-line bg-spectra-bg font-mono text-[13px]"
+     data-controller="clipboard"
+     data-clipboard-command-value="brew install --cask spectra-app">
+  <code class="min-w-0 overflow-x-auto whitespace-nowrap"><span class="text-spectra-prompt">$</span> brew install --cask spectra-app</code>
+  <button type="button" data-action="clipboard#copy" aria-label="Copy the Homebrew command" class="w-11 h-11 flex-none inline-flex items-center justify-center text-spectra-muted hover:text-spectra-text transition-colors">
+    <span data-clipboard-target="copyIcon"><!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[15px] h-[15px]" stroke-width="2" aria-hidden="true">
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg>
+</span>
+    <span data-clipboard-target="checkIcon" class="hidden text-spectra-success"><!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[15px] h-[15px]" stroke-width="2" aria-hidden="true">
+  <path d="M20 6 9 17l-5-5" />
+</svg>
+</span>
+  </button>
+</div>
+
+          <div class="mt-2 text-[13.5px] text-spectra-text-dim">
+            Homebrew is recommended, or download the .dmg:<a class="text-spectra-accent-text underline underline-offset-2 hover:text-spectra-accent-hover transition-colors" href="https://github.com/kaochenlong/spectra-app/releases/download/v3.1.0/Spectra_3.1.0_aarch64.dmg">Apple Silicon</a>　<a class="text-spectra-accent-text underline underline-offset-2 hover:text-spectra-accent-hover transition-colors" href="https://github.com/kaochenlong/spectra-app/releases/download/v3.1.0/Spectra_3.1.0_x64.dmg">Intel</a>
+          </div>
+        </div>
+      </div>
+      <div class="px-6 py-[22px] flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-spectra-border bg-spectra-surface">
+        <div class="flex-[0_0_150px]">
+          <h3 class="text-xl font-semibold">Windows</h3>
+          <div class="text-[13.5px] text-spectra-subtle">x64</div>
+        </div>
+        <div class="flex-[1_1_300px] min-w-0 flex flex-wrap items-center gap-x-[18px] gap-y-2.5">
+          <a class="inline-flex items-center h-[46px] px-5 rounded-[10px] bg-spectra-accent hover:bg-spectra-accent-dim text-white text-[15px] font-semibold transition-colors" href="https://github.com/kaochenlong/spectra-app/releases/download/v3.1.0/Spectra_3.1.0_x64-setup.exe">Download the .exe installer</a>
+          <span class="text-[13.5px] text-spectra-subtle">After installing, the spectra command works in your terminal too.</span>
+        </div>
+      </div>
+      <div class="px-6 py-[22px] flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border border-spectra-border bg-spectra-surface">
+        <div class="flex-[0_0_150px]">
+          <h3 class="text-xl font-semibold">npm</h3>
+          <div class="text-[13.5px] text-spectra-subtle">Linux and other environments</div>
+        </div>
+        <div class="flex-[1_1_300px] min-w-0">
+          <div class="flex items-center justify-between pl-3.5 rounded-[10px] border border-spectra-line bg-spectra-bg font-mono text-[13px]"
+     data-controller="clipboard"
+     data-clipboard-command-value="npm install -g @kaochenlong/spxa">
+  <code class="min-w-0 overflow-x-auto whitespace-nowrap"><span class="text-spectra-prompt">$</span> npm install -g @kaochenlong/spxa</code>
+  <button type="button" data-action="clipboard#copy" aria-label="Copy the npm command" class="w-11 h-11 flex-none inline-flex items-center justify-center text-spectra-muted hover:text-spectra-text transition-colors">
+    <span data-clipboard-target="copyIcon"><!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[15px] h-[15px]" stroke-width="2" aria-hidden="true">
+  <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+  <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+</svg>
+</span>
+    <span data-clipboard-target="checkIcon" class="hidden text-spectra-success"><!-- @license lucide-static v0.577.0 - ISC -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-
+  stroke-linecap="round"
+  stroke-linejoin="round"
+ class="w-[15px] h-[15px]" stroke-width="2" aria-hidden="true">
+  <path d="M20 6 9 17l-5-5" />
+</svg>
+</span>
+  </button>
+</div>
+
+          <div class="mt-2 text-[13.5px] text-spectra-subtle">CLI and skills only; requires Node.js 22.14 or newer.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer class="border-t border-spectra-divider">
+  <div class="max-w-[1200px] mx-auto px-[clamp(20px,4vw,40px)] pt-8 pb-12 flex flex-wrap items-center gap-x-7 gap-y-3 text-sm text-spectra-muted">
+    <div class="flex items-center gap-2.5 text-spectra-text-strong">
+      <img alt="" class="w-[26px] h-[26px]" src="/assets/logo-06670f93.png" />
+      <span class="font-semibold text-base">Spectra</span>
+    </div>
+    <nav aria-label="Footer links" class="ml-auto flex flex-wrap gap-x-[22px]">
+      <a href="https://github.com/kaochenlong/spectra-app/releases" target="_blank" rel="noopener noreferrer" class="leading-[44px] text-spectra-nav hover:text-spectra-text transition-colors">All Releases</a>
+      <a class="leading-[44px] text-spectra-nav hover:text-spectra-text transition-colors" href="/privacy">Privacy Policy</a>
+      <a class="leading-[44px] text-spectra-nav hover:text-spectra-text transition-colors" href="/terms">Terms of Service</a>
+      <a href="https://github.com/kaochenlong/spectra-app" target="_blank" rel="noopener noreferrer" class="leading-[44px] text-spectra-nav hover:text-spectra-text transition-colors">GitHub</a>
+    </nav>
+    <p class="w-full">
+      Built by <a target="_blank" rel="noopener noreferrer" class="text-spectra-text underline underline-offset-2 hover:text-spectra-text-strong transition-colors" href="https://kaochenlong.com">Chien-Long Kao</a> with Spectra ·
+      <span class="whitespace-nowrap">Logo designed by <a target="_blank" rel="noopener noreferrer" class="text-spectra-text underline underline-offset-2 hover:text-spectra-text-strong transition-colors" href="https://github.com/comea22">Jae</a></span> ·
+      <span class="whitespace-nowrap">© 2026</span>
+    </p>
+  </div>
+</footer>
+
+
+  </body>
+</html>

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="stylesheet" href="style/gauche2.css">
+  <meta property="og:title" content="Gauche -- Practical Scheme Scripting">
+  <meta property="og:url" content="https://practical-scheme.net/gauche/index.html">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="Gauche Scheme Engine homepage">
+  <meta property="og:image" content="https://practical-scheme.net/gauche/style/gauche-og.png">
+  <script>
+document.addEventListener('DOMContentLoaded', () => {
+  const toggle = document.querySelector('.nav-toggle');
+  const links = document.querySelector('.nav-links');
+  if (toggle && links) {
+    toggle.addEventListener('click', () => links.classList.toggle('open'));
+    document.addEventListener('click', (e) => {
+      if (!toggle.contains(e.target) && !links.contains(e.target))
+        links.classList.remove('open');
+    });
+  }
+});
+document.addEventListener('scroll', () => {
+  const header = document.querySelector(".site-header");
+  if (window.scrollY > 50) {
+    header.classList.add("scrolled");
+  } else {
+    header.classList.remove("scrolled");
+  }
+});</script>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="index.html">
+    <div class="logo">λ</div>
+    <div class="logo-text">
+      <h1>Gauche</h1>
+      <p>Practical Scheme Scripting</p>
+    </div>
+  </a>
+  <nav class="primary" aria-label="Primary">
+    <button class="nav-toggle">☰</button>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="doc.html">Documents</a>
+      <a href="packages.html">Extensions</a>
+      <a href="download.html">Download</a>
+      <a href="community.html">Community</a>
+      <div class="lang-switch">
+        <span class="lang current">EN</span>
+        <span class="sep">/</span>
+        <a class="lang" href="index-j.html">日本語</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+  <section class="hero" role="region" aria-label="Introduction">
+    <h1>Gauche — Practical Scheme Scripting</h1>
+    <p class="lead">
+      A fast, practical R7RS Scheme implementation for scripting and
+      real-world programming.
+    </p>
+
+    <div class="actions">
+      <a class="download" href="download.html">
+        Download Gauche
+        <span class="version">Latest release: 0.9.15</span>
+      </a>
+
+      <span class="secondary"><a href="doc.html">Documentation</a></span>
+
+    </div>
+  </section>
+
+  <div class="container">
+
+    <main>
+      <section class="section" aria-labelledby="news">
+        <h2 id="news" style="margin-top:0">
+          Latest news
+        </h2>
+        <div class="news-list" role="list">
+  <article class="news-item" role="listitem">
+    <span class="news-date">2025/12/14</span>
+    <div>
+      <h3>Gauche-gtk2 0.6.2</h3>
+      <p>Minor update.  A new API addition and adaptation to newer Gauche.</p>
+    </div>
+  </article>
+</div>
+        <p><a href="oldnews.html">Past announcements ...</a></p>
+      </section>
+
+      <section class="section" aria-labelledbyid="why">
+        <h2>
+          Why Gauche?
+        </h2>
+
+        <h3>
+          Designed for scripting
+        </h3>
+        <p>
+          Gauche emphasizes quick startup time, smooth integration with the
+          operating system, and expressive syntax, making it suitable for
+          automation, build tools, and shell-like scripting.
+        </p>
+
+        <h3>
+          Batteries included
+        </h3>
+        <p>
+          Gauche comes with networking, Unicode strings
+          and regular expressions, threads,
+          various algorithm and data structures,
+          and more—available out of the box.
+        </p>
+
+        <h3>
+          Modern Scheme and beyond
+        </h3>
+        <p>
+          Gauche is compatible with R7RS (small and large) and supports a large
+          collection of finalized SRFIs, along with language
+          extensions, including integrated lazy sequences,
+          object system with metaobject protocol, and more.
+        </p>
+
+        <h3>
+          Stable and maintained
+        </h3>
+        <p>
+          Developed and used for over two decades, Gauche focuses on stability,
+          backward compatibility, and long-term maintainability.
+        </p>
+      </section>
+
+      <section class="section" aria-labelledby="example">
+        <h2>
+          A Taste of Gauche
+        </h2>
+
+        <pre><code class="taste">;; Generator of Fibonacci numbers.  ^ is a shorthand of lambda.
+(define (make-fib-gen)
+  (let ([a 1] [b 1])
+    (^[] (let1 c (+ a b) (rotate! a b c)))))
+
+;; Create a lazy infinite list of Fibonacci numbers
+(define *fibs* (generator-&gt;lseq (make-fib-gen)))
+
+;; Take first 20 Fibonacci numbers
+(take *fibs* 20)
+;⇒ (1 1 2 3 5 8 13 21 34 55 89 144 233 377 610 987 1597 2584 4181 6765)
+
+;; What is the 100th Fibonacci number?
+(~ *fibs* 100)
+;⇒ 573147844013817084101
+
+;; Find n such that Fib(n) exceeds 2^64 for the first time
+(use scheme.list)
+(length (take-while (cut &gt; (expt 2 64) &lt;&gt;) *fibs*))
+;⇒ 93
+
+;; Draw a Fibonacci spiral
+(use gauche.lazy)
+(define (fib-spiral xsize ysize)
+  ;; List of points of the start of the quarter arc.  We use complex numbers, so
+  ;; rotation is just multiplication.
+  (define *Pn*
+    (lmap-accum (^[Fn rot acc]
+                  (let1 next (+ acc (* rot (make-rectangular Fn Fn)))
+                    (values acc next)))
+                0 *fibs* (circular-list 1 -i -1 +i)))
+  (define (draw-arc Fn Pn Pn+1)
+    (format #t "&lt;path d='M ~a ~a A ~a ~a 0 0 0 ~a ~a' fill='none' stroke='black'/&gt;\n"
+            (real-part Pn) (imag-part Pn) Fn Fn (real-part Pn+1) (imag-part Pn+1)))
+  ;; Emit SVG content
+  (print #"&lt;svg xmlns='http://www.w3.org/2000/svg' \
+           viewBox='~(- xsize) ~(- ysize) ~(* xsize 2) ~(* ysize 2)'&gt;")
+  (for-each draw-arc
+            *fibs*
+            (take-while (^p (or (&lt; (abs (real-part p)) xsize)
+                                (&lt; (abs (imag-part p)) ysize)))
+                        *Pn*)
+            (cdr *Pn*))
+  (print "&lt;/svg&gt;"))
+
+;; Save the generated SVG to a file.
+(with-output-to-file "fib-spiral.svg" (cut fib-spiral 600 480))
+</code></pre>
+
+        <p>
+          Here's the generated svg file:
+        </p>
+
+        <img src="style/fib-spiral.svg"
+             alt="Programatically generated Fibonacci spiral"/>
+      </section>
+
+      <section class="section" aria-labelledby="ecosystem">
+        <h2>
+          Extensions
+        </h2>
+
+        <p>
+          Gauche has a growing ecosystem of libraries and extensions, including
+          community-maintained <a href="https://srfi.schemers.org">SRFIs</a>
+          and practical tools.
+        </p>
+
+        <ul>
+          <li>
+            Over 200 libraries and extensions
+          </li>
+          <li>
+            Package management via <code>gauche-package</code> command
+          </li>
+          <li>
+            Easy to write and distribute your own extensions
+          </li>
+        </ul>
+
+        <p>
+          <a href="packages.html">Browse available extensions</a>
+        </p>
+      </section>
+
+    </main>
+
+    <footer>
+  <div style="color:var(--muted)">©2026 Shiro Kawai</div>
+</footer>
+
+  </div>
+
+</body>
+</html>
+

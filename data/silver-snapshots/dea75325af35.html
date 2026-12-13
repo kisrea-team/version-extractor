@@ -1,0 +1,222 @@
+<html lang="en">
+
+<head>
+  <link rel="canonical" href="https://clonehero.net/">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Clone Hero</title>
+  
+  <link href="/assets/css/main.css" rel="stylesheet">
+
+  <meta name="twitter:title"
+    content="Clone Hero">
+  <meta name="twitter:site" content="@CloneHero">
+  <meta name="twitter:card" content="summary">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title"
+    content="Clone Hero" />
+  <meta property="og:description" content="Clone Hero is a cross platform classic instrument based rhythm game!" />
+  <meta property="og:url" content="https://clonehero.net/" />
+  <meta property="og:image" content="/assets/images/embed-banner.png" />
+
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DRBF3CNYX8"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-DRBF3CNYX8');
+  </script>
+
+</head>
+
+<body>
+  <nav class="nav">
+    <div class="nav__container">
+      <a class="nav__brand" href="/">
+        <img src="/assets/images/ch.svg" alt="" />
+      </a>
+      <div class="nav__version">Latest version: <b>v1.1.0.6169</b></div>
+      <div class="nav__spacer" aria-hidden="true"></div>
+      
+      <a class="nav__link" 
+        href="/news" >News</a>
+      
+      <a class="nav__link"  href="https://discord.gg/Hsn4Cgu" target="_blank" >Discord</a>
+      
+      <a class="nav__link"  href="https://wiki.clonehero.net" target="_blank" >Wiki</a>
+      
+      <a class="nav__link"  href="https://leaderboards.clonehero.net" target="_blank" >Leaderboards</a>
+      
+      <a class="nav__link" 
+        href="/releases" >Releases</a>
+      
+    </div>
+  </nav>
+
+  <section class="content">
+    <div class="hero">
+  <img class="hero__logo" src="/assets/images/ch.svg" alt="Clone Hero" />
+  <div class="hero__actions">
+    
+    <div class="hero__actions-row">
+      <a class="hero__action hero__action--primary" href="/launcher">
+        Download Clone Hero Launcher
+      </a>
+    </div>
+    <a class="hero__action hero__action--link" href="/releases/v1.1.0.6169">
+      Want a standalone download? Click here.
+    </a>
+    
+    <a class="hero__action" href="https://discord.gg/Hsn4Cgu" target="_blank">
+      Join our Discord!
+    </a>
+
+  </div>
+</div>
+
+<div class="body">
+  <div class="badge-row">
+    <a href="https://discord.gg/Hsn4Cgu" target="_blank">
+      <img class="status-badge"
+        src="https://img.shields.io/discord/296481029303304192?style=flat&label=Clone Hero Discord&logo=Discord&logoColor=white&color=795C93" />
+    </a>
+    <a href="https://leaderboards.clonehero.net" target="_blank">
+      <img id="leaderboards-status-badge" class="status-badge"
+        data-stats-url="https://api.clonehero.net/v1/stats/players-online"
+        data-badge-base-url="https://status.clonehero.net/api/badge/1/status?label=Leaderboards&upColor=795c93&upLabel="
+        src="https://status.clonehero.net/api/badge/1/status?label=Leaderboards&upLabel=online&upColor=795c93" />
+    </a>
+  </div>
+  <p>Clone Hero is a classic instrument based rhythm game for Windows, Mac, Linux, Android, and iOS. It's playable with any 5 or 6 fret guitar controller, any midi drum kit, any game controller and even your keyboard!
+Whether you're on Drums, 5-fret, or 6-fret Guitar, jump into the action with local play, online multiplayer, or climb the global leaderboards!</p>
+  <p>
+    <a href="https://wiki.clonehero.net" target="_blank">Learn more on the Wiki!</a>
+  </p>
+</div>
+
+<div class="center-video">
+  <iframe class="video-frame" src="https://www.youtube.com/embed/I9z66mKu4d4" frameborder="0"  
+    allowfullscreen></iframe>
+</div>
+
+<script>
+  (function() {
+  var badge = document.getElementById("leaderboards-status-badge");
+  if (!badge) return;
+
+  var statsUrl = badge.dataset.statsUrl;
+  var badgeBaseUrl = badge.dataset.badgeBaseUrl;
+  if (!statsUrl || !badgeBaseUrl) return;
+
+  var proxiedStatsUrl = "https://api.codetabs.com/v1/proxy/?quest=" + encodeURIComponent(statsUrl);
+
+  function formatCompactNumber(value) {
+    if (!isFinite(value)) return null;
+
+    var formatter = new Intl.NumberFormat("en", {
+      notation: "compact",
+      compactDisplay: "short",
+      maximumFractionDigits: value < 10000 ? 1 : 0
+    });
+
+    return formatter.format(value).toLowerCase();
+  }
+
+  function buildBadgeUrl(onlineCount) {
+    return badgeBaseUrl + encodeURIComponent(onlineCount + " online");
+  }
+
+  function preloadBadge(url) {
+    var image = new Image();
+    image.onload = function() {
+      badge.src = url;
+    };
+    image.src = url;
+  }
+
+  function parsePlayersOnline(payload) {
+    if (!payload || typeof payload.playersOnline !== "number") return null;
+    return payload.playersOnline;
+  }
+
+  function fetchJson(url) {
+    return fetch(url, {
+      headers: {
+        Accept: "application/json"
+      }
+    }).then(function(response) {
+      if (!response.ok) {
+        throw new Error("Request failed with status " + response.status);
+      }
+      return response.json();
+    });
+  }
+
+  fetchJson(proxiedStatsUrl)
+    .then(function(payload) {
+      var playersOnline = parsePlayersOnline(payload);
+      if (playersOnline === null) return;
+
+      var formattedCount = formatCompactNumber(playersOnline);
+      if (!formattedCount) return;
+
+      preloadBadge(buildBadgeUrl(formattedCount));
+    })
+    .catch(function() {
+      // Keep the default badge if the player count cannot be loaded.
+    });
+})();
+
+</script>
+  </section>
+
+  <footer class="footer">
+    <div class="footer__container">
+      <div class="footer__brand">&copy; Clone Hero - 2026 <a class="footer__link"
+          href="/eula">EULA</a></div>
+      <div class="footer__spacer" aria-hidden="true"></div>
+      <a class="footer__link" href="https://twitter.com/CloneHero" target="_blank">
+        <svg
+  id="twitter"
+  data-name="twitter"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 400 400"
+>
+  <title>Twitter</title>
+  <rect fill="none" width="400" height="400" />
+  <path
+    d="M153.62,301.59c94.34,0,145.94-78.16,145.94-145.94,0-2.22,0-4.43-.15-6.63A104.36,104.36,0,0,0,325,122.47a102.38,102.38,0,0,1-29.46,8.07,51.47,51.47,0,0,0,22.55-28.37,102.79,102.79,0,0,1-32.57,12.45,51.34,51.34,0,0,0-87.41,46.78A145.62,145.62,0,0,1,92.4,107.81a51.33,51.33,0,0,0,15.88,68.47A50.91,50.91,0,0,1,85,169.86c0,.21,0,.43,0,.65a51.31,51.31,0,0,0,41.15,50.28,51.21,51.21,0,0,1-23.16.88,51.35,51.35,0,0,0,47.92,35.62,102.92,102.92,0,0,1-63.7,22A104.41,104.41,0,0,1,75,278.55a145.21,145.21,0,0,0,78.62,23"
+  />
+</svg>
+
+      </a>
+      <a class="footer__link" href="https://facebook.com/CloneHeroGame" target="_blank">
+        <svg
+  id="facebook"
+  data-name="facebook"
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 144 144"
+>
+  <title>facebook</title>
+  <path
+    d="M136.05,0H8A8,8,0,0,0,0,8v128.1A8,8,0,0,0,8,144h69V88.31H58.22V66.52h18.7v-16c0-18.6,11.36-28.73,28-28.73a152.12,152.12,0,0,1,16.77.86V42.05H110.16c-9,0-10.74,4.29-10.74,10.58V66.52H121L118.2,88.31H99.42V144h36.63a8,8,0,0,0,7.95-7.95V8A8,8,0,0,0,136.05,0Z"
+  />
+</svg>
+
+      </a>
+      <a class="footer__link" href="https://clonehero.net/feed.xml" target="_blank">
+        <svg id="rss" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:svg="http://www.w3.org/2000/svg" xmlns="http://www.w3.org/2000/svg" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" x="0px" y="0px" viewBox="0 0 437.29932 437.43405" enable-background="new 0 0 595 842" xml:space="preserve"><path d="m 24.57802,0.03623566 c -6.637,-0.3457 -12.445,1.78310004 -17.2849997,6.34640004 C 2.4530203,10.945936 2.0311025e-5,16.691436 2.0311025e-5,23.398236 l 0,31.1943 c 0,12.3763 9.500999988975,22.6015 21.876999688975,23.3622 181.426,10.9242 326.544,156.041604 337.468,337.467604 0.761,12.3762 11.051,22.0142 23.496,21.8763 l 31.061,0 c 6.706,0 12.452,-2.452 17.015,-7.2918 4.563,-4.7707 6.692,-10.7139 6.346,-17.4207 -12.376,-222.2192 -190.397,-400.173704 -412.685,-412.54990434 z m 0.675,137.33610434 c -6.776,-0.5525 -12.847,1.4449 -17.8249997,6.0768 -4.978,4.6325 -7.427999988975,10.4404 -7.427999988975,17.2852 l 0,31.1952 c 0,12.0998 9.101999988975,22.1204 21.201999688975,23.2264 106.339,10.0257 191.051,94.6022 201.076,200.9411 1.107,12.0995 11.128,21.337 23.227,21.337 l 31.195,0 c 6.845,0 12.653,-2.5845 17.285,-7.5626 4.563,-4.9784 6.63,-11.0495 6.077,-17.8251 -12.169,-146.0949 -128.645,-262.5052 -274.809,-274.674 z m 38.757,171.7725 A 64.093729,64.093729 0 0 0 2.0311025e-5,373.28934 64.093729,64.093729 0 0 0 64.01002,437.43404 a 64.093729,64.093729 0 0 0 64.145,-64.1447 64.093729,64.093729 0 0 0 -64.145,-64.1445 z" clip-rule="evenodd" fill-rule="evenodd"/></svg>
+      </a>
+    </div>
+  </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,2779 @@
+<!DOCTYPE html>
+<html>
+<head>
+   <meta http-equiv="content-type" content="text/html; charset=UTF-8"/>
+   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+   <title>SCIP</title>
+   <!--   load css styles -->
+   <link rel="stylesheet" type="text/css" href="bootstrap/css/bootstrap.min.css">
+   <link rel="stylesheet" type="text/css" href="bootstrap/css/custom.css">
+   <link rel="stylesheet" type="text/css" href="bootstrap/css/custom-scip.css">
+   <!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+   <script type="text/javascript" src="bootstrap/js/jquery.js"></script>
+   <!-- Include all compiled plugins (below), or include individual files as needed -->
+   <script type="text/javascript" src="bootstrap/js/custom.js"></script>
+   <script type="text/javascript" src="bootstrap/js/bootstrap.min.js"></script>
+</head>
+<body>
+   <header class="navbar navbar-inverse navbar-fixed-top bs-docs-nav" role="banner">
+  <div class="container" id="scipopttopbar">
+     <div class="navbar-header">
+        <button class="navbar-toggle" type="button" data-toggle="collapse" data-target=".bs-navbar-collapse"> <span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        </button> <a href="https://scipopt.org#scipoptsuite" class="navbar-brand">SCIP Optimization Suite</a>
+     </div>
+     <nav class="collapse navbar-collapse bs-navbar-collapse" role="navigation">
+        <ul class="nav navbar-nav">
+           <li class="active"> <a href="https://scipopt.org">SCIP</a></li>
+           <li> <a href="https://soplex.zib.de">SoPlex</a></li>
+           <li> <a href="https://zimpl.zib.de">ZIMPL</a></li>
+           <li> <a href="https://ug.zib.de">UG</a></li>
+           <li> <a href="https://gcg.or.rwth-aachen.de/">GCG</a></li>
+        </ul>
+        <ul class="nav navbar-nav navbar-right">
+            <li> <a href="/blog/">Blog</a></li>
+            <li class="dropdown"> <a href="doc/html" class="dropdown-toggle" data-toggle="dropdown">Documentation <b class="caret"></b></a>
+                <ul class="dropdown-menu">
+                    <li><a href="/doc-10.1.0/html">SCIP 10.1.0</a></li>
+                    <li><a href="/doc-9.2.4/html">SCIP 9.2.4</a></li>
+                    <li><a href="/doc-8.1.0/html">SCIP 8.1.0</a></li>
+                    <li><a href="/doc-7.0.3/html">SCIP 7.0.3</a></li>
+                    <li><a href="/doc-6.0.2/html">SCIP 6.0.2</a></li>
+                    <li><a href="/doc-5.0.1/html">SCIP 5.0.1</a></li>
+                    <li><a href="/doc-4.0.1/html">SCIP 4.0.1</a></li>
+                    <li><a href="/doc-3.2.1/html">SCIP 3.2.1</a></li>
+                </ul>
+            </li>
+        </ul>
+     </nav>
+  </div>
+</header>
+   <!-- Homepage hero (static). banner.inc renders the base hero on every other
+        page; the homepage adds the lead text and call-to-action buttons. -->
+   <div class="bs-header hero" id="content">
+       <div class="container">
+           <div class="hero-inner" style="display: flex; align-items: center; justify-content: space-between">
+               <div class="hero-text">
+                   <h1>SCIP</h1>
+                   <p class="hero-tagline">Solving Constraint Integer Programs</p>
+                   <p class="hero-lead">A high-performance open-source solver for mixed-integer linear and nonlinear programs &mdash; giving you total control of the solution process, down to the guts of the solver.</p>
+                   <div class="hero-cta">
+                       <a class="btn btn-hero btn-hero-primary" href="index.php#download">Download</a>
+                       <a class="btn btn-hero" href="doc/html/GETTINGSTARTED.php">Get started</a>
+                       <a class="btn btn-hero" href="https://github.com/scipopt/scip">GitHub</a>
+                   </div>
+               </div>
+               <a href="index.php" class="hero-logo" title="Scippy">
+                   <img src="https://scipopt.org/images/newscippy.png" alt="Scippy" height="130"/>
+               </a>
+           </div>
+       </div>
+   </div>
+   <div class="container bs-docs-container">
+      <div class="row">
+         <div class="col-md-3">
+            <div class="bs-sidebar hidden-print" role="complementary">
+   <ul class="nav bs-sidenav">
+      <li><a href="index.php#welcome" data-target="#welcome">Welcome</a></li>
+      <li><a href="index.php#news" data-target="#news">News</a></li>
+      <li><a href="index.php#about" data-target="#about">About</a></li>
+      <li><a href="index.php#download" data-target="#download">Download</a></li>
+      <li><a href="index.php#license" data-target="#license">License</a></li>
+      <li><a href="doc/html">Documentation</a></li>
+      <li><a href="index.php#interfaces" data-target="#interfaces">Interfaces</a></li>
+      <li><a href="index.php#cite" data-target="#cite">How to Cite</a></li>
+      <li><a href="index.php#contact" data-target="#contact">Contact</a></li>
+      <li><a href="index.php#developers" data-target="#developers">Team Members</a></li>
+      <li><a href="index.php#cooperation" data-target="#cooperation">Cooperation</a></li>
+      <li><a href="index.php#work" data-target="#work">Related Work and Users</a></li>
+      <li><a href="index.php#imprint" data-target="#imprint">Imprint and privacy statement</a></li>
+   </ul>
+</div>
+
+         </div>
+         <!-- end col-md-3 -->
+         <div class="col-md-9">
+            <div>
+               <h1 id="welcome">Welcome!</h1>
+               <p>
+   SCIP is currently one of the fastest non-commercial solvers for mixed integer programming (MIP) and mixed integer nonlinear programming (MINLP). It is also a framework for
+   constraint integer programming and branch-cut-and-price. It allows for total control of the solution process and the access
+   of detailed information down to the guts of the solver.
+</p><br>
+<div class="center">
+   <img class="center" src="images/scip_structure.jpg" title="SCIP default plugins" alt="" style="width: 75%">
+</div><br>
+<div>
+   By default, SCIP comes with a bouquet of different plugins for solving MIPs and MINLPs.
+</div>
+<div>
+   If you are new to SCIP, want to dive in and don't know where to begin, then have a look at the <a href="doc/html/GETTINGSTARTED.php">Getting started</a> page.
+</div>
+            </div>
+            <div>
+               <h1 id="news">News</h1>
+               <table class="table table-hover table-condensed">
+   <tr>
+      <td class="mono">Sep/2026</td>
+      <td>SCIP version 10.1.0<br>
+         The SCIP Optimization Suite 10.1.0 consists of SCIP 10.1.0, GCG 4.1.0, SoPlex 8.1.0, ZIMPL 3.8.0, PaPILO 3.0.2 and UG 1.1.0.
+         Please check the
+         <a href="doc-10.1.0/html/RN10.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Jul/2026</td>
+      <td>SCIP developers presented their latest work at IFORS 2026 in Vienna. Find the
+         <a href="/blog/?post=2026-07-23-ifors">slides on the blog</a>.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Jul/2026</td>
+      <td>The <a href="/blog/">SCIP OptSuite blog</a> is live! Read our first post on
+         <a href="/blog/?post=2026-07-06-concurrent-scip">concurrent SCIP</a>.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Jul/2026</td>
+      <td>SCIP version 10.0.3<br>
+         The SCIP Optimization Suite 10.0.3 consists of SCIP 10.0.3, GCG 4.0.2, SoPlex 8.0.3, ZIMPL 3.7.1, PaPILO 3.0.1 and UG 1.0.1.
+         Please check the
+         <a href="doc-10.0.3/html/RN10.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Apr/2026</td>
+      <td>SCIP version 10.0.2<br>
+         The SCIP Optimization Suite 10.0.2 consists of SCIP 10.0.2, GCG 4.0.2, SoPlex 8.0.2, ZIMPL 3.7.1, PaPILO 3.0.0 and UG 1.0.1.
+         Please check the
+         <a href="doc-10.0.2/html/RN10.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Feb/2026</td>
+      <td>SCIP version 10.0.1<br>
+         The SCIP Optimization Suite 10.0.1 consists of SCIP 10.0.1, GCG 4.0.1, SoPlex 8.0.1, ZIMPL 3.7.0, PaPILO 3.0.0 and UG 1.0.1.
+         Please check the
+         <a href="doc-10.0.1/html/RN10.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Nov/2025</td>
+      <td>SCIP version 10.0.0<br>
+         The SCIP Optimization Suite 10.0.0 consists of SCIP 10.0.0, GCG 4.0.0, SoPlex 8.0.0, ZIMPL 3.7.0, PaPILO 3.0.0 and UG 1.0.0.
+         Please check the
+         <a href="doc-10.0.0/html/RN10.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Oct/2025</td>
+      <td>SCIP version 9.2.4<br>
+         The SCIP Optimization Suite 9.2.4 consists of SCIP 9.2.4, GCG 3.7.2, SoPlex 7.1.6, ZIMPL 3.6.2, PaPILO 2.4.4 and UG 1.0.0 beta 6.
+         Please check the
+         <a href="doc-9.2.4/html/RN9.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Jul/2025</td>
+      <td>SCIP version 9.2.3<br>
+         The SCIP Optimization Suite 9.2.3 consists of SCIP 9.2.3, GCG 3.7.2, SoPlex 7.1.5, ZIMPL 3.6.2, PaPILO 2.4.3 and UG 1.0.0 beta 6.
+         Please check the
+         <a href="doc-9.2.3/html/RN9.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   </table>
+
+<p id="oldernews" class="reveal">older news...</p>
+<table style="display: block;" id="oldernews_ans" class="answer table table-hover table-condensed">
+   <tr>
+      <td class="mono">Apr/2025</td>
+      <td>SCIP version 9.2.2<br>
+         The SCIP Optimization Suite 9.2.2 consists of SCIP 9.2.2, GCG 3.7.2, SoPlex 7.1.4, ZIMPL 3.6.2, PaPILO 2.4.2 and UG 1.0.0 beta 6.
+         Please check the
+         <a href="doc-9.2.2/html/RN9.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Jan/2025</td>
+      <td>SCIP version 9.2.1<br>
+         The SCIP Optimization Suite 9.2.1 consists of SCIP 9.2.1, GCG 3.7.1, SoPlex 7.1.3, ZIMPL 3.6.2, PaPILO 2.4.1 and UG 1.0.0 beta 6.
+         Please check the
+         <a href="doc-9.2.1/html/RN9.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Nov/2024</td>
+      <td>SCIP version 9.2.0<br>
+         The SCIP Optimization Suite 9.2.0 consists of SCIP 9.2.0, GCG 3.7.0, SoPlex 7.1.2, ZIMPL 3.6.2, PaPILO 2.4.0 and UG 1.0.0 beta 6.
+         Please check the
+         <a href="doc-9.2.0/html/RN9.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Sep/2024</td>
+      <td>SCIP version 9.1.1<br>
+         The SCIP Optimization Suite 9.1.1 consists of SCIP 9.1.1, GCG 3.6.3, SoPlex 7.1.1, ZIMPL 3.6.2, PaPILO 2.3.1 and UG 1.0.0 beta 5.
+         Please check the
+         <a href="doc-9.1.1/html/RN9.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Jun/2024</td>
+      <td>SCIP version 9.1.0<br>
+         The SCIP Optimization Suite 9.1.0 (minor release) consists of SCIP 9.1.0, GCG 3.6.2, SoPlex 7.1.0, ZIMPL 3.6.1, PaPILO 2.3.0 and UG 1.0.0 beta 5.
+         Please check the
+         <a href="doc-9.1.0/html/RN9.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">May/2024</td>
+      <td>SCIP version 9.0.1<br>
+         The SCIP Optimization Suite 9.0.1 consists of SCIP 9.0.1, GCG 3.6.1, SoPlex 7.0.1, ZIMPL 3.6.0, PaPILO 2.2.1 and UG 1.0.0 beta 4.
+         Please check the
+         <a href="doc-9.0.1/html/RN90.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Feb/2024</td>
+      <td>SCIP version 9.0.0<br>
+         The SCIP Optimization Suite 9.0.0 consists of SCIP 9.0.0, GCG 3.6.0, SoPlex 7.0.0, ZIMPL 3.5.3, PaPILO 2.2.0 and UG 1.0.0 beta 4.
+         Please check the
+         <a href="doc-9.0.0/html/RN90.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Nov/2023</td>
+      <td>SCIP version 8.1.0<br>
+         The SCIP Optimization Suite 8.1.0 consists of SCIP 8.1.0, GCG 3.5.5, SoPlex 6.0.4, ZIMPL 3.5.3, PaPILO 2.1.4 and UG 1.0.0 beta 3.
+         Please check the
+         <a href="doc-8.1.0/html/RN80.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Aug/2023</td>
+      <td>SCIP version 8.0.4<br>
+         The SCIP Optimization Suite 8.0.4 consists of SCIP 8.0.4, GCG 3.5.3, SoPlex 6.0.4, ZIMPL 3.5.3, PaPILO 2.1.3 and UG 1.0.0 beta 3.
+         Please check the
+         <a href="doc-8.0.4/html/RN80.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Dec/2022</td>
+      <td>SCIP version 8.0.3<br>
+         The SCIP Optimization Suite 8.0.3 consists of SCIP 8.0.3, GCG 3.5.3, SoPlex 6.0.3, ZIMPL 3.5.3, PaPILO 2.1.2 and UG 1.0.0 beta 3.
+         Please check the
+         <a href="doc-8.0.3/html/RN80.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">04/Nov/2022</td>
+      <td>SCIP license update<br>
+         Starting with the next release SCIP will be licensed under the <a href="http://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 License</a>.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">06/Oct/2022</td>
+      <td>SCIP version 8.0.2<br>
+         The SCIP Optimization Suite 8.0.2 consists of SCIP 8.0.2, GCG 3.5.2, SoPlex 6.0.2, ZIMPL 3.5.3, PaPILO 2.1.1 and UG 1.0.0 beta 2.
+         Please check the
+         <a href="doc-8.0.2/html/RN80.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">Aug/2022</td>
+      <td>
+        Announcing the <a href="20years">SCIP Workshop 2022</a> to the vicenary anniversary of SCIP in fall 2022.
+      </td>
+    </tr>
+   <tr>
+      <td class="mono">Jun/2022</td>
+      <td>SCIP version 8.0.1<br>
+         The SCIP Optimization Suite 8.0.1 consists of SCIP 8.0.1, GCG 3.5.1, SoPlex 6.0.1, ZIMPL 3.5.2, PaPILO 2.1.0 and UG 1.0.0 beta 2.
+         Please check the
+         <a href="doc-8.0.1/html/RN80.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">28/Jan/2022</td>
+      <td>SCIP version 8.0.0 <br>
+         The SCIP Optimization Suite 8.0.0 consists of SCIP 8.0.0, GCG 3.5.0, SoPlex 6.0.0, ZIMPL 3.5.1, PaPILO 2.0.0 and UG 1.0.0 beta.
+         Please check the
+         <a href="http://www.optimization-online.org/DB_HTML/2021/12/8728.html">release report</a>
+         on Optimization Online and the
+         <a href="doc-8.0.0/html/RN80.php">CHANGELOG of SCIP</a>
+         or browse the individual CHANGELOGs of the other projects.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">15/Dec/2021</td>
+      <td>Beta of SCIP version 8.0.0 released<br>
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">12/Aug/2021</td>
+      <td>SCIP version 7.0.3<br>
+         The version of the SCIP Optimization Suite 7.0.3 consists of SCIP 7.0.3, GCG 3.0.5, SoPlex 5.0.2, ZIMPL 3.4.0, PaPILO 1.0.2 and UG 0.9.1.
+         It contains bugfixes for SCIP and GCG, see
+         the <a href="doc-7.0.3/html/RN70.php">CHANGELOG of SCIP</a> or browse the individual CHANGELOGs of the other projects.
+      </td>
+    </tr>
+   <tr>
+      <td class="mono">5/Jun/2021</td>
+      <td>Beta of SCIP version 7.0.3 released<br>
+      </td>
+    </tr>
+   <tr>
+      <td class="mono">26/May/2021</td>
+      <td>Public Mirrors on GitHub<br>
+         The two main development branches of
+         <a href="https://github.com/scipopt/scip">SCIP</a>,
+         <a href="https://github.com/scipopt/soplex">SoPlex</a>
+         and
+         <a href="https://github.com/scipopt/papilo">PaPILO</a>
+         are now publicly mirrored on GitHub.
+      </td>
+    </tr>
+   <tr>
+      <td class="mono">13/Jan/2021</td>
+      <td>SCIP version 7.0.2<br>
+         The SCIP Optimization Suite 7.0.2 consists of SCIP 7.0.2, SoPlex 5.0.2, ZIMPL 3.4.0, GCG 3.0.4, PaPILO 1.0.2 and UG 0.9.1.
+         It contains important bugfixes and other improvements for all components of the Optimization Suite, see
+         the <a href="doc-7.0.2/html/RN70.php">CHANGELOG of SCIP</a> or browse the individual CHANGELOGs of the other projects.
+      </td>
+    </tr>
+   <tr>
+      <td class="mono">19/Dec/2020</td>
+      <td>Beta of SCIP version 7.0.2 released<br>
+      </td>
+    </tr>
+   <tr>
+      <td class="mono">25/Sep/2020</td>
+      <td>Patched bliss fork now available on GitHub<br>
+         For symmetry detection the SCIPOptSuite now uses <a href="https://github.com/ds4dm/Bliss">a fork of bliss available on GitHub</a>.
+      </td>
+    </tr>
+   <tr>
+      <td class="mono">23/Jun/2020</td>
+      <td>SCIP version 7.0.1 released<br>
+         The SCIP Optimization Suite 7.0.1 consists of SCIP 7.0.1, SoPlex 5.0.1, ZIMPL 3.4.0, GCG 3.0.3, PaPILO 1.0.1 and UG 0.9.0.
+         It contains important bugfixes and other improvements for all components of the Optimization Suite, see
+         the <a href="doc-7.0.1/html/RN70.php">CHANGELOG of SCIP</a> or browse the individual CHANGELOGs of the other projects.
+      </td>
+    </tr>
+   <tr>
+      <td class="mono">28/May/2020</td>
+      <td>
+        Marc Pfetsch and Sebastian Pokutta wrote a blog post about an easy to use
+        <a href="http://www.pokutta.com/blog/pages/scip/scip-teaching.html">
+        dockerized SCIP container for teaching
+        </a>.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">12/May/2020</td>
+      <td>
+        Open positions in the development team: 5 years PostDoc (<a href="https://www.zib.de/node/4589">apply here</a>) and 3 years PhD (<a href="https://www.zib.de/node/4590">apply here</a>)! After the underlying funding scheme of Research Campus MODAL has been extended until 2025, ZIB is looking to grow the SCIP team in different research directions for the next years to come.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">20/Apr/2020</td>
+      <td>
+        There will be a <a href="workshop2020">SCIP Online Workshop</a> on 3rd and 4th of June 2020.
+      </td>
+    </tr>
+   <tr>
+      <td class="mono">8/Apr/2020</td>
+      <td>SCIP version 7.0.0 packages updated<br>
+         Source code package and windows executables have been
+         <a href="#download">updated</a> to resolve an error with TBB.
+      </td>
+    </tr>
+   <tr>
+      <td class="mono">30/Mar/2020</td>
+      <td>SCIP version 7.0.0 released<br>
+         The SCIP Optimization Suite 7.0.0 consists of SCIP 7.0.0, SoPlex 5.0.0, ZIMPL 3.3.9, GCG 3.0.3, PaPILO 1.0.0 and UG 0.8.9.
+         It contains important bugfixes and other improvements for all components of the Optimization Suite, see
+         the <a href="doc-7.0.0/html/RN70.php">CHANGELOG of SCIP</a> or browse the individual CHANGELOGs of the other projects.
+      </td>
+    </tr>
+   <tr>
+      <td class="mono">10/Jul/2019</td>
+      <td>SCIP version 6.0.2 released<br>
+         The SCIP Optimization Suite 6.0.2 consists of SCIP 6.0.2, SoPlex 4.0.2, ZIMPL 3.3.8, GCG 3.0.2, and UG 0.8.8.
+         It contains important bugfixes and other improvements for all components of the Optimization Suite, see
+         the <a href="doc-6.0.2/html/RN60.php">CHANGELOG of SCIP</a> or browse the individual CHANGELOGs of the other projects.
+      </td>
+    </tr>
+   <tr>
+      <td class="mono">28/Jun/2019</td>
+      <td>Beta of SCIP version 6.0.2 released<br>
+      </td>
+    </tr>
+   <tr>
+      <td class="mono">10/Jan/2019</td>
+      <td>SCIP version 6.0.1 released<br>
+         The SCIP Optimization Suite 6.0.1 consists of SCIP 6.0.1, SoPlex 4.0.1, ZIMPL 3.3.7, GCG 3.0.1, and UG 0.8.7.
+         It contains important bugfixes and other improvements for all components of the Optimization Suite, see
+         the <a href="doc-6.0.1/html/RN60.php">CHANGELOG of SCIP</a> or browse the individual CHANGELOGs of the other projects.
+      </td>
+    </tr>
+    <tr>
+      <td class="mono">02/Jul/2018</td>
+      <td>SCIP version 6.0.0 released<br>
+         The SCIP Optimization Suite 6.0.0 consists of SCIP 6.0.0, SoPlex 4.0.0, ZIMPL 3.3.6, GCG 3.0.0, and UG 0.8.6.
+         For details regarding the SCIP release, please see the current <a href="doc-6.0.0/html/RN60.php">CHANGELOG</a>.
+         An in-depth description of the new features and improvements of all components of the SCIP Optimization Suite
+         can be found in the technical report <a href="http://www.optimization-online.org/DB_HTML/2018/07/6692.html">The SCIP Optimization Suite 6.0</a>.
+      </td>
+    </tr>
+    <tr>
+      <td class="mono">19/Feb/2018</td>
+      <td>Visualizing SCIP's branch-and-bound tree<br>
+         Researchers looking for branch-and-bound tree visualizations for SCIP
+         may consider the tool <a href=https://github.com/demogorgi/vbc2dot>vbc2dot</a>,
+         which has been developed by our colleague Uwe Gotzes.
+      </td>
+    </tr>
+    <tr>
+      <td class="mono">05/Feb/2018</td>
+      <td>SCIP version 5.0.1 released<br>
+         This is the first bugfix release for version 5 of the SCIP Optimization Suite.
+         A comprehensive list of the fixes and improvements for SCIP can be found in the <a href="doc-5.0.1/html/RELEASENOTES.php">release notes</a>
+         and the <a href="doc-5.0.1/html/CHANGELOG.php">CHANGELOG</a>.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">21/Dec/2017</td>
+      <td>SCIP version 5.0.0 released<br>
+         The SCIP Optimization Suite 5.0.0 consists of SCIP 5.0.0, SoPlex 3.1.0, ZIMPL 3.3.4, GCG 2.1.3, and UG 0.8.5.
+         For more details regarding the SCIP release, please see the current <a href="SCIP-release-notes-5.0">release notes</a>
+         and the <a href="doc-5.0.0/html/CHANGELOG.php">CHANGELOG</a>.
+         An in-depth description of the new features and improvements of all components of the SCIP Optimization Suite
+         can be found in the technical report <a href="https://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/6629/">The SCIP Optimization Suite 5.0</a>.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">07/Dec/2017</td>
+      <td>We are happy to announce our upcoming
+          <a href="workshop2018">SCIP workshop</a> from March 6 to 8, 2018 at RWTH Aachen.
+          The workshop provides a forum for current and prospective SCIP users to discuss their applications and share their experience with SCIP.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">28/Sep/2017</td>
+      <td>SCIP featured in the ScaLP library<br>
+         SCIP is interfaced by <a href="https://digidev.digi.e-technik.uni-kassel.de/scalp/wiki/WikiStart">ScaLP</a>. This new, lightweight C++ wrapper library provides
+         a unique interface to several OR solvers and is developed by the digital technology group at the University of Kassel, Germany.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">01/Sep/2017</td>
+      <td>SCIP version 4.0.1 released<br>
+         The SCIP Optimization Suite 4.0.1 consists of SCIP 4.0.1, SoPlex 3.0.1, ZIMPL 3.3.4, GCG 2.1.2, and UG 0.8.4.
+         For more details regarding the SCIP release, please see the current <a href="SCIP-release-notes-4.0.1">release notes</a>
+         and the <a href="doc-4.0.1/html/CHANGELOG.php">CHANGELOG</a>.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">09/Mar/2017</td>
+      <td>SCIP version 4.0.0 released<br>
+         The SCIP Optimization Suite 4.0.0 consists of SCIP 4.0.0, SoPlex 3.0.0, ZIMPL 3.3.4, GCG 2.1.2, and UG 0.8.3.
+         For more details regarding the SCIP release, please see the current <a href="SCIP-release-notes-4.0">release notes</a>
+         and the <a href="doc-4.0.0/html/CHANGELOG.php">CHANGELOG</a>.
+         An in-depth description of the new features and improvements of all components of the SCIP Optimization Suite
+         can be found in the technical report <a href="https://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/6217/">The SCIP Optimization Suite 4.0</a>.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">01/Sep/2016</td>
+      <td>The Java interface is also now available on GitHub: <a href="https://github.com/scipopt/JSCIPOpt">JSCIPOpt</a>.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">08/Jul/2016</td>
+      <td>The Python interface has been externalized to GitHub for easier collaboration: <a href="https://github.com/scipopt/PySCIPOpt">PySCIPOpt</a>. We also released a <a href="download/bugfixes/scip-3.2.1/Makefile.doit">patched Makefile</a> for the SCIP Optimization Suite 3.2.1 necessary to build the updated interface.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">25/May/2016</td>
+      <td>Release of <a href="http://www.opt.tu-darmstadt.de/scipsdp/">Version 2.1.0 of SCIP-SDP</a>, the mixed-integer semidefinite programming plugin for SCIP, developed at TU Darmstadt.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">29/Feb/2016</td>
+      <td>SCIP version 3.2.1 released<br>
+         The SCIP Optimization Suite 3.2.1 consists of SCIP 3.2.1, SoPlex 2.2.1, ZIMPL 3.3.3, GCG 2.1.1, and UG 0.8.2.
+         For more details, please see the current <a href="doc-3.2.1/html/CHANGELOG.php">CHANGELOG</a>.
+         There is also a <a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-57675">technical report</a> about new features and improvements in the SCIP Optimization Suite 3.2.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">27/Oct/2015</td>
+      <td><a href="https://www.normaliz.uni-osnabrueck.de/">Normaliz in its new release 3.0</a> uses SCIP for subtasks requiring the solution of Integer Programming problems.
+       Normaliz is a tool for computations in affine monoids, vector configurations, lattice polytopes, and rational cones developed at the University of Osnabrück.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">28/Sep/2015</td>
+      <td>Workshop/Lecture/Winter School "Combinatorial Optimization @ Work" is held at ZIB! Check out the program <a href="http://co-at-work.zib.de">here</a> (including slides of all presentations).
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">03/Aug/2015</td>
+      <td><a href="https://github.com/kibaekkim/DSP">DSP</a> &ndash; new open-source parallel solver for stochastic mixed-integer programming using SCIP
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">31/Jul/2015</td>
+      <td><a href="http://ug.zib.de/#download">Patched version UG 0.8.1</a> is released, replacing UG 0.8.0 of the <a href="index.php#scipoptsuite">SCIP Optimization Suite 3.2.0.</a>
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">01/Jul/2015</td>
+      <td>SCIP version 3.2.0 released
+         (see <a href="doc-3.2.0/html/RELEASENOTES.php">Release Notes</a> and <a href="doc-3.2.0/html/CHANGELOG.php">CHANGELOG</a>).<br>
+         The SCIP Optimization Suite 3.2.0 consists of SCIP 3.2.0, SoPlex 2.2.0, ZIMPL 3.3.3, GCG 2.1.0, and UG 0.8.0.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">30/Jun/2015</td>
+      <td>New Release of <a href="http://www.opt.tu-darmstadt.de/scipsdp/">SCIP-SDP</a>,
+         the mixed integer semidefinite programming plugin for SCIP, developed at TU Darmstadt.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">23/Mar/2015</td>
+      <td>Windows binaries and libraries available for download.</td>
+   </tr>
+   <tr>
+      <td class="mono">09/Mar/2015</td>
+      <td>Upcoming event: <a href="http://co-at-work.zib.de/">Combinatorial Optimization @ Work</a> in Berlin (ZIB) - application deadline: 01/Aug/2015
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">18/Dec/2014</td>
+      <td>SCIP version 3.1.1 released<br>
+         The SCIP Optimization Suite 3.1.1 consists of SCIP 3.1.1, SoPlex 2.0.1, ZIMPL 3.3.2, GCG 2.0.1, and UG 0.7.5.
+         See the <a href="doc-3.1.1/html/CHANGELOG.php">CHANGELOG</a> for details.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">21/Jul/2014</td>
+      <td><a href="http://www.i2c2.aut.ac.nz/Resources/Software/OptiToolbox_Original.html">OPTI toolbox</a> is now available in version 2.10.
+       OPTimization Interface (OPTI) Toolbox is a free MATLAB toolbox for
+       constructing and solving linear, nonlinear, continuous and discrete optimization problems for Windows users.
+       OPTI Toolbox in its current version comes with SCIP 3.0.2.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">16/Jul/2014</td>
+      <td>We are happy to announce our upcoming
+          <a href="workshop">SCIP workshop</a> from September 30 to October 2, 2014.
+          The workshop provides a forum for
+            current and prospective SCIP users to discuss their applications and
+            share their experience with SCIP.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">16/Mar/2014</td>
+      <td>Windows binaries and libraries of SCIP 3.1.0 available for download.</td>
+   </tr>
+   <tr>
+      <td class="mono">27/Feb/2014</td>
+      <td>SCIP version 3.1.0 released
+         (see <a href="doc-3.1.0/html/RELEASENOTES.php">Release Notes</a> and <a href="doc-3.1.0/html/CHANGELOG.php">CHANGELOG</a>).<br>
+         The SCIP Optimization Suite 3.1.0 consists of SCIP 3.1.0, SoPlex 2.0.0, ZIMPL 3.3.2, GCG 2.0.0, and UG 0.7.3.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">25/Feb/2014</td>
+      <td>Website relaunched.</td>
+   </tr>
+   <tr>
+      <td class="mono">16/Oct/2013</td>
+      <td>SCIP version 3.0.2 released (bug fix release, see <a href="doc-3.1.0/html/RELEASENOTES.php">
+         Release Notes</a> and <a href="doc-3.1.0/html/CHANGELOG.php">CHANGELOG</a>).<br>
+         The SCIP Optimization Suite 3.0.2 consists of SCIP 3.0.2, SoPlex 1.7.2, and ZIMPL 3.3.1, GCG 1.1.1, and UG 0.7.2.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">17/Apr/2013</td>
+      <td>Released beta-version of SCIP which can solve MIP instances exactly over the rational numbers (based on SCIP 3.0.0).
+         Download the source code and get information <a href="index.php#exact">here</a>.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">18/Jan/2013</td>
+      <td>Recently, Sonja Mars from TU Darmstadt and Lars Schewe from the University of Erlangen-N&uuml;rnberg released an
+         <a href="http://www.opt.tu-darmstadt.de/~smars/scip_sdp.html">SDP-Package for SCIP</a>.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">04/Jan/2013</td>
+      <td>SCIP version 3.0.1 released (bug fix release,
+         see <a href="doc-3.1.0/html/RELEASENOTES.php">Release Notes</a> and <a href="doc-3.1.0/html/CHANGELOG.php">CHANGELOG</a>).<br>
+         The SCIP Optimization Suite 3.0.1 consists of SCIP 3.0.1, SoPlex 1.7.1, and ZIMPL 3.3.1, GCG 1.1.0, and UG 0.7.1. Happy New Year!
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">31/Oct/2012</td>
+      <td>There are some new interfaces to SCIP available:
+         The OPTI project provides a MATLAB interface; on top of
+         this, <a href="http://users.isy.liu.se/johanl/yalmip/pmwiki.php?n=Main.HomePage">YALMIP</a> provides
+         a free modeling language; <a href= "http://picos.zib.de/">PICOS</a> is a python interface for conic
+         optimization. Thanks to all developers, in particular Jonathan Currie, Johan L&ouml;fberg, and Guillaume Sagnol.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">18/Aug/2012</td>
+      <td>The SCIP workshop 2012 will take place at TU Darmstadt on October 8 and 9:
+         <a href="http://www3.mathematik.tu-darmstadt.de/ags/optimierung/events/activities/scip-workshop-2012.html">further information</a><br>
+         See you there!
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">01/Aug/2012</td>
+      <td>SCIP version 3.0.0 released
+         (see <a href="doc-3.1.0/html/RELEASENOTES.php">Release Notes</a> and <a href="doc-3.1.0/html/CHANGELOG.php">CHANGELOG</a>).<br>
+         The SCIP Optimization Suite 3.0.0 consists of SCIP 3.0.0, SoPlex 1.7.0, ZIMPL 3.3.0, GCG 1.0.0, and UG 0.7.0.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">28/Dec/2011</td>
+      <td>SCIP version 2.1.1 released (bug fix release,
+         see <a href="doc-3.1.0/html/RELEASENOTES.php">Release Notes</a> and <a href="doc-3.1.0/html/CHANGELOG.php">CHANGELOG</a>).<br>
+         The ZIB Optimization Suite 2.1.1 consists of SCIP 2.1.1, SoPlex 1.6.0, and ZIMPL 3.2.0.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">31/Oct/2011</td>
+      <td>SCIP version 2.1.0 released
+         (see <a href="doc-3.1.0/html/RELEASENOTES.php">Release Notes</a> and <a href="doc-3.1.0/html/CHANGELOG.php">CHANGELOG</a>).<br>
+         The ZIB Optimization Suite 2.1.0 consists of SCIP 2.1.0, SoPlex 1.6.0, and ZIMPL 3.2.0.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">26/Aug/2011</td>
+      <td>SCIP version 2.0.2 released
+         (see <a href="download/files/SCIP-release-notes-2.0.2">Release Notes</a> and <a href="doc-3.1.0/html/CHANGELOG.php">CHANGELOG</a>).
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">04/Jan/2011</td>
+      <td>SCIP version 2.0.1 released (see <a href="download/files/SCIP-release-notes-2.0.1">Release Notes</a>).
+         The ZIB Optimization Suite 2.0.1 consists of SCIP 2.0.1, SoPlex 1.5.0, and ZIMPL 3.1.0
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">12/Nov/2010</td>
+      <td>There was a performance issue with the precompiled SCIP 2.0.0 binaries for Windows/PC which were compiled with the
+         compilers cl 15 and Intel 11.1. If you downloaded these binaries before 12/Nov/2010, we recommend to download
+         these binaries again.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">30/Sep/2010</td>
+      <td>SCIP version 2.0.0 released (see <a href="download/files/SCIP-release-notes-2.0">Release Notes</a>).
+         The ZIB Optimization Suite 2.0.0 consists of SCIP 2.0.0, SoPlex 1.5.0, and ZIMPL 3.1.0
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">12/Jan/2010</td>
+      <td>A bug in the Makefiles of the SCIP examples may cause data loss. The SCIP 1.2.0 tarball in the download section has been patched.
+            We strongly recommend to replace your current SCIP installation. If you have a custom Makefile, please ensure, that the target
+            "clean" is changed as described  <a href="download/bugfixes/scip-1.2.0/make.txt">here.</a>
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">15/Sep/2009</td>
+      <td>SCIP version 1.2.0 released (see <a href="download/files/SCIP-release-notes-1.2">Release Notes</a>).
+         The ZIB Optimization Suite 1.2.0 consists of SCIP 1.2.0, SoPlex 1.4.2, and ZIMPL 3.0.0
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">13/Sep/2009</td>
+      <td>Ryan J. O'Neil provides a SCIP-python interface</td>
+   </tr>
+   <tr>
+      <td class="mono">04/Jul/2009</td>
+      <td>The results of the <a href="http://www.cril.univ-artois.fr/PB09/">Pseudo-Boolean Competition 2009</a> are online.
+         SCIP-Soplex participated in twelve categories and scored first eight times, second three times. SCIP-Clp participated in nine categories and scored first five times, second two times.
+         <a href="http://www.cril.univ-artois.fr/PB09/results/ranking.php?idev=28">Detailed results</a>.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">20/Feb/2009</td>
+      <td>SoPlex version 1.4.1 and Clp version 1.9.0 have been released. We recommend to upw-150. Some precompiled binaries can be found at the <a href="#download">download page</a>.</td>
+   </tr>
+   <tr>
+      <td class="mono">30/Sep/2008</td>
+      <td>Version 1.1.0 released.</td>
+   </tr>
+   <tr>
+      <td class="mono">27/Feb/2008</td>
+      <td>New SCIP Introduction by Cornelius Schwarz, see <a href="https://www.scipopt.org/download/files/scip_intro_01.pdf">further documention</a>.</td>
+   </tr>
+   <tr>
+      <td class="mono">05/Dec/2007</td>
+      <td>Upw-150d LP-interface for Mosek, see the <a href="#download">download page</a>.</td>
+   </tr>
+   <tr>
+      <td class="mono">11+12/Oct/2007</td>
+      <td>SCIP Workshop 2007 (in German).</td>
+   </tr>
+   <tr>
+      <td class="mono">27/Aug/2007</td>
+      <td>Version 1.0 released.</td>
+   </tr>
+   <tr>
+      <td class="mono">21/Aug/2007</td>
+      <td>Web site relaunched.</td>
+   </tr>
+   <tr>
+      <td class="mono">19/Jul/2007</td>
+      <td>Tobias Achterberg finished his PhD thesis, which
+         includes a detailed description of SCIP.
+         You can get it <a href="http://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/1112">here</a>.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">14/May/2007</td>
+      <td>Tobias Achterberg submitted his PhD
+         thesis. The log files for SCIP 0.90f and SCIP
+         0.90i of the benchmarks conducted in the thesis
+         are available <a href="download/thesis/thesis_logs_scip.zip">here</a> and
+         <a href="download/thesis/thesis_logs_cplex1001.zip">here</a>.
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">01/Sep/2006</td>
+      <td>SCIP Version 0.90 released.</td>
+   </tr>
+   <tr>
+      <td class="mono">11/Aug/2006</td>
+      <td>Linux binaries linked to CLP 1.03.03 available (contributed by Hans Mittelmann).</td>
+   </tr>
+   <tr>
+      <td class="mono">11/Jul/2006</td>
+      <td>MS Visual C++ project files for SCIP 0.82 contributed by Martin C. Mueller.</td>
+   </tr>
+   <tr>
+      <td class="mono">15/May/2006</td>
+      <td>SCIP Version 0.82 released.</td>
+   </tr>
+   <tr>
+      <td class="mono">03/Jan/2006</td>
+      <td>SCIP Version 0.81 released.</td>
+   </tr>
+   <tr>
+      <td class="mono">20/Sep/2005</td>
+      <td>SCIP Version 0.80 released.</td>
+   </tr>
+</table>
+            </div>
+            <div>
+               <h1 id="about">About</h1>
+               <h3 id="whatis">What is SCIP?</h3>
+
+<p>
+   Integer Programs and Constraint Programs can be solved by a similar technique: the problem is
+   successively divided into smaller subproblems (branching) that are solved recursively.
+</p>
+<p>
+   However, Integer Programming and Constraint Programming have different strengths:
+   Integer Programming uses LP relaxations and cutting planes to provide strong dual bounds, while
+   Constraint Programming can handle arbitrary (non-linear) constraints and uses propagation to
+   tighten domains of variables.
+</p>
+<p>
+   SCIP is a framework for Constraint Integer Programming oriented towards the needs of
+   mathematical programming experts who want to have total control of the solution process and access
+   detailed information down to the guts of the solver. SCIP can also be used as a pure MIP and MINLP solver or as
+   a framework for branch-cut-and-price.
+</p>
+<p>
+   SCIP is implemented as C callable library and provides C++ wrapper classes for user plugins.
+   There are many different interfaces to other languages and programs, see <a href="index.php#interfaces" data-target="#interfaces">Interfaces</a>.
+   SCIP can also be used as a standalone program to solve mixed integer linear and nonlinear programs given in various formats such as MPS, LP, flatzinc, CNF, OPB, WBO, PIP,
+   etc. Furthermore, SCIP can directly read <a href="http://zimpl.zib.de/">ZIMPL</a> models.
+</p>
+
+<h3 class="targetpadding" id="scipoptsuite">Detailed list of SCIP's features</h3>
+
+<div>
+<ul>
+   <li>very fast standalone solver for mixed integer programming (MIP) and mixed integer nonlinear programming (MINLP)
+   </li>
+   <li>framework for branching, cutting plane separation, propagation, pricing, and Benders' decomposition,</li>
+   <li>highly flexible through many possible user plugins:
+      <ul>
+         <li>constraint handlers to implement arbitrary constraints,</li>
+         <li>variable pricers to dynamically create problem variables,</li>
+         <li>domain propagators to apply constraint independent propagations on the variables' domains,</li>
+         <li>separators for cutting planes based on the LP relaxation; benefit from a dynamic cut pool management,</li>
+         <li>relaxators can be included to provide relaxations (e.g., semidefinite relaxations or Lagrangian relaxations)  and dual bounds in addition to the LP relaxation, working in parallel or interleaved
+         </li>
+         <li>plugins to apply Benders' decomposition and implement Benders' cuts,</li>
+         <li>primal heuristics to search for feasible solutions with specific support for probing and diving,</li>
+         <li>node selectors to guide the search,</li>
+         <li>branching rules to split the problem into subproblems; arbitrarily many children per node can be created, and the different children can be arbitrarily defined,
+         </li>
+         <li>presolvers to simplify the solved problem,</li>
+         <li>file readers to parse different input file formats,</li>
+         <li>event handlers to be informed on specific events, e.g., after a node was solved, a specific variable changes its bounds, or a new primal solution is found,</li>
+         <li>display handlers to create additional columns in the solver's output.</li>
+         <li>dialog handlers to extend the included command shell.</li>
+         <li>conflict analysis can be applied to learn from infeasible subproblems</li>
+         <li>dynamic memory management to reduce the number of operation system calls with automatic memory leakage detection in debug mode
+         </li>
+      </ul>
+   </li>
+   <li>an exact mode for numerically exact solving.</li>
+</ul>
+</div>
+
+<h3 class="targetpadding" id="scipoptsuite">What is the SCIP Optimization Suite?</h3>
+<p>The SCIP Optimization Suite is a toolbox for generating and solving mixed integer nonlinear programs, in particular mixed integer linear programs, and constraint integer programs.  It consists of the following
+   parts:
+</p>
+<table>
+   <tr>
+      <td class="w-60"><a href="index.php">SCIP</a></td>
+      <td>mixed integer (linear and nonlinear) programming solver and constraint programming framework</td>
+   </tr>
+   <tr>
+      <td><a href="http://soplex.zib.de/">SoPlex</a></td>
+      <td>linear programming solver</td>
+   </tr>
+   <tr>
+      <td><a href="https://github.com/scipopt/papilo">PaPILO</a></td>
+      <td>parallel presolve for integer and linear optimization</td>
+   </tr>
+   <tr>
+      <td><a href="http://zimpl.zib.de">ZIMPL</a></td>
+      <td>mathematical programming language</td>
+   </tr>
+   <tr>
+      <td><a href="http://ug.zib.de">UG</a></td>
+      <td>parallel framework for mixed integer (linear and nonlinear) programs</td>
+   </tr>
+   <tr>
+      <td><a href="http://gcg.or.rwth-aachen.de/">GCG</a></td>
+      <td>generic branch-cut-and-price solver</td>
+   </tr>
+</table><br>
+<p>
+   The user can easily generate linear, mixed integer and mixed integer quadratically constrained programs with the modeling language
+   ZIMPL. The resulting model can directly be loaded into SCIP and solved. In the solution process SCIP may
+   use SoPlex as underlying LP solver.
+</p>
+<p>
+   Since all six components are open source, they are an ideal tool for
+   academic research purposes and for teaching mixed integer programming.
+</p>
+<p>
+   Download the SCIP Optimization Suite <a href="index.php#download">below</a>.
+</p>
+<p>
+   A further extension of SCIP in order to solve MISDPs (mixed-integer semidefinite programs) is available from TU Darmstadt:
+   <a href="http://www.opt.tu-darmstadt.de/scipsdp/" title="Semidefinite Programming with SCIP">SCIP-SDP</a>.
+</p>
+
+</br>
+            </div>
+            <div>
+                <h1 id="download">Download</h1>
+                <p>
+  SCIP and the SCIP Optimization Suite can be downloaded in different forms. The following should help to decide which
+  version to choose.
+</p>
+
+<div>
+<ul>
+  <li>
+    If you want to use SCIP via Python, use the <a href="https://pypi.org/project/PySCIPOpt/">PyPI package</a> of PySCIPOpt or Conda.
+  </li>
+  <li>
+    If SCIP should be used as a stand-alone solver via the command line or as a library, then, from version 10.0.0 on, you can use the
+    <tt>.deb</tt> packages for Ubuntu and Debian, the tarballs (<tt>.tgz</tt>) for most Linux distributions (anything with GLIBC 2.28 or higher) and macOS, and the installers or zip-archives (<tt>.exe</tt>, <tt>.zip</tt>) for Windows. Linux packages are available for x86_64/amd64 and aarch64 architecture, macOS packages only for arm64 (Apple Silicon), and Windows packages only for x64 (Intel/AMD CPUs) at the moment. All packages include
+    binaries as well as libraries of the SCIP Optimization Suite (see details for each package).
+  </li>
+  <li>
+    If you want to change used external software like the LP-solver or need SCIP in debug mode, you need to download the
+    source code and follow the installation instructions. Only for Windows, also a prebuilt version of SCIP in debug mode is made available.
+  </li>
+  <li>
+    If you want to develop code with SCIP, we can use any method. But because it is advisable to develop code in debug
+    mode, you should download and install the source code.
+  </li>
+</ul>
+
+<h3>PySCIPOpt</h3>
+
+<p>
+For the Python interface to SCIP, <a href="https://github.com/scipopt/PySCIPOpt">PySCIPOpt</a>, we suggest installing the <a href="https://pypi.org/project/PySCIPOpt/">PyPI package</a> via
+<pre>pip install pyscipopt</pre>
+</p>
+
+<h3>Precompiled Packages</h3>
+
+<p>
+    The files you can download here come <b>without warranty</b>.
+    Use at your own risk!
+</p>
+
+<!--p>
+    <b style="color:red">Please note that version 10.0.0 is currently in beta stage.</b>
+</p-->
+
+<table>
+    <tr>
+        <td>
+            <div class="form-group">
+            <label class="page1">Version</label>
+                <div class="tooltips" title="Please select the version">
+                    <select class="form-control" id="sversion" name="sversion">
+
+                    </select>
+                </div>
+            </div>
+        </td>
+        <td>
+            <div class="form-group">
+                <label class="page2">OS</label>
+                <div class="tooltips" title="Please select the OS">
+                    <select class="form-control" id="OS" name="OS">
+                        <option>Linux</option>
+                        <option>Windows</option>
+                        <option>MacOS</option>
+                    </select>
+                </div>
+            </div>
+        </td>
+    </tr>
+</table>
+
+<!-- Will be filled in by the jquery -->
+<div id="precompileoutput">
+</div>
+
+<h4>Notes</h4>
+<ul>
+    <li>
+        Windows Defender may block the installation of the SCIP Optimization Suite installer.
+        Try adding an <a href="https://support.microsoft.com/en-au/windows/add-an-exclusion-to-windows-security-811816c0-4dfd-af4a-47e4-c301afe13b26">exclusion to Windows Security</a> to work around this.
+    </li>
+    <li>
+        The builds do not include the readline features (i.e., command line editing and history)
+        due to restrictions of the GNU license.  However, one can download a free readline wrapper
+        <a href="https://github.com/hanslub42/rlwrap">rlwrap</a> to provide this missing feature to the executables.
+    </li>
+</ul>
+
+<h3>Source Code</h3>
+<p>
+    Either SCIP alone or the SCIP Optimization Suite (recommended),
+    a complete source code bundle of SCIP, SoPlex, ZIMPL, GCG, PaPILO and UG, can be downloaded.
+    For compilation instructions please consult the
+    <a href="doc/html/INSTALL.php">installations section</a>
+    of the online documentation.
+</p>
+
+<!-- Will be filled in by the jquery -->
+<div id="sourceoutput">
+</div>
+
+<h3>Other Sources for Precompiled Packages</h3>
+<p>
+When using <b>conda</b>, install components of the SCIP Optimization Suite, PySCIPOpt, or PyGCGOpt via<br/>
+<pre>conda install conda-forge::pyscipopt
+conda install conda-forge::pygcgopt
+conda install conda-forge::gcg
+conda install conda-forge::papilo
+conda install conda-forge::scip
+conda install conda-forge::soplex
+conda install conda-forge::zimpl</pre>
+</p>
+<p>
+When using <b>HomeBrew</b> on macOS, install PaPILO, SoPlex or SCIP via
+<pre>brew install papilo
+brew install scip
+brew install soplex</pre>
+</p>
+<p>
+SCIP packages built by <b>Julia</b>'s Yggdrasil are attached to the <a href="https://github.com/JuliaBinaryWrappers/SCIP_PaPILO_jll.jl/releases">SCIP_PaPILO_jll.jl releases</a>.
+</p>
+<p>
+When using <b>Nix</b>, install <a href="https://search.nixos.org/packages?channel=25.05&query=scipopt">packages of the SCIP Optimization Suite</a> via
+<pre>nix-shell -p scipopt-gcg
+nix-shell -p scipopt-papilo
+nix-shell -p scipopt-scip
+nix-shell -p scipopt-soplex
+nix-shell -p scipopt-ug
+nix-shell -p scipopt-zimpl</pre>
+</p>
+<p>
+The <a href="https://github.com/conan-io/conan-center-index">ConanCenterIndex</a> community maintains a <a href="https://conan.io/"><b>Conan</b></a> packages for SCIP and SoPlex.
+They can be installed via
+<pre>conan install -r conancenter --requires="scip/[*]" --build=missing
+conan install -r conancenter --requires="soplex/[*]" --build=missing</pre>
+</p>
+
+<!-- Loads the ajax from a googleapi -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+<!-- Contains the data for scip files -->
+<script src="./scipdata.js"></script>
+<!-- Contains the script for loading up all the dropdowns -->
+<script type="text/javascript" src="./scip.js"></script>
+
+            </div>
+            <div>
+               <h1 id="license">License</h1>
+               <p>
+   Since version 8.0.3, SCIP is licensed under the <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 License</a>.<br/>
+   Releases up to and including Version 8.0.2 remain under the <a href="academic.txt">ZIB Academic License</a> as indicated by the files contained in the releases.
+</p>
+<p>
+   Due to the inclusion of third-party code, and the possibility to link against various dependencies, a build of SCIP or the SCIP Optimization Suite can touch additional licenses.
+   <div id="licensedetails" class="reveal">More details...</div>
+   <div id="licensedetails_ans" class="answer">
+   In the following, we list the licenses (SPDX identifier) of all code and dependencies of SCIP Optimization Suite 10.
+   If the use of a component is optional, the corresponding buildflag (for make or cmake) is provided:
+
+   <h3 class="targetpadding">GCG (<a href="https://opensource.org/license/apache-2-0">Apache-2.0</a>)</h3>
+
+      <table class="table table-hover table-condensed">
+      <thead>
+      <tr>
+         <th style="width:30%">Dependency (linked)</th>
+         <th style="width:55%">Licence</th>
+         <th style="width:15%">Buildflag</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+         <td><a href="https://users.aalto.fi/~pat/cliquer.html">Cliquer</a></td>
+         <td><a href="https://opensource.org/license/gpl-3-0">GPL-3.0-only</a></td>
+         <td>CLIQUER</td>
+      </tr>
+      <tr>
+         <td><a href="https://www.ibm.com/products/ilog-cplex-optimization-studio/cplex-optimizer">CPLEX</a></td>
+         <td>proprietary</td>
+         <td>CPLEX</td>
+      </tr>
+      <tr>
+         <td><a href="https://www.gnu.org/software/gsl/">GSL</a></td>
+         <td><a href="https://opensource.org/license/gpl-3-0">GPL-3.0-only</a></td>
+         <td>GSL</td>
+      </tr>
+      <tr>
+         <td><a href="https://highs.dev/">HiGHS</a></td>
+         <td><a href="https://opensource.org/license/mit">MIT</a></td>
+         <td>HIGHS</td>
+      </tr>
+      <tr>
+         <td><a href="https://github.com/akheron/jansson">Jansson<a></td>
+         <td><a href="https://opensource.org/license/mit">MIT</a></td>
+         <td>JANSSON</td>
+      </tr>
+      <tr>
+         <td><a href="https://www.openmp.org/">OpenMP</a></td>
+         <td>specific to vendor (e.g., Intel, GCC, LLVM)</td>
+         <td>OPENMP</td>
+      </tr>
+      <tr>
+         <td><a href="https://scipopt.org/">SCIP</a></td>
+         <td><a href="https://opensource.org/license/apache-2-0">Apache-2.0</a></td>
+         <td></td>
+      </tr>
+      </tbody>
+      </table>
+
+   <h3 class="targetpadding">PaPILO (<a href="https://opensource.org/license/apache-2-0">Apache-2.0</a>)</h3>
+
+      <table class="table table-hover table-condensed">
+      <thead>
+      <tr>
+         <th style="width:30%">Dependency (redistributed)</th>
+         <th style="width:55%">Licence</th>
+         <th style="width:15%">Buildflag</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+         <td><a href="https://fmt.dev">{fmt}</a></td>
+         <td><a href="https://opensource.org/license/mit">MIT</a></td>
+         <td></td>
+      </tr>
+      <tr>
+         <td><a href="https://github.com/nwh/lusol">LUSOL</a></td>
+         <td><a href="https://opensource.org/license/bsd-3-clause">BSD-3-Clause</a> or <a href="https://opensource.org/license/mit">MIT</a></td>
+         <td>LUSOL</td>
+      </tr>
+      <tr>
+         <td><a href="https://github.com/orlp/pdqsort">pdqsort</a></td>
+         <td><a href="https://opensource.org/license/zlib">Zlib</a></td>
+         <td></td>
+      </tr>
+      <tr>
+         <td><a href="https://github.com/skarupke/flat_hash_map">ska hashmaps</a></td>
+         <td><a href="https://opensource.org/license/bsl-1-0">BSL-1.0</a></td>
+         <td></td>
+      </tr>
+      </tbody>
+      <thead>
+      <tr>
+         <th>Dependency (linked)</th>
+         <th>Licence</th>
+         <th>Buildflag</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+         <td><a href="https://www.netlib.org/blas/">BLAS</a></td>
+         <td>specific to vendor (e.g., Netlib, OpenBlas, Intel)</td>
+         <td></td>
+      </tr>
+      <tr>
+         <td><a href="https://www.boost.org/">Boost</a></td>
+         <td><a href="https://opensource.org/license/bsl-1-0">BSL-1.0</a></td>
+         <td></td>
+      </tr>
+      <tr>
+         <td><a href="https://developers.google.com/optimization">GLOP</a></td>
+         <td><a href="https://opensource.org/license/apache-2-0">Apache-2.0</a></td>
+         <td>GLOP</td>
+      </tr>
+      <tr>
+         <td><a href="https://gmplib.org/">GMP</a></td>
+         <td><a href="https://opensource.org/license/lgpl-3">LGPL-3.0-only</a> and <a href="https://opensource.org/license/gpl-2-0">GPL-2.0</a> (duallicense)</td>
+         <td>GMP</td>
+      </tr>
+      <tr>
+         <td><a href="https://www.gurobi.com">Gurobi</a></td>
+         <td>proprietary</td>
+         <td>GUROBI</td>
+      </tr>
+      <tr>
+         <td><a href="https://highs.dev/">HiGHS</a></td>
+         <td><a href="https://opensource.org/license/mit">MIT</a></td>
+         <td>HIGHS</td>
+      </tr>
+      <tr>
+         <td><a href="https://gcc.gnu.org/onlinedocs/gcc-15.2.0/libquadmath/">libquadmath</a></td>
+         <td><a href="https://opensource.org/license/lgpl-2-1">LGPL-2.1</a></td>
+         <td>QUADMATH</td>
+      </tr>
+      <tr>
+         <td><a href="https://scipopt.org/">SCIP</a></td>
+         <td><a href="https://opensource.org/license/apache-2-0">Apache-2.0</a></td>
+         <td>SCIP</td>
+      </tr>
+      <tr>
+         <td><a href="https://uxlfoundation.github.io/oneTBB/">oneTBB</a></td>
+         <td><a href="https://opensource.org/license/apache-2-0">Apache-2.0</a></td>
+         <td>TBB</td>
+      </tr>
+      </tbody>
+      </table>
+
+   <h3 class="targetpadding">SCIP (<a href="https://opensource.org/license/apache-2-0">Apache-2.0</a>)</h3>
+
+      <table class="table table-hover table-condensed">
+      <thead>
+      <tr>
+         <th style="width:30%">Dependency (redistributed)</th>
+         <th style="width:55%">Licence</th>
+         <th style="width:15%">Buildflag</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+         <td><a href="https://mp.ampl.com/">AMPL MP</a></td>
+         <td><a href="https://opensource.org/license/historical-php">HPND</a>, see also <a href="https://mp.ampl.com/intro.html#licenses">MP docu</a></td>
+         <td>AMPL</td>
+      </tr>
+      <tr>
+         <td><a href="https://github.com/coin-or/CppAD">CppAD</a></td>
+         <td><a href="https://opensource.org/license/epl-1-0">EPL-1.0</a></td>
+         <td>EXPRINT</td>
+      </tr>
+      <tr>
+         <td><a href="https://automorphisms.org/">dejavu</a> (incl. sassy)</td>
+         <td><a href="https://opensource.org/license/mit">MIT</a></td>
+         <td>SYM</td>
+      </tr>
+      <tr>
+         <td><a href="https://pallini.di.uniroma1.it/">nauty</a></td>
+         <td><a href="https://opensource.org/license/apache-2-0">Apache-2.0</a></td>
+         <td>SYM</td>
+      </tr>
+      <tr>
+         <td><a href="https://github.com/tinycthread/tinycthread">TinyCThread</a></td>
+         <td><a href="https://opensource.org/license/zlib">Zlib</a></td>
+         <td>TPI</td>
+      </tr>
+      <tr>
+         <td>tclique</td>
+         <td><a href="https://opensource.org/license/apache-2-0">Apache-2.0</a></td>
+         <td></td>
+      </tr>
+      </tbody>
+      <thead>
+      <tr>
+         <th>Dependency (linked)</th>
+         <th>Licence</th>
+         <th>Buildflag</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+         <td><a href="https://users.aalto.fi/~tjunttil/bliss/">Bliss</a></td>
+         <td><a href="https://opensource.org/license/lgpl-3">LGPL-3.0-only</a> and <a href="https://opensource.org/license/gpl-3-0">GPL-3.0-only</a> (duallicense)</td>
+         <td>SYM</td>
+      </tr>
+      <tr>
+         <td><a href="https://www.boost.org/">Boost</a></td>
+         <td><a href="https://opensource.org/license/bsl-1-0">BSL-1.0</a></td>
+         <td>BOOST</td>
+      </tr>
+      <tr>
+         <td><a href="https://github.com/coin-or/clp">Clp</a></td>
+         <td><a href="https://opensource.org/license/epl-2-0">EPL-2.0</a></td>
+         <td>LPS</td>
+      </tr>
+      <tr>
+         <td><a href="https://conopt.gams.com/">CONOPT</a></td>
+         <td>proprietary</td>
+         <td>CONOPT</td>
+      </tr>
+      <tr>
+         <td><a href="https://www.ibm.com/products/ilog-cplex-optimization-studio/cplex-optimizer">CPLEX</a></td>
+         <td>proprietary</td>
+         <td>LPS</td>
+      </tr>
+      <tr>
+         <td><a href="https://www.fico.com/en/products/fico-xpress-optimization">FICO Xpress</a></td>
+         <td>proprietary</td>
+         <td>LPS</td>
+      </tr>
+      <tr>
+         <td><a href="https://wiki.mcs.anl.gov/leyffer/index.php/Sven_Leyffer%27s_Software#filterSQP">filterSQP</a></td>
+         <td>proprietary</td>
+         <td>FILTERSQP</td>
+      </tr>
+      <tr>
+         <td><a href="https://developers.google.com/optimization">GLOP</a></td>
+         <td><a href="https://opensource.org/license/apache-2-0">Apache-2.0</a></td>
+         <td>LPS</td>
+      </tr>
+      <tr>
+         <td><a href="https://gmplib.org/">GMP</a></td>
+         <td><a href="https://opensource.org/license/lgpl-3">LGPL-3.0-only</a> and <a href="https://opensource.org/license/gpl-2-0">GPL-2.0</a> (duallicense)</td>
+         <td>GMP</td>
+      </tr>
+      <tr>
+         <td><a href="https://www.gurobi.com">Gurobi</a></td>
+         <td>proprietary</td>
+         <td>LPS</td>
+      </tr>
+      <tr>
+         <td><a href="https://highs.dev/">HiGHS</a></td>
+         <td><a href="https://opensource.org/license/mit">MIT</a></td>
+         <td>LPS</td>
+      </tr>
+      <tr>
+         <td><a href="https://github.com/coin-or/Ipopt/">IPOPT</a></td>
+         <td><a href="https://opensource.org/license/epl-2-0">EPL-2.0</a></td>
+         <td>IPOPT</td>
+      </tr>
+      <tr>
+         <td><a href="https://www.mosek.com">Mosek</a></td>
+         <td>proprietary</td>
+         <td>LPS</td>
+      </tr>
+      <tr>
+         <td><a href="https://www.mpfr.org/">MPFR</a></td>
+         <td><a href="https://opensource.org/license/lgpl-3">LGPL-3.0-only</a></td>
+         <td>MPFR</td>
+      </tr>
+      <tr>
+         <td><a href="https://www.openmp.org/">OpenMP</a></td>
+         <td>specific to vendor (e.g., Intel, GCC, LLVM)</td>
+         <td>TPI</td>
+      </tr>
+      <tr>
+         <td><a href="https://github.com/scipopt/papilo">PaPILO</a></td>
+         <td><a href="https://opensource.org/license/apache-2-0">Apache-2.0</a></td>
+         <td>PAPILO</td>
+      </tr>
+      <tr>
+         <td><a href="https://www.math.uwaterloo.ca/~bico/qsopt/">QSOpt and QSOpt_ex</a></td>
+         <td>"can be used at no cost for research or education purposes"</td>
+         <td>LPS, LPSEXACT</td>
+      </tr>
+      <tr>
+         <td><a href="https://www.gnu.org/software/readline">Readline</a></td>
+         <td><a href="https://opensource.org/license/gpl-3-0">GPL-3.0-only</a></td>
+         <td>READLINE</td>
+      </tr>
+      <tr>
+         <td><a href="https://soplex.zib.de">SoPlex</a></td>
+         <td><a href="https://opensource.org/license/apache-2-0">Apache-2.0</a></td>
+         <td>LPS, LPSEXACT</td>
+      </tr>
+      <tr>
+         <td><a href="https://worhp.de/">WORHP</a></td>
+         <td>proprietary</td>
+         <td>WORHP</td>
+      </tr>
+      <tr>
+         <td><a href="https://zimpl.zib.de">ZIMPL</a></td>
+         <td><a href="https://opensource.org/license/lgpl-3">LGPL-3.0-only</a></td>
+         <td>ZIMPL</td>
+      </tr>
+      <tr>
+         <td><a href="https://zlib.net">ZLIB</a></td>
+         <td><a href="https://opensource.org/license/zlib">Zlib</a></td>
+         <td>ZLIB</td>
+      </tr>
+      </tbody>
+    </table>
+
+   <h3 class="targetpadding">SoPlex (<a href="https://opensource.org/license/apache-2-0">Apache-2.0</a>)</h3>
+
+      <table class="table table-hover table-condensed">
+      <thead>
+      <tr>
+         <th style="width:30%">Dependency (redistributed)</th>
+         <th style="width:55%">Licence</th>
+         <th style="width:15%">Buildflag</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+         <td><a href="https://fmt.dev">{fmt}</a></td>
+         <td><a href="https://opensource.org/license/mit">MIT</a></td>
+         <td></td>
+      </tr>
+      <tr>
+         <td><a href="https://github.com/mateidavid/zstr">zstr</a></td>
+         <td><a href="https://opensource.org/license/mit">MIT</a></td>
+         <td>ZLIB</td>
+      </tr>
+      </tbody>
+      <thead>
+      <tr>
+         <th>Dependency (linked)</th>
+         <th>Licence</th>
+         <th>Buildflag</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+         <td><a href="https://www.boost.org/">Boost</a></td>
+         <td><a href="https://opensource.org/license/bsl-1-0">BSL-1.0</a></td>
+         <td>BOOST</td>
+      </tr>
+      <tr>
+         <td><a href="https://gmplib.org/">GMP</a></td>
+         <td><a href="https://opensource.org/license/lgpl-3">LGPL-3.0-only</a> and <a href="https://opensource.org/license/gpl-2-0">GPL-2.0</a> (duallicense)</td>
+         <td>GMP</td>
+      </tr>
+      <tr>
+         <td><a href="https://www.mpfr.org/">MPFR</a></td>
+         <td><a href="https://opensource.org/license/lgpl-3">LGPL-3.0-only</a></td>
+         <td>MPFR</td>
+      </tr>
+      <tr>
+         <td><a href="https://github.com/scipopt/papilo">PaPILO</a></td>
+         <td><a href="https://opensource.org/license/apache-2-0">Apache-2.0</a></td>
+         <td>PAPILO</td>
+      </tr>
+      <tr>
+         <td><a href="https://zlib.net">ZLIB</a></td>
+         <td><a href="https://opensource.org/license/zlib">Zlib</a></td>
+         <td>ZLIB</td>
+      </tr>
+      </tbody>
+      </table>
+
+   <h3 class="targetpadding">UG (<a href="https://opensource.org/license/lgpl-3">LGPL-3.0-only</a>)</h3>
+
+      <table class="table table-hover table-condensed">
+      <thead>
+      <tr>
+         <th style="width:30%">Dependency (redistributed)</th>
+         <th style="width:55%">Licence</th>
+         <th style="width:15%">Buildflag</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+         <td><a href="https://www.cs.unc.edu/Research/compgeom/gzstream/">gzstream</a></td>
+         <td><a href="https://opensource.org/license/lgpl-2-1">LGPL-2.1</a></td>
+         <td>ZLIB</td>
+      </tr>
+      </tbody>
+      <thead>
+      <tr>
+         <th>Dependency (linked)</th>
+         <th>Licence</th>
+         <th>Buildflag</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+         <td><a href="https://www.mpi-forum.org/docs/">MPI</a></td>
+         <td>specific to vendor (e.g., MPICH, Open MPI)</td>
+         <td>MPI</td>
+      </tr>
+      <tr>
+         <td><a href="https://scipopt.org/">SCIP</a></td>
+         <td><a href="https://opensource.org/license/apache-2-0">Apache-2.0</a></td>
+         <td></td>
+      </tr>
+      <tr>
+         <td><a href="https://zlib.net">ZLIB</a></td>
+         <td><a href="https://opensource.org/license/zlib">Zlib</a></td>
+         <td>ZLIB</td>
+      </tr>
+      </tbody>
+      </table>
+
+   <h3 class="targetpadding">ZIMPL (<a href="https://opensource.org/license/lgpl-3">LGPL-3.0-only</a>)</h3>
+
+      <table class="table table-hover table-condensed">
+      <thead>
+      <tr>
+         <th style="width:30%">Dependency (linked)</th>
+         <th style="width:55%">Licence</th>
+         <th style="width:15%">Buildflag</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+         <td><a href="https://gmplib.org/">GMP</a></td>
+         <td><a href="https://opensource.org/license/lgpl-3">LGPL-3.0-only</a> and <a href="https://opensource.org/license/gpl-2-0">GPL-2.0</a> (duallicense)</td>
+         <td></td>
+      </tr>
+      <tr>
+         <td><a href="https://www.pcre.org/">PCRE</a> (if Windows)</td>
+         <td><a href="https://www.pcre.org/licence.txt">BSD-3-Clause WITH PCRE2-exception</a></td>
+         <td></td>
+      </tr>
+      <tr>
+         <td><a href="https://zlib.net">ZLIB</a></td>
+         <td><a href="https://opensource.org/license/zlib">Zlib</a></td>
+         <td>ZLIB</td>
+      </tr>
+      </tbody>
+      </table>
+   </div>
+</p>
+            </div>
+            <div>
+                <h1 id="interfaces">Interfaces and LP Solvers usable with SCIP</h1>
+                <p>
+There are many interfaces to SCIP.
+The following are included in SCIP or available at <a href="https://github.com/scipopt">https://github.com/scipopt</a>:
+  <table>
+    <thead>
+      <th>
+        Interface
+      </th><th>
+        implementing custom plugins
+      </th><th>
+        building and solving static models
+      </th><th>
+        modifying and iterated solving
+      </th><th>
+        querying solution pool
+      </th><th>
+        setting parameters
+      </th>
+    </thead>
+    <tr>
+      <td>
+        <a href="https://scipopt.org/doc/html/modules.php">C/C++-API</a>
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <a href="https://github.com/scipopt/PySCIPOpt">Python/PySCIPOpt</a>
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <a href="https://github.com/scipopt/SCIP.jl">Julia/SCIP.jl</a>
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <a href="https://github.com/scipopt/russcip">Rust/Russcip</a>
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <a href="https://github.com/scipopt/MatlabSCIPInterface">Matlab/Octave</a>
+      </td><td>
+        no
+      </td><td>
+        yes
+      </td><td>
+        no
+      </td><td>
+        no
+      </td><td>
+        yes
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <a href="https://github.com/scipopt/JSCIPOpt">Java/JSCIPOpt</a>
+      </td><td>
+        no
+      </td><td>
+        yes
+      </td><td>
+        no
+      </td><td>
+        yes
+      </td><td>
+        yes
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <a href="https://github.com/scipopt/SCIPpp">C++/SCIP++</a>
+      </td><td>
+        no
+      </td><td>
+        yes
+      </td><td>
+        no
+      </td><td>
+        no
+      </td><td>
+        yes
+      </td>
+    </tr>
+    <tr>
+      <td>
+        <a href="https://scipopt.org/doc/html/INTERFACES.php#AMPL">AMPL</a>
+      </td><td>
+        no
+      </td><td>
+        yes
+      </td><td>
+        no
+      </td><td>
+        no
+      </td><td>
+        yes
+      </td>
+    </tr>
+  </table>
+<br />
+For further details, check out
+<a href="https://scipopt.org/doc/html/INTERFACES.php">the interface section of the documentation</a>.
+<br /><br />
+Also, a number of LP solvers can be linked and used by SCIP:
+  <ul>
+    <li><a href="https://github.com/coin-or/Clp/">CLP</a></li>
+    <li><a href="https://www.ibm.com/products/ilog-cplex-optimization-studio/cplex-optimizer">CPLEX</a></li>
+    <li><a href="https://www.fico.com/en/products/fico-xpress-optimization">FICO XPRESS</a></li>
+    <li><a href="https://developers.google.com/optimization">Glop</a></li>
+    <li><a href="https://www.gurobi.com/">Gurobi</a></li>
+    <li><a href="https://www.highs.dev/">HiGHS</a> (interface in beta status)</li>
+    <li><a href="https://www.mosek.com/">Mosek</a></li>
+    <li><a href="https://www2.isye.gatech.edu/~wcook/qsopt/">QSopt</a></li>
+    <li><a href="https://soplex.zib.de/">SoPlex</a></li>
+  </ul>
+</p>
+
+<h3>NEOS server</h3>
+<p>
+SCIP is also available on the <a href="http://www.neos-server.org/neos/solvers/index.html">NEOS Server</a>, where
+you can post your model in LP, MPS, NL, OSiL format, or as an AMPL, GAMS, or ZIMPL model and let the NEOS Server solve it
+with SCIP linked to CPLEX.
+</p>
+            </div>
+            <div>
+               <h1 id="cite">How to Cite</h1>
+               Any publication for which SCIP or the SCIP Optimization Suite is used must include an acknowledgement and a reference to one of the following articles, depending on the version used:
+<br><br>
+<p>
+    <b><a href="https://optimization-online.org/2025/11/the-scip-optimization-suite-10-0/">
+    The SCIP Optimization Suite 10.0</a></b><br>
+    <em>Christopher Hojny, Mathieu Besançon, Ksenia Bestuzheva, Sander Borst, Antonia Chmiela, João Dionísio, Leon Eifler, Mohammed Ghannam, Ambros Gleixner, Adrian Göß, Alexander Hoen, Rolf van der Hulst, Dominik Kamp, Thorsten Koch, Kevin Kofler, Jurgen Lentz, Stephen J. Maher, Gioni Mexi, Erik Mühmer, Marc E. Pfetsch, Sebastian Pokutta, Felipe Serrano, Yuji Shinano, Mark Turner, Stefan Vigerske, Matthias Walter, Dieter Weninger, Liding Xu</em><br>
+    Available at <a href="https://optimization-online.org/2025/11/the-scip-optimization-suite-10-0/">Optimization Online</a>, November 2025<br>
+    <a href="scipoptsuite100.bib">BibTeX</a>
+</p>
+
+<p id="oldreports" class="reveal">Click here for a list of previous release reports...</p>
+
+<div style="display: block;" id="oldreports_ans" class="answer">
+<p>
+    <b><a href="https://optimization-online.org/2024/02/the-scip-optimization-suite-9-0/">
+    The SCIP Optimization Suite 9.0</a></b><br>
+    <em>Suresh Bolusani, Mathieu Besançon, Ksenia Bestuzheva, Antonia Chmiela, João Dionísio, Tim Donkiewicz, Jasper van Doornmalen, Leon Eifler, Mohammed Ghannam, Ambros Gleixner, Christoph Graczyk, Katrin Halbig, Ivo Hedtke, Alexander Hoen, Christopher Hojny, Rolf van der Hulst, Dominik Kamp, Thorsten Koch, Kevin Kofler, Jurgen Lentz, Julian Manns, Gioni Mexi, Erik Mühmer, Marc E. Pfetsch, Franziska Schlösser, Felipe Serrano, Yuji Shinano, Mark Turner, Stefan Vigerske, Dieter Weninger, Lixing Xu</em><br>
+    Available at <a href="https://optimization-online.org/2024/02/the-scip-optimization-suite-9-0/">Optimization Online</a> and as <a href="https://nbn-resolving.org/urn:nbn:de:0297-zib-95528">ZIB-Report 24-02-29</a>, February 2024<br>
+    <a href="scipoptsuite90.bib">BibTeX</a>
+</p>
+<p>
+    <b><a href="https://dl.acm.org/doi/abs/10.1145/3585516">
+    Enabling Research through the SCIP Optimization Suite 8.0</a></b><br>
+    <em>Ksenia Bestuzheva, Mathieu Besançon, Wei-Kun Chen, Antonia Chmiela, Tim Donkiewicz, Jasper van Doornmalen, Leon Eifler, Oliver Gaul, Gerald Gamrath, Ambros Gleixner, Leona Gottwald, Christoph Graczyk, Katrin Halbig, Alexander Hoen, Christopher Hojny, Rolf van der Hulst, Thorsten Koch, Marco Lübbecke, Stephen J. Maher, Frederic Matter, Erik Mühmer, Benjamin Müller, Marc E. Pfetsch, Daniel Rehfeldt, Steffan Schlein, Franziska Schlösser, Felipe Serrano, Yuji Shinano, Boro Sofranac, Mark Turner, Stefan Vigerske, Fabian Wegscheider, Philipp Wellner, Dieter Weninger, Jakob Witzig</em><br>
+    Available at <a href="https://dl.acm.org/doi/abs/10.1145/3585516">ACM Digital Library</a>, June 2023<br>
+    <a href="acm_3585516.bib">BibTeX</a>
+</p>
+<p>
+    <b><a href="http://www.optimization-online.org/DB_HTML/2021/12/8728.html">
+    The SCIP Optimization Suite 8.0</a></b><br>
+    <em>Ksenia Bestuzheva, Mathieu Besançon, Wei-Kun Chen, Antonia Chmiela, Tim Donkiewicz, Jasper van Doornmalen, Leon Eifler, Oliver Gaul, Gerald Gamrath, Ambros Gleixner, Leona Gottwald, Christoph Graczyk, Katrin Halbig, Alexander Hoen, Christopher Hojny, Rolf van der Hulst, Thorsten Koch, Marco Lübbecke, Stephen J. Maher, Frederic Matter, Erik Mühmer, Benjamin Müller, Marc E. Pfetsch, Daniel Rehfeldt, Steffan Schlein, Franziska Schlösser, Felipe Serrano, Yuji Shinano, Boro Sofranac, Mark Turner, Stefan Vigerske, Fabian Wegscheider, Philipp Wellner, Dieter Weninger, Jakob Witzig</em><br>
+    Available at <a href="http://www.optimization-online.org/DB_HTML/2021/12/8728.html">Optimization Online</a> and as <a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-85309">ZIB-Report 21-41</a>, December 2021<br>
+    <a href="scipoptsuite80.bib">BibTeX</a>
+</p>
+<p>
+    <b><a href="http://www.optimization-online.org/DB_HTML/2020/03/7705.html">
+    The SCIP Optimization Suite 7.0</a></b><br>
+    <em>Gerald Gamrath, Daniel Anderson, Ksenia Bestuzheva, Wei-Kun Chen, Leon Eifler, Maxime Gasse, Patrick Gemander, Ambros Gleixner, Leona Gottwald, Katrin Halbig, Gregor Hendel, Christopher Hojny, Thorsten Koch, Pierre Le Bodic, Stephen J. Maher, Frederic Matter, Matthias Miltenberger, Erik Mühmer, Benjamin Müller, Marc Pfetsch, Franziska Schlösser, Felipe Serrano, Yuji Shinano, Christine Tawfik, Stefan Vigerske, Fabian Wegscheider, Dieter Weninger, Jakob Witzig</em><br>
+    Available at <a href="http://www.optimization-online.org/DB_HTML/2020/03/7705.html">Optimization Online</a> and as <a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-78023">ZIB-Report 20-10</a>, March 2020<br>
+    <a href="scipoptsuite70.bib">BibTeX</a>
+</p>
+<p>
+    <b><a href="http://www.optimization-online.org/DB_HTML/2018/07/6692.html">
+    The SCIP Optimization Suite 6.0</a></b><br>
+    <em>Ambros Gleixner, Michael Bastubbe, Leon Eifler, Tristan Gally, Gerald Gamrath, Robert Lion Gottwald, Gregor Hendel, Christopher Hojny, Thorsten Koch, Marco E. Lübbecke, Stephen J. Maher, Matthias Miltenberger, Benjamin Müller, Marc E. Pfetsch, Christian Puchert, Daniel Rehfeldt, Franziska Schlösser, Christoph Schubert, Felipe Serrano, Yuji Shinano, Jan Merlin Viernickel, Matthias Walter, Fabian Wegscheider, Jonas T. Witt, Jakob Witzig</em><br>
+    Available at <a href="http://www.optimization-online.org/DB_HTML/2018/07/6692.html">Optimization Online</a> and as <a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-69361">ZIB-Report 18-26</a>, July 2018<br>
+    <a href="scipoptsuite60.bib">BibTeX</a>
+</p>
+<p>
+    <b><a href="http://www.optimization-online.org/DB_HTML/2017/12/6385.html">
+    The SCIP Optimization Suite 5.0</a></b><br>
+    <em>Ambros Gleixner, Leon Eifler, Tristan Gally, Gerald Gamrath, Patrick Gemander, Robert Lion Gottwald, Gregor Hendel, Christopher Hojny, Thorsten Koch, Matthias Miltenberger, Benjamin Müller, Marc E. Pfetsch, Christian Puchert, Daniel Rehfeldt, Franziska Schlösser, Felipe Serrano, Yuji Shinano, Jan Merlin Viernickel, Stefan Vigerske, Dieter Weninger, Jonas T. Witt, Jakob Witzig</em><br>
+    Available at <a href="http://www.optimization-online.org/DB_HTML/2017/12/6385.html">Optimization Online</a> and as <a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-66297">ZIB-Report 17-61</a>, December 2017<br>
+    <a href="scipoptsuite50.bib">BibTeX</a>
+</p>
+<p>
+    <b><a href="http://www.optimization-online.org/DB_HTML/2017/03/5895.html">
+    The SCIP Optimization Suite 4.0</a></b><br>
+    <em>Stephen J. Maher, Tobias Fischer, Tristan Gally, Gerald Gamrath, Ambros Gleixner, Robert Lion Gottwald, Gregor Hendel, Thorsten Koch, Marco E. Lübbecke, Matthias Miltenberger, Benjamin Müller, Marc E. Pfetsch, Christian Puchert, Daniel Rehfeldt, Sebastian Schenker, Robert Schwarz, Felipe Serrano, Yuji Shinano, Dieter Weninger, Jonas T. Witt, Jakob Witzig</em><br>
+    Available at <a href="http://www.optimization-online.org/DB_HTML/2017/03/5895.html">Optimization Online</a> and as <a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-62170">ZIB-Report 17-12</a>, March 2017<br>
+    <a href="scipoptsuite40.bib">BibTeX</a>
+</p>
+<p>
+    <b><a href="http://www.optimization-online.org/DB_HTML/2016/03/5360.html">
+    The SCIP Optimization Suite 3.2</a></b><br>
+    <em>Gerald Gamrath, Tobias Fischer, Tristan Gally, Ambros M. Gleixner, Gregor Hendel, Thorsten Koch, Stephen J. Maher, Matthias Miltenberger, Benjamin Müller, Marc E. Pfetsch, Christian Puchert, Daniel Rehfeldt, Sebastian Schenker, Robert Schwarz, Felipe Serrano, Yuji Shinano, Stefan Vigerske, Dieter Weninger, Michael Winkler, Jonas T. Witt, Jakob Witzig</em><br>
+    Available at <a href="http://www.optimization-online.org/DB_HTML/2016/03/5360.html">Optimization Online</a> and as <a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-57675">ZIB-Report 15-60</a>, February 2016<br>
+    <a href="scipoptsuite32.bib">BibTeX</a>
+</p>
+</div>
+<p>
+   In order to reference the general algorithmic design behind constraint integer programming and SCIP's solving techniques regarding mixed-integer linear and nonlinear programming, please cite the following articles:
+   <br>
+</p>
+<ul>
+   <li>
+      <b><a href="http://opus.kobv.de/zib/volltexte/2008/1081/pdf/ZR_08_01.pdf">
+      Constraint Integer Programming: a New Approach to Integrate CP and MIP</a></b><br>
+      <em>Tobias Achterberg, Timo Berthold, Thorsten Koch, Kati Wolter</em><br>
+      Integration of AI and OR Techniques in Constraint Programming for Combinatorial Optimization Problems, CPAIOR
+      2008, LNCS 5015, Pages 6&ndash;20, 2008<br>
+      Available as <a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-10520">ZIB Report 08-01</a>
+      and at <a href="https://doi.org/10.1007/978-3-540-68155-7_4">SpringerLink</a>, January 2008<br>
+      <a href="cip-a_new_approach.bib">BibTeX</a>
+   </li>
+</ul>
+and<br>
+<ul>
+   <li>
+      <b><a href="https://doi.org/10.1007/s12532-008-0001-1">SCIP: Solving Constraint Integer Programs</a></b><br>
+      <em>Tobias Achterberg</em><br>
+      Mathematical Programming Computation, Volume 1, Number 1, Pages 1&ndash;41, 2009.<br>
+      Available at <a href="https://doi.org/10.1007/s12532-008-0001-1">Mathematical Programming Computation</a>, 2009<br>
+      <a href="scip-solving_constraint_integer_programs.bib">BibTeX</a>
+   </li>
+</ul>
+<p>
+   A more detailed description of SCIP can be found in <br>
+</p>
+<ul>
+   <li>
+      <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/1112">Constraint Integer Programming</a></b><br>
+      <em>Tobias Achterberg</em><br>
+      Ph.D. thesis, TU Berlin, July 2007.<br>
+      Available as <a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-11129">Doctoral Thesis</a>, January 2009<br>
+      <a href="cip.bib">BibTeX</a>
+   </li>
+</ul>
+<p>
+   The features for the global optimization of convex and nonconvex MINLPs are described in <br>
+</p>
+<ul>
+   <li>
+      <b><a href="https://doi.org/10.48550/arXiv.2301.00587">Global Optimization of Mixed-Integer Nonlinear Programs with SCIP 8</a></b><br>
+      <em>Ksenia Bestuzheva, Antonia Chmiela, Benjamin M&uuml;ller, Felipe Serrano, Stefan Vigerske, Fabian Wegscheider</em><br>
+      arXiv:2301.00587, 2023.<br>
+      <a href="scip8_minlp.bib">BibTeX</a>
+   </li>
+</ul>
+<p>
+   The extension of SCIP to solve MIPs exactly over rational input data is described in <br>
+</p>
+<ul>
+   <li><b><a href="https://doi.org/10.1007/978-3-030-73879-2_12">
+      A Computational Status Update for Exact Rational Mixed Integer Programming</a></b><br>
+      <em>Leon Eifler, Ambros Gleixner</em><br>
+      Integer Programming and Combinatorial Optimization. IPCO 2021, Lecture Notes in Computer Science, vol 12707. pp. 163-177<br>
+      <a href="exactscip.bib">BibTeX</a>
+   </li>
+</ul>
+<p>
+   However, for the latest developments, please consult our series of <a href="index.php#cite">release reports</a>.
+</p>
+            </div>
+            <div>
+                <h1 id="contact">Contact</h1>
+                <h3>Mailing List</h3>
+<p>
+    For general information or questions about SCIP please write to the SCIP mailing list <a href="mailto:scip@zib.de" target="_top">scip@zib.de</a> <b>after subscribing to it</b> at the <a href="http://listserv.zib.de/mailman/listinfo/scip/">SCIP mailing list page</a>.<br/>
+    You can conveniently search the archives using Google:
+    <a href="http://www.google.com/search?q=site%3Alistserv.zib.de%2Fpipermail%2Fscip">site:listserv.zib.de/pipermail/scip</a>.<br/>
+    In case of trouble compiling SCIP from source, please check the <a href="https://scipopt.org/doc/html/md_INSTALL.php#CMAKE">build documentation</a> before sending an email.
+</p>
+
+<h3>Bug Reports</h3>
+<p>
+    Bug reports can be submitted by creating issues for the corresponding project on <a href="https://github.com/scipopt/">GitHub</a>.<br/>
+    Alternatively, an e-mail can be send to <a href="mailto:gitlabgit+integer-scipoptsuite-support-3311-issue-@zib.de">gitlabgit+integer-scipoptsuite-support-3311-issue-@zib.de</a>.
+</p>
+
+<h3>Stack Overflow</h3>
+<p>
+    We are also watching the <a href="https://stackoverflow.com/questions/tagged/scip">SCIP tag</a> on <a href="https://stackoverflow.com">stackoverflow.com</a> and will answer your questions there. Note that we will not answer faster only because you posted the same question both to stack overflow and the mailing list.
+</p>
+
+<h3>Contact Persons</h3>
+<p>
+The SCIP Optimization Suite ecosystem is developed in a <a href="#cooperation">cooperation</a> of several research groups and industry partners.
+<br/>Primary contact is <a href="https://www.zib.de/members/mexi">Gioni Mexi</a> (ZIB).
+Contact persons for other groups are
+<a href="https://www.htw-berlin.de/hochschule/personen/person/?eid=12822">Ambros Gleixner</a>,
+<a href="https://research.tue.nl/en/persons/christopher-hojny">Christopher Hojny</a>,
+<a href="https://www.or.rwth-aachen.de/en/details-staff/luebbecke.html">Marco L&uuml;bbecke</a>,
+<a href="https://www2.mathematik.tu-darmstadt.de/~pfetsch/index.en.html">Marc Pfetch</a>, and
+<a href="https://people.utwente.nl/m.walter">Matthias Walter</a>.
+</p>
+            </div>
+            <div>
+                <h1 id="developers">Team Members</h1>
+                <h3>Current Developers</h3>
+<table class="table table-hover table-condensed">
+   <tr>
+      <td><a href="https://kbestuzheva.github.io/">Ksenia Bestuzheva</a></td>
+      <td>Mixed-integer nonlinear programming</td>
+   </tr>
+   <tr>
+      <td><a href="https://pt.linkedin.com/in/joao-dionisio">João Dionísio</a></td>
+      <td>Python interface</td>
+   </tr>
+   <tr>
+      <td><a href="https://www.zib.de/members/ghannam">Mohammed Ghannam</a></td>
+      <td>Rust interface, Python interface</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/gleixner/">Ambros Gleixner</a></td>
+      <td>General framework, exact SCIP & SoPlex, verification</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/hoen">Alexander Hoen</a></td>
+      <td>Presolving</td>
+   </tr>
+   <tr>
+      <td><a href="https://research.tue.nl/en/persons/christopher-hojny">Christopher Hojny</a></td>
+      <td>Symmetry handling</td>
+   </tr>
+   <tr>
+      <td><a href="https://www.zib.de/members/vonholly-ponientzietz">Jacob von Holly-Ponientzietz</a></td>
+      <td>Presolving</td>
+   </tr>
+   <tr>
+      <td><a href="https://people.utwente.nl/r.p.vanderhulst">Rolf van der Hulst</a></td>
+      <td>Network optimization, total unimodularity</td>
+   </tr>
+   <tr>
+      <td><a href="https://www.wm.uni-bayreuth.de/de/team/kamp_dominik/index.php">Dominik Kamp</a></td>
+      <td>Robustness</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/koch/">Thorsten Koch</a></td>
+      <td>Algebraic modeling language ZIMPL</td>
+   </tr>
+   <tr>
+      <td><a href="https://www.or.rwth-aachen.de/en/staff.html">Jurgen Lentz</a></td>
+      <td>Decomposition framework GCG</td>
+   </tr>
+   <tr>
+      <td><a href="https://www.or.rwth-aachen.de/en/details-staff/luebbecke.html">Marco Lübbecke</a></td>
+      <td>Decomposition framework GCG</td>
+   </tr>
+   <tr>
+      <td><a href="https://www.drstephenjmaher.com/">Stephen J. Maher</a></td>
+      <td>Benders decomposition</td>
+   </tr>
+   <tr>
+      <td><a href="https://www.zib.de/de/members/meinhold">Paul M. Meinhold</a></td>
+      <td>IIS, Nix packaging</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/mexi">Gioni Mexi</a></td>
+      <td>Conflict analysis, Primal heuristics, Pseudoboolean optimization, Branching</td>
+   </tr>
+   <tr>
+      <td><a href="https://www.or.rwth-aachen.de/en/details-staff/muehmer.html">Erik M&uuml;hmer</a></td>
+      <td>Decomposition framework GCG</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.mathematik.tu-darmstadt.de/~pfetsch/index.en.html">Marc Pfetsch</a></td>
+      <td>General framework, LP solvers, special constraints, symmetry handling</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/shinano">Yuji Shinano</a></td>
+      <td>Parallelization framework UG</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/vigerske/">Stefan Vigerske</a></td>
+      <td>Mixed-integer nonlinear programming, Release management, Compiler whisperer</td>
+   </tr>
+   <tr>
+      <td><a href="https://people.utwente.nl/m.walter">Matthias Walter</a></td>
+      <td>Multilinear optimization, CMake build system</td>
+   </tr>
+   <tr>
+      <td><a href="https://www.datascience.nat.fau.eu/research/groups/amio/members/dieter-weninger/">Dieter Weninger</a></td>
+      <td>Presolving, mixed integer programming, decomposition methods</td>
+   </tr>
+   <tr>
+      <td><a href="https://lidingxu.github.io/">Liding Xu</a></td>
+      <td>Mixed-integer nonlinear programming</td>
+   </tr>
+</table>
+
+
+<h3>Former Developers</h3>
+<table class="table table-hover table-condensed">
+   <tr>
+      <td class="w-200"><a href="http://www.zib.de/members/achterberg">Tobias Achterberg</a></td>
+      <td>Creator and first developer of SCIP</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/berthold/">Timo Berthold</a></td>
+      <td>Primal heuristics, branching rules</td>
+   </tr>
+   <tr>
+      <td><a href="https://matbesancon.github.io">Mathieu Besançon</a></td>
+      <td>Mixed-integer linear and non-linear formulations</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/bolusani">Suresh Bolusani</a></td>
+      <td>Cutting planes</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/chmiela">Antonia Chmiela</a></td>
+      <td>Machine learning for optimization, cutting planes</td>
+   </tr>
+   <tr>
+      <td><a href="https://research.tue.nl/en/persons/mj-jasper-van-doornmalen">Jasper van Doornmalen</a></td>
+      <td>Symmetry handling</td>
+   </tr>
+   <tr>
+      <td><a href="https://www.or.rwth-aachen.de/en/details-staff/donkiewicz-tim.html">Tim Donkiewicz</a></td>
+      <td>Decomposition framework GCG</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/eifler">Leon Eifler</a></td>
+      <td>Verification, exact SCIP & SoPlex</td>
+   </tr>
+   <tr>
+      <td>Tobias Fischer</td>
+      <td>Constraint handler for special ordered sets, type one; cardinality constraint handler </td>
+   </tr>
+   <tr>
+      <td>Tristan Gally</td>
+      <td>Relaxation Handlers, SCIP-SDP</td>
+   </tr>
+   <tr>
+      <td class="w-200"><a href="http://www.zib.de/gamrath/">Gerald Gamrath</a></td>
+      <td>Column generation, mixed integer programming, branching</td>
+   </tr>
+   <tr>
+      <td><a href="https://www.or.rwth-aachen.de/en/details-staff/gaul-oliver.html">Oliver Gaul</a></td>
+      <td>Decomposition framework GCG</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/gottwald">Leona Gottwald</a></td>
+      <td>Shared memory parallelization, cutting planes, presolving, CMake</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/graczyk">Christoph Graczyk</a></td>
+      <td>Machine learning for optimization</td>
+   </tr>
+   <tr>
+      <td><a href="https://www.datascience.nat.fau.eu/research/groups/amio/members/katrin-halbig/">Katrin Halbig</a></td>
+      <td>Mixed-integer programming, decomposition heuristics</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/heinz/">Stefan Heinz</a></td>
+      <td>Solution counting, global constraints, conflict analysis</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/hendel/">Gregor Hendel</a></td>
+      <td>Primal heuristics, mixed integer programming, solver intelligence, CMake, SCIP documentation</td>
+   </tr>
+   <tr>
+      <td><a href="https://www.zib.de/de/members/manns">Julian Manns</a></td>
+      <td>Test and release management</td>
+   </tr>
+   <tr>
+      <td><a href="https://www.utn.de/person/prof-alexander-martin/">Alexander Martin</a></td>
+      <td>Developer of SIP &ndash; the predecessor of SCIP</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/miltenberger/">Matthias Miltenberger</a></td>
+      <td>LP interfaces, Python interface, CMake</td>
+   </tr>
+   <tr>
+      <td><a href="https://xmunoz.com/">Cristina Muñoz</a></td>
+      <td>Test management</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/benjamin.mueller">Benjamin M&uuml;ller</a></td>
+      <td>Mixed integer nonlinear programming, domain propagation</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/schloesser/">Franziska Schl&ouml;sser</a></td>
+      <td>Test and release management</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/serrano">Felipe Serrano</a></td>
+      <td>Nonlinear programming, cutting planes, Python interface</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/sofranac">Boro &Scaron;ofranac</a></td>
+      <td>Parallelization, conflict analysis</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/turner">Mark R. Turner</a></td>
+      <td>Cutting planes selection, branching, Python interface, IIS</td>
+   </tr>
+   <tr>
+      <td>Fabian Wegscheider</td>
+      <td>Symmetries in mixed integer nonlinear programming</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/michael.winkler">Michael Winkler</a></td>
+      <td>Presolving, pseudo boolean constraint handler</td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/witzig">Jakob Witzig</a></td>
+      <td>Reoptimization, conflict analysis, mixed integer programming</td>
+   </tr>
+   <tr>
+      <td>Kati Jarck</td>
+      <td>Cutting planes, exact integer programming</td>
+   </tr>
+</table>
+
+<h4 id="contributors" class="reveal">Click here for a list of further contributors ...</h4>
+<div style="display: block;" id="contributors_ans" class="answer">
+  <p>
+    We are thankful to many people who over the years have contributed code to SCIP, among others:
+  </p>
+   <table class="table table-hover table-condensed">
+      <tr>
+         <td>Daniel Anderson</td>
+         <td>Treemodel scoring rules, treesize estimation</td>
+      </tr>
+      <tr>
+         <td class="w-200">Martin Ballerstein</td>
+         <td>Constraint Handler for bivariate nonlinear constraints</td>
+      </tr>
+      <tr>
+         <td><a href="http://www.mie.utoronto.ca/faculty/beck/">Chris Beck</a></td>
+         <td>Logic-based Bender's decomposition</td>
+      </tr>
+      <tr>
+         <td>Livio Bertacco</td>
+         <td>Interface to <a href="http://www.fico.com/en/Products/DMTools/Pages/FICO-Xpress-Optimization-Suite.aspx">FICO/Xpress</a></td>
+      </tr>
+      <tr>
+         <td><a href="https://www.uni-kassel.de/fb10/institute/mathematik/arbeitsgruppen/algorithmische-algebra-und-diskrete-mathematik/prof-dr-andreas-bley">Andreas Bley</a></td>
+         <td>VRP example</td>
+      </tr>
+      <tr>
+         <td>Pierre Le Bodic</td>
+         <td>Treemodel scoring rules, treesize estimation</td>
+      </tr>
+      <tr>
+         <td>Sander Borst</td>
+         <td>Exact MILP solving</td>
+      </tr>
+      <tr>
+         <td>Tobias Buchwald</td>
+         <td>Dual value heuristic</td>
+      </tr>
+      <tr>
+         <td>Weikun Chen</td>
+         <td>Dual sparsify presolver</td>
+      </tr>
+      <tr>
+         <td>Frederic Didier</td>
+         <td>Glop LP interface</td>
+      </tr>
+      <tr>
+         <td>Johannes Ehls</td>
+         <td>Decomposition framework GCG</td>
+      </tr>
+      <tr>
+         <td><a href="http://www.dii.uchile.cl/~daespino/">Daniel Espinoza</a></td>
+         <td>Interface to <a href="http://www2.isye.gatech.edu/~wcook/qsopt/">QSopt</a></td>
+      </tr>
+      <tr>
+         <td>John Forrest</td>
+         <td>Interface to <a href="http://www.coin-or.org/Clp/">CLP</a></td>
+      </tr>
+     <tr>
+        <td>Fabian Frickenstein</td>
+        <td>Verification</td>
+     </tr>
+      <tr>
+         <td>Maxime Gasse</td>
+         <td>Vanilla full strong branching</td>
+      </tr>
+      <tr>
+         <td>Thorsten Gellermann</td>
+         <td>Generic NLP interface</td>
+      </tr>
+      <tr>
+         <td>Patrick Gemander</td>
+         <td>Presolving, mixed integer programming</td>
+      </tr>
+      <tr>
+         <td>Lara Glessen</td>
+         <td>Mixed-integer nonlinear programming</td>
+      </tr>
+      <tr>
+         <td>Adrian G&ouml;&szlig;</td>
+         <td>Kernel Search Primal Heuristic</td>
+      </tr>
+      <tr>
+         <td><a href="https://www.cgudapati.com/">Naga Venkata Chaitanya Gudapati</a></td>
+         <td>Sudoku example</td>
+      </tr>
+      <tr>
+         <td>Bo Jensen</td>
+         <td>Interface to <a href="http://www.mosek.com/">MOSEK</a></td>
+      </tr>
+      <tr>
+         <td><a href="http://www.math.uni-bremen.de/zetem/cms/detail.php?template=parse_title&person=RenkeKuhlmann&language=en">Renke Kuhlmann</a></td>
+         <td>Interface to <a href="https://worhp.de/">WORHP</a></td>
+      </tr>
+      <tr>
+         <td><a href="http://www.math2.rwth-aachen.de/en/mitarbeiter/kutschka/">Manuel Kutschka</a></td>
+         <td>Separator for {0,1/2}-cuts</td>
+      </tr>
+      <tr>
+         <td>Anna Melchiori</td>
+         <td>Multi-aggregated variable branching rule</td>
+      </tr>
+      <tr>
+         <td>Dennis Michaels</td>
+         <td>Constraint Handler for bivariate nonlinear constraints</td>
+      </tr>
+      <tr>
+         <td>Til Mohr</td>
+         <td>Decomposition Framework GCG</td>
+      </tr>
+      <tr>
+         <td><a href="http://researcher.watson.ibm.com/researcher/view.php?person=us-nannicini">Giacomo Nannicini</a></td>
+         <td>GMI example</td>
+      </tr>
+      <tr>
+         <td>Krunal Kishor Patel</td>
+         <td>Ancestral pseudocost branching rule</td>
+      </tr>
+      <tr>
+         <td>Michael Perregaard</td>
+         <td>Interface to <a href="http://www.fico.com/en/Products/DMTools/Pages/FICO-Xpress-Optimization-Suite.aspx">FICO/Xpress</a></td>
+      </tr>
+      <tr>
+         <td>Fr&eacute;d&eacute;ric Pythoud</td>
+         <td>Superindicator constraint handler</td>
+      </tr>
+      <tr>
+         <td>Christian Raack</td>
+         <td>Separator for MCF cuts</td>
+      </tr>
+      <tr>
+         <td><a href="http://www.rambau.wm.uni-bayreuth.de/">J&ouml;rg Rambau</a></td>
+         <td>Branch-and-Price contributions</td>
+      </tr>
+      <tr>
+         <td><a href="http://www.zib.de/members/rehfeldt">Daniel Rehfeldt</a></td>
+         <td>Steiner Tree Problem application</td>
+      </tr>
+      <tr>
+         <td>Chantal Reinartz Groba</td>
+         <td>Decomposition Framework GCG</td>
+      </tr>
+      <tr>
+         <td><a href="http://www.dei.unipd.it/~salvagni/">Domenico Salvagnin</a></td>
+         <td>Feasibility Pump 2.0</td>
+      </tr>
+      <tr>
+         <td>Sebastian Schenker</td>
+         <td>PolySCIP</td>
+      </tr>
+      <tr>
+         <td><a href="https://www.coga.tu-berlin.de/v_menue/mitarbeitende/jens_schulz/jens_schulz/">Jens Schulz</a></td>
+         <td>Scheduling plugins: cumulative and linking constraint handler, variable bounds propagator</td>
+      </tr>
+      <tr>
+         <td>Cornelius Schwarz</td>
+         <td>Queens example</td>
+      </tr>
+      <tr>
+         <td>Robert Schwarz</td>
+         <td>Python interface</td>
+      </tr>
+      <tr>
+         <td><a href="http://www.zib.de/members/hennings">Felix Hennings</a></td>
+         <td>JNI interface</td>
+      </tr>
+      <tr>
+         <td><a href="http://www.zib.de/members/shinano">Yuji Shinano</a></td>
+         <td>Parallel extension of SCIP</td>
+      </tr>
+      <tr>
+         <td><a href="https://files.oakland.edu/users/steffy/web/">Dan Steffy</a></td>
+         <td>Exact integer programming</td>
+      </tr>
+      <tr>
+         <td>Timo Strunk</td>
+         <td>PolySCIP</td>
+      </tr>
+      <tr>
+         <td>Andreas Tuchscherer</td>
+         <td>Branch-and-Price contributions</td>
+      </tr>
+      <tr>
+         <td>Ingmar Vierhaus</td>
+         <td>Nonlinear constraint parsing in CIP reader</td>
+      </tr>
+      <tr>
+         <td><a href="http://weltge.de/">Stefan Weltge</a></td>
+         <td>OBBT propagator</td>
+      </tr>
+   </table>
+</div>
+            </div>
+            <div>
+                <h1 id="cooperation">Cooperation</h1>
+                <p>
+SCIP is developed in cooperation with
+</p>
+<div class="row">
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://forschungscampus-modal.de/"><img class="logo" src="images/modal-logo.png" alt="MODAL"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www3.mathematik.tu-darmstadt.de/ags/optimierung/research/discrete-optimization.html"><img class="logo" src="images/tud.jpg" alt="TU Darmstadt"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.or.rwth-aachen.de"><img class="logo" src="images/rwthlogo.jpg" alt="RWTH Aachen"></a>
+   </div>
+</div>
+<div class="row">
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.f4.htw-berlin.de/"><img class="logo" src="images/htw.jpg" alt="HTW Berlin"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.tue.nl/en/research/research-groups/mathematics/statistics-probability-and-operations-research/combinatorial-optimization-1/"><img class="logo" src="images/TUe-logo-descriptor-line-scarlet-L.png" alt="TU Eindhoven"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.datascience.nat.fau.eu/research/groups/amio/"><img class="logo" src="images/fau.svg" alt="Uni Erlangen"></a>
+   </div>
+</div>
+<div class="row">
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.utwente.nl/en/eemcs/mor/"><img class="logo" src="images/uni-twente.png" alt="University of Twente"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://sigarra.up.pt/fcup/en/UNI_GERAL.UNIDADE_VIEW?pv_unidade=89"><img class="logo" src="images/uni-porto.jpg" alt="University of Porto"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.gurobi.com"><img class="logo" src="images/GurobiLogo_Black-1-1-1.svg" alt="Gurobi"></a>
+   </div>
+</div>
+<div class="row">
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.fico.com/en/products/fico-xpress-optimization"><img class="logo" src="images/FICO_LG_COLOR1.jpg" alt="FICO"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.gams.com"><img class="logo" src="images/gamslogo.png" alt="GAMS"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.siemens.com/global/en/company/innovation/research-development/siemens-core-technologies.html"><img class="logo" src="images/siemens.png" alt="Siemens"></a>
+   </div>
+</div>
+<p>
+<!--We appreciate the support of
+</p>
+<div class="row">
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.undo.io/"><img class="logo" src="images/undo-logo.svg" alt="Undo"></a>
+   </div>
+</div>-->
+
+
+            </div>
+            <div>
+                <h1 id="work">Related Work and Users</h1>
+                <p>An up-to-date list of <a href="http://swmath.org/software/1091">publications about SCIP</a> can be found at <a href="http://swmath.org/">swMath.org</a>.</p>
+
+<p id="innerprojects" class="reveal">Projects at ZIB that were using SCIP (incomplete)</p>
+   <ul style="display: block;" id="innerprojects_ans" class="answer">
+         <li>
+            <a href="https://www.zib.de/research/projects/optimization-gas-transport">
+            Optimization of Gas Transport</a>,DFG Research Center Matheon,&nbsp;Project B20.
+         </li>
+         <li>
+            <a href="https://www.zib.de/research/projects/development-new-linear-and-integer-programming-techniques-solve-supply-chain-management-problems">
+            Advanced Solver Technology for SCM</a>
+         </li>
+         <li>
+            <a href="https://www.zib.de/research/projects/desi-pervasively-energy-efficient-ict-production">DESI &ndash; Durchg&auml;ngig
+            energiesensible IKT-Produktion</a>
+         </li>
+         <li>
+            <a href="https://www.zib.de/research/projects/exact-integer-programming">Exact Integer Programming</a>,
+            DFG Priority Program 1307 <a href="http://www.algorithm-engineering.de/?language=en/">Algorithm Engineering</a>.
+         </li>
+         <li>
+            <a href="https://www.zib.de/research/projects/integrated-planning-multi-layer-telecommunication-networks">
+            Integrated Planning of Multi-layer Networks</a>, DFG Research Center Matheon,
+            &nbsp;Project B3.
+         </li>
+         <li>
+            <a href="https://www.zib.de/research/projects/service-design-public-transport">
+            Service Design in Public Transport</a>, DFG Research Center Matheon,
+            &nbsp;Project B15.
+         </li>
+         <li>
+            <a href="https://www.zib.de/research/projects/forne-research-cooperation-network-optimization">
+            ForNe: Research Cooperation Network Optimization</a>
+         </li>
+         <li>
+            <a href="https://www.zib.de/research/projects/chip-design-verification-constraint-integer-programming">
+            Chip Design Verification</a>,
+            DFG Research Center <span class="SmallCaps">Matheon</span>,
+            &nbsp;Project D17.
+         </li>
+         <li>
+            <a href="https://www.zib.de/research/projects/discrete-morse-functions">
+            Discrete Morse Functions</a>.
+         </li>
+         <li>
+            <a href="https://www.zib.de/research/projects/infeasible-linear-inequality-systems">
+            Infeasible Linear Inequality Systems</a>.
+         </li>
+         <li>
+            <a href="https://www.zib.de/research/projects/mltn-multi-layer-transport-networks">
+            MLTN - Multi-layer Transport Networks</a>
+         </li>
+         <li>
+            <a href="https://www.zib.de/research/projects/stable-sets-and-special-graph-classes">
+            Stable sets and special graph classes</a>
+         </li>
+         <li>
+            <a href="https://www.zib.de/research/projects/symmetries-integer-programming">
+            Symmetries in Integer Programming</a>,
+            DFG Research Center <span class="SmallCaps">Matheon</span>,
+            &nbsp;Project B12.
+         </li>
+         <li>
+            <a href="https://www.zib.de/research/projects/counting-solutions-field-verification">
+            VeriCount - Counting Solutions in the Field of Verification</a>
+         </li>
+         <li>
+            Scheduling the SBB Cargo Railroad routing and
+            shipment operations at night, <a
+            href="http://www.coga.tu-berlin.de/">Combinatorial
+            Optimization &amp; Graph Algorithms Group</a>, TU
+            Berlin.
+         </li>
+         <li>
+            Scheduling Techniques in Constraint Integer Programming,
+            DFG Research Center <span class="SmallCaps">Matheon</span>,
+            &nbsp;Project B25.
+         </li>
+   </ul>
+
+<p id="outerprojects" class="reveal">Projects using SCIP (outside ZIB, incomplete)</p>
+      <ul style="display: block;" id="outerprojects_ans" class="answer">
+         <li>
+            <a href="https://www.sfb805.tu-darmstadt.de/m_forschung/m_bereiche/m_bereich_a/m_a9/index.en.jsp">Project A9: Resilient Design</a>
+            from
+            <a href="https://www.sfb805.tu-darmstadt.de/sfb805/index.en.jsp">SFB 805: Control of Uncertainties in Load-Carrying Structures in Mechanical Engineering</a>,
+            TU Darmstadt
+         </li>
+         <li>
+            <a href="https://www.projekt-express.tu-darmstadt.de/dfg_projekt_express/dfg_projekt_express_1.en.jsp">Projekt EXPRESS: Exploiting Structure in Compressed Sensing Using Side Constraints</a>
+            from
+            <a href="https://www.ti.rwth-aachen.de/SPP1798/">SPP 1798: Compressed Sensing in Information Processing (CoSIP)</a>,
+            TU Darmstadt
+         </li>
+         <li>
+            <a href="https://edom.fau.de/trr-154/images/poster/A01-poster.pdf">Project A01: Global Methods for Stationary Gastransport</a>
+            from
+            <a href="https://www.trr154.fau.de/subprojects-phase-1/">Transregio/SFB 154: Mathematical Modelling, Simulation and Optimization on the Example of Gas Networks</a>,
+            TU Darmstadt
+         </li>
+         <li>
+            <a href="https://www.sfb805.tu-darmstadt.de/m_forschung/m_bereiche/m_bereich_a/m_a4/index.en.jsp">Project A4: Mathematical Models and Methods for an Optimum Combination of Passive and Active Components</a>
+            from
+            <a href="https://www.sfb805.tu-darmstadt.de/sfb805/index.en.jsp">SFB 805: Control of Uncertainties in Load-Carrying Structures in Mechanical Engineering</a>,
+            TU Darmstadt
+         </li>
+         <li>
+            <a href="https://github.com/kibaekkim/DSP">DSP</a> &ndash;
+            Parallel Solver for Stochastic Mixed-integer Programming Problems,
+            Argonne National Laboratory
+         </li>
+         <li>
+            <a href="https://bitbucket.org/jamescussens/gobnilp/">GOBNILP</a> &ndash;
+            Globally Optimal Bayesian Network learning using Integer Linear Programming
+         </li>
+         <li>
+            SCIL &ndash; Symbolic Constraints in Integer Linear programming</a>,
+            <a href="http://www.mpi-inf.mpg.de/">Max-Planck-Institut f&uuml;r Informatik</a>
+         </li>
+         <li>
+            <a href="http://gcg.or.rwth-aachen.de/">Generic Column Generation </a>, <a href="http://www.rwth-aachen.de/">RWTH Aachen</a>
+         </li>
+         <li>
+            <a href="https://www.normaliz.uni-osnabrueck.de/">Normaliz</a>,
+            a tool for computations in affine monoids, vector configurations, lattice polytopes, and rational cones developed at
+            the University of Osnabrück.
+         </li>
+         <li>
+            Numberjack &ndash; A python constraint programming platform, <a href="http://www.ucc.ie/en/">University College Cork</a>
+         </li>
+         <li>
+            <a href="https://www.thermos-project.eu/">Thermos</a><br>
+            Map-driven web-based software for optimising the layout of heat networks, and associated applications, Centre for Sustainable Energy, UK<br>
+         </li>
+   </ul>
+
+<p id="papers" class="reveal">Some Papers that use SCIP</p>
+   <ul style="display: block;" id="papers_ans" class="answer">
+         <li>
+            <b><a href="https://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/853">
+            Conflict Analysis in Mixed Integer Programming</a></b><br>
+            <em>Tobias Achterberg</em><br>
+            Discrete Optimization, Special Issue 4, 2007
+         </li>
+         <li>
+            <b>Hybrid Branching</b><br>
+            <em>Tobias Achterberg, Timo Berthold</em><br>
+            Proc. of CPAIOR 2009, LNCS 5547, 05.2009.<br>
+         </li>
+         <li>
+            <b><a href="https://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/2830">
+            Improving the Feasibility Pump</a></b><br>
+            <em>Tobias Achterberg, Timo Berthold</em><br>
+            Discrete Optimization, Special Issue 4, 2007
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/deliver/index/docId/1067/file/ZR_08_12.pdf">
+         Constraint Integer Programming: Techniques and Applications</a></b><br>
+            <em>Tobias Achterberg, Timo Berthold, Stefan Heinz, Thorsten Koch, Kati Wolter</em><br>
+            ZIB-Report 08-43.<br>
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/deliver/index/docId/1052/file/ZR_08_01.pdf">
+         Constraint Integer Programming: a New Approach to Integrate CP and MIP</a></b><br>
+            <em>Tobias Achterberg, Timo Berthold, Thorsten Koch, Kati Wolter</em><br>
+            Proc. of CPAIOR 2008, LNCS 5015, 2008
+         </li>
+         <li>
+            <b><a href="http://www.orms-today.org/orms-12-06/freducation.html">
+         Teaching MIP Modeling and Solving</a></b><br>
+            <em>Tobias Achterberg, Thorsten Koch, and Martin Gr&ouml;tschel</em><br>
+            ORMS Today 33, no. 6<br>
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/1063">
+         Counting solutions of integer programs using unrestricted subtree detection</a></b><br>
+            <em>Tobias Achterberg, Stefan Heinz, Thorsten Koch</em><br>
+            Proc. of CPAIOR 2008, LNCS 5015, 2008
+         </li>
+         <li>
+            <b>Experiments with Linear and Semidefinite Relaxations for Solving the Minimum Graph Bisection Problem</b><br>
+            <em>Michael Armbruster, Marzena F&uuml;genschuh, Christoph Helmberg, and Alexander Martin </em><br>
+            Technical Report, TU Darmstadt, 2006<br>
+         </li>
+         <li>
+            <b><a href="https://lirias.kuleuven.be/bitstream/123456789/437301/3/Constrained_Clustering_using_Column_Generation.pdf">
+            Constrained Clustering using Column Generation</a></b><br>
+            <em>Babaki, B., Guns, T., Nijssen, S.</em><br>
+            CPAIOR, May 2014, Cork, Ireland<br>
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/deliver/index/docId/1028/file/ZR_07_30.pdf">
+         Heuristics of the Branch-Cut-and-Price-Framework SCIP</a></b><br>
+            <em> Timo Berthold</em><br>
+            Operations Research Proceedings 2007<br>
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/deliver/index/docId/426/file/ZR_07_28.pdf">
+         RENS - Relaxation Enforced Neighborhood Search</a></b><br>
+            <em> Timo Berthold</em><br>
+            ZIB-Report 07-28<br>
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/1166">
+         Rapid learning for binary programs</a></b><br>
+            <em>Timo Berthold, Thibaut Feydy, Peter J. Stuckey</em><br>
+            Proc. of CPAIOR 2010, LNCS 6140
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/1559/">
+         SCIP Optimization Suite &#12434;&#21033;&#29992;&#12375;&#12383; &#28151;&#21512;&#25972;&#25968;(&#32218;&#24418;/&#38750;&#32218;&#24418;) &#35336;&#30011;&#21839;&#38988;&#12398;&#35299;&#27861;</a></b><br>
+            <em>Timo Berthold, Ambros Gleixner, Stefan Heinz, Thorsten Koch, and Yuji Shinano.</em><br>
+            ZIB-Report 12-24<br>
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/1163">
+         Undercover &ndash; a primal heuristic for MINLP based on sub-MIPs generated by set covering</a></b><br>
+            <em>Timo Berthold, Ambros M. Gleixner</em><br>
+            ZIB-Report 09-40<br>
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/1118">
+         A Constraint Integer Programming Approach for Resource-Constrained Project Scheduling
+            </a></b><br>
+            <em>Timo Berthold, Stefan Heinz, Marco L&uuml;bbecke, Rolf H. M&ouml;hring, Jens Schulz</em><br>
+            Proc. of CPAIOR 2010, LNCS 6140
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/1123">
+         Nonlinear pseudo-Boolean optimization: relaxation or propagation?</a></b><br>
+            <em> Timo Berthold, Stefan Heinz, Marc E. Pfetsch</em><br>
+            Theory and Applications of Satisfiability Testing &ndash; SAT 2009, LNCS 5584, 2009<br>
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/deliver/index/docId/1067/file/ZR_08_12.pdf">
+         Solving Pseudo-Boolean Problems with SCIP</a></b><br>
+            <em> Timo Berthold, Stefan Heinz, Marc E. Pfetsch</em><br>
+            ZIB-Report 08-12<br>
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/1137">
+            Extending a CIP framework to solve MIQCPs</a></b><br>
+            <em>Timo Berthold, Stefan Heinz, Stefan Vigerske</em><br>
+            ZIB-Report 09-23<br>
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/1150">
+            Comparing MIQCP solvers to a specialised algorithm for mine production scheduling</a></b><br>
+            <em> Andreas Bley, Ambros M. Gleixner, Thorsten Koch, Stefan Vigerske</em><br>
+            ZIB-Report 09-32<br>
+         </li>
+         <li>
+            <b>Auslegung heterogener Kommunikationsnetze nach Performance und Wirtschaftlichkeit</b><br>
+            <em> Andreas Bley, Friederich Kupzog, and Adrian Zymolka</em><br>
+            Proc. of the 11th Kasseler Symposium
+            Energie-Systemtechnik: Energie und Kommunikation, 2006<br>
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/1055">
+            Angebotsplanung im &ouml;ffentlichen Nahverkehr</a></b><br>
+            <em> Ralf Bornd&ouml;rfer, Marika Neumann, Marc E. Pfetsch</em><br>
+            ZIB-Report 08-04, to appear in Heureka'08<br>
+         </li>
+         <li>
+            <b><a href="http://dx.doi.org/10.1016/j.endm.2010.05.110">
+            The Location-Dispatching Problem: polyhedral results and Content Delivery Network Design</a></b><br>
+            <em> Philippe Chr&eacute;tienne, Pierre Fouilhoux, Eric Gourdin, and Jean-Mathieu Segura</em><br>
+            Electronic Notes in Discrete Mathematics 26, 867-874, 2010<br>
+         </li>
+         <li>
+            <b><a href="https://doi.ieeecomputersociety.org/10.1109/TPAMI.2010.85">
+            Coordination of Cluster Ensembles via Exact Methods</a></b><br>
+            <em>Ioannis T. Christou</em><br>
+            IEEE Transactions on Pattern Analysis and Machine Intelligence, 33(2):279—293, 2011<br>
+         </li>
+         <li>
+            <b><a href="https://doi.org/10.1007/978-3-642-13193-6_20"> A Branch-and-Price Algorithm for Multi-mode Resource Leveling</a></b><br>
+            <em>Eamonn T. Coughlan, Marco E. L&uuml;bbecke and Jens Schulz</em><br>
+            Proc. of SEA 2010, LNCS 6049, 226-238, 2010<br>
+         </li>
+         <li>
+            <b><a href="https://doi.org/10.1080/24725854.2017.1415491">
+            Models and Algorithms for Maximum Flow Problems Having Semicontinuous Path Flow Constraints</a></b><br>
+            <em>Robert Curry and J. Cole Smith</em><br>
+            IISE Transactions, 2017<br>
+         </li>
+         <li>
+            <b><a href="http://ageconsearch.umn.edu/handle/61375">
+            Optimal control of spatial-dynamic processes: the case of biological invasions</a></b><br>
+            <em>Rebecca S. Epanchin-Niell and James E. Wilen</em><br>
+            Agricultural and Applied Economics Association 2010 Annual Meeting<br>
+         </li>
+         <li>
+            <b><a href="https://doi.org/10.1007/s00186-008-0223-z">
+            Integer linear programming models for topology optimization in sheet metal design</a></b><br>
+            <em>Armin F&uuml;genschuh and Marzena F&uuml;genschuh</em><br>
+            Mathematical Methods of Operations Research, to appear (2008)<br>
+         </li>
+         <li>
+            <b>Scenario Technique with Integer Programming for Sustainability in Manufacturing</b><br>
+            <em>Armin F&uuml;genschuh, Pia Gausemeier, G&uuml;nther Seliger, and Semih Severengiz</em><br>
+            Lecture Notes in Business Information Processing 46, 320-331, 2010<br>
+         </li>
+         <li>
+            <b><a href="http://www.zib.de/gamrath/publications/gamrathluebbecke2010_experimentsDW.pdf">
+            Experiments with a Generic Dantzig-Wolfe Decomposition for Integer Programs</a></b><br>
+            <em>Gerald Gamrath and Marco E. L&uuml;bbecke</em><br>
+            Proc. of SEA 2010, LNCS 6049, 239-252, 2010<br>
+         </li>
+         <li>
+            <b><a href="https://doi.org/10.1007/s12398-019-00257-6">
+            Ein neuer Ansatz zur Optimierung des Bilanzausgleichs in einem Gasmarktgebiet</a></b><br>
+            <em>Uwe Gotzes</em><br>
+            Zeitschrift für Energiewirtschaft, 1-13, 2019<br>
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/1083">
+         Using Model Counting to Find Optimal Distinguishing Tests</a></b><br>
+            <em>Stefan Heinz and Martin Sachenbacher</em><br>
+            Proc. of CPAIOR 2009, LNCS 5547<br>
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/948">
+         Exact and Approximate Sparse Solutions of Underdetermined Linear Equations</a></b><br>
+            <em>Sadegh Jokar, Marc E. Pfetsch</em><br>
+            ZIB-Report 07-05<br>
+         </li>
+         <li>
+            <b>Computing Optimal Morse Matchings</b><br>
+            <em>Michael Joswig and Marc E. Pfetsch </em><br>
+            SIAM Journal on Discrete Mathematics 20, no. 1, 2006<br>
+         </li>
+         <li>
+            <b><a href="https://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/942">
+            Orbitopal Fixing</a></b><br>
+            <em> Volker Kaibel, Matthias Peinhardt, and Marc E. Pfetsch</em><br>
+            Proc. of the 12th Integer Programming and Combinatorial Optimization conference (IPCO)<br>
+            M. Fischetti and D. Williamson (eds.), LNCS 4513, Springer-Verlag, 74-88, 2007<br>
+         </li>
+         <li>
+            <b><a href="http://jwcn.eurasipjournals.com/content/2009/1/878419">
+            On connectivity limits in ad hoc networks with beamforming antennas</a></b><br>
+            <em> Moritz Kiese, Christian Hartmann, Julian Lamberty, and Robert Vilzmann</em><br>
+            EURASIP Journal on Wireless Communications and Networking 2009, No.7, 74-88, 02.2009<br>
+         </li>
+         <li>
+            <b><a href="http://arxiv.org/abs/1005.0898v2">
+            Approximated segmentation considering technical and dosimetric constraints in intensity-modulated radiation therapy with electrons</a></b><br>
+            <em> Antje Kiesel and Tobias Gauer</em><br>
+            ArXiv e-prints, May 2010
+         </li>
+         <li>
+            <b>Rapid Mathematical Programming or How to Solve Sudoku Puzzles in a few Seconds</b><br>
+            <em> Thorsten Koch</em><br>
+            Operations Research Proceedings 2005<br>
+         </li>
+         <li>
+            <b><a href="https://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/953">
+            Algorithms to separate {0,1/2}-Chvatal-Gomory cuts</a></b><br>
+            <em>Arie M. C. A. Koster, Adrian Zymolka and Manuel Kutschka</em><br>
+            Algorithmica 55, No. 2, 375-391 <br>
+         </li>
+         <li>
+            <b><a href="http://dx.doi.org/10.1016/j.ejor.2015.10.062">A formulation space search heuristic for packing unequal circles in a fixed size circular container</a></b><br>
+            <em>C. O. López and J. E. Beasley</em><br>
+            European Journal of Operational Research 251 (2016) 64–73<br>
+         </li>
+         <li>
+            <b>Large-scale identification of genetic design strategies using local search</b><br>
+            <em>Desmond S. Lun, Graham Rockwell, Nicholas J. Guido, Michael Baym, Jonathan A. Kelner, Bonnie Berger, James E. Galagan, and George M. Church</em><br>
+            Molecular Systems Biology 5, No. 296, 2009<br>
+         </li>
+         <li>
+            <b>Optimization Methods For Selecting Founder Individuals For Captive Breeding or reintroduction of Endangered Species</b><br>
+            <em>Webb Miller, Stephen J. Wright, Yu Zhang, Stephan C. Schuster, Vanessa M. Hayes</em><br>
+            Pacific Symposium on Biocomputing, 43-53, 2010 <br>
+         </li>
+         <li>
+            <b>Two-layer Network Design by Branch-and-Cut featuring MIP-based Heuristics</b><br>
+            <em>Sebastian Orlowski, Arie M. C. A. Koster, Christian Raack, and Roland Wess&auml;ly</em><br>
+            Proceedings of the Third International Network Optimization Conference, 2007<br>
+         </li>
+         <li>
+            <b><a href="https://opus4.kobv.de/opus4-zib/frontdoor/index/index/docId/879">
+            Branch-And-Cut for the Maximum Feasible Subsystem Problem</a></b><br>
+            <em> Marc E. Pfetsch</em><br>
+            SIAM Journal on Optimization 19, No. 1, 21-38 (2008)<br>
+         </li>
+         <li>
+            <b><a href="http://opus4.kobv.de/opus4-zib/files/1806/ZR-13-19.pdf">
+            Integer Programming and Sports Rankings</a></b><br>
+            <em> Christian Raack, Annie Raymond, Thomas Schlechte, Axel Werner</em><br>
+            ZIB-Report 13-19<br>
+         </li>
+         <li>
+            <b><a href="http://eprints.eemcs.utwente.nl/17328/01/2009-XVeenVeltman.pdf">
+            Rostering from staffing levels: a branch-and-price approach</a></b><br>
+            <em> Egbert van der Veen and Bart Veltman</em><br>
+            Proc. of the 35th International Conference on Operational Research Applied to Health Services, 1-10, 2009<br>
+         </li>
+         <li>
+            <b>Faster MIP solutions via new node selection rules</b><br>
+            <em> Daniel T. Wojtaszeka and John W. Chinneck</em><br>
+            Computers &amp; Operations Research 37, 1544-1556, September 2009<br>
+         </li>
+         <li>
+            <b>
+            <a href="https://doi.org/10.1007/978-3-030-36592-9_8">Optimal Packings of Congruent Circles on a Square Flat Torus as Mixed-Integer Nonlinear Optimization Problem.</a></b><br>
+            <em>Vladimir Voloshinov and Sergey Smirnov </em><br>
+            Voevodin V., Sobolev S. (eds) Supercomputing. RuSCDays 2019.
+            Communications in Computer and Information Science, vol 1129. Springer, December 2019<br>
+         </li>
+         <li>
+            <b><a href="http://dx.doi.org/10.1287/trsc.2015.0657">Robust Aircraft Routing</a></b><br>
+            <em>Chiwei Yan and Jerry Kung</em><br>
+            INFORMS Transportation Science, July 2016<br>
+         </li>
+   </ul>
+<p>
+If you know about further projects or papers that use SCIP, please <a href="mailto:scip@zib.de?subject=SCIP%20-%20related%20work"> let us know</a>.
+</p>
+
+<p>
+SCIP is used by academic and industrial partners all around the world, including
+</p>
+<div class="row">
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.dbschenker.com/"><img class="logo" src="images/users/DB-SCHENKER_4c_T.png" alt="DB Schenker"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.ustermetrics.com/"><img class="logo" src="images/users/ustermetrics.png" alt="Uster Metrics"></a>
+   </div>
+   <div class="clearfix visible-xs"></div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://enertrag.com/"><img class="logo" src="images/users/enertrag.svg" alt="ENERTRAG"></a>
+   </div>
+   <div class="clearfix hidden-xs"></div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://doingthemath.nl/"><img class="logo" src="images/users/doingthemath.svg" alt="Doing the Math"></a>
+   </div>
+</div>
+            </div>
+            <div>
+                <h1 id="imprint">Imprint and privacy statement</h1>
+                <p>
+&copy; 2026 by Zuse Institute Berlin (ZIB).
+For the imprint and privacy statement we refer to the <a href="http://www.zib.de/impressum">Imprint</a> of ZIB with the following additions and modifications:<br/>
+</p>
+
+<h4>Download form</h4>
+<p>
+The number of SCIP downloads is tracked and used to generate statistics about the downloads and to generate the world map of download locations.
+The personal information is used to distinguish the number of downloads from the number of users per year that might download more than one version or archive.
+In addition to the privacy statements of ZIB, we hereby declare that your name and affiliation recorded for the SCIP download is used for purposes of granting licenses and for statistics about software downloads, and is processed and stored on our server for the duration of a year.
+</p>            </div>
+         </div>
+         <!-- end col-md-9 -->
+      </div>
+      <!-- end row -->
+   </div>
+   <!-- end container -->
+   <footer class="bs-footer" role="contentinfo">
+      <div class="container">
+         <div class="row">
+            <div class="col-md-12">
+               &copy; 2026 by Zuse Institute Berlin (ZIB), <a href="https://www.zib.de/impressum">Imprint</a><br/>
+designed with <a href="https://getbootstrap.com">Bootstrap</a>
+            </div>
+         </div>
+      </div>
+   </footer>
+</body>
+</html>
+

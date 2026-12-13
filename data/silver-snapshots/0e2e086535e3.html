@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" prefix="og: http://ogp.me/ns#">
+	<head>
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta charset="utf-8" /> 
+		<title>lowdown &#8212; simple markdown translator</title>
+		<link rel="alternate" href="atom.xml" type="application/atom+xml" title="lowdown version feed" />
+		<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Alegreya+Sans:400,400italic,500,700" />
+		<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css" />
+		<link rel="stylesheet" href="https://bsd.lv/css/style.css" />
+		<link rel="stylesheet" href="template.css" />
+		<meta property="og:title" content="lowdown: simple markdown translator" />
+		<meta property="og:description" content="Markdown translator producing HTML5 and roff documents in the ms and man formats." />
+	 	<meta property="og:url" content="https://kristaps.bsd.lv/lowdown/index.html" />
+		<meta property="og:type" content="website" />
+		<meta name="description" content="Markdown translator producing HTML5 and roff documents in the ms and man formats." />
+	</head>
+	<body>
+		<header>
+			<div id="breadcrumbs" class="text">
+				<a href="https://www.bsd.lv">BSD.lv</a> tools for text processing: 
+				<a href="https://kristaps.bsd.lv/lowdown">lowdown</a>,
+				<a href="https://kristaps.bsd.lv/sblg">sblg</a>,
+				<a href="https://mandoc.bsd.lv">mandoc</a>
+			</div>
+			<div id="version" class="text">
+				<span>Version</span>
+				<nav class="cur" data-sblg-nav="1" data-sblg-navsz="1" data-sblg-navcontent="1" data-sblg-navtag="version" data-sblg-navsort="date">
+<ul>
+<li>
+					3.2.1
+				</li></ul></nav>:
+				<nav>
+					<a href="https://github.com/kristapsdz/lowdown">GitHub</a>,
+					<a href="snapshots/lowdown.tar.gz">Download</a>,
+					<a href="snapshots">Archive</a>,
+					<a href="archive.html">Version history</a>
+					<a id="nav-atom" href="atom.xml"><i class="fa fa-fw fa-rss"></i></a>
+				</nav>
+			</div>
+		</header>
+		<div class="text">
+			<article data-sblg-article="1">
+<h1 id="lowdown-simple-markdown-translator">lowdown &#8212; simple markdown translator</h1>
+<p><em>lowdown</em> is a Markdown translator producing HTML5, <em>roff</em> documents
+(<strong>ms</strong>, <strong>man</strong>, and <strong>mdoc</strong> macros), LaTeX, gemini (&#8220;gemtext&#8221;),
+OpenDocument, and ANSI&#47;UTF8 terminal output.
+It&#8217;s bundled with <em>lowdown-diff</em>, a
+<a href="https://kristaps.bsd.lv/lowdown/diff.html">difference tool</a>
+for comparing two Markdown files.
+The <a href="http://opensource.org/licenses/ISC">open source</a> C source code has
+no dependencies.  It&#8217;s portable across most modern Unix systems:
+OpenBSD, NetBSD, FreeBSD, Mac OS X, Linux (glibc and musl), Solaris,
+IllumOS, and possibly others.</p>
+<p>The tools are documented in
+<a href="https://kristaps.bsd.lv/lowdown/lowdown.1.html">lowdown(1)</a> and
+<a href="https://kristaps.bsd.lv/lowdown/lowdown-diff.1.html">lowdown-diff(1)</a>,
+the language in
+<a href="https://kristaps.bsd.lv/lowdown/lowdown.5.html">lowdown(5)</a>, and the
+library interface in
+<a href="https://kristaps.bsd.lv/lowdown/lowdown.3.html">lowdown(3)</a>.</p>
+<p>To get and use <em>lowdown</em>, check if it&#8217;s available from your system&#8217;s
+package manager.  If not,
+<a href="https://kristaps.bsd.lv/lowdown/snapshots/lowdown.tar.gz">download</a>,
+<a href="https://kristaps.bsd.lv/lowdown/snapshots/lowdown.tar.gz.sha512">verify</a>,
+and unpack the source.  Then build:</p>
+<pre><code class="language-sh">.&#47;configure
+make
+doas make install install_libs
+</code></pre>
+<p>On non-OpenBSD systems, you may need to use <code>bmake</code> and <code>sudo</code>.</p>
+<p><em>lowdown</em> uses
+<a href="https://semver.org/">semantic versioning</a> (&#8220;semver&#8221;).  A major number
+change indicates a change in the
+<a href="https://kristaps.bsd.lv/lowdown/lowdown.3.html">lowdown(3)</a> API, a
+minor number indicates a change in functionality, and a patch number
+indicates a bug-fix or change without functionality.</p>
+<h2 id="output">Output</h2>
+<p><em>lowdown</em> produces HTML5 output with <strong>-thtml</strong>,
+<a href="https://www.latex-project.org/">LaTeX</a> documents with <strong>-tlatex</strong>,
+&#8220;flat&#8221; OpenDocument (version 1.3) documents with <strong>-tfodt</strong>, 
+<a href="https://gemini.circumlunar.space/docs/specification.html">Gemini</a>
+(&#8220;gemtext&#8221;) with <strong>-tgemini</strong>, <em>roff</em> documents with <strong>-tms</strong>, classic
+manpages with <strong>-tman</strong>, modern manpages with <strong>-tmdoc</strong>, or directly on
+ANSI terminals with <strong>-tterm</strong>.</p>
+<p>The <strong>-tlatex</strong> and <strong>-tms</strong> are commonly used for PDF documents,
+<strong>-tfodt</strong> for document processing, <strong>-tman</strong> and <strong>-tmdoc</strong> for
+manpages (see <a href="mdoc.html">writing manpages</a> for details), <strong>-thtml</strong> or
+<strong>-tgemini</strong> for web, and <strong>-tterm</strong> for the command line.</p>
+<p>By way of example: this page,
+<a href="https://kristaps.bsd.lv/lowdown/index.md">index.md</a>, renders as
+<a href="https://kristaps.bsd.lv/lowdown/index.latex.pdf">index.latex.pdf</a>
+with LaTeX (via <strong>-tlatex</strong>),
+<a href="https://kristaps.bsd.lv/lowdown/index.mandoc.pdf">index.mandoc.pdf</a>
+with mandoc (via <strong>-tman</strong>), or
+<a href="https://kristaps.bsd.lv/lowdown/index.nroff.pdf">index.nroff.pdf</a>
+with groff (via <strong>-tms</strong>).</p>
+<blockquote>
+<p><a href="screen-mandoc.png"><img src="screen-mandoc.thumb.jpg" alt="mandoc" style="width:30%;"/></a>
+<a href="screen-term.png"><img src="screen-term.thumb.jpg" alt="term" style="width:30%;"/></a>
+<a href="screen-groff.png"><img src="screen-groff.thumb.jpg" alt="groff" style="width:30%;"/></a></p>
+<p><strong>-tman</strong>
+<strong>-tterm</strong>
+<strong>-tms</strong></p>
+</blockquote>
+<p>Only <strong>-thtml</strong> and <strong>-tlatex</strong> allow images and equations, though
+<strong>-tms</strong> has limited image support with encapsulated postscript.</p>
+<h2 id="input">Input</h2>
+<p>Beyond traditional Markdown syntax support, <em>lowdown</em> supports the
+following Markdown features and extensions:</p>
+<ul>
+<li>autolinking</li>
+<li>fenced code</li>
+<li>tables</li>
+<li>superscripts (traditional and GFM)</li>
+<li>footnotes</li>
+<li>disabled inline HTML</li>
+<li>&#8220;smart typography&#8221;</li>
+<li>metadata</li>
+<li>commonmark (<strong>in progress</strong>)</li>
+<li>definition lists</li>
+<li>extended attributes</li>
+<li>task lists</li>
+<li>admonitions</li>
+<li>templating</li>
+<li>and much, much more!</li>
+</ul>
+<p><em>lowdown</em> is fully compatible with the original Markdown syntax as
+checked by the Markdown test suite, last version 1.0.3.  This suite is
+available as part of the regression suite.</p>
+<h2 id="usage">Usage</h2>
+<p>Want to quickly review your Markdown in a terminal window?</p>
+<pre><code class="language-sh">lowdown -tterm README.md | less -R
+</code></pre>
+<p>If you just want a straight-up HTML5 file, use standalone mode:</p>
+<pre><code class="language-sh">lowdown -s -o README.html README.md
+</code></pre>
+<p>This can use the document&#8217;s meta-data to populate the title, CSS file,
+and so on.</p>
+<p>The roff <strong>ms</strong> macros work to make PS or PDF files.  The extra groff
+arguments in the following are for UTF-8 processing (<strong>-k</strong>), tables
+(<strong>-t</strong>), and clickable links and a table of contents (<strong>-mspdf</strong>).</p>
+<pre><code class="language-sh">lowdown -s -tms README.md | pdfroff -itk -mspdf &#62; README.pdf
+</code></pre>
+<p>The same can be effected with systems using
+<a href="https://mandoc.bsd.lv">mandoc</a> through the simpler <strong>man</strong> macros.</p>
+<pre><code class="language-sh">lowdown -s -tman README.md | mandoc -Tpdf &#62; README.pdf
+</code></pre>
+<p>Or if you have a <a href="mdoc.html">manapge</a>:</p>
+<pre><code class="language-sh">lowdown -s -tmdoc --roff-manpage strlcpy.md | mandoc | less
+</code></pre>
+<p>More support for PDF (and other print formats) is available with the
+<strong>-tlatex</strong> output.</p>
+<pre><code class="language-sh">lowdown -s -tlatex README.md | pdflatex
+</code></pre>
+<p>Read <a href="https://kristaps.bsd.lv/lowdown/lowdown.1.html">lowdown(1)</a> for
+details on running the system.</p>
+<p><em>lowdown</em> is also available as a library,
+<a href="https://kristaps.bsd.lv/lowdown/lowdown.3.html">lowdown(3)</a>.  This
+is what&#8217;s used internally by
+<a href="https://kristaps.bsd.lv/lowdown/lowdown.1.html">lowdown(1)</a> and
+<a href="https://kristaps.bsd.lv/lowdown/lowdown-diff.1.html">lowdown-diff(1)</a>.</p>
+<h2 id="installation">Installation</h2>
+<p>Configure the system with the <code>configure</code> script, which may be passed
+variables like <code>PREFIX</code> and <code>CC</code> that affect the build process.
+See <a href="https://github.com/kristapsdz/oconfigure">oconfigure</a> for possible
+arguments.</p>
+<pre><code class="language-sh">.&#47;configure
+</code></pre>
+<p>If on a Mac OS X system, <code>.&#47;configure</code> may be passed
+<code>SANDBOX_INIT_ERROR_IGNORE</code> set to <code>always</code> or <code>env</code>.  If <code>always</code>,
+errors from the sandbox initialisation are ignored; if set to anything
+else (like <code>env</code>), sandbox initialisation errors are ignored if the
+user&#8217;s environment contains <code>SANDBOX_INIT_ERROR_IGNORE</code>.  Passing this
+on non-Mac OS X systems has no effect.</p>
+<pre><code class="language-sh">.&#47;configure SANDBOX_INIT_ERROR_IGNORE=always
+</code></pre>
+<p>This convoluted methodology is because Mac OS X sandboxes may not be
+nested; and if <em>lowdown</em> were uesd within a sandbox, it would fail.</p>
+<p>On Linux, the <em>lowdown</em> binary may be compiled with its shared library
+instead of the default static library by passing <code>LINK_METHOD=shared</code> to
+<code>.&#47;configure</code>.  Passing any other value, or omitting this entirely,
+defaults to static linking.</p>
+<pre><code class="language-sh">.&#47;configure LINK_METHOD=shared
+</code></pre>
+<p>Once configured, build the system with <code>make</code> or, on non-BSD systems,
+<code>bmake</code>.</p>
+<pre><code class="language-sh">make
+</code></pre>
+<p>To install the binaries (as root, in this example), run:</p>
+<pre><code class="language-sh">doas make install
+</code></pre>
+<p>On non-BSD systems, <code>sudo</code> might be required.  For libraries, you can
+additionally run:</p>
+<pre><code class="language-sh">doas make install_libs
+</code></pre>
+<p>This may be split into <code>install_shared</code> and <code>install_static</code> for shared
+and static libraries, respectively.  <strong>If linking to the shared library,
+you will need <code>install_shared</code> for your binary to work.</strong></p>
+<h2 id="development">Development</h2>
+<p>The code is neatly layed out and heavily documented internally.</p>
+<p>First, start in
+<a href="https://github.com/kristapsdz/lowdown/blob/master/src/library/library.c">library.c</a>.
+(The <a href="https://github.com/kristapsdz/lowdown/blob/master/src/main.c">main.c</a>
+file is just a caller to the library interface.) Both the renderer
+(which renders the parsed document contents in the output format) and
+the document (which generates the parse AST) are initialised.</p>
+<p>The parse is started in
+<a href="https://github.com/kristapsdz/lowdown/blob/master/src/parse/document.c">document.c</a>.
+It is preceded by meta-data parsing, if applicable, which occurs before
+document parsing but after the BOM.  The document is parsed into an AST
+(abstract syntax tree) that describes the document as a tree of nodes,
+each node corresponding an input token.  Once the entire tree has been
+generated, the AST is passed into the front-end renderers, which
+construct output depth-first.</p>
+<p>There are a variety of renderers supported:
+<a href="https://github.com/kristapsdz/lowdown/blob/master/src/format/html/html.c">html.c</a> for
+HTML5 output,
+<a href="https://github.com/kristapsdz/lowdown/blob/master/src/format/roff/roff.c">roff.c</a> for
+<strong>-ms</strong>, <strong>-man</strong>, and <strong>-mdoc</strong> output,
+<a href="https://github.com/kristapsdz/lowdown/blob/master/src/format/latex/latex.c">latex.c</a> for
+LaTeX,
+<a href="https://github.com/kristapsdz/lowdown/blob/master/src/format/gemini/gemini.c">gemini.c</a> for
+Gemini,
+<a href="https://github.com/kristapsdz/lowdown/blob/master/src/format/odt/odt.c">odt.c</a> for
+OpenDocument,
+<a href="https://github.com/kristapsdz/lowdown/blob/master/src/format/term/term.c">term.c</a>
+for terminal output, and a debugging renderer
+<a href="https://github.com/kristapsdz/lowdown/blob/master/src/format/tree/tree.c">tree.c</a>.</p>
+<h3 id="parsing">Parsing</h3>
+<p>Consider the following:</p>
+<pre><code class="language-markdown">## Hello **world**
+</code></pre>
+<p>First, the outer block (the subsection) would begin parsing.  The parser
+would then step into the subcomponent: the header contents.  It would
+then render the subcomponents in order: first the regular text &#8220;Hello&#8221;,
+then a bold section.  The bold section would be its own subcomponent
+with its own regular text child, &#8220;world&#8221;.</p>
+<p>When run through the <strong>-Ttree</strong> output, it would generate:</p>
+<pre><code>LOWDOWN_ROOT
+  LOWDOWN_DOC_HEADER
+  LOWDOWN_HEADER
+    LOWDOWN_NORMAL_TEXT
+      data: 6 Bytes: Hello 
+    LOWDOWN_DOUBLE_EMPHASIS
+      LOWDOWN_NORMAL_TEXT
+        data: 5 Bytes: world
+</code></pre>
+<p>This tree would then be passed into a front-end, such as the HTML5
+front-end with <strong>-thtml</strong>.  The nodes would be appended into a buffer,
+which would then be passed back into the subsection parser.  It would
+paste the buffer into <code>&#60;h2&#62;</code> blocks (in HTML5) or a <code>.SH</code> block (troff
+outputs).</p>
+<p>Finally, the subsection block would be fitted into whatever context it
+was invoked within.</p>
+<h3 id="testing">Testing</h3>
+<p>The canonical Markdown tests are available as part of a regression
+framework within the system.  Just use <code>make regress</code> to run these and
+many other tests.</p>
+<p>If you have <a href="https://valgrind.org">valgrind</a> installed, <code>make valgrind</code>
+will run all regression tests with all output modes and store any leaks
+or bad behaviour.  These are output to the screen at the conclusion of
+all tests.</p>
+<p>The CI runner in <em>lowdown</em>&#8217;s GitHub repository runs both valgrind and
+regular regression tests, the latter with the compiler&#8217;s <strong>-fsanitize</strong>
+options enabled, on each push.</p>
+<p>I&#8217;ve extensively run <a href="http://lcamtuf.coredump.cx/afl/">AFL</a> against the
+compiled sources with no failures&#8212;definitely a credit to the
+<a href="https://github.com/hoedown/hoedown">hoedown</a> authors (and those from
+whom they forked their own sources).  I&#8217;ll also regularly run the system
+through <a href="http://valgrind.org/">valgrind</a>, also without issue.  The
+<a href="afl/in">afl&#47;in</a> directory contains a series of small input files that
+may be used in longer AFL runs.</p>
+<h3 id="how-can-you-help">How Can You Help?</h3>
+<p>Want to hack on <em>lowdown</em>?  Of course you do.</p>
+<ul>
+<li><p>Using a perfect hash (such as <strong>gperf</strong>) for entities.</p></li>
+<li><p>RTL languages are totally unrepresented.  It&#8217;s difficult but not
+impossible to refactor term.c to internally create a sequence of lines,
+instead of a stream of contiguous output, allowing for a post-processing
+RTL pass.</p></li>
+<li><p>There are bits and bobs remaining to be fixed or implemented.
+You can always just search for <code>TODO</code>, <code>XXX</code>, or <code>FIXME</code> in the source
+code.  This is your best bet.</p></li>
+<li><p>If you want a larger project, a <strong>-tpdf</strong> seems most interesting (and
+quite difficult given that UTF-8 need be present).</p></li>
+<li><p>Implement a parser for mathematics such that <code>eqn</code> or similar may be
+output.</p></li>
+</ul>
+<h3 id="coverage">Coverage</h3>
+<p>The regression suite executes the <em>lowdown</em> code in many ways.  It&#8217;s
+easy to track this by examining run-time coverage using
+<a href="https://gcc.gnu.org/onlinedocs/gcc/Gcov.html">gcov</a> (or the clang
+alternative).  To examine how the regression suite covers the sources,
+run <code>make coverage</code>.  The current coverage is as follows:</p>
+<table>
+<thead>
+<tr>
+<th>Files</th>
+<th>Coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/autolink.c">autolink.c</a></td>
+<td>66.21%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/buffer.c">buffer.c</a></td>
+<td>67.37%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/diff.c">diff.c</a></td>
+<td>79.55%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/document.c">document.c</a></td>
+<td>81.76%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/entity.c">entity.c</a></td>
+<td>76.19%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/gemini.c">gemini.c</a></td>
+<td>66.14%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/gemini_escape.c">gemini_escape.c</a></td>
+<td>76.19%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/html.c">html.c</a></td>
+<td>75.03%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/html_escape.c">html_escape.c</a></td>
+<td>87.80%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/latex.c">latex.c</a></td>
+<td>65.58%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/latex_escape.c">latex_escape.c</a></td>
+<td>65.38%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/library.c">library.c</a></td>
+<td>80.42%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/libdiff.c">libdiff.c</a></td>
+<td>94.05%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/odt.c">odt.c</a></td>
+<td>64.49%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/roff.c">roff.c</a></td>
+<td>67.90%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/roff_escape.c">roff_escape.c</a></td>
+<td>84.00%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/roff_manpage.c">roff_manpage.c</a></td>
+<td>59.64%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/smartypants.c">smartypants.c</a></td>
+<td>85.64%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/template.c">template.c</a></td>
+<td>78.83%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/term.c">term.c</a></td>
+<td>74.37%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/tree.c">tree.c</a></td>
+<td>37.37%</td>
+</tr>
+<tr>
+<td><a href="https://github.com/kristapsdz/lowdown/blob/master/util.c">util.c</a></td>
+<td>66.67%</td>
+</tr>
+</tbody>
+</table>
+</article>
+		</div>
+		<footer>
+			&#169; <a rel="author" href="https://github.com/kristapsdz">Kristaps Dzonsons</a>
+		</footer>
+	</body>
+</html>

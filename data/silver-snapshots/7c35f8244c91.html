@@ -1,0 +1,135 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN"
+        "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+	<title>RedStore</title>
+	<meta http-equiv="content-type" content="text/html; charset=iso-8859-1" />
+	<meta name="author" content="Nicholas J Humfrey" />
+	<link rel="stylesheet" href="/njh/pagestyle.css" type="text/css" />
+</head>
+
+
+<body>
+<div>
+	<img class="float-right" src="redstore_logo_128.png" alt="RedStore Logo" width="128" height="128" />
+	<h1>RedStore</h1>
+</div>
+
+<h2 id="what-is-redstore">What is RedStore ?</h2>
+<p>RedStore is a lightweight RDF triplestore written in C using the <a href="http://librdf.org/">Redland</a> library.</p>
+<p>It has a HTTP interface and supports the following W3C standards:</p>
+<ul>
+<li><a href="http://www.w3.org/TR/rdf-sparql-query/">SPARQL 1.0 Query</a></li>
+<li><a href="http://www.w3.org/TR/sparql11-protocol/">SPARQL 1.1 Protocol for RDF</a></li>
+<li><a href="http://www.w3.org/TR/sparql11-http-rdf-update/">SPARQL 1.1 Graph Store HTTP Protocol</a></li>
+<li><a href="http://www.w3.org/TR/sparql11-service-description/">SPARQL 1.1 Service Description</a></li>
+</ul>
+<h2 id="features">Features</h2>
+<ul>
+<li>Built-in HTTP server</li>
+<li>Mac OS X app available</li>
+<li>Supports a wide range of RDF formats</li>
+<li>Only runtime dependancy is <a href="http://librdf.org/">Redland</a>.</li>
+<li>Compatible with rdfproc command line tool for offline operations</li>
+<li>Unit and integration test suite.</li>
+</ul>
+
+<h2>Download</h2>
+<ul>
+<li><a href="http://www.aelius.com/njh/redstore/redstore-0.5.4.dmg">redstore-0.5.4.dmg</a> (RedStore 0.5.4 Mac OS X GUI)</li>
+<li><a href="http://www.aelius.com/njh/redstore/redstore-0.5.4.tar.gz">redstore-0.5.4.tar.gz</a> (RedStore 0.5.4 Source Code)</li>
+</ul>
+
+<p>
+The source code is on GitHub: <a href="http://github.com/njh/redstore">github.com/njh/redstore</a>.
+</p>
+
+<h3>Older Releases</h3>
+<ul>
+<li><a href="http://www.aelius.com/njh/redstore/redstore-0.5.2-macosx.zip">redstore-0.5.2-macosx.zip</a> (RedStore 0.5.2 Mac OS X CLI)</li>
+<li><a href="http://www.aelius.com/njh/redstore/redstore-0.5.2.tar.gz">redstore-0.5.2.tar.gz</a> (RedStore 0.5.2 Source Code)</li>
+<li><a href="http://www.aelius.com/njh/redstore/redstore-0.5.1-macosx.zip">redstore-0.5.1-macosx.zip</a> (RedStore 0.5.1 Mac OS X CLI)</li>
+<li><a href="http://www.aelius.com/njh/redstore/redstore-0.5.1.tar.gz">redstore-0.5.1.tar.gz</a> (RedStore 0.5.1 Source Code)</li>
+<li><a href="http://www.aelius.com/njh/redstore/redstore-0.4-macosx.zip">redstore-0.4-macosx.zip</a> (RedStore 0.4 Mac OS X CLI)</li>
+<li><a href="http://www.aelius.com/njh/redstore/redstore-0.4.tar.gz">redstore-0.4.tar.gz</a> (RedStore 0.4 Source Code)</li>
+<li><a href="http://www.aelius.com/njh/redstore/redstore-0.3.tar.gz">redstore-0.3.tar.gz</a> (RedStore 0.3 Source Code)</li>
+<li><a href="http://www.aelius.com/njh/redstore/redstore-0.2.tar.gz">redstore-0.2.tar.gz</a> (RedStore 0.2 Source Code)</li>
+<li><a href="http://www.aelius.com/njh/redstore/redstore-0.1.tar.gz">redstore-0.1.tar.gz</a> (RedStore 0.1 Source Code)</li>
+<li><a href="http://www.aelius.com/njh/redstore/check-20100409.tar.gz">check-20100409.tar.gz</a> (Check 0.9.9 pre-release)</li>
+</ul>
+
+
+<h2 id="usage">Usage</h2>
+<pre><code>redstore [options] [&lt;name&gt;]
+   -p &lt;port&gt;       Port number to run HTTP server on (default 8080)
+   -b &lt;address&gt;    Bind to specific address (default all)
+   -s &lt;type&gt;       Set the graph storage type (default hashes)
+   -t &lt;options&gt;    Storage options
+   -n              Create a new store / replace old (default no)
+   -f &lt;filename&gt;   Input file to load at startup
+   -F &lt;format&gt;     Format of the input file (default guess)
+   -v              Enable verbose mode
+   -q              Enable quiet mode
+</code></pre>
+<p>Start RedStore on port 8080, bound to localhost, using a new sqlite store:</p>
+<pre><code>redstore -p 8080 -b localhost -n -s sqlite
+</code></pre>
+<p>Load a URI into the triplestore:</p>
+<pre><code>curl --data uri=http://example.com/file.rdf http://localhost:8080/load
+</code></pre>
+<p>Add a file to the triplestore:</p>
+<pre><code>curl -T foaf.rdf 'http://localhost:8080/data/foaf.rdf'
+</code></pre>
+<p>Add a file to the triplestore with full URI specified:</p>
+<pre><code>curl -T foaf.rdf 'http://localhost:8080/data/?graph=http://example.com/foaf.rdf'
+</code></pre>
+<p>Add a file to the triplestore with type specified:</p>
+<pre><code>curl -T foaf.ttl -H 'Content-Type: application/x-turtle' 'http://localhost:8080/data/foaf.rdf'
+</code></pre>
+<p>You can delete graphs with in the same manner, using the DELETE HTTP verb:</p>
+<pre><code>curl -X DELETE 'http://localhost:8080/data/foaf.rdf'
+</code></pre>
+<p>Query using the <a href="http://github.com/tialaramex/sparql-query">SPARQL Query Tool</a>:</p>
+<pre><code>sparql-query http://localhost:8080/sparql 'SELECT * WHERE { ?s ?p ?o } LIMIT 10'
+</code></pre>
+<h2 id="requirements">Requirements</h2>
+<p>The minimum required versions of the <a href="http://librdf.org/">Redland</a> RDF Libraries are:</p>
+<ul>
+<li><a href="http://download.librdf.org/source/raptor2-2.0.4.tar.gz">raptor2-2.0.4</a></li>
+<li><a href="http://download.librdf.org/source/rasqal-0.9.27.tar.gz">rasqal-0.9.27</a></li>
+<li><a href="http://download.librdf.org/source/redland-1.0.14.tar.gz">redland-1.0.14</a></li>
+</ul>
+<h2 id="installation">Installation</h2>
+<p>RedStore uses a standard automake build process:</p>
+<pre><code>./configure
+make
+make install
+</code></pre>
+<h2 id="supported-storage-modules">Supported Storage Modules</h2>
+<p>You can use any of the <a href="http://librdf.org/docs/api/redland-storage-modules.html">Redland Storage Modules</a> that supports contexts:</p>
+<ul>
+<li><a href="http://librdf.org/docs/api/redland-storage-module-hashes.html">hashes</a> (Default)</li>
+<li><a href="http://librdf.org/docs/api/redland-storage-module-mysql.html">mysql</a></li>
+<li><a href="http://librdf.org/docs/api/redland-storage-module-memory.html">memory</a></li>
+<li><a href="http://librdf.org/docs/api/redland-storage-module-postgresql.html">postgresql</a></li>
+<li><a href="http://librdf.org/docs/api/redland-storage-module-sqlite.html">sqlite</a></li>
+<li><a href="http://librdf.org/docs/api/redland-storage-module-virtuoso.html">virtuoso</a></li>
+</ul>
+<h2 id="license">License</h2>
+<p>This program is free software: you can redistribute it and/or modify it under the terms of the <a href="http://www.gnu.org/licenses/gpl.html">GNU General Public License</a> as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.</p>
+<p>This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.</p>
+
+
+<hr />
+
+<address>
+	<a href="http://validator.w3.org/check?uri=referer">
+	<img class="float-right" src="/njh/img/valid-xhtml11.png" alt="Valid XHTML 1.1!" height="31" width="88" />
+	</a>
+	Nicholas J Humfrey &lt;<a href="mailto:njh@aelius.com">njh@aelius.com</a>&gt;
+</address>
+
+
+</body>
+</html>
+

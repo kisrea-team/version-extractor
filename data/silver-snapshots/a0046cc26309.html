@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Compile SQL to type-safe code | sqlc.dev</title>
+    <link rel="shortcut icon" type="image/png" href="/favicon.png"/>
+    <link rel="canonical" href="https://sqlc.dev/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="https://sqlc.dev/" />
+    <meta property="og:image" content="https://sqlc.dev/img/home.png" />
+    <meta property="og:title" content="Compile SQL to type-safe code" />
+    <meta property="og:site_name" content="sqlc.dev" />
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="og:description" content="Compile SQL to type-safe code" />
+    <meta property="description" content="Compile SQL to type-safe code" />
+    <script type="application/ld+json">
+      {"@type":"WebSite","url":"https://sqlc.dev","headline":"sqlc.dev","name":"sqlc.dev","description":"Compile SQL to type-safe code","@context":"https://schema.org"}
+    </script>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/highlight.css">
+    <link rel="stylesheet" href="/css/banner.css">
+    <link type="application/atom+xml" rel="alternate" href="https://sqlc.dev/feed.xml" title="sqlc.dev" />
+    <script defer data-domain="sqlc.dev" data-api="https://proxy.sqlc.dev/api/event" src="https://proxy.sqlc.dev/js/script.js"></script>
+  </head>
+  <body>
+    <div class="relative bg-white">
+      <div class="flex justify-between items-center px-4 py-6 sm:px-6">
+        <nav class="flex items-center space-x-10">
+          <a href="/">
+            <img class="h-8 sm:h-10" src="/logo.png" alt="Logo">
+          </a>
+          <a href="https://docs.sqlc.dev" class="text-base leading-6 font-medium text-gray-500 hover:text-gray-900 focus:outline-none focus:text-gray-900 transition ease-in-out duration-150">
+            Docs
+          </a>
+          <a href="https://docs.sqlc.dev/en/stable/reference/changelog.html" class="hide md:flex text-base leading-6 font-medium text-gray-500 hover:text-gray-900 focus:outline-none focus:text-gray-900 transition ease-in-out duration-150">
+            Changelog
+          </a>
+          <a href="https://play.sqlc.dev" class="hide lg:flex text-base leading-6 font-medium text-gray-500 hover:text-gray-900 focus:outline-none focus:text-gray-900 transition ease-in-out duration-150">
+            Playground
+          </a>
+          <a href="/newsletter/" class="text-base hide lg:flex leading-6 font-medium text-gray-500 hover:text-gray-900 focus:outline-none focus:text-gray-900 transition ease-in-out duration-150">
+            Newsletter
+          </a>
+        </nav>
+        <nav class="flex space-x-5 items-center">
+          <a class="flex items-center border-gray-200 " href="https://github.com/sqlc-dev/sqlc">
+            <span class="flex px-3 py-3 items-center gap-2 font-semibold bg-gray-200 text-_9em p-1">
+              <svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 496 512" height="18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"></path></svg>
+              <span class="hide sm:flex">Stars</span>
+            </span>
+            <span class="hide sm:flex px-2">18.2k</span>
+          </a>
+          <a href="https://discord.gg/EcXzGe5SEs">
+            <img src="data:image/svg+xml;base64, PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iY3VycmVudENvbG9yIiBjbGFzcz0iYmkgYmktZGlzY29yZCIgdmlld0JveD0iMCAwIDE2IDE2Ij4KICA8cGF0aCBkPSJNMTMuNTQ1IDIuOTA3YTEzLjIyNyAxMy4yMjcgMCAwIDAtMy4yNTctMS4wMTEuMDUuMDUgMCAwIDAtLjA1Mi4wMjVjLS4xNDEuMjUtLjI5Ny41NzctLjQwNi44MzNhMTIuMTkgMTIuMTkgMCAwIDAtMy42NTggMCA4LjI1OCA4LjI1OCAwIDAgMC0uNDEyLS44MzMuMDUxLjA1MSAwIDAgMC0uMDUyLS4wMjVjLTEuMTI1LjE5NC0yLjIyLjUzNC0zLjI1NyAxLjAxMWEuMDQxLjA0MSAwIDAgMC0uMDIxLjAxOEMuMzU2IDYuMDI0LS4yMTMgOS4wNDcuMDY2IDEyLjAzMmMuMDAxLjAxNC4wMS4wMjguMDIxLjAzN2ExMy4yNzYgMTMuMjc2IDAgMCAwIDMuOTk1IDIuMDIuMDUuMDUgMCAwIDAgLjA1Ni0uMDE5Yy4zMDgtLjQyLjU4Mi0uODYzLjgxOC0xLjMyOWEuMDUuMDUgMCAwIDAtLjAxLS4wNTkuMDUxLjA1MSAwIDAgMC0uMDE4LS4wMTEgOC44NzUgOC44NzUgMCAwIDEtMS4yNDgtLjU5NS4wNS4wNSAwIDAgMS0uMDItLjA2Ni4wNTEuMDUxIDAgMCAxIC4wMTUtLjAxOWMuMDg0LS4wNjMuMTY4LS4xMjkuMjQ4LS4xOTVhLjA1LjA1IDAgMCAxIC4wNTEtLjAwN2MyLjYxOSAxLjE5NiA1LjQ1NCAxLjE5NiA4LjA0MSAwYS4wNTIuMDUyIDAgMCAxIC4wNTMuMDA3Yy4wOC4wNjYuMTY0LjEzMi4yNDguMTk1YS4wNTEuMDUxIDAgMCAxLS4wMDQuMDg1IDguMjU0IDguMjU0IDAgMCAxLTEuMjQ5LjU5NC4wNS4wNSAwIDAgMC0uMDMuMDMuMDUyLjA1MiAwIDAgMCAuMDAzLjA0MWMuMjQuNDY1LjUxNS45MDkuODE3IDEuMzI5YS4wNS4wNSAwIDAgMCAuMDU2LjAxOSAxMy4yMzUgMTMuMjM1IDAgMCAwIDQuMDAxLTIuMDIuMDQ5LjA0OSAwIDAgMCAuMDIxLS4wMzdjLjMzNC0zLjQ1MS0uNTU5LTYuNDQ5LTIuMzY2LTkuMTA2YS4wMzQuMDM0IDAgMCAwLS4wMi0uMDE5Wm0tOC4xOTggNy4zMDdjLS43ODkgMC0xLjQzOC0uNzI0LTEuNDM4LTEuNjEyIDAtLjg4OS42MzctMS42MTMgMS40MzgtMS42MTMuODA3IDAgMS40NS43MyAxLjQzOCAxLjYxMyAwIC44ODgtLjYzNyAxLjYxMi0xLjQzOCAxLjYxMlptNS4zMTYgMGMtLjc4OCAwLTEuNDM4LS43MjQtMS40MzgtMS42MTIgMC0uODg5LjYzNy0xLjYxMyAxLjQzOC0xLjYxMy44MDcgMCAxLjQ1MS43MyAxLjQzOCAxLjYxMyAwIC44ODgtLjYzMSAxLjYxMi0xLjQzOCAxLjYxMloiLz4KPC9zdmc+" alt="Discord logo" class="discord block h-[26px] dark:hidden" />
+          </a>
+          <div class="ml-3 inline-flex rounded-md shadow">
+            <a href="https://dashboard.sqlc.dev" class="w-full flex items-center justify-center px-5 py-3 border border-transparent text-base leading-6 font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-500 focus:outline-none focus:border-indigo-700 focus:shadow-outline-indigo transition duration-150 ease-in-out md:text-lg">
+              Sign up
+            </a>
+          </div>
+        </nav>
+      </div>
+      <div class="relative bg-gray-50 overflow-hidden">
+  <div class="relative pt-6 pb-12 sm:pb-16 md:pb-20 lg:pb-28 xl:pb-32">
+    <main class="mt-10 mx-auto max-w-screen-xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 xl:mt-28">
+      <div class="text-center">
+        <h2 class="text-4xl tracking-tight leading-10 font-extrabold text-gray-900 sm:text-5xl sm:leading-none md:text-6xl">
+          Compile SQL to type-safe code;</br>
+          catch failures before they happen.
+        </h2>
+        <div class="prose prose-lg mt-3 max-w-md mx-auto text-gray-500 sm:text-lg md:mt-5 md:text-xl md:max-w-3xl">
+        </div>
+        <div class="mt-5 max-w-md mx-auto sm:flex sm:justify-center md:mt-8">
+          <div class="rounded-md shadow">
+            <a href="https://docs.sqlc.dev/en/latest/" class="w-full flex items-center justify-center px-8 py-3 border border-transparent text-base leading-6 font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-500 focus:outline-none focus:border-indigo-700 focus:shadow-outline-indigo transition duration-150 ease-in-out md:py-4 md:text-lg md:px-10">
+              Get started
+            </a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<div class="relative md:flex px-8 py-16 bg-white overflow-hidden justify-center">
+  <div class="relative px-8 py-6">
+    <div class="text-lg max-w-prose mx-auto mb-6">
+      <h1 class="mt-2 mb-8 text-3xl text-center leading-8 font-extrabold tracking-tight text-gray-900 sm:text-4xl sm:leading-10">How it works</h1>
+      <p class="text-xl text-gray-500 leading-8">
+        sqlc generates fully type-safe idiomatic code from SQL.
+      </p>
+    </div>
+    <div class="prose prose-lg text-gray-500 mx-auto">
+      <ol>
+        <li>You write SQL queries</li>
+        <li>You run sqlc to generate code that presents type-safe interfaces to those queries</li>
+        <li>You write application code calling the methods sqlc generated.</li>
+      </ol>
+      <p>
+        Seriously, it's that easy. You don't have to write any boilerplate SQL querying code ever again. See the current list of <a href="https://docs.sqlc.dev/en/stable/reference/language-support.html">supported programming languages and databases</a>.
+      </p>
+    </div>
+  </div>
+</div>
+<div class="bg-gray-50">
+  <div class="max-w-screen-xl mx-auto py-12 px-4 sm:px-6 lg:py-16 lg:px-8 lg:flex lg:items-center lg:justify-between">
+    <h2 class="text-3xl leading-9 font-extrabold tracking-tight text-gray-900 sm:text-4xl sm:leading-10">
+      Ready to try it out?
+      <br>
+      <span class="text-indigo-600">Download the latest release now.</span>
+    </h2>
+    <div class="mt-8 flex lg:flex-shrink-0 lg:mt-0">
+      <div class="ml-3 inline-flex rounded-md shadow">
+        <a href="https://downloads.sqlc.dev/sqlc_1.31.1_linux_amd64.zip" class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base leading-6 font-medium rounded-md text-indigo-600 bg-white hover:text-indigo-500 focus:outline-none focus:shadow-outline transition duration-150 ease-in-out">
+          Linux
+        </a>
+      </div>
+      <div class="ml-3 inline-flex rounded-md shadow">
+        <a href="https://downloads.sqlc.dev/sqlc_1.31.1_darwin_amd64.zip" class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base leading-6 font-medium rounded-md text-indigo-600 bg-white hover:text-indigo-500 focus:outline-none focus:shadow-outline transition duration-150 ease-in-out">
+          macOS (AMD64)
+        </a>
+      </div>
+      <div class="ml-3 inline-flex rounded-md shadow">
+        <a href="https://downloads.sqlc.dev/sqlc_1.31.1_darwin_arm64.zip" class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base leading-6 font-medium rounded-md text-indigo-600 bg-white hover:text-indigo-500 focus:outline-none focus:shadow-outline transition duration-150 ease-in-out">
+          macOS (ARM64)
+        </a>
+      </div>
+      <div class="ml-3 inline-flex rounded-md shadow">
+        <a href="https://downloads.sqlc.dev/sqlc_1.31.1_windows_amd64.zip" class="inline-flex items-center justify-center px-5 py-3 border border-transparent text-base leading-6 font-medium rounded-md text-indigo-600 bg-white hover:text-indigo-500 focus:outline-none focus:shadow-outline transition duration-150 ease-in-out">
+          Windows
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="bg-white">
+  <div class="max-w-screen-xl mx-auto py-12 px-4 sm:px-6 lg:py-16 lg:px-8">
+    <p class="text-center text-base leading-6 font-semibold uppercase text-gray-600 tracking-wider">
+      Used by these lovely companies
+    </p>
+    <div class="mt-6 grid grid-cols-2 gap-0.5 md:grid-cols-3 lg:mt-8">
+      <div class="col-span-1 flex justify-center py-8 px-8 bg-gray-50">
+        <a class="flex" rel="noopener" href="https://buf.build">
+          <img class="self-center logo" src="/sponsors/buf.png" alt="Coder">
+        </a>
+      </div>
+      <div class="col-span-1 flex justify-center py-8 px-8 bg-gray-50">
+        <a class="flex" rel="noopener" href="https://cerbos.dev">
+          <img class="self-center logo" src="/sponsors/cerbos.png" alt="Cerbos">
+        </a>
+      </div>
+      <div class="col-span-1 flex justify-center py-8 px-8 bg-gray-50">
+        <a class="flex" rel="noopener" href="https://coder.com">
+          <img class="self-center logo" src="/sponsors/coder.png" alt="Coder">
+        </a>
+      </div>
+      <div class="col-span-1 flex justify-center py-8 px-8 bg-gray-50">
+        <a class="flex" rel="noopener" href="https://ngrok.com">
+          <img class="self-center logo" src="/sponsors/ngrok.png" alt="ngrok">
+        </a>
+      </div>
+      <div class="col-span-1 flex justify-center py-8 px-8 bg-gray-50">
+        <a class="flex" rel="noopener" href="https://www.scaleway.com">
+          <img class="self-center logo" src="/sponsors/scaleway.png" alt="Scaleway">
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="relative bg-gray-50 pt-16 pb-20 px-4 sm:px-6 lg:pt-24 lg:pb-28 lg:px-8">
+  <div class="relative max-w-7xl mx-auto">
+    <div class="text-center">
+      <h2 class="text-3xl leading-9 tracking-tight font-extrabold text-gray-900 sm:text-4xl sm:leading-10">
+        From the blog
+      </h2>
+    </div>
+    <div class="mt-12 grid gap-5 max-w-lg mx-auto lg:grid-cols-3 lg:max-w-none">
+      
+      <div class="flex flex-col rounded-lg shadow-lg overflow-hidden">
+        <div class="flex-1 bg-white p-6 flex flex-col justify-between">
+          <div class="flex-1">
+            
+            <span class="inline-flex items-center px-3 py-0.5 rounded-full text-sm font-medium leading-5 bg-indigo-100 text-indigo-800">
+              release notes
+            </span>
+            
+            <a href="/posts/2024/08/05/sqlc-v1-27-0-local-managed-databases/" class="block">
+              <h3 class="mt-2 text-xl leading-7 font-semibold text-gray-900">
+                Managed databases for any PostgreSQL server
+              </h3>
+              <p class="text-sm leading-6 text-indigo-600 font-medium tracking-wide">
+                August 5, 2024
+              </p>
+              <p class="mt-3 text-base leading-6 text-gray-500">
+                <p><code class="language-plaintext highlighter-rouge">sqlc</code> is a command line tool that generates type-safe code from SQL. Today we released <a href="https://docs.sqlc.dev/en/latest/reference/changelog.html#v1-27-0">sqlc v1.27.0</a> with support for local managed databases.</p>
+
+
+              </p>
+            </a>
+          </div>
+        </div>
+      </div>
+      
+      <div class="flex flex-col rounded-lg shadow-lg overflow-hidden">
+        <div class="flex-1 bg-white p-6 flex flex-col justify-between">
+          <div class="flex-1">
+            
+            <span class="inline-flex items-center px-3 py-0.5 rounded-full text-sm font-medium leading-5 bg-indigo-100 text-indigo-800">
+              release notes
+            </span>
+            
+            <a href="/posts/2024/03/28/sqlc-v1-26-0-security-fix/" class="block">
+              <h3 class="mt-2 text-xl leading-7 font-semibold text-gray-900">
+                Mainly a bug fix release
+              </h3>
+              <p class="text-sm leading-6 text-indigo-600 font-medium tracking-wide">
+                March 28, 2024
+              </p>
+              <p class="mt-3 text-base leading-6 text-gray-500">
+                <p><code class="language-plaintext highlighter-rouge">sqlc</code> is a command line tool that generates type-safe code from SQL. Today we released <a href="https://docs.sqlc.dev/en/latest/reference/changelog.html#v1-26-0">sqlc v1.26.0</a>, mainly a bug fix release.</p>
+
+
+              </p>
+            </a>
+          </div>
+        </div>
+      </div>
+      
+      <div class="flex flex-col rounded-lg shadow-lg overflow-hidden">
+        <div class="flex-1 bg-white p-6 flex flex-col justify-between">
+          <div class="flex-1">
+            
+            <span class="inline-flex items-center px-3 py-0.5 rounded-full text-sm font-medium leading-5 bg-indigo-100 text-indigo-800">
+              release notes
+            </span>
+            
+            <a href="/posts/2024/01/04/sqlc-v1-25-0-c-ya-c-go/" class="block">
+              <h3 class="mt-2 text-xl leading-7 font-semibold text-gray-900">
+                Removing our cgo dependency in v1.25.0
+              </h3>
+              <p class="text-sm leading-6 text-indigo-600 font-medium tracking-wide">
+                January 4, 2024
+              </p>
+              <p class="mt-3 text-base leading-6 text-gray-500">
+                <p><code class="language-plaintext highlighter-rouge">sqlc</code> is a command line tool that generates type-safe code from SQL. Today we released <a href="https://docs.sqlc.dev/en/latest/reference/changelog.html#v1-25-0">sqlc v1.25.0</a>, a smaller release that removes our reliance on cgo.</p>
+
+
+              </p>
+            </a>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+
+      <footer class="text-center text-gray-500 mt-6 mb-6">
+        © Copyright 2026 sqlc.dev
+      </footer>
+    </body>
+  </html>

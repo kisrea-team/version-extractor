@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en-us" data-theme="light">
+
+<head>
+	<meta name="generator" content="Hugo 0.167.0">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Colima provides container runtimes on macOS (and Linux) with minimal setup">
+  <title>Colima - Container runtimes on macOS and Linux</title>
+
+  
+  <link rel="canonical" href="https://colima.run/">
+
+  
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://colima.run/">
+  <meta property="og:title"
+    content="Colima - Container runtimes on macOS and Linux">
+  <meta property="og:description"
+    content="Colima provides container runtimes on macOS (and Linux) with minimal setup">
+  <meta property="og:image" content="https://colima.run/images/colima-logo-horizontal.svg">
+  <meta property="og:site_name" content="Colima">
+
+  
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title"
+    content="Colima - Container runtimes on macOS and Linux">
+  <meta name="twitter:description"
+    content="Colima provides container runtimes on macOS (and Linux) with minimal setup">
+  <meta name="twitter:image" content="https://colima.run/images/colima-logo-horizontal.svg">
+
+  
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg" media="(prefers-color-scheme: light)" type="image/svg+xml">
+  <link rel="icon" href="/favicon-dark.svg" media="(prefers-color-scheme: dark)" type="image/svg+xml">
+
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  <link rel="stylesheet" href="/css/main.min.0b68a32db42ba07bed5acdf33319e48bc93e2d0cffffa116620ed77759aa1ec5.css">
+
+  
+  
+  <link rel="alternate" type="application/rss+xml" href="https://colima.run/index.xml" title="Colima - Container runtimes on macOS and Linux" />
+  
+  <link rel="alternate" type="application/json" href="https://colima.run/index.json" title="Colima - Container runtimes on macOS and Linux" />
+  
+  <script>
+    (function () {
+      const stored = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = stored || (prefersDark ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+
+      
+      
+      if (window.location.hash) {
+        sessionStorage.setItem('pendingScrollHash', window.location.hash);
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    })();
+  </script>
+</head>
+
+<body>
+  <header class="site-header">
+  <div class="container">
+    <div class="header-inner header-centered">
+      <nav class="main-nav" id="main-nav">
+        <ul class="nav-links">
+  <li class="nav-home"><a href="/">Home</a></li>
+  
+  
+  <li>
+    
+    <a href="/docs/" >
+      Documentation
+    </a>
+    
+  </li>
+  
+  
+  
+  <li>
+    
+    <a href="/announcements/">Announcements</a>
+    
+  </li>
+  
+  
+  
+  <li>
+    
+    <a href="/community/" >
+      Community
+    </a>
+    
+  </li>
+  
+  
+  
+  <li>
+    
+    <a href="https://github.com/abiosoft/colima" target="_blank" rel="noopener" class="github-link">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+        <path
+          d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+      </svg>
+      <span class="github-stars">31.1K</span>
+    </a>
+    <a href="/#sponsors" class="nav-sponsor-btn">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+        <path
+          d="M4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.565 20.565 0 008 13.393a20.561 20.561 0 003.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 01-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5zM8 14.25l-.345.666-.002-.001-.006-.003-.018-.01a7.643 7.643 0 01-.31-.17 22.075 22.075 0 01-3.434-2.414C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.045 5.231-3.885 6.818a22.08 22.08 0 01-3.744 2.584l-.018.01-.006.003h-.002L8 14.25zm0 0l.345.666a.752.752 0 01-.69 0L8 14.25z" />
+      </svg>
+      Sponsor
+    </a>
+    
+  </li>
+  
+  
+  
+  
+  <li>
+    <button class="search-btn" id="search-btn" aria-label="Search">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.35-4.35"></path>
+      </svg>
+    </button>
+  </li>
+</ul>
+
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
+  <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="5"></circle>
+    <line x1="12" y1="1" x2="12" y2="3"></line>
+    <line x1="12" y1="21" x2="12" y2="23"></line>
+    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+    <line x1="1" y1="12" x2="3" y2="12"></line>
+    <line x1="21" y1="12" x2="23" y2="12"></line>
+    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+  </svg>
+  <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+  </svg>
+</button>
+
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Toggle menu" aria-expanded="false">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </div>
+</header>
+
+
+  <main>
+    
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div class="hero-content">
+        <h1>
+          <img src="/images/colima-logo-horizontal.svg" alt="Colima" class="hero-logo hero-logo-light">
+          <img src="/images/colima-logo-horizontal-dark.svg" alt="Colima" class="hero-logo hero-logo-dark">
+        </h1>
+        <p class="hero-tagline">
+          Container runtimes on macOS (and Linux)
+        </p>
+
+        
+        <div class="open-source-inline">
+          <div class="open-source-stats">
+            
+            <a href="https://github.com/abiosoft/colima/stargazers" target="_blank" rel="noopener"
+              class="stat-badge-custom">
+              <span class="stat-label">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                  <path
+                    d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+                </svg>
+                Stars
+              </span>
+              <span class="stat-value">31.1K</span>
+            </a>
+            <a href="https://github.com/abiosoft/colima/graphs/contributors" target="_blank" rel="noopener"
+              class="stat-badge-custom">
+              <span class="stat-label">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                  <path
+                    d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+                </svg>
+                Contributors
+              </span>
+              <span class="stat-value">109</span>
+            </a>
+            
+          </div>
+        </div>
+
+        <div class="hero-buttons">
+          
+          
+          <a href="/announcements/colima-v0.10.3-release/" class="latest-release-badge"
+            aria-label="Latest release: Colima v0.10.3 Released">
+            <span class="latest-release-label">New</span>
+            <span class="latest-release-title">Colima v0.10.3 Released</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </a>
+          
+          <div class="hero-btn-row">
+            <a href="#quick-start" class="btn btn-primary">
+              Get Started
+            </a>
+            <a href="https://github.com/abiosoft/colima" class="btn btn-secondary" target="_blank" rel="noopener">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path
+                  d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
+              </svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-demo">
+        <div class="demo-carousel" id="demo-carousel">
+          <div class="demo-tabs" id="demo-tabs" role="tablist" aria-label="Demo runtimes">
+            <button class="demo-tab active" data-cast="docker" role="tab" aria-selected="true">Docker</button>
+            <button class="demo-tab" data-cast="containerd" role="tab" aria-selected="false">Containerd</button>
+            <button class="demo-tab" data-cast="kubernetes" role="tab" aria-selected="false">Kubernetes</button>
+            <button class="demo-tab" data-cast="incus" role="tab" aria-selected="false">Incus</button>
+            <button class="demo-tab demo-tab-ai" data-cast="ai" role="tab" aria-selected="false">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                <path d="M2 17l10 5 10-5"></path>
+                <path d="M2 12l10 5 10-5"></path>
+              </svg>
+              AI
+              <span class="demo-gpu-badge">GPU</span>
+            </button>
+          </div>
+          <div class="demo-players">
+            <div id="player-docker" class="demo-player active"></div>
+            <div id="player-containerd" class="demo-player"></div>
+            <div id="player-kubernetes" class="demo-player"></div>
+            <div id="player-incus" class="demo-player"></div>
+            <div id="player-ai" class="demo-player"></div>
+            <button class="demo-zoom-btn" id="demo-zoom-btn" title="Expand">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="15 3 21 3 21 9"></polyline>
+                <polyline points="9 21 3 21 3 15"></polyline>
+                <line x1="21" y1="3" x2="14" y2="10"></line>
+                <line x1="3" y1="21" x2="10" y2="14"></line>
+              </svg>
+            </button>
+          </div>
+          <div class="demo-progress">
+            <div class="demo-progress-bar" id="demo-progress-bar"></div>
+          </div>
+        </div>
+
+        
+        <div class="demo-modal-overlay" id="demo-modal-overlay">
+          <div class="demo-modal" id="demo-modal">
+            <div class="demo-tabs" id="modal-tabs" role="tablist" aria-label="Demo runtimes">
+              <button class="demo-tab active" data-cast="docker" role="tab" aria-selected="true">Docker</button>
+              <button class="demo-tab" data-cast="containerd" role="tab" aria-selected="false">Containerd</button>
+              <button class="demo-tab" data-cast="kubernetes" role="tab" aria-selected="false">Kubernetes</button>
+              <button class="demo-tab" data-cast="incus" role="tab" aria-selected="false">Incus</button>
+              <button class="demo-tab demo-tab-ai" data-cast="ai" role="tab" aria-selected="false">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                  <path d="M2 17l10 5 10-5"></path>
+                  <path d="M2 12l10 5 10-5"></path>
+                </svg>
+                AI
+                <span class="demo-gpu-badge">GPU</span>
+              </button>
+            </div>
+            <div class="demo-players">
+              <div id="modal-player-docker" class="demo-player active"></div>
+              <div id="modal-player-containerd" class="demo-player"></div>
+              <div id="modal-player-kubernetes" class="demo-player"></div>
+              <div id="modal-player-incus" class="demo-player"></div>
+              <div id="modal-player-ai" class="demo-player"></div>
+            </div>
+            <div class="demo-progress">
+              <div class="demo-progress-bar" id="modal-progress-bar"></div>
+            </div>
+            <button class="demo-modal-close" id="demo-modal-close" title="Close">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <link rel="preload" href="https://unpkg.com/asciinema-player@3.14.0/dist/bundle/asciinema-player.css"
+          as="style">
+        <link rel="stylesheet" type="text/css"
+          href="https://unpkg.com/asciinema-player@3.14.0/dist/bundle/asciinema-player.css" />
+        <script src="https://unpkg.com/asciinema-player@3.14.0/dist/bundle/asciinema-player.min.js"></script>
+        <script>
+          document.addEventListener('DOMContentLoaded', function () {
+            const casts = [
+              { name: 'docker', duration: 20200 },
+              { name: 'containerd', duration: 18650 },
+              { name: 'kubernetes', duration: 32000 },
+              { name: 'incus', duration: 54800 },
+              { name: 'ai', duration: 29550 }
+            ];
+
+            
+            const tabs = document.querySelectorAll('#demo-tabs .demo-tab');
+            const progressBar = document.getElementById('demo-progress-bar');
+            const zoomBtn = document.getElementById('demo-zoom-btn');
+
+            
+            const modalOverlay = document.getElementById('demo-modal-overlay');
+            const modal = document.getElementById('demo-modal');
+            const modalTabs = document.querySelectorAll('#modal-tabs .demo-tab');
+            const modalProgressBar = document.getElementById('modal-progress-bar');
+            const modalClose = document.getElementById('demo-modal-close');
+
+            let currentIndex = 0;
+            let players = {};
+            let modalPlayers = {};
+            let progressTimer = null;
+            let isModalOpen = false;
+
+            
+            casts.forEach((cast) => {
+              players[cast.name] = AsciinemaPlayer.create(
+                '/casts/' + cast.name + '.cast',
+                document.getElementById('player-' + cast.name),
+                { speed: 2, autoPlay: false, loop: false, fit: 'width', terminalFontFamily: "'JetBrains Mono', monospace" }
+              );
+            });
+
+            
+            let modalPlayersInitialized = false;
+            function initModalPlayers() {
+              if (modalPlayersInitialized) return;
+              casts.forEach((cast) => {
+                modalPlayers[cast.name] = AsciinemaPlayer.create(
+                  '/casts/' + cast.name + '.cast',
+                  document.getElementById('modal-player-' + cast.name),
+                  { speed: 2, autoPlay: false, loop: false, fit: 'width', terminalFontFamily: "'JetBrains Mono', monospace" }
+                );
+              });
+              modalPlayersInitialized = true;
+            }
+
+            function startProgress(bar, duration) {
+              bar.style.transition = 'none';
+              bar.style.width = '0%';
+              bar.offsetWidth;
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  bar.style.transition = 'width ' + duration + 'ms linear';
+                  bar.style.width = '100%';
+                });
+              });
+              clearTimeout(progressTimer);
+              progressTimer = setTimeout(nextCast, duration);
+            }
+
+            function switchTo(index, fromModal) {
+              const cast = casts[index];
+              const activeTabs = fromModal ? modalTabs : tabs;
+              const activeBar = fromModal ? modalProgressBar : progressBar;
+              const activePlayers = fromModal ? modalPlayers : players;
+              const inactivePlayers = fromModal ? players : modalPlayers;
+
+              
+              tabs.forEach((tab, i) => {
+                tab.classList.toggle('active', i === index);
+                tab.setAttribute('aria-selected', i === index ? 'true' : 'false');
+              });
+              modalTabs.forEach((tab, i) => {
+                tab.classList.toggle('active', i === index);
+                tab.setAttribute('aria-selected', i === index ? 'true' : 'false');
+              });
+
+              
+              casts.forEach((c, i) => {
+                const isActive = i === index;
+                
+                document.getElementById('player-' + c.name).classList.toggle('active', isActive);
+                if (!isActive && players[c.name]) {
+                  players[c.name].pause();
+                  players[c.name].seek(0);
+                }
+                
+                document.getElementById('modal-player-' + c.name).classList.toggle('active', isActive);
+                if (modalPlayersInitialized && !isActive && modalPlayers[c.name]) {
+                  modalPlayers[c.name].pause();
+                  modalPlayers[c.name].seek(0);
+                }
+              });
+
+              currentIndex = index;
+
+              
+              if (activePlayers[cast.name]) {
+                activePlayers[cast.name].seek(0);
+                activePlayers[cast.name].play();
+                startProgress(activeBar, cast.duration);
+              }
+
+              
+              if (inactivePlayers[cast.name]) {
+                inactivePlayers[cast.name].pause();
+              }
+            }
+
+            function nextCast() {
+              switchTo((currentIndex + 1) % casts.length, isModalOpen);
+            }
+
+            function openModal() {
+              initModalPlayers();
+              isModalOpen = true;
+              modalOverlay.classList.add('visible');
+              document.body.style.overflow = 'hidden';
+              
+              const cast = casts[currentIndex];
+              if (players[cast.name]) players[cast.name].pause();
+              if (modalPlayers[cast.name]) {
+                modalPlayers[cast.name].seek(0);
+                modalPlayers[cast.name].play();
+                startProgress(modalProgressBar, cast.duration);
+              }
+            }
+
+            function closeModal() {
+              isModalOpen = false;
+              modalOverlay.classList.remove('visible');
+              document.body.style.overflow = '';
+              
+              const cast = casts[currentIndex];
+              if (modalPlayers[cast.name]) modalPlayers[cast.name].pause();
+              if (players[cast.name]) {
+                players[cast.name].seek(0);
+                players[cast.name].play();
+                startProgress(progressBar, cast.duration);
+              }
+            }
+
+            
+            tabs.forEach((tab, index) => {
+              tab.addEventListener('click', () => switchTo(index, false));
+            });
+            modalTabs.forEach((tab, index) => {
+              tab.addEventListener('click', () => switchTo(index, true));
+            });
+
+            zoomBtn.addEventListener('click', openModal);
+            modalClose.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', (e) => {
+              if (e.target === modalOverlay) closeModal();
+            });
+            document.addEventListener('keydown', (e) => {
+              if (e.key === 'Escape' && isModalOpen) closeModal();
+            });
+
+            
+            switchTo(0, false);
+          });
+        </script>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="quick-start" id="quick-start">
+  <div class="container">
+    <h2>Quick Start</h2>
+    <p class="text-center text-muted mb-3">Install with Homebrew (macOS / Linux)</p>
+    <pre class="install-brew-cmd"><code><span class="terminal-prompt">brew install colima</span></code></pre>
+    <div class="install-options">
+      <div class="install-option">
+        <h3>Docker</h3>
+        <pre><code><span class="terminal-prompt">colima start</span>
+<span class="terminal-prompt">docker run hello-world</span>
+<span class="terminal-prompt">docker ps</span></code></pre>
+      </div>
+      <div class="install-option">
+        <h3>Kubernetes</h3>
+        <pre><code><span class="terminal-prompt">colima start --kubernetes</span>
+<span class="terminal-prompt">kubectl run caddy --image=caddy</span>
+<span class="terminal-prompt">kubectl get pods</span></code></pre>
+      </div>
+      <div class="install-option">
+        <h3>Containerd</h3>
+        <pre><code><span class="terminal-prompt">colima start --runtime containerd</span>
+<span class="terminal-prompt">nerdctl run hello-world</span>
+<span class="terminal-prompt">nerdctl ps</span></code></pre>
+      </div>
+      <div class="install-option">
+        <h3>Incus</h3>
+        <pre><code><span class="terminal-prompt">colima start --runtime incus</span>
+<span class="terminal-prompt">incus launch images:alpine/edge</span>
+<span class="terminal-prompt">incus list</span></code></pre>
+      </div>
+    </div>
+    <p class="text-center mt-4">
+      <a href="/docs/" class="btn btn-secondary">Documentation</a>
+    </p>
+  </div>
+</section>
+
+
+<section class="features">
+  <div class="container">
+    <h2>Features</h2>
+    <p class="features-trademark">Brand logos are trademarks of their respective owners</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon brand-icon">
+          
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.186m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.184-.186h-2.12a.186.186 0 00-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186h-2.12a.185.185 0 00-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51-.338.001-.676.03-1.01.087-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199-.226.327c-.284.438-.49.922-.612 1.43-.23.97-.09 1.882.403 2.661-.595.332-1.55.413-1.744.42H.751a.751.751 0 00-.75.748 11.376 11.376 0 00.692 4.062c.545 1.428 1.355 2.48 2.41 3.124 1.18.723 3.1 1.137 5.275 1.137.983.003 1.963-.086 2.93-.266a12.248 12.248 0 003.823-1.389c.98-.567 1.86-1.288 2.61-2.136 1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009.309-.293.55-.65.707-1.046l.098-.288Z" />
+          </svg>
+        </div>
+        <h3>Docker Compatible</h3>
+        <p>Full Docker compatibility. Use your existing Docker workflows and tools without any changes.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon brand-icon">
+          
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M3.629 0v24H20.37V0z" />
+            <path d="M17.59 21.208H6.421V10.604h7.812V6.692h3.346v14.516zm-7.823-7.812h4.466v5.02H9.767z"
+              fill="var(--bg-primary)" />
+          </svg>
+        </div>
+        <h3>Containerd Runtime</h3>
+        <p>Native containerd support with nerdctl for a Docker-like CLI experience.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon brand-icon">
+          
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M10.204 14.35l.007.01-.999 2.413a5.171 5.171 0 0 1-2.075-2.597l2.578-.437.004.005a.44.44 0 0 1 .484.606zm-.833-2.129a.44.44 0 0 0 .173-.756l.002-.011L7.585 9.7a5.143 5.143 0 0 0-.73 3.255l2.514-.725.002-.009zm1.145-1.98a.44.44 0 0 0 .699-.337l.01-.005.15-2.62a5.144 5.144 0 0 0-3.01 1.442l2.147 1.523.004-.002zm.76 2.75l.723.349.722-.347.18-.78-.5-.623h-.804l-.5.623.179.779zm1.5-3.095a.44.44 0 0 0 .7.336l.008.003 2.134-1.513a5.188 5.188 0 0 0-2.992-1.442l.148 2.615.002.001zm10.876 5.97l-5.773 7.181a1.6 1.6 0 0 1-1.248.594l-9.261.003a1.6 1.6 0 0 1-1.247-.596l-5.776-7.18a1.583 1.583 0 0 1-.307-1.34L2.1 5.573c.108-.47.425-.864.863-1.073L11.305.513a1.606 1.606 0 0 1 1.385 0l8.345 3.985c.438.209.755.604.863 1.073l2.062 8.955c.108.47-.005.963-.308 1.34zm-3.289-2.057c-.042-.01-.103-.026-.145-.034-.174-.033-.315-.025-.479-.038-.35-.037-.638-.067-.895-.148-.105-.04-.18-.165-.216-.216l-.201-.059a6.45 6.45 0 0 0-.105-2.332 6.465 6.465 0 0 0-.936-2.163c.052-.047.15-.133.177-.159.008-.09.001-.183.094-.282.197-.185.444-.338.743-.522.142-.084.273-.137.415-.242.032-.024.076-.062.11-.089.24-.191.295-.52.123-.736-.172-.216-.506-.236-.745-.045-.034.027-.08.062-.111.088-.134.116-.217.23-.33.35-.246.25-.45.458-.673.609-.097.056-.239.037-.303.033l-.19.135a6.545 6.545 0 0 0-4.146-2.003l-.012-.223c-.065-.062-.143-.115-.163-.25-.022-.268.015-.557.057-.905.023-.163.061-.298.068-.475.001-.04-.001-.099-.001-.142 0-.306-.224-.555-.5-.555-.275 0-.499.249-.499.555l.001.014c0 .041-.002.092 0 .128.006.177.044.312.067.475.042.348.078.637.056.906a.545.545 0 0 1-.162.258l-.012.211a6.424 6.424 0 0 0-4.166 2.003 8.373 8.373 0 0 1-.18-.128c-.09.012-.18.04-.297-.029-.223-.15-.427-.358-.673-.608-.113-.12-.195-.234-.329-.349-.03-.026-.077-.062-.111-.088a.594.594 0 0 0-.348-.132.481.481 0 0 0-.398.176c-.172.216-.117.546.123.737l.007.005.104.083c.142.105.272.159.414.242.299.185.546.338.743.522.076.082.09.226.1.288l.16.143a6.462 6.462 0 0 0-1.02 4.506l-.208.06c-.055.072-.133.184-.215.217-.257.081-.546.11-.895.147-.164.014-.305.006-.48.039-.037.007-.09.02-.133.03l-.004.002-.007.002c-.295.071-.484.342-.423.608.061.267.349.429.645.365l.007-.001.01-.003.129-.029c.17-.046.294-.113.448-.172.33-.118.604-.217.87-.256.112-.009.23.069.288.101l.217-.037a6.5 6.5 0 0 0 2.88 3.596l-.09.218c.033.084.069.199.044.282-.097.252-.263.517-.452.813-.091.136-.185.242-.268.399-.02.037-.045.095-.064.134-.128.275-.034.591.213.71.248.12.556-.007.69-.282v-.002c.02-.039.046-.09.062-.127.07-.162.094-.301.144-.458.132-.332.205-.68.387-.897.05-.06.13-.082.215-.105l.113-.205a6.453 6.453 0 0 0 4.609.012l.106.192c.086.028.18.042.256.155.136.232.229.507.342.84.05.156.074.295.145.457.016.037.043.09.062.129.133.276.442.402.69.282.247-.118.341-.435.213-.71-.02-.039-.045-.096-.065-.134-.083-.156-.177-.261-.268-.398-.19-.296-.346-.541-.443-.793-.04-.13.007-.21.038-.294-.018-.022-.059-.144-.083-.202a6.499 6.499 0 0 0 2.88-3.622c.064.01.176.03.213.038.075-.05.144-.114.28-.104.266.039.54.138.87.256.154.06.277.128.448.173.036.01.088.019.13.028l.009.003.007.001c.297.064.584-.098.645-.365.06-.266-.128-.537-.423-.608zM16.4 9.701l-1.95 1.746v.005a.44.44 0 0 0 .173.757l.003.01 2.526.728a5.199 5.199 0 0 0-.108-1.674A5.208 5.208 0 0 0 16.4 9.7zm-4.013 5.325a.437.437 0 0 0-.404-.232.44.44 0 0 0-.372.233h-.002l-1.268 2.292a5.164 5.164 0 0 0 3.326.003l-1.27-2.296h-.01zm1.888-1.293a.44.44 0 0 0-.27.036.44.44 0 0 0-.214.572l-.003.004 1.01 2.438a5.15 5.15 0 0 0 2.081-2.615l-2.6-.44-.004.005z" />
+          </svg>
+        </div>
+        <h3>Kubernetes</h3>
+        <p>Built-in Kubernetes support. Start a local k3s cluster with a single command.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon brand-icon">
+          
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M10.15 8.98l1.647.951-5.756 3.345.005-1.911L10.15 8.98zm1.723-1.001l-1.553.902 1.548.893.005-1.795zM6.028 5.33L6.025 6.4l.543.316 3.602 2.079 1.632-.948-2.19-1.279-3.231-1.887-.351-.203-.002.852zm.072-.983l.359.209 6.321 3.65 5.258 3.037 5.858-3.405L11.956.943 6.1 4.347zm6.002 12.602l-.005 1.924 5.858-3.404.005-1.924-5.858 3.404zm-.077-9.009l-.005 1.922 5.94 3.428.005-1.92-5.94-3.43zm-10.13.945l4.075 2.352 4.031-2.342-4.075-2.353-4.031 2.343zM24 7.982l-5.858 3.404-.015 3.982 5.858-3.404L24 7.982zm-12.048 10.04l.003-1.073L7.6 14.436l-1.565-.903v.001l-.939-.542L.015 10.06.01 11.979l11.94 6.895.002-.852zm5.935-4.605l-5.922-3.411-5.853 3.401 5.917 3.414 5.858-3.404zm6.072-1.238l-11.862 6.864-.01 4.013 11.863-6.894.009-3.983zM11.944 21.27l.005-2.227L.01 12.148 0 16.162l11.94 6.895.004-1.787zM.021 9.802L1.6 8.885.025 7.976.021 9.802zm5.832-3.39l.024-1.636.001-.296L.099 7.848l1.647.951 4.107-2.387zm.041 4.951L1.749 8.97l-.46.267-1.195.695 5.795 3.345.005-1.914z" />
+          </svg>
+        </div>
+        <h3>Incus Support</h3>
+        <p>Run system containers and VMs with Incus.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <h3>Lightweight</h3>
+        <p>Runs with sensible defaults without becoming a burden on the CPU.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <h3>AI Workloads</h3>
+        <p>GPU-accelerated AI on Apple Silicon. Run models from Docker AI Registry, HuggingFace and Ollama.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="2" y="2" width="20" height="8" rx="2" ry="2"></rect>
+            <rect x="2" y="14" width="20" height="8" rx="2" ry="2"></rect>
+            <line x1="6" y1="6" x2="6.01" y2="6"></line>
+            <line x1="6" y1="18" x2="6.01" y2="18"></line>
+          </svg>
+        </div>
+        <h3>Resource Control</h3>
+        <p>Customize CPU, memory, and disk allocation for your instances.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round">
+            <rect x="2" y="3" width="6" height="6" rx="1"></rect>
+            <rect x="16" y="3" width="6" height="6" rx="1"></rect>
+            <rect x="2" y="15" width="6" height="6" rx="1"></rect>
+            <rect x="16" y="15" width="6" height="6" rx="1"></rect>
+            <path d="M5 9v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"></path>
+            <path d="M5 15v-2"></path>
+            <path d="M19 15v-2"></path>
+          </svg>
+        </div>
+        <h3>Multiple Profiles</h3>
+        <p>Run multiple isolated instances with different configurations simultaneously.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="testimonials">
+  <div class="container">
+    <h2>What Users Say</h2>
+    <div class="testimonials-wrapper">
+      <div class="scroll-hint scroll-hint-left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </div>
+      <div class="scroll-hint scroll-hint-right">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </div>
+      <div class="testimonials-slider">
+        <div class="testimonial-card">
+          <blockquote>"Colima is an art of simplicity. It should be really hard behind the scenes to achieve this level
+            of simplicity."</blockquote>
+          <cite>goura</cite>
+        </div>
+        <div class="testimonial-card">
+          <blockquote>"I keep recommending Colima to my colleagues as a perfect replacement for Docker Desktop on Mac.
+            It's not only open-source, it actually provides better user experience."</blockquote>
+          <cite>Matvei Antipov</cite>
+        </div>
+        <div class="testimonial-card">
+          <blockquote>"Colima is incredible, reliable, and easy to use. I use it primarily for hosting on my home
+            servers and it's rock solid."</blockquote>
+          <cite>Hunter H</cite>
+        </div>
+        <div class="testimonial-card">
+          <blockquote>"Great product. Docker Desktop is not an option for me, and Colima makes Docker usage on Mac
+            effortless."</blockquote>
+          <cite>pavl_ro</cite>
+        </div>
+        <div class="testimonial-card">
+          <blockquote>"Thank you for an awesome project - use this via DDEV for all my Drupal dev work!"</blockquote>
+          <cite><a href="https://norfolk.social/@rachel" target="_blank" rel="noopener">@rachel</a></cite>
+        </div>
+        <div class="testimonial-card">
+          <blockquote>"it just works!"</blockquote>
+          <cite>Neil Quinn</cite>
+        </div>
+        <div class="testimonial-card">
+          <blockquote>"always nice for someone to give to the community!"</blockquote>
+          <cite><a href="https://github.com/cayossarian" target="_blank" rel="noopener">cayossarian</a></cite>
+        </div>
+        <div class="testimonial-card">
+          <blockquote>"I have a license to use Docker Desktop on my Mac, but Colima is much better."</blockquote>
+          <cite>Colima User</cite>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="sponsors" id="sponsors">
+  <div class="container">
+    <div class="support-card">
+      <div class="support-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path
+            d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+        </svg>
+      </div>
+      <h2>Support Colima</h2>
+      <p class="support-message">
+        Colima is an independent open-source project, built and maintained with care.
+        Your sponsorship directly supports continued development, bug fixes, new features, and infrastructure costs.
+      </p>
+      <p class="support-subtext">
+        If Colima has saved you time or helped your workflow, consider supporting its future.
+      </p>
+      <div class="support-buttons-wrapper">
+        <div class="support-main-btn">
+          <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor">
+            <path
+              d="M4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.565 20.565 0 008 13.393a20.561 20.561 0 003.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 01-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5zM8 14.25l-.345.666-.002-.001-.006-.003-.018-.01a7.643 7.643 0 01-.31-.17 22.075 22.075 0 01-3.434-2.414C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.045 5.231-3.885 6.818a22.08 22.08 0 01-3.744 2.584l-.018.01-.006.003h-.002L8 14.25zm0 0l.345.666a.752.752 0 01-.69 0L8 14.25z" />
+          </svg>
+          Become a Sponsor
+        </div>
+        <div class="support-buttons-expanded">
+          <a href="https://github.com/sponsors/abiosoft" class="btn btn-primary" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+              <path
+                d="M4.25 2.5c-1.336 0-2.75 1.164-2.75 3 0 2.15 1.58 4.144 3.365 5.682A20.565 20.565 0 008 13.393a20.561 20.561 0 003.135-2.211C12.92 9.644 14.5 7.65 14.5 5.5c0-1.836-1.414-3-2.75-3-1.373 0-2.609.986-3.029 2.456a.749.749 0 01-1.442 0C6.859 3.486 5.623 2.5 4.25 2.5zM8 14.25l-.345.666-.002-.001-.006-.003-.018-.01a7.643 7.643 0 01-.31-.17 22.075 22.075 0 01-3.434-2.414C2.045 10.731 0 8.35 0 5.5 0 2.836 2.086 1 4.25 1 5.797 1 7.153 1.802 8 3.02 8.847 1.802 10.203 1 11.75 1 13.914 1 16 2.836 16 5.5c0 2.85-2.045 5.231-3.885 6.818a22.08 22.08 0 01-3.744 2.584l-.018.01-.006.003h-.002L8 14.25zm0 0l.345.666a.752.752 0 01-.69 0L8 14.25z" />
+            </svg>
+            GitHub Sponsors
+          </a>
+          <a href="https://www.buymeacoffee.com/abiosoft" class="btn btn-secondary" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M20.216 6.415l-.132-.666c-.119-.598-.388-1.163-1.001-1.379-.197-.069-.42-.098-.57-.241-.152-.143-.196-.366-.231-.572-.065-.378-.125-.756-.192-1.133-.057-.325-.102-.69-.25-.987-.195-.4-.597-.634-.996-.788a5.723 5.723 0 00-.626-.194c-1-.263-2.05-.36-3.077-.416a25.834 25.834 0 00-3.7.062c-.915.083-1.88.184-2.75.5-.318.116-.646.256-.888.501-.297.302-.393.77-.177 1.146.154.267.415.456.692.58.36.162.737.284 1.123.366 1.075.238 2.189.331 3.287.37 1.218.05 2.437.01 3.65-.118.299-.033.598-.073.896-.119.352-.054.578-.513.474-.834-.124-.383-.457-.531-.834-.473-.466.074-.96.108-1.382.146-1.177.08-2.358.082-3.536.006a22.228 22.228 0 01-1.157-.107c-.086-.01-.18-.025-.258-.036-.243-.036-.484-.08-.724-.13-.111-.027-.111-.185 0-.212h.005c.277-.06.557-.108.838-.147h.002c.131-.009.263-.032.394-.048a25.076 25.076 0 013.426-.12c.674.019 1.347.067 2.017.144l.228.031c.267.04.533.088.798.145.392.085.895.113 1.07.542.055.137.08.288.111.431l.319 1.484a.237.237 0 01-.199.284h-.003c-.037.006-.075.01-.112.015a36.704 36.704 0 01-4.743.295 37.059 37.059 0 01-4.699-.304c-.14-.017-.293-.042-.417-.06-.326-.048-.649-.108-.973-.161-.393-.065-.768-.032-1.123.161-.29.16-.527.404-.675.701-.154.316-.199.66-.267 1-.069.34-.176.707-.135 1.056.087.753.613 1.365 1.37 1.502a39.69 39.69 0 0011.343.376.483.483 0 01.535.53l-.071.697-1.018 9.907c-.041.41-.047.832-.125 1.237-.122.637-.553 1.028-1.182 1.171-.577.131-1.165.2-1.756.205-.656.004-1.31-.025-1.966-.022-.699.004-1.556-.06-2.095-.58-.475-.458-.54-1.174-.605-1.793l-.731-7.013-.322-3.094c-.037-.351-.286-.695-.678-.678-.336.015-.718.3-.678.679l.228 2.185.949 9.112c.147 1.344 1.174 2.068 2.446 2.272.742.12 1.503.144 2.257.156.966.016 1.942.053 2.892-.122 1.408-.258 2.465-1.198 2.616-2.657.34-3.332.683-6.663 1.024-9.995l.215-2.087a.484.484 0 01.39-.426c.402-.078.787-.212 1.074-.518.455-.488.546-1.124.385-1.766zm-1.478.772c-.145.137-.363.201-.578.233-2.416.359-4.866.54-7.308.46-1.748-.06-3.477-.254-5.207-.498-.17-.024-.353-.055-.47-.18-.22-.236-.111-.71-.054-.995.052-.26.152-.609.463-.646.484-.057 1.046.148 1.526.22.577.088 1.156.159 1.737.212 2.48.226 5.002.19 7.472-.14.45-.06.899-.13 1.345-.21.399-.072.84-.206 1.08.206.166.281.188.657.162.974a.544.544 0 01-.169.364z" />
+            </svg>
+            Buy me a coffee
+          </a>
+          <a href="https://patreon.com/colima" class="btn btn-secondary" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path
+                d="M15.386.524c-4.764 0-8.64 3.876-8.64 8.64 0 4.75 3.876 8.613 8.64 8.613 4.75 0 8.614-3.864 8.614-8.613C24 4.4 20.136.524 15.386.524M.003 23.537h4.22V.524H.003" />
+            </svg>
+            Patreon
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="sponsors-heading-large">Thank you to our sponsors</h2>
+    <div class="sponsors-grid">
+      <a href="https://github.com" target="_blank" rel="noopener" class="sponsor-logo sponsor-logo-horizontal"
+        title="GitHub">
+        <svg viewBox="0 0 98 96" xmlns="http://www.w3.org/2000/svg" class="sponsor-icon-sm sponsor-icon-light">
+          <path fill-rule="evenodd" clip-rule="evenodd"
+            d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z"
+            fill="currentColor" />
+        </svg>
+        <svg viewBox="0 0 98 96" xmlns="http://www.w3.org/2000/svg" class="sponsor-icon-sm sponsor-icon-dark">
+          <path fill-rule="evenodd" clip-rule="evenodd"
+            d="M48.854 0C21.839 0 0 22 0 49.217c0 21.756 13.993 40.172 33.405 46.69 2.427.49 3.316-1.059 3.316-2.362 0-1.141-.08-5.052-.08-9.127-13.59 2.934-16.42-5.867-16.42-5.867-2.184-5.704-5.42-7.17-5.42-7.17-4.448-3.015.324-3.015.324-3.015 4.934.326 7.523 5.052 7.523 5.052 4.367 7.496 11.404 5.378 14.235 4.074.404-3.178 1.699-5.378 3.074-6.6-10.839-1.141-22.243-5.378-22.243-24.283 0-5.378 1.94-9.778 5.014-13.2-.485-1.222-2.184-6.275.486-13.038 0 0 4.125-1.304 13.426 5.052a46.97 46.97 0 0 1 12.214-1.63c4.125 0 8.33.571 12.213 1.63 9.302-6.356 13.427-5.052 13.427-5.052 2.67 6.763.97 11.816.485 13.038 3.155 3.422 5.015 7.822 5.015 13.2 0 18.905-11.404 23.06-22.324 24.283 1.78 1.548 3.316 4.481 3.316 9.126 0 6.6-.08 11.897-.08 13.526 0 1.304.89 2.853 3.316 2.364 19.412-6.52 33.405-24.935 33.405-46.691C97.707 22 75.788 0 48.854 0z"
+            fill="currentColor" />
+        </svg>
+        <span class="sponsor-name">GitHub</span>
+      </a>
+      <a href="https://www.macstadium.com" target="_blank" rel="noopener" class="sponsor-logo" title="MacStadium">
+        <img src="/images/macstadium-logo-light.svg" alt="MacStadium"
+          class="sponsor-icon macstadium-logo sponsor-icon-light">
+        <img src="/images/macstadium-logo-dark.svg" alt="MacStadium"
+          class="sponsor-icon macstadium-logo sponsor-icon-dark">
+      </a>
+    </div>
+
+    
+    
+    
+    <div class="sponsor-avatars" style="margin-top: 2.5rem;">
+      
+      <a href="https://github.com/mikelittle" target="_blank" rel="noopener" class="sponsor-avatar"
+        title="mikelittle">
+        <img src="https://github.com/mikelittle.png?size=80" alt="mikelittle" loading="lazy">
+      </a>
+      
+      <a href="https://github.com/alexpearce" target="_blank" rel="noopener" class="sponsor-avatar"
+        title="alexpearce">
+        <img src="https://github.com/alexpearce.png?size=80" alt="alexpearce" loading="lazy">
+      </a>
+      
+      <a href="https://github.com/milas" target="_blank" rel="noopener" class="sponsor-avatar"
+        title="milas">
+        <img src="https://github.com/milas.png?size=80" alt="milas" loading="lazy">
+      </a>
+      
+      <a href="https://github.com/charlieegan3" target="_blank" rel="noopener" class="sponsor-avatar"
+        title="charlieegan3">
+        <img src="https://github.com/charlieegan3.png?size=80" alt="charlieegan3" loading="lazy">
+      </a>
+      
+      <a href="https://github.com/davdroman" target="_blank" rel="noopener" class="sponsor-avatar"
+        title="davdroman">
+        <img src="https://github.com/davdroman.png?size=80" alt="davdroman" loading="lazy">
+      </a>
+      
+      <a href="https://github.com/RCheesley" target="_blank" rel="noopener" class="sponsor-avatar"
+        title="RCheesley">
+        <img src="https://github.com/RCheesley.png?size=80" alt="RCheesley" loading="lazy">
+      </a>
+      
+      <a href="https://github.com/arkadiusjonczek" target="_blank" rel="noopener" class="sponsor-avatar"
+        title="arkadiusjonczek">
+        <img src="https://github.com/arkadiusjonczek.png?size=80" alt="arkadiusjonczek" loading="lazy">
+      </a>
+      
+      <a href="https://github.com/stek29" target="_blank" rel="noopener" class="sponsor-avatar"
+        title="stek29">
+        <img src="https://github.com/stek29.png?size=80" alt="stek29" loading="lazy">
+      </a>
+      
+      <a href="https://github.com/AshCorr" target="_blank" rel="noopener" class="sponsor-avatar"
+        title="AshCorr">
+        <img src="https://github.com/AshCorr.png?size=80" alt="AshCorr" loading="lazy">
+      </a>
+      
+      <a href="https://github.com/bespinian" target="_blank" rel="noopener" class="sponsor-avatar"
+        title="bespinian">
+        <img src="https://github.com/bespinian.png?size=80" alt="bespinian" loading="lazy">
+      </a>
+      
+      <a href="https://github.com/GitHub-SecureOSS-Fund" target="_blank" rel="noopener" class="sponsor-avatar"
+        title="GitHub-SecureOSS-Fund">
+        <img src="https://github.com/GitHub-SecureOSS-Fund.png?size=80" alt="GitHub-SecureOSS-Fund" loading="lazy">
+      </a>
+      
+    </div>
+    
+    
+
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <ul class="footer-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/docs/">Documentation</a></li>
+        <li><a href="/announcements/">Announcements</a></li>
+        <li><a href="/community/">Community</a></li>
+        <li><a href="/search/">Search</a></li>
+        <li><a href="https://github.com/abiosoft/colima" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
+      <p class="footer-copy">
+        &copy; 2026 <a href="https://github.com/abiosoft" target="_blank" rel="noopener">Abiosoft</a>.
+        Released under the <a href="https://github.com/abiosoft/colima/blob/main/LICENSE" target="_blank"
+          rel="noopener">MIT License</a>.
+      </p>
+    </div>
+  </div>
+</footer>
+
+
+  <script>
+    
+    function toggleTheme() {
+      const html = document.documentElement;
+      const current = html.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    }
+
+    
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
+      if (!localStorage.getItem('theme')) {
+        document.documentElement.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+      }
+    });
+
+    
+    document.addEventListener('DOMContentLoaded', function () {
+      
+      const pendingHash = sessionStorage.getItem('pendingScrollHash');
+      if (pendingHash) {
+        sessionStorage.removeItem('pendingScrollHash');
+        const target = document.getElementById(pendingHash.slice(1));
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+      const searchBtn = document.getElementById('search-btn');
+      if (searchBtn) {
+        searchBtn.addEventListener('click', function () {
+          window.location.href = '/search/';
+        });
+      }
+
+      
+      document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+          e.preventDefault();
+          window.location.href = '/search/';
+        }
+      });
+
+      
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', function () {
+          const expanded = this.getAttribute('aria-expanded') === 'true';
+          this.setAttribute('aria-expanded', String(!expanded));
+          document.getElementById('main-nav').classList.toggle('open');
+        });
+      }
+
+      
+      document.querySelectorAll('pre:has(> code)').forEach(pre => {
+        const btn = document.createElement('button');
+        btn.className = 'copy-btn';
+        btn.setAttribute('aria-label', 'Copy to clipboard');
+        btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+        btn.addEventListener('click', function () {
+          const code = pre.querySelector('code');
+          const text = (code || pre).textContent;
+          navigator.clipboard.writeText(text).then(() => {
+            btn.classList.add('copied');
+            btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 16 4 11"></polyline></svg>';
+            setTimeout(() => {
+              btn.classList.remove('copied');
+              btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+            }, 2000);
+          });
+        });
+        pre.style.position = 'relative';
+        pre.appendChild(btn);
+      });
+
+      
+      document.querySelectorAll('.heading-anchor .anchor-icon').forEach(icon => {
+        icon.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          const heading = this.closest('.heading-anchor');
+          const url = window.location.origin + window.location.pathname + '#' + heading.id;
+
+          navigator.clipboard.writeText(url).then(() => {
+            this.classList.add('copied');
+            setTimeout(() => {
+              this.classList.remove('copied');
+            }, 2000);
+          });
+        });
+      });
+    });
+  </script>
+</body>
+
+</html>

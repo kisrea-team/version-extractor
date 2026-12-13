@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>ssldump - (de-facto repository gathering patches around the cyberspace) | ssldump</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="ssldump - (de-facto repository gathering patches around the cyberspace)" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="ssldump - (de-facto repository gathering patches around the cyberspace)" />
+<meta property="og:description" content="ssldump - (de-facto repository gathering patches around the cyberspace)" />
+<link rel="canonical" href="http://adulau.github.io/ssldump/" />
+<meta property="og:url" content="http://adulau.github.io/ssldump/" />
+<meta property="og:site_name" content="ssldump" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="ssldump - (de-facto repository gathering patches around the cyberspace)" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","description":"ssldump - (de-facto repository gathering patches around the cyberspace)","headline":"ssldump - (de-facto repository gathering patches around the cyberspace)","name":"ssldump","url":"http://adulau.github.io/ssldump/"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="stylesheet" href="/ssldump/assets/css/style.css?v=ba5cdf2e820007fbe4146f21d7dcfb41a964af13">
+    <!--[if lt IE 9]>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5shiv/3.7.3/html5shiv.min.js"></script>
+    <![endif]-->
+    <!-- start custom head snippets, customize with your own _includes/head-custom.html file -->
+
+<!-- Setup Google Analytics -->
+
+
+
+<!-- You can set your favicon here -->
+<!-- link rel="shortcut icon" type="image/x-icon" href="/ssldump/favicon.ico" -->
+
+<!-- end custom head snippets -->
+
+  </head>
+  <body>
+    <div class="wrapper">
+      <header>
+        <h1><a href="http://adulau.github.io/ssldump/">ssldump</a></h1>
+
+        
+
+        <p>ssldump - (de-facto repository gathering patches around the cyberspace)</p>
+
+        
+        <p class="view"><a href="https://github.com/adulau/ssldump">View the Project on GitHub <small>adulau/ssldump</small></a></p>
+        
+
+        
+
+        
+      </header>
+      <section>
+
+      <h1 id="ssldump---de-facto-repository-gathering-patches-around-the-cyberspace">ssldump - (de-facto repository gathering patches around the cyberspace)</h1>
+
+<p><a href="https://github.com/adulau/ssldump/actions/workflows/build.yml"><img src="https://github.com/adulau/ssldump/actions/workflows/build.yml/badge.svg" alt="Build CI" /></a>
+<a href="https://github.com/adulau/ssldump/actions/workflows/codeql-analysis.yml"><img src="https://github.com/adulau/ssldump/actions/workflows/codeql-analysis.yml/badge.svg" alt="CodeQL analysis" /></a>
+<a href="https://securityscorecards.dev/viewer/?uri=github.com/adulau/ssldump"><img src="https://api.securityscorecards.dev/projects/github.com/adulau/ssldump/badge" alt="OpenSSF Scorecard" /></a></p>
+
+<h1 id="release-and-tagging">Release and tagging</h1>
+
+<ul>
+  <li>Current version of ssldump is <a href="https://github.com/adulau/ssldump/releases/tag/v2.0">v2.0</a> (released: 2026-12-12) - <a href="https://raw.githubusercontent.com/adulau/ssldump/master/ChangeLog">ChangeLog</a></li>
+</ul>
+
+<h1 id="what-about-the-original-ssldump">What about the original ssldump?</h1>
+
+<p>This repository is composed of the original SSLDUMP 0.9b3 + a myriad of patches (from Debian and other distributions) + contributions via PR</p>
+
+<p>ssldump is an SSLv3/TLS network protocol analyzer. It identifies TCP
+connections on the chosen network interface and attempts to interpret
+them as SSLv3/TLS traffic. When it identifies SSLv3/TLS traffic, it
+decodes the records and displays them in a textual form to stdout. If
+provided with the appropriate keying material, it will also decrypt
+the connections and display the application data traffic. It also
+includes a JSON output option, supports <a href="https://github.com/salesforce/ja3">JA3</a> and IPv6.
+It also emits passive <a href="https://github.com/fanything-project/fanything">FAN/1</a> fingerprints for TLS ClientHello/ServerHello messages and X.509 certificates in JSON output.</p>
+
+<h1 id="how-to-do-i-run-ssldump">How to do I run ssldump?</h1>
+
+<p><code class="language-plaintext highlighter-rouge">./ssldump -j -ANH -n -i any | jq</code> will run ssldump on all interfaces and output the result in JSON format including JA3 and FAN/1 fingerprints.</p>
+
+<p>For more details, check the man page.</p>
+
+<h2 id="fan1-passive-fingerprints">FAN/1 passive fingerprints</h2>
+
+<p>ssldump emits passive SHA-256 <a href="https://github.com/fanything-project/fanything/">FAN/1</a> fingerprints in JSON output (<code class="language-plaintext highlighter-rouge">-j</code>) for decoded TLS handshakes. Use <code class="language-plaintext highlighter-rouge">-N</code> to include X.509 certificate fingerprints.</p>
+
+<p>For TLS handshakes, ClientHello and ServerHello JSON objects include:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">fan1_tls_features</code>: the canonical feature string used as the FAN/1 input.</li>
+  <li><code class="language-plaintext highlighter-rouge">fan1_tls_fp</code>: the final FAN/1 fingerprint string.</li>
+</ul>
+
+<p>For certificate messages, each certificate object in <code class="language-plaintext highlighter-rouge">cert_chain</code> can include:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">fan1_x509_features</code>: the canonical X.509 feature string used as the FAN/1 input.</li>
+  <li><code class="language-plaintext highlighter-rouge">fan1_x509_fp</code>: the final FAN/1 X.509 fingerprint string.</li>
+</ul>
+
+<p>A quick way to inspect these values from a capture is:</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>./ssldump <span class="nt">-r</span> yourcapture.pcap <span class="nt">-j</span> <span class="nt">-N</span> | jq <span class="s1">'select(.fan1_tls_fp != null or .cert_chain != null) | {handshake_type, fan1_tls_features, fan1_tls_fp, cert_chain}'</span>
+</code></pre></div></div>
+
+<p>The feature strings follow fanything’s canonical passive profile. ClientHello includes supported versions, ALPN and signature algorithms. ServerHello follows fanything’s extension filtering for stable fingerprints across full and resumed handshakes. Each X.509 fingerprint includes the certificate’s chain position, validity, encoded public key size, names and extension features. This normalization changes SHA-256 FAN/1 values previously emitted by ssldump.</p>
+
+<h2 id="how-can-i-lookup-ja3-hashes">How can I lookup ja3 hashes?</h2>
+
+<p>This example will query ja3er.com service to display the known ja3 hashes from the TLS handshaked in the pcap.</p>
+
+<p><code class="language-plaintext highlighter-rouge">./ssldump -r yourcapture.pcap -j | jq -r 'select(.ja3_fp != null) | .ja3_fp' | parallel 'curl -s -X GET 'https://ja3er.com/search/{}' | jq .'</code></p>
+
+<h1 id="why-do-you-maintain-this-repository">Why do you maintain this repository?</h1>
+
+<p>Because it’s a mess. The software maintenance process for old free (unmaintained) software
+like ssldump is a complete chaotic process. I do this to ease my pain and this could help
+other too (but this is just a collateral damage).</p>
+
+<h1 id="where-ssldump-is-used">Where ssldump is used?</h1>
+
+<ul>
+  <li>I used it for a relatively small project called Passive SSL. For more information, <a href="https://www.first.org/resources/papers/conf2015/first_2015_-_leverett_-_dulaunoy_-_passive_detection_20150604.pdf">Passive SSL Passive Detection and Reconnaissance Techniques, to Find, Track, and Attribute Vulnerable ”Devices”</a>. Additional back-end code available is in the <a href="https://github.com/adulau/crl-monitor/tree/master/bin/x509">crl-monitor </a> repository.</li>
+  <li>ssldump is used in the <a href="https://github.com/D4-project/">D4-Project</a>.</li>
+</ul>
+
+<h1 id="where-ssldump-is-available">Where ssldump is available?</h1>
+
+<ul>
+  <li>Alpine Linux <a href="https://pkgs.alpinelinux.org/packages?name=ssldump&amp;branch=edge&amp;repo=&amp;arch=&amp;maintainer=">ssldump</a></li>
+  <li>Arch Linux <a href="https://aur.archlinux.org/packages/ssldump">ssldump</a></li>
+  <li>CentOS, RHEL, Rocky (via <a href="https://docs.fedoraproject.org/en-US/epel/">EPEL</a>) <a href="https://packages.fedoraproject.org/pkgs/ssldump/ssldump/">ssldump</a></li>
+  <li>Debian <a href="https://tracker.debian.org/pkg/ssldump">ssldump</a></li>
+  <li>Fedora <a href="https://packages.fedoraproject.org/pkgs/ssldump/ssldump/">ssldump</a></li>
+  <li>FreeBSD <a href="https://www.freshports.org/net/ssldump/">ssldump</a></li>
+  <li>Kali Linux <a href="https://www.kali.org/tools/ssldump/">ssldump</a></li>
+  <li>Ubuntu Linux <a href="http://changelogs.ubuntu.com/changelogs/pool/universe/s/ssldump/">ssldump</a></li>
+</ul>
+
+<h1 id="build-instructions">Build instructions</h1>
+
+<p>Install dependencies on Debian &amp; Ubuntu (as root):</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>apt install build-essential git cmake ninja-build libssl-dev libpcap-dev libnet1-dev libjson-c-dev
+</code></pre></div></div>
+
+<p>On Fedora, CentOS, RHEL &amp; Rocky (as root):</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>dnf install git cmake ninja-build gcc openssl-devel libpcap-devel libnet-devel json-c-devel
+</code></pre></div></div>
+
+<p>On OpenBSD (as root):</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pkg_add git cmake ninja json-c libnet
+</code></pre></div></div>
+
+<p>On FreeBSD (as root):</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>pkg install git cmake ninja json-c libnet
+</code></pre></div></div>
+
+<p>On MacOS (as root):</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>brew install cmake ninja openssl@3 libpcap libnet json-c
+</code></pre></div></div>
+
+<p>Compile &amp; install:</p>
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>git clone https://github.com/adulau/ssldump.git
+cd ssldump
+cmake -G Ninja -B build
+ninja -C build
+./build/ssldump -v
+(optional, as root) ninja -C build install
+</code></pre></div></div>
+
+<h2 id="static-linux-binaries">Static Linux binaries</h2>
+
+<p>New GitHub releases include statically linked Linux builds for <code class="language-plaintext highlighter-rouge">x86_64</code> and
+<code class="language-plaintext highlighter-rouge">aarch64</code>. Download the archive for your architecture and <code class="language-plaintext highlighter-rouge">SHA256SUMS</code> from the
+<a href="https://github.com/adulau/ssldump/releases">releases page</a>, then verify the
+download before extracting it:</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nb">sha256sum</span> <span class="nt">--ignore-missing</span> <span class="nt">-c</span> SHA256SUMS
+<span class="nb">tar</span> <span class="nt">-xzf</span> ssldump-linux-x86_64.tar.gz
+./ssldump-linux-x86_64/bin/ssldump <span class="nt">-v</span>
+</code></pre></div></div>
+
+<h2 id="regression-tests">Regression tests</h2>
+
+<p>When Python 3 is available, CMake registers regression tests with CTest. After
+building, run <code class="language-plaintext highlighter-rouge">ctest --test-dir build --output-on-failure</code>. These tests can be
+disabled at configure time with <code class="language-plaintext highlighter-rouge">-DBUILD_TESTING=OFF</code>.</p>
+
+<p>The FAN/1 X.509 regression processes the existing TLS 1.2 sample with <code class="language-plaintext highlighter-rouge">-j -N</code>
+and verifies each certificate fingerprint against its feature string. CI also
+runs this test with AddressSanitizer to detect buffer overflows.</p>
+
+<h1 id="notes">Notes</h1>
+
+<p>The “save to pcap” (-w) option by @ryabkov, is heavily based on the work of
+@droe on https://github.com/droe/sslsplit .</p>
+
+<h1 id="contributing">Contributing</h1>
+
+<p>The contributing policy is simple. If you have a patch to propose, make a pull-request
+via the interface. If the patch works for me, it’s merged.</p>
+
+
+
+      </section>
+      <footer>
+        
+        <p>This project is maintained by <a href="https://github.com/adulau">adulau</a></p>
+        
+        <p><small>Hosted on GitHub Pages &mdash; Theme by <a href="https://github.com/orderedlist">orderedlist</a></small></p>
+      </footer>
+    </div>
+    <script src="/ssldump/assets/js/scale.fix.js"></script>
+  </body>
+</html>

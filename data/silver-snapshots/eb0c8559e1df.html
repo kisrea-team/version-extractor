@@ -1,0 +1,269 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html><head>
+<!--Time-stamp: <2010-08-29 22:17:36 poser> -->
+   <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+   <meta name="Author" content="Bill Poser"><title>Ascii2Binary/Binary2Ascii</title>
+</head>
+<body alink="#ff0000" bgcolor="#eaeaff" link="#aa0066" text="#000000" vlink="#0000ee">
+<center><h1>Ascii2Binary/Binary2Ascii</h1></center>
+<center><h1>Convert Between Textual Representations of Numbers and Binary</h1></center>
+
+<h2><a name="top">Contents</a></h2>
+<ol>
+<li><a href="#description">Description</a></li>
+<li><a href="#details">Details</a></li>
+<li><a href="#environment">Environment</a></li>
+<li><a href="#downloads">Downloads</a></li>
+<li><a href="#examples">Examples</a></li>
+<li><a href="#docs">Documentation</a></li>
+<li><a href="#changelog">Change Log</a></li>
+<li><a href="#localization">Localization</a></li>
+<li><a href="#bugs">Bugs</a></li>
+</ol>
+<br>
+
+<h1><a name="description">Description</a></h1>
+<p>
+These programs convert between textual and binary representations of numbers.
+<i>ascii2binary</i> reads input consisting of textual representations of numbers
+separated by whitespace and produces as output the binary equivalents.
+The type and precision of the binary output is selected using command line flags.
+</p>
+<p>
+<i>binary2ascii</i> reads input consisting of binary numbers and converts them
+to their textual representation.
+Command line flags specify the type and size of the binary numbers and provide control
+over the format of the output. Unsigned integers may be written out in binary, octal,
+decimal, or hexadecimal. Signed integers may be written out only in binary or decimal.
+Floating point numbers may be written out only decimal, either in standard or
+scientific notation. (If you want to examine the binary representation of floating
+point numbers, just treat the input as a sequence of unsigned characters.)
+</p>
+<p>
+The two programs are useful for generating test data, for inspecting binary files,
+and for interfacing programs that generate textual output to programs that require binary input
+and conversely. They can also be useful when it is desired to reformat numbers. For example,
+the following pipeline was used to convert the variable length hex values of the endpoints
+of Unicode ranges to a uniform 6-digit length suitable for inclusion in a table:
+</p>
+
+<pre>awk '{print $1}' &lt; UnicodeRanges | ascii2binary -b 16 -t ul | binary2ascii -b 16 -t ul -w 6 -x -z
+</pre>
+
+<P>
+and this pipeline will convert numbers from German format to American English format:
+</p>
+<pre>
+ascii2binary -t f -L de_DE &lt; DeutscheZahlen | binary2ascii -L en_US -t f &gt; AmericanNumbers
+</pre>
+
+<br>
+<center><a href="#top">Back to Top</a></center>
+<br>
+
+<h1><a name="details">Details</a></h1>
+<table cellspacing="3">
+<tbody><tr><td>Language</td><td>C</td></tr>
+<tr><td>Environment</td><td>POSIX</td></tr>
+<tr><td>Dependencies</td><td><a href="http://www.gnu.org/software/gettext/">GNU gettext</a></td></tr>
+<tr><td>Current version</td><td>2.14</td></tr>
+<tr><td>Last modified</td><td>2010-08-29</td></tr>
+<tr><td>License</td><td><a href="http://www.gnu.org/licenses/gpl.txt">GNU General Public License</a></td></tr>
+</tbody></table>
+
+<h1><a name="environment">Environment</a></h1>
+<p>
+The two programs are written in standard C and do not make use of any exotic libraries
+or system resources. They should compile and run on any POSIX-compliant system.
+</p>
+<br>
+<center><a href="#top">Back to Top</a></center>
+
+<br>
+<h1><a name="downloads">Downloads (source files and man pages)</a></h1>
+<br>
+<a href="http://www.billposer.org/Software/Downloads/ascii2binary-2.14.tar.gz">ascii2binary-2.14.tar.gz</a>
+<br>
+<a href="http://www.billposer.org/Software/Downloads/ascii2binary-2.14.tar.bz2">ascii2binary-2.14.tar.bz2</a>
+<br>
+<a href="http://www.billposer.org/Software/Downloads/ascii2binary-2.14.zip">ascii2binary-2.14.zip</a>
+<p>
+If you would like to be notified of new releases,
+subscribe to <a href="http://freshmeat.net/projects/ascii2binary">ascii2binary</a>
+at <a href="http://freshmeat.net/">Freshmeat</a>.
+</p>
+
+<br>
+<a href="http://packages.debian.org/ascii2binary">Debian</a>
+<br>
+
+<br>
+<a href="http://www.freshports.org/converters/ascii2binary">FreeBSD Freshport</a>
+<br>
+
+<br>
+<a href="http://www.openpkg.org/product/packages/?package=ascii2binary">Open Package</a>
+<br>
+
+<br>
+<a href="http://pkg.opensolaris.org/contrib/en/index.shtml">Open Solaris</a>
+<br>
+
+<br>
+<a href="http://linux01.gwdg.de/~pbleser/rpm-navigation.php?cat=Utilities/ascii2binary/">Suse Linux RPMs</a>
+</br>
+
+<br>
+<a href="http://packages.ubuntu.com/gutsy/misc/ascii2binary">Ubuntu</a>
+</br>
+
+
+<br>
+<center><a href="#top">Back to Top</a></center>
+
+<br>
+<h1><a name="examples">Examples</a></h1>
+<pre>cat intex.asc 
+0x10001000
+
+ascii2binary -t ul &lt; intex.asc &gt; intex.bin
+
+binary2ascii -t ul &lt; intex.bin 
+000268439552
+
+binary2ascii -t ul -b h &lt; intex.bin
+0x10001000
+
+binary2ascii -t ul -b b &lt; intex.bin
+00010000000000000001000000000000
+
+binary2ascii -t uc -b b -n 4 &lt; intex.bin
+00000000 00010000 00000000 00010000
+
+cat floatex.asc 
+2235.643
+
+ascii2binary -t f &lt; floatex.asc &gt; floatex.bin
+
+binary2ascii -V -t f &lt; floatex.bin
+2235.643
+
+binary2ascii -t f -p 1 -w 6 &lt; floatex.bin
+0002235.6
+
+binary2ascii -t f -e &lt; floatex.bin
+2.236e+03
+
+binary2ascii -t uc -b 2 &lt; floatex.bin 
+01001010
+10111010
+00001011
+01000101
+
+binary2ascii -t uc -b 2 -n 4 &lt; floatex.bin
+01001010 10111010 00001011 01000101
+
+binary2ascii -t uc -b 16 -n 4 &lt; floatex.bin
+0x4A 0xBA 0x0B 0x45
+
+cat bfex.asc
+10000000000000000000000000000000
+ascii2binary -t f -b 2 &lt; bfex.asc &gt; bfex.bin
+
+binary2ascii -t f &lt; bfex.bin
+9999999848243207295109594873856.000
+
+binary2ascii -t f -e &lt; bfex.bin
+1.000e+31
+
+binary2ascii -t f -e -p 10 &lt; bfex.bin
+9.9999998482e+30
+</pre>
+
+
+<br>
+<br>
+<center><a href="#top">Back to Top</a></center>
+<br>
+<h1><a name="docs">Documentation</a></h1>
+<p>
+<a href="http://billposer.org/Software/ascii2binary_man.html">ascii2binary</a>
+</p>
+<p>
+<a href="http://billposer.org/Software/binary2ascii_man.html">binary2ascii</a>
+</p>
+
+<br>
+<h1><a name="changelog">Change Log</a></h1>
+<h2>Version 2.14</h2>
+<ul>
+<li>Replaced pipe with comma as separator for short and long options in man pages.</li>
+<li>Renamed endian.h to a2b_endian.h to avoid conflict with external endian.h</li>
+</ul>
+<h2>Version 2.13</h2>
+<ul>
+<li>The -s flag now provides max and min information about each type. The information
+has been reformatted, and information about wchar_t added.</li>
+</ul>
+<h2>Version 2.12</h2>
+<ul>
+<li>The -s flag, which lists the numeric types available and their sizes, is now
+autoconfigured to include types such as long double if they are available.</li>
+</ul>
+
+<br>
+<a href="Ascii2BinaryChangeLog.html">Full Change Log</a>
+
+<br>
+<center><a href="#top">Back to Top</a></center>
+<br>
+
+<h1><a name="localization">Localization</a></h1>
+<p>
+Both programs are fully internationalized. This means not only that the interface
+is available in more than one language, but that they can be used to generate numbers
+in the format appropriate for other countries and to convert between formats.
+A .po file is included with the source files for the use of anyone wishing to add
+a translation. A French translation is provided with the distribution.
+You may find these notes on <a href="http://billposer.org/Software/NumbersAndLocales.html">Numbers and Locales</a> helpful.
+</p>
+
+
+<br>
+<center><a href="#top">Back to Top</a></center>
+<br>
+
+<h1><a name="bugs">Bugs</a></h1>
+<p>
+No bugs are known.
+</p>
+<br>
+<center>
+<script type="text/javascript"><!--
+google_ad_client = "pub-0356924698057781";
+google_ad_width = 468;
+google_ad_height = 60;
+google_ad_format = "468x60_as";
+google_ad_type = "text_image";
+google_ad_channel = "";
+google_color_border = "38B63C";
+google_color_bg = "C3D9FF";
+google_color_link = "0000FF";
+google_color_text = "000000";
+google_color_url = "008000";
+//--></script>
+<script type="text/javascript"
+  src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script>
+
+</center>
+<br>
+<center><a href="#top">Back to Top</a></center>
+<br>
+<center>
+<a href="http://billposer.org/software.html">Back to Bill Poser's software page.</a>
+</center>
+<br>
+
+</body>
+</html>

@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+	<meta charset="UTF-8" />
+	<script>
+(function(){try{var t=localStorage.getItem('mariadb-theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}if(localStorage.getItem('mariadb-announcement-dismissed')){document.documentElement.classList.add('mariadb-announcement-hidden');}else if(!sessionStorage.getItem('mariadb-announcement-seen')){document.documentElement.classList.add('mariadb-announcement-intro');}}catch(e){}})();
+</script>
+<script>
+/* Tap handlers that must work before the deferred, autoblocker-delayed scripts have loaded,
+   delegated from here: the narrow-screen menu button, theme toggle, announcement close/reopen,
+   homepage tabs, floating post ToC button and the collapsible sidebar boxes (blog categories,
+   search types, Planet sources, page ToC). */
+(function () {
+  var root = document.documentElement;
+  var boxes = '.mariadb-category-filter, .mariadb-search-filter, .mariadb-planet-sidebar, .mariadb-page-toc, .mariadb-downloads-sidebar-links';
+  var controls = '.mariadb-header-menu-button, .mariadb-theme-toggle, .mariadb-announcement-close, .mariadb-announcement-reopen, .mariadb-home-tab, .mariadb-post-toc-toggle, .mariadb-filter-toggle';
+
+  function store(key, value) {
+    try {
+      if (value === null) {
+        localStorage.removeItem(key);
+      } else {
+        localStorage.setItem(key, value);
+      }
+    } catch (e) {}
+  }
+
+  function toggleTheme() {
+    var explicit = root.getAttribute('data-theme');
+    var dark = explicit ? explicit === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    store('mariadb-theme', next);
+    document.querySelectorAll('.mariadb-theme-toggle').forEach(function (toggle) {
+      toggle.setAttribute('aria-pressed', next === 'dark' ? 'true' : 'false');
+    });
+  }
+
+  // Dismissal stores the announcement's link and text, so any change shows it again (same key as js/announcement.js).
+  function setAnnouncementHidden(hidden) {
+    var bar = document.querySelector('.mariadb-announcement');
+    var link = bar ? bar.querySelector('a') : null;
+    var text = bar ? bar.querySelector('.mariadb-announcement-text') : null;
+    root.classList.remove('mariadb-announcement-intro');
+    root.classList.toggle('mariadb-announcement-hidden', hidden);
+    store('mariadb-announcement-dismissed', hidden && bar ? (link ? link.getAttribute('href') : '') + '|' + (text ? text.textContent : bar.textContent).trim() : null);
+  }
+
+  function selectTab(tab) {
+    var container = tab.closest('[data-mariadb-tabs]');
+    if (!container) {
+      return;
+    }
+    var target = tab.getAttribute('data-tab-target');
+    // For containers whose panels are shown/hidden by CSS (only below a breakpoint).
+    container.setAttribute('data-active-tab', target);
+    container.querySelectorAll('.mariadb-home-tab').forEach(function (other) {
+      other.classList.toggle('is-active', other === tab);
+      other.setAttribute('aria-selected', other === tab ? 'true' : 'false');
+    });
+    container.querySelectorAll('.mariadb-home-tab-panel').forEach(function (panel) {
+      panel.hidden = panel.getAttribute('data-tab-panel') !== target;
+    });
+  }
+
+  // Core's menu script loads late: keep pressing its (hidden) open button until the menu is
+  // open. The button is dimmed (.is-pending) while a tap is still waiting.
+  function openMenu(button, triesLeft) {
+    var overlay = document.querySelector('.mariadb-header-nav-row .wp-block-navigation__responsive-container');
+    var coreOpen = document.querySelector('.mariadb-header-nav-row .wp-block-navigation__responsive-container-open');
+    if (!overlay || !coreOpen || overlay.classList.contains('is-menu-open') || triesLeft <= 0) {
+      button.classList.remove('is-pending');
+      return;
+    }
+    button.classList.add('is-pending');
+    coreOpen.click();
+    setTimeout(function () {
+      openMenu(button, triesLeft - 1);
+    }, 150);
+  }
+
+  // Returns the control that was activated (so a duplicate event can be recognised), or null.
+  function activate(target) {
+    var menuButton = target.closest('.mariadb-header-menu-button');
+    if (menuButton) {
+      if (!menuButton.classList.contains('is-pending')) {
+        openMenu(menuButton, 200);
+      }
+      return menuButton;
+    }
+
+    var themeToggle = target.closest('.mariadb-theme-toggle');
+    if (themeToggle) {
+      toggleTheme();
+      return themeToggle;
+    }
+
+    var announcementButton = target.closest('.mariadb-announcement-close, .mariadb-announcement-reopen');
+    if (announcementButton) {
+      setAnnouncementHidden(announcementButton.classList.contains('mariadb-announcement-close'));
+      return announcementButton;
+    }
+
+    var tab = target.closest('.mariadb-home-tab');
+    if (tab) {
+      selectTab(tab);
+      return tab;
+    }
+
+    var postTocToggle = target.closest('.mariadb-post-toc-toggle');
+    if (postTocToggle) {
+      var panel = postTocToggle.parentElement.querySelector('.mariadb-post-toc-panel');
+      if (panel) {
+        panel.hidden = !panel.hidden;
+        postTocToggle.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+      }
+      return postTocToggle;
+    }
+
+    var toggle = target.closest('.mariadb-filter-toggle');
+    var box = toggle ? toggle.closest(boxes) : null;
+    if (box) {
+      toggle.setAttribute('aria-expanded', box.classList.toggle('is-open') ? 'true' : 'false');
+      return toggle;
+    }
+
+    return null;
+  }
+
+  // iOS drops the click of a tap made while the page is still busy loading, but still delivers
+  // the touch itself — so touches act on pointerup, and the click that normally follows is skipped.
+  var lastTouched = null;
+  var lastTouchTime = 0;
+
+  document.addEventListener('pointerup', function (event) {
+    if (event.pointerType === 'mouse' || !event.target.closest) {
+      return;
+    }
+    lastTouched = activate(event.target);
+    lastTouchTime = Date.now();
+  });
+
+  document.addEventListener('click', function (event) {
+    if (!event.target.closest) {
+      return;
+    }
+
+    var control = event.target.closest(controls);
+    if (control) {
+      if (control !== lastTouched || Date.now() - lastTouchTime > 1000) {
+        activate(event.target);
+      }
+      lastTouched = null;
+      return;
+    }
+
+    // Jumping to a heading from the stacked page ToC closes it again.
+    var link = event.target.closest('.mariadb-page-toc a[href^="#"]');
+    if (link) {
+      var toc = link.closest('.mariadb-page-toc');
+      var tocToggle = toc.querySelector('.mariadb-filter-toggle');
+      toc.classList.remove('is-open');
+      if (tocToggle) {
+        tocToggle.setAttribute('aria-expanded', 'false');
+      }
+    }
+  });
+})();
+</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name='robots' content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' />
+    <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });
+    </script>
+    <link rel="preload" href="https://mariadb.org/wp-content/themes/twentytwentyfive/assets/fonts/manrope/Manrope-VariableFont_wght.woff2" as="font" type="font/woff2" crossorigin>
+
+	<!-- This site is optimized with the Yoast SEO plugin v28.9 - https://yoast.com/product/yoast-seo-wordpress/ -->
+	<link rel="canonical" href="https://mariadb.org/" />
+	<meta property="og:locale" content="en_US" />
+	<meta property="og:type" content="website" />
+	<meta property="og:title" content="MariaDB Foundation - MariaDB.org" />
+	<meta property="og:url" content="https://mariadb.org/" />
+	<meta property="og:site_name" content="MariaDB.org" />
+	<meta property="article:publisher" content="https://www.facebook.com/MariaDB.dbms" />
+	<meta property="article:modified_time" content="2019-11-13T06:31:12+00:00" />
+	<meta property="og:image" content="https://mariadb.org/wp-content/uploads/2026/11/mariaDBFoundationLogo_site_basics_1200x675.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="675" />
+	<meta property="og:image:type" content="image/png" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:site" content="@mariadb_org" />
+	<script type="application/ld+json" class="yoast-schema-graph">{"@context":"https:\/\/schema.org","@graph":[{"@type":"WebPage","@id":"https:\/\/mariadb.org\/","url":"https:\/\/mariadb.org\/","name":"MariaDB Foundation - MariaDB.org","isPartOf":{"@id":"https:\/\/mariadb.org\/#website"},"about":{"@id":"https:\/\/mariadb.org\/#organization"},"datePublished":"2015-05-04T08:29:30+00:00","dateModified":"2019-11-13T06:31:12+00:00","breadcrumb":{"@id":"https:\/\/mariadb.org\/#breadcrumb"},"inLanguage":"en-US","potentialAction":[{"@type":"ReadAction","target":["https:\/\/mariadb.org\/"]}]},{"@type":"BreadcrumbList","@id":"https:\/\/mariadb.org\/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home"}]},{"@type":"WebSite","@id":"https:\/\/mariadb.org\/#website","url":"https:\/\/mariadb.org\/","name":"MariaDB.org","description":"Supporting continuity and open collaboration","publisher":{"@id":"https:\/\/mariadb.org\/#organization"},"potentialAction":[{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https:\/\/mariadb.org\/?s={search_term_string}"},"query-input":{"@type":"PropertyValueSpecification","valueRequired":true,"valueName":"search_term_string"}}],"inLanguage":"en-US"},{"@type":"Organization","@id":"https:\/\/mariadb.org\/#organization","name":"MariaDB Foundation","url":"https:\/\/mariadb.org\/","logo":{"@type":"ImageObject","inLanguage":"en-US","@id":"https:\/\/mariadb.org\/#\/schema\/logo\/image\/","url":"https:\/\/mariadb.org\/wp-content\/uploads\/2026\/11\/mariaDBFoundationLogotype_vertical_dark_white-bg_square.png","contentUrl":"https:\/\/mariadb.org\/wp-content\/uploads\/2026\/11\/mariaDBFoundationLogotype_vertical_dark_white-bg_square.png","width":1200,"height":1200,"caption":"MariaDB Foundation"},"image":{"@id":"https:\/\/mariadb.org\/#\/schema\/logo\/image\/"},"sameAs":["https:\/\/www.facebook.com\/MariaDB.dbms","https:\/\/x.com\/mariadb_org"]}]}</script>
+	<meta name="google-site-verification" content="GPW3UHdWCTd5Z4eRjKrJLgLoH9r9PpqK2yVAlVR2Ks0" />
+	<!-- / Yoast SEO plugin. -->
+
+
+<title>MariaDB Foundation - MariaDB.org</title>
+<link rel="alternate" type="application/rss+xml" title="MariaDB.org &raquo; Feed" href="https://mariadb.org/feed/" />
+    <script type="text/plain" data-category="analytics">
+    gtag('consent', 'update', { analytics_storage: 'granted' });
+    (function () {
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-VX5GDKMVHD';
+        document.head.appendChild(s);
+    })();
+    gtag('js', new Date());
+    gtag('config', 'G-VX5GDKMVHD');
+    </script>
+    <link rel="alternate" title="oEmbed (JSON)" type="application/json+oembed" href="https://mariadb.org/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fmariadb.org%2F" />
+<link rel="alternate" title="oEmbed (XML)" type="text/xml+oembed" href="https://mariadb.org/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fmariadb.org%2F&#038;format=xml" />
+<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+<link rel='stylesheet' id='wpra-lightbox-css' href='https://mariadb.org/wp-content/plugins/wp-rss-aggregator/core/css/jquery-colorbox.css?ver=1.4.33' media='all' />
+<style id="wp-block-paragraph-inline-css">
+.is-small-text{font-size:.875em}.is-regular-text{font-size:1em}.is-large-text{font-size:2.25em}.is-larger-text{font-size:3em}.has-drop-cap:not(:focus):first-letter{float:left;font-size:8.4em;font-style:normal;font-weight:100;line-height:.68;margin:.05em .1em 0 0;text-transform:uppercase}body.rtl .has-drop-cap:not(:focus):first-letter{float:none;margin-left:.1em}p.has-drop-cap.has-background{overflow:hidden}:root :where(p.has-background){padding:1.25em 2.375em}:where(p.has-text-color:not(.has-link-color)) a{color:inherit}p.has-text-align-left[style*="writing-mode:vertical-lr"],p.has-text-align-right[style*="writing-mode:vertical-rl"]{rotate:180deg}
+/*# sourceURL=https://mariadb.org/wp-includes/blocks/paragraph/style.min.css */
+</style>
+<style id="wp-block-group-inline-css">
+.wp-block-group{box-sizing:border-box}:where(.wp-block-group.wp-block-group-is-layout-constrained){position:relative}
+/*# sourceURL=https://mariadb.org/wp-includes/blocks/group/style.min.css */
+</style>
+<style id="wp-block-navigation-link-inline-css">
+.wp-block-navigation .wp-block-navigation-item__label{overflow-wrap:break-word}.wp-block-navigation .wp-block-navigation-item__description{display:none}.link-ui-tools{outline:1px solid #f0f0f0;padding:8px}.link-ui-block-inserter{padding-top:8px}.link-ui-block-inserter__back{margin-left:8px;text-transform:uppercase}
+/*# sourceURL=https://mariadb.org/wp-includes/blocks/navigation-link/style.min.css */
+</style>
+<style id="wp-block-navigation-inline-css">
+.wp-block-navigation{position:relative}.wp-block-navigation ul{margin-bottom:0;margin-left:0;margin-top:0;padding-left:0}.wp-block-navigation ul,.wp-block-navigation ul li{list-style:none}.wp-block-navigation .wp-block-navigation-item{align-items:center;background-color:inherit;display:flex;position:relative}.wp-block-navigation .wp-block-navigation-item .wp-block-navigation__submenu-container:empty{display:none}.wp-block-navigation .wp-block-navigation-item__content{display:block;z-index:1}.wp-block-navigation .wp-block-navigation-item__content.wp-block-navigation-item__content{color:inherit}.wp-block-navigation.has-text-decoration-underline .wp-block-navigation-item__content,.wp-block-navigation.has-text-decoration-underline .wp-block-navigation-item__content:active,.wp-block-navigation.has-text-decoration-underline .wp-block-navigation-item__content:focus{text-decoration:underline}.wp-block-navigation.has-text-decoration-line-through .wp-block-navigation-item__content,.wp-block-navigation.has-text-decoration-line-through .wp-block-navigation-item__content:active,.wp-block-navigation.has-text-decoration-line-through .wp-block-navigation-item__content:focus{text-decoration:line-through}.wp-block-navigation :where(a),.wp-block-navigation :where(a:active),.wp-block-navigation :where(a:focus){text-decoration:none}.wp-block-navigation .wp-block-navigation__submenu-icon{align-self:center;background-color:inherit;border:none;color:currentColor;display:inline-block;font-size:inherit;height:.6em;line-height:0;margin-left:.25em;padding:0;width:.6em}.wp-block-navigation .wp-block-navigation__submenu-icon svg{stroke:currentColor;display:inline-block;height:inherit;margin-top:.075em;width:inherit}.wp-block-navigation{--navigation-layout-justification-setting:flex-start;--navigation-layout-direction:row;--navigation-layout-wrap:wrap;--navigation-layout-justify:flex-start;--navigation-layout-align:center}.wp-block-navigation.is-vertical{--navigation-layout-direction:column;--navigation-layout-justify:initial;--navigation-layout-align:flex-start}.wp-block-navigation.no-wrap{--navigation-layout-wrap:nowrap}.wp-block-navigation.items-justified-center{--navigation-layout-justification-setting:center;--navigation-layout-justify:center}.wp-block-navigation.items-justified-center.is-vertical{--navigation-layout-align:center}.wp-block-navigation.items-justified-right{--navigation-layout-justification-setting:flex-end;--navigation-layout-justify:flex-end}.wp-block-navigation.items-justified-right.is-vertical{--navigation-layout-align:flex-end}.wp-block-navigation.items-justified-space-between{--navigation-layout-justification-setting:space-between;--navigation-layout-justify:space-between}:where(.wp-block-navigation) ul li{padding:0}.wp-block-navigation .has-child .wp-block-navigation__submenu-container{align-items:normal;background-color:inherit;color:inherit;display:flex;flex-direction:column;opacity:0;position:absolute;z-index:2}@media not (prefers-reduced-motion){.wp-block-navigation .has-child .wp-block-navigation__submenu-container{transition:opacity .1s linear}}.wp-block-navigation .has-child .wp-block-navigation__submenu-container{height:0;overflow:hidden;visibility:hidden;width:0}.wp-block-navigation .has-child .wp-block-navigation__submenu-container>.wp-block-navigation-item>.wp-block-navigation-item__content{display:flex;flex-grow:1;padding:.5em 1em}.wp-block-navigation .has-child .wp-block-navigation__submenu-container>.wp-block-navigation-item>.wp-block-navigation-item__content .wp-block-navigation__submenu-icon{margin-left:auto;margin-right:0}.wp-block-navigation .has-child .wp-block-navigation__submenu-container .wp-block-navigation-item__content{margin:0}.wp-block-navigation .has-child .wp-block-navigation__submenu-container{left:-1px;top:100%}@media (min-width:782px){.wp-block-navigation .has-child .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container{left:100%;top:-1px}.wp-block-navigation .has-child .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container:before{background:transparent;content:"";display:block;height:100%;position:absolute;right:100%;width:.5em}.wp-block-navigation .has-child .wp-block-navigation__submenu-container .wp-block-navigation__submenu-icon{margin-right:.25em}.wp-block-navigation .has-child .wp-block-navigation__submenu-container .wp-block-navigation__submenu-icon svg{transform:rotate(-90deg)}}@media (hover:hover){.wp-block-navigation .has-child:not(.open-on-click):hover>.wp-block-navigation__submenu-container{height:auto;min-width:200px;opacity:1;overflow:visible;visibility:visible;width:auto}}.wp-block-navigation .has-child .wp-block-navigation-submenu__toggle[aria-expanded=true]~.wp-block-navigation__submenu-container,.wp-block-navigation .has-child:not(.open-on-click):not(.open-on-hover-click):focus-within>.wp-block-navigation__submenu-container{height:auto;min-width:200px;opacity:1;overflow:visible;visibility:visible;width:auto}.wp-block-navigation .has-child.open-always{align-items:var(--navigation-layout-align,initial);flex-direction:var(--navigation-layout-direction,initial);flex-wrap:var(--navigation-layout-wrap,wrap);gap:var(--wp--style--block-gap,2em)}.wp-block-navigation .has-child.open-always,.wp-block-navigation .has-child.open-always .wp-block-navigation-item{justify-content:var(--navigation-layout-justify,initial)}.wp-block-navigation .has-child.open-always .wp-block-navigation__submenu-container,.wp-block-navigation .has-child.open-always.wp-block-navigation-submenu{gap:var(--wp--style--block-gap,2em)}.wp-block-navigation .has-child.open-always .wp-block-navigation-item,.wp-block-navigation .has-child.open-always .wp-block-navigation__submenu-container,.wp-block-navigation .has-child.open-always.wp-block-navigation-submenu{padding-bottom:0;padding-top:0}.wp-block-navigation .has-child.open-always .wp-block-navigation__submenu-container{padding-left:var(--wp--style--block-gap,2em);padding-right:var(--wp--style--block-gap,2em)}.wp-block-navigation .has-child.open-always .wp-block-navigation__submenu-container .wp-block-navigation-item__content{padding:0}.wp-block-navigation .has-child.open-always .wp-block-navigation__submenu-container>.wp-block-navigation-item>.wp-block-navigation-item__content,.wp-block-navigation .has-child.open-always>.wp-block-navigation-item__content{flex-grow:0}.wp-block-navigation .has-child.open-always>.wp-block-navigation__submenu-container{background-color:transparent;border:none;color:inherit;flex-basis:100%;height:auto;opacity:1;overflow:visible;position:static;visibility:visible;width:auto}.wp-block-navigation.has-background .has-child .wp-block-navigation__submenu-container{left:0;top:100%}@media (min-width:782px){.wp-block-navigation.has-background .has-child .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container{left:100%;top:0}}.wp-block-navigation-submenu{display:flex;position:relative}.wp-block-navigation-submenu .wp-block-navigation__submenu-icon svg{stroke:currentColor}button.wp-block-navigation-item__content{background-color:transparent;border:none;color:currentColor;font-family:inherit;font-size:inherit;font-style:inherit;font-weight:inherit;letter-spacing:inherit;line-height:inherit;text-align:left;text-transform:inherit}.wp-block-navigation-submenu__toggle{cursor:pointer}.wp-block-navigation-submenu__toggle[aria-expanded=true]+.wp-block-navigation__submenu-icon>svg,.wp-block-navigation-submenu__toggle[aria-expanded=true]>svg{transform:rotate(180deg)}.wp-block-navigation-item.open-on-click .wp-block-navigation-submenu__toggle{padding-left:0;padding-right:.85em}.wp-block-navigation-item.open-on-click .wp-block-navigation-submenu__toggle+.wp-block-navigation__submenu-icon{margin-left:-.6em;pointer-events:none}.wp-block-navigation-item.open-on-click button.wp-block-navigation-item__content:not(.wp-block-navigation-submenu__toggle){padding:0}.wp-block-navigation .wp-block-page-list,.wp-block-navigation__container,.wp-block-navigation__responsive-close,.wp-block-navigation__responsive-container,.wp-block-navigation__responsive-container-content,.wp-block-navigation__responsive-dialog{gap:inherit}:where(.wp-block-navigation.has-background .wp-block-navigation-item a:not(.wp-element-button)),:where(.wp-block-navigation.has-background .wp-block-navigation-submenu a:not(.wp-element-button)){padding:.5em 1em}:where(.wp-block-navigation .wp-block-navigation__submenu-container .wp-block-navigation-item a:not(.wp-element-button)),:where(.wp-block-navigation .wp-block-navigation__submenu-container .wp-block-navigation-submenu a:not(.wp-element-button)),:where(.wp-block-navigation .wp-block-navigation__submenu-container .wp-block-navigation-submenu button.wp-block-navigation-item__content),:where(.wp-block-navigation .wp-block-navigation__submenu-container .wp-block-pages-list__item button.wp-block-navigation-item__content){padding:.5em 1em}.wp-block-navigation.items-justified-right .wp-block-navigation__container .has-child .wp-block-navigation__submenu-container,.wp-block-navigation.items-justified-right .wp-block-page-list>.has-child .wp-block-navigation__submenu-container,.wp-block-navigation.items-justified-space-between .wp-block-page-list>.has-child:last-child .wp-block-navigation__submenu-container,.wp-block-navigation.items-justified-space-between>.wp-block-navigation__container>.has-child:last-child .wp-block-navigation__submenu-container{left:auto;right:0}.wp-block-navigation.items-justified-right .wp-block-navigation__container .has-child .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container,.wp-block-navigation.items-justified-right .wp-block-page-list>.has-child .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container,.wp-block-navigation.items-justified-space-between .wp-block-page-list>.has-child:last-child .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container,.wp-block-navigation.items-justified-space-between>.wp-block-navigation__container>.has-child:last-child .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container{left:-1px;right:-1px}@media (min-width:782px){.wp-block-navigation.items-justified-right .wp-block-navigation__container .has-child .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container,.wp-block-navigation.items-justified-right .wp-block-page-list>.has-child .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container,.wp-block-navigation.items-justified-space-between .wp-block-page-list>.has-child:last-child .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container,.wp-block-navigation.items-justified-space-between>.wp-block-navigation__container>.has-child:last-child .wp-block-navigation__submenu-container .wp-block-navigation__submenu-container{left:auto;right:100%}}.wp-block-navigation:not(.has-background) .wp-block-navigation__submenu-container{background-color:#fff;border:1px solid rgba(0,0,0,.15)}.wp-block-navigation.has-background .wp-block-navigation__submenu-container{background-color:inherit}.wp-block-navigation:not(.has-text-color) .wp-block-navigation__submenu-container{color:#000}.wp-block-navigation__container{align-items:var(--navigation-layout-align,initial);display:flex;flex-direction:var(--navigation-layout-direction,initial);flex-wrap:var(--navigation-layout-wrap,wrap);justify-content:var(--navigation-layout-justify,initial);list-style:none;margin:0;padding-left:0}.wp-block-navigation__container .is-responsive{display:none}.wp-block-navigation__container:only-child,.wp-block-page-list:only-child{flex-grow:1}@keyframes overlay-menu__fade-in-animation{0%{opacity:0;transform:translateY(.5em)}to{opacity:1;transform:translateY(0)}}.wp-block-navigation__responsive-container{bottom:0;display:none;left:0;position:fixed;right:0;top:0}.wp-block-navigation__responsive-container :where(.wp-block-navigation-item a){color:inherit}.wp-block-navigation__responsive-container .wp-block-navigation__responsive-container-content{align-items:var(--navigation-layout-align,initial);display:flex;flex-direction:var(--navigation-layout-direction,initial);flex-wrap:var(--navigation-layout-wrap,wrap);justify-content:var(--navigation-layout-justify,initial)}.wp-block-navigation__responsive-container:not(.is-menu-open.is-menu-open){background-color:inherit!important;color:inherit!important}.wp-block-navigation__responsive-container.is-menu-open{background-color:inherit;display:flex;flex-direction:column}@media not (prefers-reduced-motion){.wp-block-navigation__responsive-container.is-menu-open{animation:overlay-menu__fade-in-animation .1s ease-out;animation-fill-mode:forwards}}.wp-block-navigation__responsive-container.is-menu-open:not(.disable-default-overlay){padding:clamp(1rem,var(--wp--style--root--padding-top),20rem) clamp(1rem,var(--wp--style--root--padding-right),20rem) clamp(1rem,var(--wp--style--root--padding-bottom),20rem) clamp(1rem,var(--wp--style--root--padding-left),20rem)}.wp-block-navigation__responsive-container.is-menu-open{overflow:auto;z-index:100000}.wp-block-navigation__responsive-container.is-menu-open:not(.disable-default-overlay) .wp-block-navigation__responsive-container-content{padding-top:calc(2rem + 24px)}.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__responsive-container-content{align-items:var(--navigation-layout-justification-setting,inherit);display:flex;flex-direction:column;flex-wrap:nowrap;overflow:visible}.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__responsive-container-content,.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__responsive-container-content .wp-block-navigation__container,.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__responsive-container-content .wp-block-page-list{justify-content:flex-start}.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__responsive-container-content .wp-block-navigation__submenu-icon{display:none}.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__responsive-container-content .has-child .wp-block-navigation__submenu-container{border:none;height:auto;min-width:200px;opacity:1;overflow:initial;padding-left:2rem;padding-right:2rem;position:static;visibility:visible;width:auto}.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__responsive-container-content .wp-block-navigation__container,.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__responsive-container-content .wp-block-navigation__submenu-container{gap:inherit}.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__responsive-container-content .wp-block-navigation__submenu-container{padding-top:var(--wp--style--block-gap,2em)}.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__responsive-container-content .wp-block-navigation-item__content{padding:0}.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__responsive-container-content .wp-block-navigation-item,.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__responsive-container-content .wp-block-navigation__container,.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__responsive-container-content .wp-block-page-list{align-items:var(--navigation-layout-justification-setting,initial);display:flex;flex-direction:column}.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation-item,.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation-item .wp-block-navigation__submenu-container,.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__container,.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-page-list{background:transparent!important;color:inherit!important}.wp-block-navigation__responsive-container.is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__submenu-container.wp-block-navigation__submenu-container.wp-block-navigation__submenu-container.wp-block-navigation__submenu-container{left:auto;right:auto}.wp-block-navigation__responsive-container.disable-default-overlay .wp-block-navigation__overlay-container{display:none;width:100%}.wp-block-navigation__responsive-container.disable-default-overlay .wp-block-navigation__responsive-close{max-width:none}.wp-block-navigation__responsive-container.disable-default-overlay.is-menu-open .wp-block-navigation__responsive-container-content>:not(.wp-block-navigation__overlay-container){display:none}.wp-block-navigation__responsive-container.disable-default-overlay.is-menu-open .wp-block-navigation__responsive-container-content .wp-block-navigation__overlay-container{display:block}.wp-block-navigation__responsive-container.disable-default-overlay.is-menu-open .wp-block-navigation__responsive-container-content .wp-block-navigation__overlay-container .wp-block-navigation__submenu-container{left:0;right:auto}@media (min-width:600px){.wp-block-navigation__responsive-container:not(.hidden-by-default):not(.is-menu-open){background-color:inherit;display:block;position:relative;width:100%;z-index:auto}.wp-block-navigation__responsive-container:not(.hidden-by-default):not(.is-menu-open) .wp-block-navigation__responsive-container-close{display:none}.wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation__submenu-container.wp-block-navigation__submenu-container.wp-block-navigation__submenu-container.wp-block-navigation__submenu-container{left:0}}.wp-block-navigation:not(.has-background) .wp-block-navigation__responsive-container.is-menu-open:not(.disable-default-overlay){background-color:#fff}.wp-block-navigation:not(.has-text-color) .wp-block-navigation__responsive-container.is-menu-open:not(.disable-default-overlay){color:#000}.wp-block-navigation__toggle_button_label{font-size:1rem;font-weight:700}.wp-block-navigation__responsive-container-close,.wp-block-navigation__responsive-container-open{background:transparent;border:none;color:currentColor;cursor:pointer;margin:0;padding:0;text-transform:inherit;vertical-align:middle}.wp-block-navigation__responsive-container-close svg,.wp-block-navigation__responsive-container-open svg{fill:currentColor;display:block;height:24px;pointer-events:none;width:24px}.wp-block-navigation__responsive-container-open{display:flex}.wp-block-navigation__responsive-container-open.wp-block-navigation__responsive-container-open.wp-block-navigation__responsive-container-open{font-family:inherit;font-size:inherit;font-weight:inherit}@media (min-width:600px){.wp-block-navigation__responsive-container-open:not(.always-shown){display:none}}.wp-block-navigation__responsive-container-close{position:absolute;right:0;top:0;z-index:2}.wp-block-navigation__responsive-container-close.wp-block-navigation__responsive-container-close.wp-block-navigation__responsive-container-close{font-family:inherit;font-size:inherit;font-weight:inherit}.disable-default-overlay .wp-block-navigation__responsive-container-close{right:clamp(1rem,var(--wp--style--root--padding-left),20rem);top:clamp(1rem,var(--wp--style--root--padding-left),20rem)}.wp-block-navigation__responsive-close{width:100%}.has-modal-open .wp-block-navigation__responsive-close{margin-left:auto;margin-right:auto;max-width:var(--wp--style--global--wide-size,100%)}.wp-block-navigation__responsive-close:focus{outline:none}.is-menu-open .wp-block-navigation__responsive-close,.is-menu-open .wp-block-navigation__responsive-container-content,.is-menu-open .wp-block-navigation__responsive-dialog{box-sizing:border-box}.wp-block-navigation__responsive-dialog{position:relative}.has-modal-open .admin-bar .is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__responsive-dialog{margin-top:46px}@media (min-width:782px){.has-modal-open .admin-bar .is-menu-open:where(:not(.disable-default-overlay)) .wp-block-navigation__responsive-dialog{margin-top:32px}}html.has-modal-open{overflow:hidden}
+/*# sourceURL=https://mariadb.org/wp-includes/blocks/navigation/style.min.css */
+</style>
+<style id="wp-block-heading-inline-css">
+h1:where(.wp-block-heading).has-background,h2:where(.wp-block-heading).has-background,h3:where(.wp-block-heading).has-background,h4:where(.wp-block-heading).has-background,h5:where(.wp-block-heading).has-background,h6:where(.wp-block-heading).has-background{padding:1.25em 2.375em}h1.has-text-align-left[style*=writing-mode]:where([style*=vertical-lr]),h1.has-text-align-right[style*=writing-mode]:where([style*=vertical-rl]),h2.has-text-align-left[style*=writing-mode]:where([style*=vertical-lr]),h2.has-text-align-right[style*=writing-mode]:where([style*=vertical-rl]),h3.has-text-align-left[style*=writing-mode]:where([style*=vertical-lr]),h3.has-text-align-right[style*=writing-mode]:where([style*=vertical-rl]),h4.has-text-align-left[style*=writing-mode]:where([style*=vertical-lr]),h4.has-text-align-right[style*=writing-mode]:where([style*=vertical-rl]),h5.has-text-align-left[style*=writing-mode]:where([style*=vertical-lr]),h5.has-text-align-right[style*=writing-mode]:where([style*=vertical-rl]),h6.has-text-align-left[style*=writing-mode]:where([style*=vertical-lr]),h6.has-text-align-right[style*=writing-mode]:where([style*=vertical-rl]){rotate:180deg}
+/*# sourceURL=https://mariadb.org/wp-includes/blocks/heading/style.min.css */
+</style>
+<style id="wp-block-button-inline-css">
+.wp-block-button__link{align-content:center;box-sizing:border-box;cursor:pointer;display:inline-block;height:100%;text-align:center;word-break:break-word}.wp-block-button__link.aligncenter{text-align:center}.wp-block-button__link.alignright{text-align:right}:where(.wp-block-button__link){border-radius:9999px;box-shadow:none;padding:calc(.667em + 2px) calc(1.333em + 2px);text-decoration:none}.wp-block-button[style*=text-decoration] .wp-block-button__link{text-decoration:inherit}.wp-block-buttons>.wp-block-button.has-custom-width{max-width:none}.wp-block-buttons>.wp-block-button.has-custom-width .wp-block-button__link{width:100%}.wp-block-buttons>.wp-block-button.has-custom-font-size .wp-block-button__link{font-size:inherit}.wp-block-buttons>.wp-block-button[class*=wp-block-button__width]{width:calc(var(--wp--block-button--width)*1% - var(--wp--style--block-gap, .5em)*(1 - var(--wp--block-button--width)/100))}.wp-block-buttons>.wp-block-button.wp-block-button__width-25{width:calc(25% - var(--wp--style--block-gap, .5em)*.75)}.wp-block-buttons>.wp-block-button.wp-block-button__width-50{width:calc(50% - var(--wp--style--block-gap, .5em)*.5)}.wp-block-buttons>.wp-block-button.wp-block-button__width-75{width:calc(75% - var(--wp--style--block-gap, .5em)*.25)}.wp-block-buttons>.wp-block-button.wp-block-button__width-100{flex-basis:100%;width:100%}.wp-block-buttons.is-vertical>.wp-block-button[class*=wp-block-button__width]{width:calc(var(--wp--block-button--width)*1%)}.wp-block-buttons.is-vertical>.wp-block-button.wp-block-button__width-25{width:25%}.wp-block-buttons.is-vertical>.wp-block-button.wp-block-button__width-50{width:50%}.wp-block-buttons.is-vertical>.wp-block-button.wp-block-button__width-75{width:75%}.wp-block-button.is-style-squared,.wp-block-button__link.wp-block-button.is-style-squared{border-radius:0}.wp-block-button.no-border-radius,.wp-block-button__link.no-border-radius{border-radius:0!important}:root :where(.wp-block-button .wp-block-button__link.is-style-outline),:root :where(.wp-block-button.is-style-outline>.wp-block-button__link){border:2px solid;padding:.667em 1.333em}:root :where(.wp-block-button .wp-block-button__link.is-style-outline:not(.has-text-color)),:root :where(.wp-block-button.is-style-outline>.wp-block-button__link:not(.has-text-color)){color:currentColor}:root :where(.wp-block-button .wp-block-button__link.is-style-outline:not(.has-background)),:root :where(.wp-block-button.is-style-outline>.wp-block-button__link:not(.has-background)){background-color:transparent;background-image:none}
+/*# sourceURL=https://mariadb.org/wp-includes/blocks/button/style.min.css */
+</style>
+<link rel='stylesheet' id='wpforms-polls-css' href='https://mariadb.org/wp-content/plugins/wpforms-surveys-polls/assets/css/wpforms-polls.min.css?ver=7.1.5' media='all' />
+<style id="wp-block-post-title-inline-css">
+.wp-block-post-title{box-sizing:border-box;word-break:break-word}.wp-block-post-title :where(a){display:inline-block;font-family:inherit;font-size:inherit;font-style:inherit;font-weight:inherit;letter-spacing:inherit;line-height:inherit;text-decoration:inherit}
+/*# sourceURL=https://mariadb.org/wp-includes/blocks/post-title/style.min.css */
+</style>
+<style id="wp-block-post-excerpt-inline-css">
+:where(.wp-block-post-excerpt){box-sizing:border-box;margin-bottom:var(--wp--style--block-gap);margin-top:var(--wp--style--block-gap)}.wp-block-post-excerpt__excerpt{margin-bottom:0;margin-top:0}.wp-block-post-excerpt__more-text{margin-bottom:0;margin-top:var(--wp--style--block-gap)}.wp-block-post-excerpt__more-link{display:inline-block}
+/*# sourceURL=https://mariadb.org/wp-includes/blocks/post-excerpt/style.min.css */
+</style>
+<style id="wp-block-post-author-name-inline-css">
+.wp-block-post-author-name{box-sizing:border-box}
+/*# sourceURL=https://mariadb.org/wp-includes/blocks/post-author-name/style.min.css */
+</style>
+<style id="wp-block-post-date-inline-css">
+.wp-block-post-date{box-sizing:border-box}
+/*# sourceURL=https://mariadb.org/wp-includes/blocks/post-date/style.min.css */
+</style>
+<style id="wp-block-post-terms-inline-css">
+.wp-block-post-terms{box-sizing:border-box}.wp-block-post-terms .wp-block-post-terms__separator{white-space:pre-wrap}
+/*# sourceURL=https://mariadb.org/wp-includes/blocks/post-terms/style.min.css */
+</style>
+<style id="wp-block-read-more-inline-css">
+.wp-block-read-more{display:block;width:-moz-fit-content;width:fit-content}.wp-block-read-more:where(:not([style*=text-decoration])){text-decoration:none}.wp-block-read-more:where(:not([style*=text-decoration])):active,.wp-block-read-more:where(:not([style*=text-decoration])):focus{text-decoration:none}
+/*# sourceURL=https://mariadb.org/wp-includes/blocks/read-more/style.min.css */
+</style>
+<style id="wp-block-post-template-inline-css">
+.wp-block-post-template{box-sizing:border-box;list-style:none;margin-bottom:0;margin-top:0;max-width:100%;padding:0}.wp-block-post-template.is-flex-container{display:flex;flex-direction:row;flex-wrap:wrap;gap:1.25em}.wp-block-post-template.is-flex-container>li{margin:0;width:100%}@media (min-width:600px){.wp-block-post-template.is-flex-container.is-flex-container.columns-2>li{width:calc(50% - .625em)}.wp-block-post-template.is-flex-container.is-flex-container.columns-3>li{width:calc(33.33333% - .83333em)}.wp-block-post-template.is-flex-container.is-flex-container.columns-4>li{width:calc(25% - .9375em)}.wp-block-post-template.is-flex-container.is-flex-container.columns-5>li{width:calc(20% - 1em)}.wp-block-post-template.is-flex-container.is-flex-container.columns-6>li{width:calc(16.66667% - 1.04167em)}}@media (max-width:600px){.wp-block-post-template-is-layout-grid[class*=columns-]:not(.has-native-responsive-grid){grid-template-columns:1fr}}.wp-block-post-template-is-layout-constrained>li>.alignright,.wp-block-post-template-is-layout-flow>li>.alignright{float:right;margin-inline-end:0;margin-inline-start:2em}.wp-block-post-template-is-layout-constrained>li>.alignleft,.wp-block-post-template-is-layout-flow>li>.alignleft{float:left;margin-inline-end:2em;margin-inline-start:0}.wp-block-post-template-is-layout-constrained>li>.aligncenter,.wp-block-post-template-is-layout-flow>li>.aligncenter{margin-inline-end:auto;margin-inline-start:auto}
+/*# sourceURL=https://mariadb.org/wp-includes/blocks/post-template/style.min.css */
+</style>
+<style id="wp-block-library-inline-css">
+:root{--wp-block-synced-color:#7a00df;--wp-block-synced-color--rgb:122,0,223;--wp-bound-block-color:var(--wp-block-synced-color);--wp-editor-canvas-background:#ddd;--wp-admin-theme-color:#007cba;--wp-admin-theme-color--rgb:0,124,186;--wp-admin-theme-color-darker-10:#006ba1;--wp-admin-theme-color-darker-10--rgb:0,107,160.5;--wp-admin-theme-color-darker-20:#005a87;--wp-admin-theme-color-darker-20--rgb:0,90,135;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){:root{--wp-admin-border-width-focus:1.5px}}.wp-element-button{cursor:pointer}:root .has-very-light-gray-background-color{background-color:#eee}:root .has-very-dark-gray-background-color{background-color:#313131}:root .has-very-light-gray-color{color:#eee}:root .has-very-dark-gray-color{color:#313131}:root .has-vivid-green-cyan-to-vivid-cyan-blue-gradient-background{background:linear-gradient(135deg,#00d084,#0693e3)}:root .has-purple-crush-gradient-background{background:linear-gradient(135deg,#34e2e4,#4721fb 50%,#ab1dfe)}:root .has-hazy-dawn-gradient-background{background:linear-gradient(135deg,#faaca8,#dad0ec)}:root .has-subdued-olive-gradient-background{background:linear-gradient(135deg,#fafae1,#67a671)}:root .has-atomic-cream-gradient-background{background:linear-gradient(135deg,#fdd79a,#004a59)}:root .has-nightshade-gradient-background{background:linear-gradient(135deg,#330968,#31cdcf)}:root .has-midnight-gradient-background{background:linear-gradient(135deg,#020381,#2874fc)}:root{--wp--preset--font-size--normal:16px;--wp--preset--font-size--huge:42px}.has-regular-font-size{font-size:1em}.has-larger-font-size{font-size:2.625em}.has-normal-font-size{font-size:var(--wp--preset--font-size--normal)}.has-huge-font-size{font-size:var(--wp--preset--font-size--huge)}:root .has-text-align-center{text-align:center}:root .has-text-align-left{text-align:left}:root .has-text-align-right{text-align:right}.has-fit-text{white-space:nowrap!important}#end-resizable-editor-section{display:none}.aligncenter{clear:both}.items-justified-left{justify-content:flex-start}.items-justified-center{justify-content:center}.items-justified-right{justify-content:flex-end}.items-justified-space-between{justify-content:space-between}.screen-reader-text{word-wrap:normal!important;border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;width:1px;word-break:normal!important}.screen-reader-text:focus{background-color:#ddd;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}html :where(.has-border-color){border-style:solid}html :where([style^=border-color],[style*=";border-color"],[style*="; border-color"]){border-style:solid}html :where([style^=border-top-color],[style*=";border-top-color"],[style*="; border-top-color"]){border-top-style:solid}html :where([style^=border-right-color],[style*=";border-right-color"],[style*="; border-right-color"]){border-right-style:solid}html :where([style^=border-bottom-color],[style*=";border-bottom-color"],[style*="; border-bottom-color"]){border-bottom-style:solid}html :where([style^=border-left-color],[style*=";border-left-color"],[style*="; border-left-color"]){border-left-style:solid}html :where([style^=border-width],[style*=";border-width"],[style*="; border-width"]){border-style:solid}html :where([style^=border-top-width],[style*=";border-top-width"],[style*="; border-top-width"]){border-top-style:solid}html :where([style^=border-right-width],[style*=";border-right-width"],[style*="; border-right-width"]){border-right-style:solid}html :where([style^=border-bottom-width],[style*=";border-bottom-width"],[style*="; border-bottom-width"]){border-bottom-style:solid}html :where([style^=border-left-width],[style*=";border-left-width"],[style*="; border-left-width"]){border-left-style:solid}html :where(img[class*=wp-image-]){height:auto;max-width:100%}:where(figure){margin:0 0 1em}html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:var(--wp-admin--admin-bar--height,0px)}@media screen and (max-width:600px){html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:0px}}
+/*# sourceURL=/wp-includes/css/dist/block-library/common.min.css */
+</style>
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--color--primary: #355872;--wp--preset--color--secondary: #7AAACE;--wp--preset--color--tertiary: #9CD5FF;--wp--preset--color--background: #F7F8F0;--wp--preset--color--accent: #964A2C;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 0.875rem;--wp--preset--font-size--medium: clamp(1rem, 1rem + ((1vw - 0.2rem) * 0.185), 1.125rem);--wp--preset--font-size--large: clamp(1.125rem, 1.125rem + ((1vw - 0.2rem) * 0.37), 1.375rem);--wp--preset--font-size--x-large: clamp(1.75rem, 1.75rem + ((1vw - 0.2rem) * 0.37), 2rem);--wp--preset--font-size--xx-large: clamp(2.15rem, 2.15rem + ((1vw - 0.2rem) * 1.259), 3rem);--wp--preset--font-family--manrope: Manrope, sans-serif;--wp--preset--font-family--fira-code: "Fira Code", monospace;--wp--preset--spacing--20: 10px;--wp--preset--spacing--30: 20px;--wp--preset--spacing--40: 30px;--wp--preset--spacing--50: clamp(30px, 5vw, 50px);--wp--preset--spacing--60: clamp(30px, 7vw, 70px);--wp--preset--spacing--70: clamp(50px, 7vw, 90px);--wp--preset--spacing--80: clamp(70px, 10vw, 140px);--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:root { --wp--style--global--content-size: 800px;--wp--style--global--wide-size: 1400px; }:where(body) { margin: 0; }.wp-site-blocks { padding-top: var(--wp--style--root--padding-top); padding-bottom: var(--wp--style--root--padding-bottom); }.has-global-padding { padding-right: var(--wp--style--root--padding-right); padding-left: var(--wp--style--root--padding-left); }.has-global-padding > .alignfull { margin-right: calc(var(--wp--style--root--padding-right) * -1); margin-left: calc(var(--wp--style--root--padding-left) * -1); }.has-global-padding :where(:not(.alignfull.is-layout-flow) > .has-global-padding:not(.wp-block-block, .alignfull)) { padding-right: 0; padding-left: 0; }.has-global-padding :where(:not(.alignfull.is-layout-flow) > .has-global-padding:not(.wp-block-block, .alignfull)) > .alignfull { margin-left: 0; margin-right: 0; }.wp-site-blocks > .alignleft { float: left; margin-right: 2em; }.wp-site-blocks > .alignright { float: right; margin-left: 2em; }.wp-site-blocks > .aligncenter { justify-content: center; margin-left: auto; margin-right: auto; }:where(.wp-site-blocks) > * { margin-block-start: 1.2rem; margin-block-end: 0; }:where(.wp-site-blocks) > :first-child { margin-block-start: 0; }:where(.wp-site-blocks) > :last-child { margin-block-end: 0; }:root { --wp--style--block-gap: 1.2rem; }:root :where(.is-layout-flow) > :first-child{margin-block-start: 0;}:root :where(.is-layout-flow) > :last-child{margin-block-end: 0;}:root :where(.is-layout-flow) > *{margin-block-start: 1.2rem;margin-block-end: 0;}:root :where(.is-layout-constrained) > :first-child{margin-block-start: 0;}:root :where(.is-layout-constrained) > :last-child{margin-block-end: 0;}:root :where(.is-layout-constrained) > *{margin-block-start: 1.2rem;margin-block-end: 0;}:root :where(.is-layout-flex){gap: 1.2rem;}:root :where(.is-layout-grid){gap: 1.2rem;}.is-layout-flow > .alignleft{float: left;margin-inline-start: 0;margin-inline-end: 2em;}.is-layout-flow > .alignright{float: right;margin-inline-start: 2em;margin-inline-end: 0;}.is-layout-flow > .aligncenter{margin-left: auto !important;margin-right: auto !important;}.is-layout-constrained > .alignleft{float: left;margin-inline-start: 0;margin-inline-end: 2em;}.is-layout-constrained > .alignright{float: right;margin-inline-start: 2em;margin-inline-end: 0;}.is-layout-constrained > .aligncenter{margin-left: auto !important;margin-right: auto !important;}.is-layout-constrained > :where(:not(.alignleft):not(.alignright):not(.alignfull)){max-width: var(--wp--style--global--content-size);margin-left: auto !important;margin-right: auto !important;}.is-layout-constrained > .alignwide{max-width: var(--wp--style--global--wide-size);}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{background-color: var(--wp--preset--color--background);color: var(--wp--preset--color--primary);font-family: var(--wp--preset--font-family--manrope);font-size: var(--wp--preset--font-size--large);font-weight: 400;letter-spacing: -0.1px;line-height: 1.4;--wp--style--root--padding-top: 0px;--wp--style--root--padding-right: var(--wp--preset--spacing--50);--wp--style--root--padding-bottom: 0px;--wp--style--root--padding-left: var(--wp--preset--spacing--50);}a:where(:not(.wp-element-button)){color: currentColor;}:root :where(a:where(:not(.wp-element-button)):hover){text-decoration: none;}h1, h2, h3, h4, h5, h6{font-weight: 400;letter-spacing: -0.1px;line-height: 1.125;}h1{font-size: var(--wp--preset--font-size--xx-large);}h2{font-size: var(--wp--preset--font-size--x-large);}h3{font-size: var(--wp--preset--font-size--large);}h4{font-size: var(--wp--preset--font-size--medium);}h5{font-size: var(--wp--preset--font-size--small);letter-spacing: 0.5px;}h6{font-size: var(--wp--preset--font-size--small);font-weight: 700;letter-spacing: 1.4px;text-transform: uppercase;}:root :where(.wp-element-button, .wp-block-button__link){background-color: var(--wp--preset--color--primary);border-width: 0;color: var(--wp--preset--color--background);font-family: inherit;font-size: var(--wp--preset--font-size--medium);font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: 1rem;padding-right: 2.25rem;padding-bottom: 1rem;padding-left: 2.25rem;text-decoration: none;text-transform: inherit;}:root :where(.wp-element-button:hover, .wp-block-button__link:hover){background-color: color-mix(in srgb, var(--wp--preset--color--primary) 85%, transparent);border-color: transparent;color: var(--wp--preset--color--background);}:root :where(.wp-element-button:focus, .wp-block-button__link:focus){outline-color: var(--wp--preset--color--accent-4);outline-offset: 2px;}:root :where(.wp-element-caption, .wp-block-audio figcaption, .wp-block-embed figcaption, .wp-block-gallery figcaption, .wp-block-image figcaption, .wp-block-table figcaption, .wp-block-video figcaption){font-size: var(--wp--preset--font-size--small);line-height: 1.4;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-primary-color{color: var(--wp--preset--color--primary) !important;}.has-secondary-color{color: var(--wp--preset--color--secondary) !important;}.has-tertiary-color{color: var(--wp--preset--color--tertiary) !important;}.has-background-color{color: var(--wp--preset--color--background) !important;}.has-accent-color{color: var(--wp--preset--color--accent) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-primary-background-color{background-color: var(--wp--preset--color--primary) !important;}.has-secondary-background-color{background-color: var(--wp--preset--color--secondary) !important;}.has-tertiary-background-color{background-color: var(--wp--preset--color--tertiary) !important;}.has-background-background-color{background-color: var(--wp--preset--color--background) !important;}.has-accent-background-color{background-color: var(--wp--preset--color--accent) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-primary-border-color{border-color: var(--wp--preset--color--primary) !important;}.has-secondary-border-color{border-color: var(--wp--preset--color--secondary) !important;}.has-tertiary-border-color{border-color: var(--wp--preset--color--tertiary) !important;}.has-background-border-color{border-color: var(--wp--preset--color--background) !important;}.has-accent-border-color{border-color: var(--wp--preset--color--accent) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}.has-xx-large-font-size{font-size: var(--wp--preset--font-size--xx-large) !important;}.has-manrope-font-family{font-family: var(--wp--preset--font-family--manrope) !important;}.has-fira-code-font-family{font-family: var(--wp--preset--font-family--fira-code) !important;}
+:root :where(.wp-block-post-date){color: var(--wp--preset--color--accent-4);font-size: var(--wp--preset--font-size--small);}
+:root :where(.wp-block-post-date a:where(:not(.wp-element-button))){color: var(--wp--preset--color--accent-4);text-decoration: none;}
+:root :where(.wp-block-post-date a:where(:not(.wp-element-button)):hover){text-decoration: underline;}
+:root :where(.wp-block-post-terms){font-size: var(--wp--preset--font-size--small);font-weight: 600;}:root :where(.wp-block-post-terms a){white-space: nowrap;}
+:root :where(.wp-block-post-title a:where(:not(.wp-element-button))){text-decoration: none;}
+:root :where(.wp-block-post-title a:where(:not(.wp-element-button)):hover){text-decoration: underline;}
+:root :where(.wp-block-navigation){font-size: var(--wp--preset--font-size--medium);}
+:root :where(.wp-block-navigation a:where(:not(.wp-element-button))){text-decoration: none;}
+:root :where(.wp-block-navigation a:where(:not(.wp-element-button)):hover){text-decoration: underline;}
+/*# sourceURL=global-styles-inline-css */
+</style>
+<style id="block-style-variation-styles-inline-css">
+:root :where(.wp-block-button.is-style-outline--2 .wp-block-button__link){background: transparent none;border-color: currentColor;border-width: 1px;border-style: solid;color: currentColor;padding-top: calc(1rem - 1px);padding-right: calc(2.25rem - 1px);padding-bottom: calc(1rem - 1px);padding-left: calc(2.25rem - 1px);}:root :where(.wp-block-button.is-style-outline--2 .wp-block-button__link.wp-block-button__link:not(.has-background):hover ){background-color:color-mix(in srgb, var(--wp--preset--color--contrast) 5%, transparent);}
+/*# sourceURL=block-style-variation-styles-inline-css */
+</style>
+<style id="wp-emoji-styles-inline-css">
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+/*# sourceURL=wp-emoji-styles-inline-css */
+</style>
+<style id="core-block-supports-inline-css">
+.wp-container-core-group-is-layout-3a88641f{flex-wrap:nowrap;}.wp-container-core-group-is-layout-788841da{flex-wrap:nowrap;justify-content:space-between;}.wp-container-core-navigation-is-layout-b24fc7ac{justify-content:flex-start;}.wp-container-core-group-is-layout-a4a3128a > *{margin-block-start:0;margin-block-end:0;}.wp-container-core-group-is-layout-a4a3128a > * + *{margin-block-start:var(--wp--preset--spacing--20);margin-block-end:0;}.wp-container-core-group-is-layout-b29d4327{justify-content:center;}.wp-container-core-group-is-layout-8ff07a58 > :where(:not(.alignleft):not(.alignright):not(.alignfull)){max-width:1400px;margin-left:auto !important;margin-right:auto !important;}.wp-container-core-group-is-layout-8ff07a58 > .alignwide{max-width:1400px;}.wp-container-core-group-is-layout-8ff07a58 .alignfull{max-width:none;}.wp-container-core-navigation-is-layout-831b2db5{flex-direction:column;align-items:flex-start;}.wp-container-core-group-is-layout-831b2db5{flex-direction:column;align-items:flex-start;}.wp-container-core-group-is-layout-e00cab3b{gap:var(--wp--preset--spacing--50);justify-content:space-between;align-items:flex-start;}.wp-container-core-group-is-layout-13b221f0{justify-content:space-between;}
+/*# sourceURL=core-block-supports-inline-css */
+</style>
+<style id="wp-block-template-skip-link-inline-css">
+/*! This file is auto-generated */
+.skip-link.screen-reader-text{border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute!important;width:1px;word-wrap:normal!important;word-break:normal!important}.skip-link.screen-reader-text:focus{background-color:#eee;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}
+/*# sourceURL=/wp-includes/css/wp-block-template-skip-link.min.css */
+</style>
+<link rel='stylesheet' id='mariadb-cookieconsent-css' href='https://mariadb.org/wp-content/mu-plugins/consent-analytics/cookieconsent.css?ver=1793105688' media='all' />
+<link rel='stylesheet' id='mariadb-consent-css' href='https://mariadb.org/wp-content/mu-plugins/consent-analytics/consent.css?ver=1793105688' media='all' />
+<link rel='stylesheet' id='wpforms-entry-preview-css' href='https://mariadb.org/wp-content/plugins/wpforms/assets/pro/css/fields/entry-preview.min.css?ver=2.0.4' media='all' />
+<link rel='stylesheet' id='wpforms-modern-full-css' href='https://mariadb.org/wp-content/plugins/wpforms/assets/css/frontend/modern/wpforms-full.min.css?ver=2.0.4' media='all' />
+<style id="wpforms-modern-full-inline-css">
+:root {
+				--wpforms-field-border-radius: 3px;
+--wpforms-field-border-style: solid;
+--wpforms-field-border-size: 1px;
+--wpforms-field-background-color: #ffffff;
+--wpforms-field-border-color: rgba( 0, 0, 0, 0.25 );
+--wpforms-field-border-color-spare: rgba( 0, 0, 0, 0.25 );
+--wpforms-field-text-color: rgba( 0, 0, 0, 0.7 );
+--wpforms-field-menu-color: #ffffff;
+--wpforms-label-color: rgba( 0, 0, 0, 0.85 );
+--wpforms-label-sublabel-color: rgba( 0, 0, 0, 0.55 );
+--wpforms-label-error-color: #d63637;
+--wpforms-button-border-radius: 3px;
+--wpforms-button-border-style: none;
+--wpforms-button-border-size: 1px;
+--wpforms-button-background-color: #066aab;
+--wpforms-button-border-color: #066aab;
+--wpforms-button-text-color: #ffffff;
+--wpforms-page-break-color: #066aab;
+--wpforms-background-image: none;
+--wpforms-background-position: center center;
+--wpforms-background-repeat: no-repeat;
+--wpforms-background-size: cover;
+--wpforms-background-width: 100px;
+--wpforms-background-height: 100px;
+--wpforms-background-color: rgba( 0, 0, 0, 0 );
+--wpforms-background-url: none;
+--wpforms-container-padding: 0px;
+--wpforms-container-border-style: none;
+--wpforms-container-border-width: 1px;
+--wpforms-container-border-color: #000000;
+--wpforms-container-border-radius: 3px;
+--wpforms-field-size-input-height: 43px;
+--wpforms-field-size-input-spacing: 15px;
+--wpforms-field-size-font-size: 16px;
+--wpforms-field-size-line-height: 19px;
+--wpforms-field-size-padding-h: 14px;
+--wpforms-field-size-checkbox-size: 16px;
+--wpforms-field-size-sublabel-spacing: 5px;
+--wpforms-field-size-icon-size: 1;
+--wpforms-label-size-font-size: 16px;
+--wpforms-label-size-line-height: 19px;
+--wpforms-label-size-sublabel-font-size: 14px;
+--wpforms-label-size-sublabel-line-height: 17px;
+--wpforms-button-size-font-size: 17px;
+--wpforms-button-size-height: 41px;
+--wpforms-button-size-padding-h: 15px;
+--wpforms-button-size-margin-top: 10px;
+--wpforms-container-shadow-size-box-shadow: none;
+			}
+/*# sourceURL=wpforms-modern-full-inline-css */
+</style>
+<link rel='stylesheet' id='wpforms-pro-modern-full-css' href='https://mariadb.org/wp-content/plugins/wpforms/assets/pro/css/frontend/modern/wpforms-full.min.css?ver=2.0.4' media='all' />
+<link rel='stylesheet' id='wpforms-form-locker-frontend-css' href='https://mariadb.org/wp-content/plugins/wpforms-form-locker/assets/css/frontend.min.css?ver=2.8.0' media='all' />
+<style id="twentytwentyfive-style-inline-css">
+a{text-decoration-thickness:1px!important;text-underline-offset:.1em}:where(.wp-site-blocks :focus){outline-style:solid;outline-width:2px}.wp-block-navigation .wp-block-navigation-submenu .wp-block-navigation-item:not(:last-child){margin-bottom:3px}.wp-block-navigation .wp-block-navigation-item .wp-block-navigation-item__content{outline-offset:4px}.wp-block-navigation .wp-block-navigation-item ul.wp-block-navigation__submenu-container .wp-block-navigation-item__content{outline-offset:0}blockquote,caption,figcaption,h1,h2,h3,h4,h5,h6,p{text-wrap:pretty}.more-link{display:block}:where(pre){overflow-x:auto}
+/*# sourceURL=https://mariadb.org/wp-content/themes/twentytwentyfive/style.min.css */
+</style>
+<link rel='stylesheet' id='twentytwentyfive-child-style-css' href='https://mariadb.org/wp-content/themes/twentytwentyfive-child/style.css?ver=0.300.0' media='all' />
+<link rel='stylesheet' id='twentytwentyfive-child-dark-mode-css' href='https://mariadb.org/wp-content/themes/twentytwentyfive-child/dark-mode.css?ver=0.300.0' media='all' />
+<link rel='stylesheet' id='twentytwentyfive-child-scroll-top-css' href='https://mariadb.org/wp-content/themes/twentytwentyfive-child/scroll-top.css?ver=0.300.0' media='all' />
+<link rel='stylesheet' id='twentytwentyfive-child-blog-css' href='https://mariadb.org/wp-content/themes/twentytwentyfive-child/blog.css?ver=0.300.0' media='all' />
+<link rel='stylesheet' id='twentytwentyfive-child-homepage-css' href='https://mariadb.org/wp-content/themes/twentytwentyfive-child/homepage.css?ver=0.300.0' media='all' />
+<link rel="https://api.w.org/" href="https://mariadb.org/wp-json/" /><link rel="alternate" title="JSON" type="application/json" href="https://mariadb.org/wp-json/wp/v2/pages/6" /><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://mariadb.org/xmlrpc.php?rsd" />
+<meta name="generator" content="WordPress 7.1.5" />
+<link rel='shortlink' href='https://mariadb.org/' />
+<script type="text/javascript">
+(function(url){
+	if(/(?:Chrome\/26\.0\.1410\.63 Safari\/537\.31|WordfenceTestMonBot)/.test(navigator.userAgent)){ return; }
+	var addEvent = function(evt, handler) {
+		if (window.addEventListener) {
+			document.addEventListener(evt, handler, false);
+		} else if (window.attachEvent) {
+			document.attachEvent('on' + evt, handler);
+		}
+	};
+	var removeEvent = function(evt, handler) {
+		if (window.removeEventListener) {
+			document.removeEventListener(evt, handler, false);
+		} else if (window.detachEvent) {
+			document.detachEvent('on' + evt, handler);
+		}
+	};
+	var evts = 'contextmenu dblclick drag dragend dragenter dragleave dragover dragstart drop keydown keypress keyup mousedown mousemove mouseout mouseover mouseup mousewheel scroll'.split(' ');
+	var logHuman = function() {
+		if (window.wfLogHumanRan) { return; }
+		window.wfLogHumanRan = true;
+		var wfscr = document.createElement('script');
+		wfscr.type = 'text/javascript';
+		wfscr.async = true;
+		wfscr.src = url + '&r=' + Math.random();
+		(document.getElementsByTagName('head')[0]||document.getElementsByTagName('body')[0]).appendChild(wfscr);
+		for (var i = 0; i < evts.length; i++) {
+			removeEvent(evts[i], logHuman);
+		}
+	};
+	for (var i = 0; i < evts.length; i++) {
+		addEvent(evts[i], logHuman);
+	}
+})('//mariadb.org/?wordfence_lh=1&hid=5F7808EAFF3E5D16F91E6235A071AA9C');
+</script><script id="wp-importmap" type="importmap">
+{"imports":{"@wordpress/interactivity":"https://mariadb.org/wp-includes/js/dist/script-modules/interactivity/index.min.js?ver=6a43cba92ed701f32cd9"}}
+</script>
+<link rel="modulepreload" href="https://mariadb.org/wp-includes/js/dist/script-modules/interactivity/index.min.js?ver=6a43cba92ed701f32cd9" id="@wordpress/interactivity-js-modulepreload" fetchpriority="low">
+<style class="wp-fonts-local">
+@font-face{font-family:Manrope;font-style:normal;font-weight:200 800;font-display:fallback;src:url('https://mariadb.org/wp-content/themes/twentytwentyfive/assets/fonts/manrope/Manrope-VariableFont_wght.woff2') format('woff2');}
+@font-face{font-family:"Fira Code";font-style:normal;font-weight:300 700;font-display:fallback;src:url('https://mariadb.org/wp-content/themes/twentytwentyfive/assets/fonts/fira-code/FiraCode-VariableFont_wght.woff2') format('woff2');}
+</style>
+<link rel="icon" href="https://mariadb.org/wp-content/uploads/2026/11/cropped-mariaDB_icon-32x32.png" sizes="32x32" />
+<link rel="icon" href="https://mariadb.org/wp-content/uploads/2026/11/cropped-mariaDB_icon-192x192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="https://mariadb.org/wp-content/uploads/2026/11/cropped-mariaDB_icon-180x180.png" />
+<meta name="msapplication-TileImage" content="https://mariadb.org/wp-content/uploads/2026/11/cropped-mariaDB_icon-270x270.png" />
+</head>
+
+<body class="home wp-singular page-template-default page page-id-6 wp-embed-responsive wp-theme-twentytwentyfive wp-child-theme-twentytwentyfive-child">
+
+<a class="skip-link screen-reader-text" id="wp-skip-link" href="#wp--skip-link--target">Skip to content</a><div class="wp-site-blocks"><header class="wp-block-template-part">
+<div class="mariadb-announcement">
+	<div class="mariadb-announcement-inner">
+		<p class="mariadb-announcement-text"><a href="https://mariadb.org/mariadb-server-13-1-is-now-stable-and-13-2-reaches-release-candidate/">MariaDB Server 13.1 Is Now Stable, and 13.2 Reaches Release Candidate</a></p>
+		<button type="button" class="mariadb-announcement-close" aria-label="Dismiss announcement">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+		</button>
+	</div>
+</div>
+
+
+
+<header class="wp-block-group alignfull has-global-padding is-layout-constrained wp-container-core-group-is-layout-a4a3128a wp-block-group-is-layout-constrained" style="padding-top:var(--wp--preset--spacing--20);padding-bottom:var(--wp--preset--spacing--20)">
+
+	
+	<div class="wp-block-group alignwide mariadb-header-row is-content-justification-space-between is-nowrap is-layout-flex wp-container-core-group-is-layout-788841da wp-block-group-is-layout-flex">
+
+		
+		<div class="wp-block-group mariadb-header-branding is-nowrap is-layout-flex wp-container-core-group-is-layout-3a88641f wp-block-group-is-layout-flex">
+		
+		<a href="https://mariadb.org/" class="mariadb-site-logo" aria-label="MariaDB.org home">
+			<img decoding="async" class="mariadb-site-logo-light" src="https://mariadb.org/wp-content/themes/twentytwentyfive-child/icons/mariaDBFoundation_dark_transparent.svg" alt="MariaDB Foundation">
+			<img decoding="async" class="mariadb-site-logo-dark" src="https://mariadb.org/wp-content/themes/twentytwentyfive-child/icons/mariaDBFoundation_light_transparent.svg" alt="MariaDB Foundation">
+		</a>
+		
+		</div>
+		
+
+		
+		<div class="wp-block-group mariadb-header-search-wrap is-nowrap is-layout-flex wp-container-core-group-is-layout-3a88641f wp-block-group-is-layout-flex">
+		
+		<button type="button" class="mariadb-header-menu-button" aria-label="Open menu">
+			<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 5v1.5h14V5H5zm0 7.8h14v-1.5H5v1.5zM5 19h14v-1.5H5V19z"></path></svg>
+		</button>
+		<form role="search" method="get" class="mariadb-header-search" action="https://mariadb.org/">
+			<label class="screen-reader-text" for="mariadb-header-search-input">Search</label>
+			<input type="search" id="mariadb-header-search-input" class="mariadb-header-search-input" name="s" value="" placeholder="Search">
+			<button type="button" class="mariadb-header-search-clear" aria-label="Clear search">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+			</button>
+			<button type="submit" class="mariadb-header-search-submit" aria-label="Search">
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+			</button>
+		</form>
+		
+		</div>
+		
+
+		
+		<div class="wp-block-group mariadb-header-actions is-nowrap is-layout-flex wp-container-core-group-is-layout-3a88641f wp-block-group-is-layout-flex">
+			
+			<nav class="mariadb-social-links" aria-label="Social links">
+				<a href="https://github.com/MariaDB/server" target="_blank" rel="noopener" aria-label="GitHub" class="mariadb-github-link">
+					<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg>
+					<span class="mariadb-github-stars"></span>
+				</a>
+				<a href="https://www.reddit.com/r/mariadb/" target="_blank" rel="noopener" aria-label="Reddit">
+					<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z"></path></svg>
+				</a>
+				<a href="https://www.youtube.com/c/MariaDBFoundation" target="_blank" rel="noopener" aria-label="YouTube">
+					<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true" focusable="false"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"></path></svg>
+				</a>
+				<a href="https://www.linkedin.com/company/mariadb-foundation" target="_blank" rel="noopener" aria-label="LinkedIn">
+					<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"></path></svg>
+				</a>
+				<a href="https://fosstodon.org/@mariadb_org" target="_blank" rel="me noopener" aria-label="Mastodon">
+					<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true" focusable="false"><path d="M23.268 5.313c-.35-2.578-2.617-4.61-5.304-5.004C17.51.242 15.792 0 11.813 0h-.03c-3.98 0-4.835.242-5.288.309C3.882.692 1.496 2.518.917 5.127.64 6.412.61 7.837.661 9.143c.074 1.874.088 3.745.26 5.611.118 1.24.325 2.47.62 3.68.55 2.237 2.777 4.098 4.96 4.857 2.336.792 4.849.923 7.256.38.265-.061.527-.132.786-.213.585-.184 1.27-.39 1.774-.753a.057.057 0 0 0 .023-.043v-1.809a.052.052 0 0 0-.02-.041.053.053 0 0 0-.046-.01 20.282 20.282 0 0 1-4.709.545c-2.73 0-3.463-1.284-3.674-1.818a5.593 5.593 0 0 1-.319-1.433.053.053 0 0 1 .066-.054c1.517.363 3.072.546 4.632.546.376 0 .75 0 1.125-.01 1.57-.044 3.224-.124 4.768-.422.038-.008.077-.015.11-.024 2.435-.464 4.753-1.92 4.989-5.604.008-.145.03-1.52.03-1.67.002-.512.167-3.63-.024-5.545zm-3.748 9.195h-2.561V8.29c0-1.309-.55-1.976-1.67-1.976-1.23 0-1.846.79-1.846 2.35v3.403h-2.546V8.663c0-1.56-.617-2.35-1.848-2.35-1.112 0-1.668.668-1.67 1.977v6.218H4.822V8.102c0-1.31.337-2.35 1.011-3.12.696-.77 1.608-1.164 2.74-1.164 1.311 0 2.302.5 2.962 1.498l.638 1.06.638-1.06c.66-.999 1.65-1.498 2.96-1.498 1.13 0 2.043.395 2.74 1.164.675.77 1.012 1.81 1.012 3.12z"></path></svg>
+				</a>
+				<a href="https://x.com/mariadb_org" target="_blank" rel="noopener" aria-label="X">
+					<svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true" focusable="false"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+				</a>
+			</nav>
+			
+		</div>
+		
+
+		
+		<div class="mariadb-header-controls-mobile">
+				<button type="button" class="mariadb-announcement-reopen" aria-label="Show announcement" title="Show announcement">
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"></path><path d="M16 9a3 3 0 0 1 0 6"></path><path d="M19 6a7 7 0 0 1 0 12"></path></svg>
+	</button>
+		<button type="button" class="mariadb-theme-toggle" aria-label="Toggle dark mode" aria-pressed="false">
+		<span class="mariadb-theme-toggle-track">
+			<span class="mariadb-theme-toggle-thumb">
+				<svg class="mariadb-theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+				<svg class="mariadb-theme-toggle-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+			</span>
+		</span>
+	</button>
+			</div>
+		
+
+	</div>
+	
+
+	
+	<div class="wp-block-group alignwide mariadb-header-nav-row is-content-justification-space-between is-nowrap is-layout-flex wp-container-core-group-is-layout-788841da wp-block-group-is-layout-flex">
+	<nav class="is-responsive items-justified-left wp-block-navigation is-content-justification-left is-layout-flex wp-container-core-navigation-is-layout-b24fc7ac wp-block-navigation-is-layout-flex" aria-label="Primary" 
+		 data-wp-interactive="core/navigation" data-wp-context='{"overlayOpenedBy":{"click":false,"hover":false,"focus":false},"type":"overlay","roleAttribute":"","ariaLabel":"Menu"}'><button aria-haspopup="dialog" aria-label="Open menu" class="wp-block-navigation__responsive-container-open" 
+				data-wp-on--click="actions.openMenuOnClick"
+				data-wp-on--keydown="actions.handleMenuKeydown"
+			><svg width="24" height="24" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7.5h16v1.5H4z"></path><path d="M4 15h16v1.5H4z"></path></svg></button>
+				<div class="wp-block-navigation__responsive-container"  id="modal-1" 
+				data-wp-class--has-modal-open="state.isMenuOpen"
+				data-wp-class--is-menu-open="state.isMenuOpen"
+				data-wp-watch="callbacks.initMenu"
+				data-wp-on--keydown="actions.handleMenuKeydown"
+				data-wp-on--focusout="actions.handleMenuFocusout"
+				tabindex="-1"
+			>
+					<div class="wp-block-navigation__responsive-close" tabindex="-1">
+						<div class="wp-block-navigation__responsive-dialog" 
+				data-wp-bind--aria-modal="state.ariaModal"
+				data-wp-bind--aria-label="state.ariaLabel"
+				data-wp-bind--role="state.roleAttribute"
+			>
+							<button aria-label="Close menu" class="wp-block-navigation__responsive-container-close" 
+				data-wp-on--click="actions.closeMenuOnClick"
+			><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="m13.06 12 6.47-6.47-1.06-1.06L12 10.94 5.53 4.47 4.47 5.53 10.94 12l-6.47 6.47 1.06 1.06L12 13.06l6.47 6.47 1.06-1.06L13.06 12Z"></path></svg></button>
+							<div class="wp-block-navigation__responsive-container-content" 
+				data-wp-watch="callbacks.focusFirstElement"
+			 id="modal-1-content">
+								<ul class="wp-block-navigation__container is-responsive items-justified-left wp-block-navigation" aria-label="Primary"><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/download/"><span class="wp-block-navigation-item__label">Download</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/documentation/"><span class="wp-block-navigation-item__label">Documentation</span></a></li><li data-wp-context="{ &quot;submenuOpenedBy&quot;: { &quot;click&quot;: false, &quot;hover&quot;: false, &quot;focus&quot;: false }, &quot;type&quot;: &quot;submenu&quot;, &quot;modal&quot;: null, &quot;previousFocus&quot;: null }" data-wp-interactive="core/navigation" data-wp-on--focusout="actions.handleMenuFocusout" data-wp-on--keydown="actions.handleMenuKeydown" data-wp-on--pointerenter="actions.openMenuOnHover" data-wp-on--pointerleave="actions.closeMenuOnHover" data-wp-watch="callbacks.initMenu" tabindex="-1" class="wp-block-navigation-item has-child open-on-hover-click mariadb-nav-inert-trigger wp-block-navigation-submenu"><a class="wp-block-navigation-item__content" href="#"><span class="wp-block-navigation-item__label">Community</span></a><button data-wp-bind--aria-expanded="state.isSubmenuOpen" data-wp-on--click="actions.toggleMenuOnClick" aria-label="Community submenu" class="wp-block-navigation__submenu-icon wp-block-navigation-submenu__toggle" ><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M1.50002 4L6.00002 8L10.5 4" stroke-width="1.5"></path></svg></button><ul data-wp-on--focus="actions.openMenuOnFocus" class="wp-block-navigation__submenu-container mariadb-nav-inert-trigger wp-block-navigation-submenu"><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/blog/"><span class="wp-block-navigation-item__label">Blog</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/planet/"><span class="wp-block-navigation-item__label">Planet MariaDB</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/events/"><span class="wp-block-navigation-item__label">Events</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/contribute/"><span class="wp-block-navigation-item__label">Contribute</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/newsletter/"><span class="wp-block-navigation-item__label">Newsletter</span></a></li></ul></li><li data-wp-context="{ &quot;submenuOpenedBy&quot;: { &quot;click&quot;: false, &quot;hover&quot;: false, &quot;focus&quot;: false }, &quot;type&quot;: &quot;submenu&quot;, &quot;modal&quot;: null, &quot;previousFocus&quot;: null }" data-wp-interactive="core/navigation" data-wp-on--focusout="actions.handleMenuFocusout" data-wp-on--keydown="actions.handleMenuKeydown" data-wp-on--pointerenter="actions.openMenuOnHover" data-wp-on--pointerleave="actions.closeMenuOnHover" data-wp-watch="callbacks.initMenu" tabindex="-1" class="wp-block-navigation-item has-child open-on-hover-click mariadb-nav-inert-trigger wp-block-navigation-submenu"><a class="wp-block-navigation-item__content" href="#"><span class="wp-block-navigation-item__label">Ecosystem</span></a><button data-wp-bind--aria-expanded="state.isSubmenuOpen" data-wp-on--click="actions.toggleMenuOnClick" aria-label="Ecosystem submenu" class="wp-block-navigation__submenu-icon wp-block-navigation-submenu__toggle" ><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M1.50002 4L6.00002 8L10.5 4" stroke-width="1.5"></path></svg></button><ul data-wp-on--focus="actions.openMenuOnFocus" class="wp-block-navigation__submenu-container mariadb-nav-inert-trigger wp-block-navigation-submenu"><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/projects/"><span class="wp-block-navigation-item__label">Projects</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="https://ecohub.mariadb.org/"><span class="wp-block-navigation-item__label">Ecosystem Hub</span></a></li></ul></li><li data-wp-context="{ &quot;submenuOpenedBy&quot;: { &quot;click&quot;: false, &quot;hover&quot;: false, &quot;focus&quot;: false }, &quot;type&quot;: &quot;submenu&quot;, &quot;modal&quot;: null, &quot;previousFocus&quot;: null }" data-wp-interactive="core/navigation" data-wp-on--focusout="actions.handleMenuFocusout" data-wp-on--keydown="actions.handleMenuKeydown" data-wp-on--pointerenter="actions.openMenuOnHover" data-wp-on--pointerleave="actions.closeMenuOnHover" data-wp-watch="callbacks.initMenu" tabindex="-1" class="wp-block-navigation-item has-child open-on-hover-click mariadb-nav-inert-trigger wp-block-navigation-submenu"><a class="wp-block-navigation-item__content" href="#"><span class="wp-block-navigation-item__label">About</span></a><button data-wp-bind--aria-expanded="state.isSubmenuOpen" data-wp-on--click="actions.toggleMenuOnClick" aria-label="About submenu" class="wp-block-navigation__submenu-icon wp-block-navigation-submenu__toggle" ><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true" focusable="false"><path d="M1.50002 4L6.00002 8L10.5 4" stroke-width="1.5"></path></svg></button><ul data-wp-on--focus="actions.openMenuOnFocus" class="wp-block-navigation__submenu-container mariadb-nav-inert-trigger wp-block-navigation-submenu"><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/about/"><span class="wp-block-navigation-item__label">About MariaDB Foundation</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/governance/"><span class="wp-block-navigation-item__label">Governance Overview</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/about/#maintenance-policy"><span class="wp-block-navigation-item__label">Maintenance Policy</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/about/security-policy/"><span class="wp-block-navigation-item__label">Security Policy</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/about/#logos-and-badges"><span class="wp-block-navigation-item__label">Logos and Badges</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/about/#usage-statistics"><span class="wp-block-navigation-item__label">Usage Statistics</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/contact/"><span class="wp-block-navigation-item__label">Contact</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/sponsor/"><span class="wp-block-navigation-item__label">Sponsor</span></a></li></ul></li></ul>
+								
+							</div>
+						</div>
+					</div>
+				</div></nav>
+
+	
+	<div class="wp-block-group mariadb-header-controls is-nowrap is-layout-flex wp-container-core-group-is-layout-3a88641f wp-block-group-is-layout-flex">
+	
+			<button type="button" class="mariadb-announcement-reopen" aria-label="Show announcement" title="Show announcement">
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1z"></path><path d="M16 9a3 3 0 0 1 0 6"></path><path d="M19 6a7 7 0 0 1 0 12"></path></svg>
+	</button>
+		<button type="button" class="mariadb-theme-toggle" aria-label="Toggle dark mode" aria-pressed="false">
+		<span class="mariadb-theme-toggle-track">
+			<span class="mariadb-theme-toggle-thumb">
+				<svg class="mariadb-theme-toggle-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+				<svg class="mariadb-theme-toggle-moon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+			</span>
+		</span>
+	</button>
+		
+	</div>
+	
+
+	</div>
+	
+
+</header>
+</header>
+
+
+<main id="wp--skip-link--target" class="wp-block-group has-global-padding is-layout-constrained wp-block-group-is-layout-constrained">
+	
+<div class="wp-block-group alignfull mariadb-hero has-background-color has-text-color has-background has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="background:linear-gradient(135deg,var(--wp--preset--color--primary) 0%,var(--wp--preset--color--secondary) 100%);padding-top:var(--wp--preset--spacing--70);padding-bottom:var(--wp--preset--spacing--70)">
+	
+	<h1 class="wp-block-heading has-text-align-center">MariaDB Server: the innovative open source database</h1>
+	
+
+	
+	<div class="wp-block-group mariadb-hero-buttons is-content-justification-center is-layout-flex wp-container-core-group-is-layout-b29d4327 wp-block-group-is-layout-flex">
+		
+		<div class="wp-block-button mariadb-hero-download"><a class="wp-block-button__link wp-element-button" href="/download/">Download</a></div>
+		
+
+		
+		<div class="wp-block-button is-style-outline is-style-outline--2"><a class="wp-block-button__link wp-element-button" href="/contribute/">Get Involved</a></div>
+		
+	</div>
+	
+
+	
+</div>
+
+
+
+<div class="wp-block-group alignfull mariadb-home-updates-section has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)">
+	
+	<h2 class="wp-block-heading alignwide has-text-align-center">Stay up to date</h2>
+	
+
+	<div class="alignwide mariadb-home-updates-tabs" data-mariadb-tabs data-active-tab="poll">
+	<div class="mariadb-home-tabs-nav" role="tablist">
+		<button type="button" class="mariadb-home-tab is-active" data-tab-target="poll" role="tab" aria-selected="true">Poll</button>
+		<button type="button" class="mariadb-home-tab" data-tab-target="releases" role="tab" aria-selected="false">Releases</button>
+		<button type="button" class="mariadb-home-tab" data-tab-target="events" role="tab" aria-selected="false">Events</button>
+	</div>
+	
+	<div class="wp-block-group alignwide mariadb-home-updates is-layout-flow wp-block-group-is-layout-flow">
+		
+		<div class="wp-block-group mariadb-home-updates-poll is-layout-flow wp-block-group-is-layout-flow">
+			
+			<h3 class="wp-block-heading has-text-align-center">Tell us what you think</h3>
+			
+
+			<div class="mariadb-poll"><div class="mariadb-poll-form"><style id="wpforms-css-vars-41865">
+				#wpforms-41865 {
+				--wpforms-field-border-radius: 0px;
+--wpforms-field-border-color: #cccccc;
+--wpforms-field-border-color-spare: #cccccc;
+--wpforms-field-text-color: #444444;
+--wpforms-label-color: #262626;
+--wpforms-label-sublabel-color: #7f7f7f;
+--wpforms-label-error-color: #ff0000;
+--wpforms-button-border-style: solid;
+--wpforms-button-border-radius: 0px;
+--wpforms-button-background-color: #dddddd;
+--wpforms-button-border-color: #cccccc;
+--wpforms-button-text-color: #666666;
+--wpforms-page-break-color: #dddddd;
+--wpforms-field-size-input-height: 43px;
+--wpforms-field-size-input-spacing: 15px;
+--wpforms-field-size-font-size: 16px;
+--wpforms-field-size-line-height: 19px;
+--wpforms-field-size-padding-h: 14px;
+--wpforms-field-size-checkbox-size: 16px;
+--wpforms-field-size-sublabel-spacing: 5px;
+--wpforms-field-size-icon-size: 1;
+--wpforms-label-size-font-size: 14px;
+--wpforms-label-size-line-height: 17px;
+--wpforms-label-size-sublabel-font-size: 13px;
+--wpforms-label-size-sublabel-line-height: 16px;
+--wpforms-button-size-font-size: 17px;
+--wpforms-button-size-height: 41px;
+--wpforms-button-size-padding-h: 15px;
+--wpforms-button-size-margin-top: 10px;
+--wpforms-container-shadow-size-box-shadow: none;
+			}
+			</style><div class="wpforms-container wpforms-container-full wpforms-render-modern" id="wpforms-41865"><form id="wpforms-form-41865" class="wpforms-validate wpforms-form wpforms-ajax-form" data-formid="41865" method="post" enctype="multipart/form-data" action="/" data-token="3b79d2f4e347fb9bf319f020207a6b85" data-token-time="1797173015"><noscript class="wpforms-error-noscript">Please enable JavaScript in your browser to complete this form.</noscript><div id="wpforms-error-noscript" style="display: none;">Please enable JavaScript in your browser to complete this form.</div><div class="wpforms-field-container"><div id="wpforms-41865-field_7-container" class="wpforms-field wpforms-field-checkbox wpforms-conditional-trigger" data-field-type="checkbox" data-field-id="7"><fieldset><legend class="wpforms-field-label">1. How do you install your database server in production? <span class="wpforms-required-label" aria-hidden="true">*</span></legend><ul id="wpforms-41865-field_7" class="wpforms-field-required"><li class="choice-1 depth-1"><input type="checkbox" id="wpforms-41865-field_7_1" name="wpforms[fields][7][]" value="Distribution packages/repository (apt, dnf, zypper, etc.)" aria-errormessage="wpforms-41865-field_7_1-error" required ><label class="wpforms-field-label-inline" for="wpforms-41865-field_7_1">Distribution packages/repository (apt, dnf, zypper, etc.)</label></li><li class="choice-2 depth-1"><input type="checkbox" id="wpforms-41865-field_7_2" name="wpforms[fields][7][]" value="MariaDB official repository + native package manager" aria-errormessage="wpforms-41865-field_7_2-error" required ><label class="wpforms-field-label-inline" for="wpforms-41865-field_7_2">MariaDB official repository + native package manager</label></li><li class="choice-3 depth-1"><input type="checkbox" id="wpforms-41865-field_7_3" name="wpforms[fields][7][]" value="Internal/company/third-party package repository" aria-errormessage="wpforms-41865-field_7_3-error" required ><label class="wpforms-field-label-inline" for="wpforms-41865-field_7_3">Internal/company/third-party package repository</label></li><li class="choice-4 depth-1"><input type="checkbox" id="wpforms-41865-field_7_4" name="wpforms[fields][7][]" value="Official or custom container image (Docker/Podman)" aria-errormessage="wpforms-41865-field_7_4-error" required ><label class="wpforms-field-label-inline" for="wpforms-41865-field_7_4">Official or custom container image (Docker/Podman)</label></li><li class="choice-5 depth-1"><input type="checkbox" id="wpforms-41865-field_7_5" name="wpforms[fields][7][]" value="Kubernetes/OpenShift (Helm, Operator, etc.)" aria-errormessage="wpforms-41865-field_7_5-error" required ><label class="wpforms-field-label-inline" for="wpforms-41865-field_7_5">Kubernetes/OpenShift (Helm, Operator, etc.)</label></li><li class="choice-6 depth-1"><input type="checkbox" id="wpforms-41865-field_7_6" name="wpforms[fields][7][]" value="Binary tarball" aria-errormessage="wpforms-41865-field_7_6-error" required ><label class="wpforms-field-label-inline" for="wpforms-41865-field_7_6">Binary tarball</label></li><li class="choice-7 depth-1"><input type="checkbox" id="wpforms-41865-field_7_7" name="wpforms[fields][7][]" value="Built from source" aria-errormessage="wpforms-41865-field_7_7-error" required ><label class="wpforms-field-label-inline" for="wpforms-41865-field_7_7">Built from source</label></li><li class="choice-8 depth-1"><input type="checkbox" id="wpforms-41865-field_7_8" name="wpforms[fields][7][]" value="Managed database service" aria-errormessage="wpforms-41865-field_7_8-error" required ><label class="wpforms-field-label-inline" for="wpforms-41865-field_7_8">Managed database service</label></li><li class="choice-9 depth-1"><input type="checkbox" id="wpforms-41865-field_7_9" name="wpforms[fields][7][]" value="Downloading and installing it manually (Windows)" aria-errormessage="wpforms-41865-field_7_9-error" required ><label class="wpforms-field-label-inline" for="wpforms-41865-field_7_9">Downloading and installing it manually (Windows)</label></li><li class="choice-10 depth-1"><input type="checkbox" id="wpforms-41865-field_7_10" name="wpforms[fields][7][]" value="Using brew (MacOSX)" aria-errormessage="wpforms-41865-field_7_10-error" required ><label class="wpforms-field-label-inline" for="wpforms-41865-field_7_10">Using brew (MacOSX)</label></li><li class="choice-11 depth-1"><input type="checkbox" id="wpforms-41865-field_7_11" name="wpforms[fields][7][]" value="Other" aria-errormessage="wpforms-41865-field_7_11-error" required ><label class="wpforms-field-label-inline" for="wpforms-41865-field_7_11">Other</label></li></ul></fieldset></div>		<div id="wpforms-41865-field_1-container"
+			class="wpforms-field wpforms-field-text"
+			data-field-type="text"
+			data-field-id="1"
+			>
+			<label class="wpforms-field-label" for="wpforms-41865-field_1" >you database for</label>
+			<input type="text" id="wpforms-41865-field_1" class="wpforms-field-medium" name="wpforms[fields][1]" >
+		</div>
+		<div id="wpforms-41865-field_8-container" class="wpforms-field wpforms-field-text wpforms-conditional-field wpforms-conditional-show" data-field-type="text" data-field-id="8" style="display:none;"><label class="wpforms-field-label" for="wpforms-41865-field_8">1.1. For Other &#8211; Please tell us your answer.</label><input type="text" id="wpforms-41865-field_8" class="wpforms-field-medium" name="wpforms[fields][8]" aria-errormessage="wpforms-41865-field_8-error" ></div><div id="wpforms-41865-field_9-container" class="wpforms-field wpforms-field-radio wpforms-conditional-trigger" data-field-type="radio" data-field-id="9"><fieldset><legend class="wpforms-field-label">2. Are you using the same install method for testing/development? <span class="wpforms-required-label" aria-hidden="true">*</span></legend><ul id="wpforms-41865-field_9" class="wpforms-field-required"><li class="choice-1 depth-1"><input type="radio" id="wpforms-41865-field_9_1" name="wpforms[fields][9]" value="Yes" aria-errormessage="wpforms-41865-field_9_1-error" required ><label class="wpforms-field-label-inline" for="wpforms-41865-field_9_1">Yes</label></li><li class="choice-2 depth-1"><input type="radio" id="wpforms-41865-field_9_2" name="wpforms[fields][9]" value="No" aria-errormessage="wpforms-41865-field_9_2-error" required ><label class="wpforms-field-label-inline" for="wpforms-41865-field_9_2">No</label></li></ul></fieldset></div><div id="wpforms-41865-field_10-container" class="wpforms-field wpforms-field-checkbox wpforms-conditional-field wpforms-conditional-show wpforms-conditional-trigger" data-field-type="checkbox" data-field-id="10" style="display:none;"><fieldset><legend class="wpforms-field-label">2.1. Which install method are you using for testing/development?</legend><ul id="wpforms-41865-field_10"><li class="choice-1 depth-1"><input type="checkbox" id="wpforms-41865-field_10_1" name="wpforms[fields][10][]" value="Distribution packages/repository (apt, dnf, zypper, etc.)" aria-errormessage="wpforms-41865-field_10_1-error"  ><label class="wpforms-field-label-inline" for="wpforms-41865-field_10_1">Distribution packages/repository (apt, dnf, zypper, etc.)</label></li><li class="choice-2 depth-1"><input type="checkbox" id="wpforms-41865-field_10_2" name="wpforms[fields][10][]" value="MariaDB official repository + native package manager" aria-errormessage="wpforms-41865-field_10_2-error"  ><label class="wpforms-field-label-inline" for="wpforms-41865-field_10_2">MariaDB official repository + native package manager</label></li><li class="choice-3 depth-1"><input type="checkbox" id="wpforms-41865-field_10_3" name="wpforms[fields][10][]" value="Internal/company/third-party package repository" aria-errormessage="wpforms-41865-field_10_3-error"  ><label class="wpforms-field-label-inline" for="wpforms-41865-field_10_3">Internal/company/third-party package repository</label></li><li class="choice-4 depth-1"><input type="checkbox" id="wpforms-41865-field_10_4" name="wpforms[fields][10][]" value="Official or custom container image (Docker/Podman)" aria-errormessage="wpforms-41865-field_10_4-error"  ><label class="wpforms-field-label-inline" for="wpforms-41865-field_10_4">Official or custom container image (Docker/Podman)</label></li><li class="choice-5 depth-1"><input type="checkbox" id="wpforms-41865-field_10_5" name="wpforms[fields][10][]" value="Kubernetes/OpenShift (Helm, Operator, etc.)" aria-errormessage="wpforms-41865-field_10_5-error"  ><label class="wpforms-field-label-inline" for="wpforms-41865-field_10_5">Kubernetes/OpenShift (Helm, Operator, etc.)</label></li><li class="choice-6 depth-1"><input type="checkbox" id="wpforms-41865-field_10_6" name="wpforms[fields][10][]" value="Binary tarball" aria-errormessage="wpforms-41865-field_10_6-error"  ><label class="wpforms-field-label-inline" for="wpforms-41865-field_10_6">Binary tarball</label></li><li class="choice-7 depth-1"><input type="checkbox" id="wpforms-41865-field_10_7" name="wpforms[fields][10][]" value="Built from source" aria-errormessage="wpforms-41865-field_10_7-error"  ><label class="wpforms-field-label-inline" for="wpforms-41865-field_10_7">Built from source</label></li><li class="choice-8 depth-1"><input type="checkbox" id="wpforms-41865-field_10_8" name="wpforms[fields][10][]" value="Managed database service" aria-errormessage="wpforms-41865-field_10_8-error"  ><label class="wpforms-field-label-inline" for="wpforms-41865-field_10_8">Managed database service</label></li><li class="choice-9 depth-1"><input type="checkbox" id="wpforms-41865-field_10_9" name="wpforms[fields][10][]" value="Downloading and installing it manually (Windows)" aria-errormessage="wpforms-41865-field_10_9-error"  ><label class="wpforms-field-label-inline" for="wpforms-41865-field_10_9">Downloading and installing it manually (Windows)</label></li><li class="choice-10 depth-1"><input type="checkbox" id="wpforms-41865-field_10_10" name="wpforms[fields][10][]" value="Using brew (MacOSX)" aria-errormessage="wpforms-41865-field_10_10-error"  ><label class="wpforms-field-label-inline" for="wpforms-41865-field_10_10">Using brew (MacOSX)</label></li><li class="choice-11 depth-1"><input type="checkbox" id="wpforms-41865-field_10_11" name="wpforms[fields][10][]" value="Other" aria-errormessage="wpforms-41865-field_10_11-error"  ><label class="wpforms-field-label-inline" for="wpforms-41865-field_10_11">Other</label></li></ul></fieldset></div><div id="wpforms-41865-field_13-container" class="wpforms-field wpforms-field-text wpforms-conditional-field wpforms-conditional-show" data-field-type="text" data-field-id="13" style="display:none;"><label class="wpforms-field-label" for="wpforms-41865-field_13">2.2. For Other &#8211; please tell us your answer.</label><input type="text" id="wpforms-41865-field_13" class="wpforms-field-medium" name="wpforms[fields][13]" aria-errormessage="wpforms-41865-field_13-error" ></div><script>
+				( function() {
+					const style = document.createElement( 'style' );
+					style.appendChild( document.createTextNode( '#wpforms-41865-field_1-container { position: absolute !important; overflow: hidden !important; display: inline !important; height: 1px !important; width: 1px !important; z-index: -1000 !important; padding: 0 !important; } #wpforms-41865-field_1-container input { visibility: hidden; } #wpforms-conversational-form-page #wpforms-41865-field_1-container label { counter-increment: none; }' ) );
+					document.head.appendChild( style );
+					document.currentScript?.remove();
+				} )();
+			</script></div><!-- .wpforms-field-container --><div class="wpforms-submit-container" ><input type="hidden" name="wpforms[id]" value="41865"><input type="hidden" name="wpforms[time_token]" value="1797173015.b66904198572ec8825936b7158ba3001968148999f1fef165f046f342586b9a7"><input type="hidden" name="page_title" value="MariaDB Foundation"><input type="hidden" name="page_url" value="https://mariadb.org/"><input type="hidden" name="url_referer" value=""><input type="hidden" name="page_id" value="6"><input type="hidden" name="wpforms[post_id]" value="6"><button type="submit" name="wpforms[submit]" id="wpforms-submit-41865" class="wpforms-submit" data-alt-text="Sending..." data-submit-text="Submit" aria-live="assertive" value="wpforms-submit">Submit</button><img src="https://mariadb.org/wp-content/plugins/wpforms/assets/images/submit-spin.svg" class="wpforms-submit-spinner" style="display: none;" width="26" height="26" alt="Loading"></div></form></div>  <!-- .wpforms-container --></div></div>
+		</div>
+		
+
+		
+		<div class="wp-block-group mariadb-home-updates-releases is-layout-flow wp-block-group-is-layout-flow">
+			
+			<h3 class="wp-block-heading has-text-align-center"><a class="mariadb-section-link" href="https://downloads.mariadb.org/">Latest releases</a></h3>
+			
+
+			    <div class="mariadb-releases-table-wrapper">
+    <table class="mariadb-releases-table">
+        <thead>
+            <tr>
+                <th>Version</th>
+                <th>Date</th>
+                <th>Release Notes</th>
+            </tr>
+        </thead>
+        <tbody>
+                                            <tr>
+                    <td>
+                        <a class="mariadb-release-version" href="https://downloads.mariadb.org/mariadb/13.2.1/" aria-label="Download 13.2.1">
+                            13.2.1                                                            <span class="mariadb-release-tag mariadb-release-tag--rc">RC</span>
+                                                    </a>
+                    </td>
+                    <td>2026-11-23</td>
+                    <td>
+                                                    <a class="mariadb-release-notes-link" href="https://mariadb.com/docs/release-notes/community-server/13.2/13.2.1" target="_blank" rel="noopener" aria-label="Release notes for 13.2.1 (opens in a new tab)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>                            </a>
+                                            </td>
+                </tr>
+                                            <tr>
+                    <td>
+                        <a class="mariadb-release-version" href="https://downloads.mariadb.org/mariadb/13.1.2/" aria-label="Download 13.1.2">
+                            13.1.2                                                            <span class="mariadb-release-tag mariadb-release-tag--rolling">Rolling</span>
+                                                    </a>
+                    </td>
+                    <td>2026-11-23</td>
+                    <td>
+                                                    <a class="mariadb-release-notes-link" href="https://mariadb.com/docs/release-notes/community-server/13.1/13.1.2" target="_blank" rel="noopener" aria-label="Release notes for 13.1.2 (opens in a new tab)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>                            </a>
+                                            </td>
+                </tr>
+                                            <tr>
+                    <td>
+                        <a class="mariadb-release-version" href="https://downloads.mariadb.org/mariadb/12.3.4/" aria-label="Download 12.3.4">
+                            12.3.4                                                            <span class="mariadb-release-tag mariadb-release-tag--lts">LTS</span>
+                                                    </a>
+                    </td>
+                    <td>2026-11-16</td>
+                    <td>
+                                                    <a class="mariadb-release-notes-link" href="https://mariadb.com/docs/release-notes/community-server/12.3/12.3.4" target="_blank" rel="noopener" aria-label="Release notes for 12.3.4 (opens in a new tab)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>                            </a>
+                                            </td>
+                </tr>
+                                            <tr>
+                    <td>
+                        <a class="mariadb-release-version" href="https://downloads.mariadb.org/mariadb/11.8.10/" aria-label="Download 11.8.10">
+                            11.8.10                                                            <span class="mariadb-release-tag mariadb-release-tag--lts">LTS</span>
+                                                    </a>
+                    </td>
+                    <td>2026-11-16</td>
+                    <td>
+                                                    <a class="mariadb-release-notes-link" href="https://mariadb.com/docs/release-notes/community-server/11.8/11.8.10" target="_blank" rel="noopener" aria-label="Release notes for 11.8.10 (opens in a new tab)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>                            </a>
+                                            </td>
+                </tr>
+                                            <tr>
+                    <td>
+                        <a class="mariadb-release-version" href="https://downloads.mariadb.org/mariadb/11.4.14/" aria-label="Download 11.4.14">
+                            11.4.14                                                            <span class="mariadb-release-tag mariadb-release-tag--lts">LTS</span>
+                                                    </a>
+                    </td>
+                    <td>2026-11-16</td>
+                    <td>
+                                                    <a class="mariadb-release-notes-link" href="https://mariadb.com/docs/release-notes/community-server/11.4/11.4.14" target="_blank" rel="noopener" aria-label="Release notes for 11.4.14 (opens in a new tab)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>                            </a>
+                                            </td>
+                </tr>
+                                            <tr>
+                    <td>
+                        <a class="mariadb-release-version" href="https://downloads.mariadb.org/mariadb/10.11.20/" aria-label="Download 10.11.20">
+                            10.11.20                                                            <span class="mariadb-release-tag mariadb-release-tag--lts">LTS</span>
+                                                    </a>
+                    </td>
+                    <td>2026-11-16</td>
+                    <td>
+                                                    <a class="mariadb-release-notes-link" href="https://mariadb.com/docs/release-notes/community-server/10.11/10.11.20" target="_blank" rel="noopener" aria-label="Release notes for 10.11.20 (opens in a new tab)">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>                            </a>
+                                            </td>
+                </tr>
+                    </tbody>
+    </table>
+    </div>
+    
+			<p class="mariadb-home-tab-viewall"><a class="mariadb-section-link" href="https://downloads.mariadb.org/">View all releases &rarr;</a></p>
+		</div>
+		
+
+		
+		<div class="wp-block-group mariadb-home-updates-events is-layout-flow wp-block-group-is-layout-flow">
+			
+			<h3 class="wp-block-heading has-text-align-center"><a class="mariadb-section-link" href="https://mariadb.org/events/">Events</a></h3>
+			
+
+			        <div class="mariadb-upcoming-events">
+                                                                <a class="mariadb-event-card mariadb-toc-skip mariadb-event-card--past mariadb-event-card--external" href="https://events.linuxfoundation.org/open-source-summit-europe/" target="_blank" rel="noopener">
+                <h3 class="mariadb-event-title">Open Source Summit Europe</h3>
+                                    <p class="mariadb-event-location">Prague, Czechia</p>
+                                <div class="mariadb-event-footer">
+                    <p class="mariadb-event-dates">Oct 7–9, 2026</p>
+                                            <span class="mariadb-event-status mariadb-event-status--past">Past</span>
+                                    </div>
+            </a>
+                                                        <a class="mariadb-event-card mariadb-toc-skip mariadb-event-card--past" href="https://mariadb.org/event/drupalsouth-community-day-2026/">
+                <h3 class="mariadb-event-title">DrupalSouth Community Day 2026</h3>
+                                    <p class="mariadb-event-location">Canberra, Australia</p>
+                                <div class="mariadb-event-footer">
+                    <p class="mariadb-event-dates">Nov 19–20, 2026</p>
+                                            <span class="mariadb-event-status mariadb-event-status--past">Past</span>
+                                    </div>
+            </a>
+                                                        <a class="mariadb-event-card mariadb-toc-skip mariadb-event-card--future" href="https://mariadb.org/event/mariadb-bengaluru-meetup-2027/">
+                <h3 class="mariadb-event-title">MariaDB Bengaluru Meetup – Tech Talks &amp; Drinks with Monty and Anna Widenius</h3>
+                                    <p class="mariadb-event-location">	Bengaluru, India</p>
+                                <div class="mariadb-event-footer">
+                    <p class="mariadb-event-dates">Jan 7, 2027</p>
+                                            <span class="mariadb-event-status mariadb-event-status--future">Future</span>
+                                    </div>
+            </a>
+                                                        <a class="mariadb-event-card mariadb-toc-skip mariadb-event-card--future mariadb-event-card--external" href="https://mergefuture.com/" target="_blank" rel="noopener">
+                <h3 class="mariadb-event-title">Merge Future Business Tech Expo</h3>
+                                    <p class="mariadb-event-location">Calicut Trade Centre, Kozhikode, India</p>
+                                <div class="mariadb-event-footer">
+                    <p class="mariadb-event-dates">Jan 9–10, 2027</p>
+                                            <span class="mariadb-event-status mariadb-event-status--future">Future</span>
+                                    </div>
+            </a>
+                                                        <a class="mariadb-event-card mariadb-toc-skip mariadb-event-card--future" href="https://mariadb.org/event/mariadb-day-brussels-2027/">
+                <h3 class="mariadb-event-title">MariaDB Day Brussels 2027</h3>
+                                    <p class="mariadb-event-location">Silversquare Delta Av. Arnaud Fraiteur 15/23, Ixelles &#8211; Elsene</p>
+                                <div class="mariadb-event-footer">
+                    <p class="mariadb-event-dates">Jan 30, 2027</p>
+                                            <span class="mariadb-event-status mariadb-event-status--future">Future</span>
+                                    </div>
+            </a>
+                                                        <a class="mariadb-event-card mariadb-toc-skip mariadb-event-card--future" href="https://mariadb.org/event/fosdem-2027-m-ecosystem-devroom/">
+                <h3 class="mariadb-event-title">FOSDEM 2027 M-Ecosystem Devroom</h3>
+                                    <p class="mariadb-event-location">Brussels</p>
+                                <div class="mariadb-event-footer">
+                    <p class="mariadb-event-dates">Jan 31, 2027</p>
+                                            <span class="mariadb-event-status mariadb-event-status--future">Future</span>
+                                    </div>
+            </a>
+            </div>
+    
+			<p class="mariadb-home-tab-viewall"><a class="mariadb-section-link" href="https://mariadb.org/events/">View all events &rarr;</a></p>
+		</div>
+		
+	</div>
+	
+	</div>
+</div>
+
+
+
+
+<div class="wp-block-group alignfull mariadb-home-sponsors-section has-tertiary-background-color has-background has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)">
+	
+	<h2 class="wp-block-heading alignwide has-text-align-center"><a class="mariadb-section-link" href="https://mariadb.org/sponsor/">Our sponsors</a></h2>
+	
+
+	
+	<div class="wp-block-group alignwide has-global-padding is-layout-constrained wp-block-group-is-layout-constrained">
+		<div class="mariadb-sponsors-marquee mariadb-toc-skip"><div class="mariadb-sponsor-lane mariadb-sponsor-lane--diamond"><h3 class="mariadb-sponsor-lane-title">Diamond</h3><div class="mariadb-sponsor-lane-scroller"><button type="button" class="mariadb-sponsor-arrow mariadb-sponsor-arrow--prev" aria-label="Scroll left" hidden><svg viewBox="0 -0.5 17 17" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true" focusable="false" style="transform:rotate(270deg)"><path d="M15.812,9.896 C15.587,9.896 15.361,9.834 15.162,9.699 L8.932,5.543 L2.895,9.74 C2.354,10.099 1.625,9.953 1.266,9.412 C0.905,8.873 1.051,8.142 1.592,7.783 L8.28,3.152 C8.673,2.888 9.188,2.888 9.583,3.15 L16.464,7.74 C17.005,8.099 17.152,8.832 16.792,9.371 C16.564,9.713 16.191,9.896 15.812,9.896 L15.812,9.896 Z"></path></svg></button><div class="mariadb-sponsor-track"><a class="mariadb-sponsor-logo" href="https://amazon.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/05/Amazon_Web_Services_Logo.svg-300x180.png" alt="Amazon" width="800" height="479"></a><a class="mariadb-sponsor-logo" href="https://dbs.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2019/12/DBS_logo.svg" alt="DBS" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://mariadb.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/11/mariadb-plc-logo.svg" alt="MariaDB Corporation" width="0" height="0"></a></div><button type="button" class="mariadb-sponsor-arrow mariadb-sponsor-arrow--next" aria-label="Scroll right" hidden><svg viewBox="0 -0.5 17 17" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true" focusable="false" style="transform:rotate(90deg)"><path d="M15.812,9.896 C15.587,9.896 15.361,9.834 15.162,9.699 L8.932,5.543 L2.895,9.74 C2.354,10.099 1.625,9.953 1.266,9.412 C0.905,8.873 1.051,8.142 1.592,7.783 L8.28,3.152 C8.673,2.888 9.188,2.888 9.583,3.15 L16.464,7.74 C17.005,8.099 17.152,8.832 16.792,9.371 C16.564,9.713 16.191,9.896 15.812,9.896 L15.812,9.896 Z"></path></svg></button></div></div><div class="mariadb-sponsor-lane mariadb-sponsor-lane--platinum"><h3 class="mariadb-sponsor-lane-title">Platinum</h3><div class="mariadb-sponsor-lane-scroller"><button type="button" class="mariadb-sponsor-arrow mariadb-sponsor-arrow--prev" aria-label="Scroll left" hidden><svg viewBox="0 -0.5 17 17" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true" focusable="false" style="transform:rotate(270deg)"><path d="M15.812,9.896 C15.587,9.896 15.361,9.834 15.162,9.699 L8.932,5.543 L2.895,9.74 C2.354,10.099 1.625,9.953 1.266,9.412 C0.905,8.873 1.051,8.142 1.592,7.783 L8.28,3.152 C8.673,2.888 9.188,2.888 9.583,3.15 L16.464,7.74 C17.005,8.099 17.152,8.832 16.792,9.371 C16.564,9.713 16.191,9.896 15.812,9.896 L15.812,9.896 Z"></path></svg></button><div class="mariadb-sponsor-track"><a class="mariadb-sponsor-logo" href="http://www.ibm.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2019/12/IBM_logo.svg" alt="IBM" width="0" height="0"></a></div><button type="button" class="mariadb-sponsor-arrow mariadb-sponsor-arrow--next" aria-label="Scroll right" hidden><svg viewBox="0 -0.5 17 17" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true" focusable="false" style="transform:rotate(90deg)"><path d="M15.812,9.896 C15.587,9.896 15.361,9.834 15.162,9.699 L8.932,5.543 L2.895,9.74 C2.354,10.099 1.625,9.953 1.266,9.412 C0.905,8.873 1.051,8.142 1.592,7.783 L8.28,3.152 C8.673,2.888 9.188,2.888 9.583,3.15 L16.464,7.74 C17.005,8.099 17.152,8.832 16.792,9.371 C16.564,9.713 16.191,9.896 15.812,9.896 L15.812,9.896 Z"></path></svg></button></div></div><div class="mariadb-sponsor-lane mariadb-sponsor-lane--gold"><h3 class="mariadb-sponsor-lane-title">Gold</h3><div class="mariadb-sponsor-lane-scroller"><button type="button" class="mariadb-sponsor-arrow mariadb-sponsor-arrow--prev" aria-label="Scroll left" hidden><svg viewBox="0 -0.5 17 17" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true" focusable="false" style="transform:rotate(270deg)"><path d="M15.812,9.896 C15.587,9.896 15.361,9.834 15.162,9.699 L8.932,5.543 L2.895,9.74 C2.354,10.099 1.625,9.953 1.266,9.412 C0.905,8.873 1.051,8.142 1.592,7.783 L8.28,3.152 C8.673,2.888 9.188,2.888 9.583,3.15 L16.464,7.74 C17.005,8.099 17.152,8.832 16.792,9.371 C16.564,9.713 16.191,9.896 15.812,9.896 L15.812,9.896 Z"></path></svg></button><div class="mariadb-sponsor-track"><a class="mariadb-sponsor-logo" href="https://aqtra.io/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/08/logo_aqtra-300x300.png" alt="Aqtra" width="384" height="384"></a><a class="mariadb-sponsor-logo" href="https://www.hetzner.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2023/09/hetzner-300x115.png" alt="Hetzner" width="2501" height="955"></a><a class="mariadb-sponsor-logo" href="http://www.ionos.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2023/05/ionos-post-image-300x102.png" alt="IONOS" width="1200" height="408"></a><a class="mariadb-sponsor-logo" href="https://www.scalahosting.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/08/logo_scalahosting.jpg" alt="Scalahosting" width="200" height="200"></a><a class="mariadb-sponsor-logo" href="https://about.scarf.sh/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/06/scarf-logo.svg" alt="Scarf" width="0" height="0"></a></div><button type="button" class="mariadb-sponsor-arrow mariadb-sponsor-arrow--next" aria-label="Scroll right" hidden><svg viewBox="0 -0.5 17 17" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true" focusable="false" style="transform:rotate(90deg)"><path d="M15.812,9.896 C15.587,9.896 15.361,9.834 15.162,9.699 L8.932,5.543 L2.895,9.74 C2.354,10.099 1.625,9.953 1.266,9.412 C0.905,8.873 1.051,8.142 1.592,7.783 L8.28,3.152 C8.673,2.888 9.188,2.888 9.583,3.15 L16.464,7.74 C17.005,8.099 17.152,8.832 16.792,9.371 C16.564,9.713 16.191,9.896 15.812,9.896 L15.812,9.896 Z"></path></svg></button></div></div><div class="mariadb-sponsor-lane mariadb-sponsor-lane--silver"><h3 class="mariadb-sponsor-lane-title">Silver</h3><div class="mariadb-sponsor-lane-scroller"><button type="button" class="mariadb-sponsor-arrow mariadb-sponsor-arrow--prev" aria-label="Scroll left" hidden><svg viewBox="0 -0.5 17 17" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true" focusable="false" style="transform:rotate(270deg)"><path d="M15.812,9.896 C15.587,9.896 15.361,9.834 15.162,9.699 L8.932,5.543 L2.895,9.74 C2.354,10.099 1.625,9.953 1.266,9.412 C0.905,8.873 1.051,8.142 1.592,7.783 L8.28,3.152 C8.673,2.888 9.188,2.888 9.583,3.15 L16.464,7.74 C17.005,8.099 17.152,8.832 16.792,9.371 C16.564,9.713 16.191,9.896 15.812,9.896 L15.812,9.896 Z"></path></svg></button><div class="mariadb-sponsor-track"><a class="mariadb-sponsor-logo" href="https://www.amazic.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/10/Amazic-black-logo.webp" alt="Amazic" width="276" height="100"></a><a class="mariadb-sponsor-logo" href="https://arbaudie.it/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/06/Frame-765-2.png" alt="ArBauDie.IT" width="263" height="263"></a><a class="mariadb-sponsor-logo" href="https://atarim.io/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/10/atarim-wordmark-light.svg" alt="Atarim" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://www.auree.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/08/logo_auree.svg" alt="Auree" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="http://www.automattic.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2019/12/automattic.svg" alt="Automattic" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://www.continuent.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/08/logo_continuent-300x101.png" alt="Continuent" width="356" height="120"></a><a class="mariadb-sponsor-logo" href="https://crestsolution.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/05/Crest-Logo-PNG-1-300x227.png" alt="Crest Infosolutions" width="627" height="475"></a><a class="mariadb-sponsor-logo" href="https://www.datography.net/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/09/datography-logo-300x62.webp" alt="Datography" width="428" height="88"></a><a class="mariadb-sponsor-logo" href="https://dbaasnow.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/03/DBaasNow_logo-1-300x78.png" alt="DBaasNow" width="320" height="83"></a><a class="mariadb-sponsor-logo" href="https://www.dbvis.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/10/logo_DbVisualizer-300x150.png" alt="DbVisualizer" width="400" height="200"></a><a class="mariadb-sponsor-logo" href="https://diegesis.co.uk/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/11/Diegesis_logo.svg" alt="Diegesis" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://elest.io/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/10/elestio-logo-color.svg" alt="Elestio" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://www.epsio.io/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/02/Logo_Epsio.svg" alt="Epsio" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://frappe.io/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/10/frappe-logo-300x89.webp" alt="Frappe" width="1351" height="399"></a><a class="mariadb-sponsor-logo" href="https://www.hammerdb.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/04/hammerDB-logo.svg" alt="HammerDB" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://intelligentwolf.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/10/logo_Wolf-300x150.png" alt="Intelligent Wolf" width="1500" height="750"></a><a class="mariadb-sponsor-logo" href="https://go.cloudwm.com/visit/?bta=37607&#038;nci=5711&#038;afp=ANN" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/10/logo_kamatera.svg" alt="Kamatera" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://luroconnect.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/11/luroconnect-logo.svg" alt="luroConnect" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://www.mydbops.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/08/Mydbops_logo.svg" alt="Mydbops" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://www.nexedi.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2016/03/NXD-Media.Logo_.Nexedi-Rectangular.png" alt="Nexedi" width="548" height="100"></a><a class="mariadb-sponsor-logo" href="https://nextcloud.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/06/Nextcloud_Logo.svg" alt="Nextcloud" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://www.passbolt.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/08/passbolt-logo-300x53.png" alt="Passbolt" width="2000" height="352"></a><a class="mariadb-sponsor-logo" href="https://proxysql.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/05/ProxySQL.resized.png" alt="ProxySQL" width="300" height="299"></a><a class="mariadb-sponsor-logo" href="https://www.quape.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/11/Quape_logo.svg" alt="Quape" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://ravatar.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/04/RAVATAR_black-300x104.png" alt="Ravatar" width="1842" height="639"></a><a class="mariadb-sponsor-logo" href="https://www.red-gate.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/11/redgate-logo-color-rgb.svg" alt="Redgate" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://releem.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/06/Releem-Logo-300x93.png" alt="Releem" width="566" height="175"></a><a class="mariadb-sponsor-logo" href="https://www.rumahweb.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2023/05/logo_rumahweb.svg" alt="Rumahweb" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://www.senticore.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/08/Senticore_logo.svg" alt="Senticore" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://seravo.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/08/logo_seravo.svg" alt="Seravo" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://silk.us/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/01/Silk.svg" alt="Silk" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://solanica.io/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/10/solanica-vertical-dark.svg" alt="Solanica" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://tempesta-tech.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/04/tempesta_technologies_logo.svg" alt="Tempesta" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://tidesdb.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/02/Logo_TidesDB.svg" alt="TidesDB" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://vettabase.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2021/02/Vettabase-300x300.jpg" alt="Vettabase" width="1843" height="1843"></a><a class="mariadb-sponsor-logo" href="https://www.virtuozzo.com/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/08/Virtuozzo_logo.svg" alt="Virtuozzo" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://www.wikimedia.org/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2023/09/wikimedia.svg" alt="Wikimedia" width="0" height="0"></a><a class="mariadb-sponsor-logo" href="https://wirekite.io/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2026/08/logo_wirekite.png" alt="Wirekite" width="213" height="237"></a><a class="mariadb-sponsor-logo" href="https://zencoder.ai/" target="_blank" rel="noopener sponsored"><img src="https://mariadb.org/wp-content/uploads/2025/10/Logo-Full-Color-Dark.svg" alt="Zencoder" width="0" height="0"></a></div><button type="button" class="mariadb-sponsor-arrow mariadb-sponsor-arrow--next" aria-label="Scroll right" hidden><svg viewBox="0 -0.5 17 17" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true" focusable="false" style="transform:rotate(90deg)"><path d="M15.812,9.896 C15.587,9.896 15.361,9.834 15.162,9.699 L8.932,5.543 L2.895,9.74 C2.354,10.099 1.625,9.953 1.266,9.412 C0.905,8.873 1.051,8.142 1.592,7.783 L8.28,3.152 C8.673,2.888 9.188,2.888 9.583,3.15 L16.464,7.74 C17.005,8.099 17.152,8.832 16.792,9.371 C16.564,9.713 16.191,9.896 15.812,9.896 L15.812,9.896 Z"></path></svg></button></div></div></div>
+	</div>
+	
+</div>
+
+
+
+<div class="wp-block-group alignfull mariadb-home-blog-section has-global-padding is-layout-constrained wp-container-core-group-is-layout-8ff07a58 wp-block-group-is-layout-constrained" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)">
+	
+	<div class="wp-block-group alignwide">
+	<div class="mariadb-home-tabs" data-mariadb-tabs>
+		<div class="mariadb-home-tabs-nav" role="tablist">
+			<button type="button" class="mariadb-home-tab is-active" data-tab-target="blog" role="tab" aria-selected="true">Blog</button>
+			<button type="button" class="mariadb-home-tab" data-tab-target="planet" role="tab" aria-selected="false">Planet MariaDB</button>
+		</div>
+
+		<div class="mariadb-home-tab-panel is-layout-flow wp-block-group-is-layout-flow" data-tab-panel="blog">
+			
+			<div class="wp-block-query alignwide mariadb-blog-list mariadb-blog-archive is-layout-flow wp-block-query-is-layout-flow">
+				<ul class="wp-block-post-template is-layout-flow wp-block-post-template-is-layout-flow"><li class="wp-block-post post-43742 post type-post status-publish format-standard has-post-thumbnail hentry category-generic">
+				<h3 class="wp-block-post-title"><a href="https://mariadb.org/silk-deepens-commitment-to-mariadb-foundation-as-commerce-shifts-to-mariadb/" target="_self" >Silk Deepens Commitment to MariaDB Foundation as Commerce Shifts to MariaDB</a></h3>
+
+				<?xml encoding="utf-8"?><div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">Silk and MariaDB Foundation partner to accelerate the commerce industry’s transition to MariaDB and help merchants thrive in the cloud</p><p class="wp-block-post-excerpt__excerpt">KAUNIAINEN, Finland — December 3, 2026 — MariaDB Foundation today announced that Silk, the software-defined cloud data layer for demanding enterprise applications, has renewed its Silver Sponsorship and is expanding […]</p></div>
+
+				
+				<div class="wp-block-group mariadb-post-meta is-layout-flex wp-block-group-is-layout-flex">
+					<div class="wp-block-post-author-name"><a href="https://mariadb.org/author/simona/" target="_self" class="wp-block-post-author-name__link">Simona Aleksandrova</a></div>
+					<div class="wp-block-post-date"><time datetime="2026-12-10T17:31:16+02:00">2026-12-10</time></div>
+					<div class="taxonomy-category wp-block-post-terms"><a href="https://mariadb.org/category/generic/" rel="tag">Generic</a></div>
+					<a class="wp-block-read-more" href="https://mariadb.org/silk-deepens-commitment-to-mariadb-foundation-as-commerce-shifts-to-mariadb/" target="_self">Read more<span class="screen-reader-text">: Silk Deepens Commitment to MariaDB Foundation as Commerce Shifts to MariaDB</span></a>
+				</div>
+				
+				</li><li class="wp-block-post post-43699 post type-post status-publish format-standard has-post-thumbnail hentry category-foundation category-news category-sponsors">
+				<h3 class="wp-block-post-title"><a href="https://mariadb.org/hetzner-renews-gold-sponsorship-of-mariadb-foundation-for-2027/" target="_self" >Hetzner renews Gold sponsorship of MariaDB Foundation for 2027</a></h3>
+
+				<?xml encoding="utf-8"?><div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">MariaDB Foundation is delighted to announce that Hetzner has renewed its Gold sponsorship through the end of 2027.</p><p class="wp-block-post-excerpt__excerpt">Hetzner has supported the Foundation since 2025, providing infrastructure behind essential parts of our work. Hetzner’s servers and cloud resources power MariaDB Buildbot, our continuous integration platform for building and testing MariaDB […]</p></div>
+
+				
+				<div class="wp-block-group mariadb-post-meta is-layout-flex wp-block-group-is-layout-flex">
+					<div class="wp-block-post-author-name"><a href="https://mariadb.org/author/simona/" target="_self" class="wp-block-post-author-name__link">Simona Aleksandrova</a></div>
+					<div class="wp-block-post-date"><time datetime="2026-12-09T12:54:28+02:00">2026-12-09</time></div>
+					<div class="taxonomy-category wp-block-post-terms"><a href="https://mariadb.org/category/foundation/" rel="tag">Foundation</a><span class="wp-block-post-terms__separator">, </span><a href="https://mariadb.org/category/news/" rel="tag">News</a><span class="wp-block-post-terms__separator">, </span><a href="https://mariadb.org/category/news/sponsors/" rel="tag">Sponsors</a></div>
+					<a class="wp-block-read-more" href="https://mariadb.org/hetzner-renews-gold-sponsorship-of-mariadb-foundation-for-2027/" target="_self">Read more<span class="screen-reader-text">: Hetzner renews Gold sponsorship of MariaDB Foundation for 2027</span></a>
+				</div>
+				
+				</li><li class="wp-block-post post-43653 post type-post status-publish format-standard has-post-thumbnail hentry category-press-release">
+				<h3 class="wp-block-post-title"><a href="https://mariadb.org/mariadb-leads-as-migration-choice-for-mysql-users-in-2026-database-survey/" target="_self" >MariaDB Leads as Migration Choice for MySQL Users in 2026 Database Survey</a></h3>
+
+				<div class="wp-block-post-excerpt"><p class="wp-block-post-excerpt__excerpt">Strong user loyalty, MySQL compatibility and opportunities in modern application development underpin the MariaDB Foundation&#8217;s adoption strategy for 2027. </p></div>
+
+				
+				<div class="wp-block-group mariadb-post-meta is-layout-flex wp-block-group-is-layout-flex">
+					<div class="wp-block-post-author-name"><a href="https://mariadb.org/author/robert-silen/" target="_self" class="wp-block-post-author-name__link">Robert Silén</a></div>
+					<div class="wp-block-post-date"><time datetime="2026-12-08T11:42:59+02:00">2026-12-08</time></div>
+					<div class="taxonomy-category wp-block-post-terms"><a href="https://mariadb.org/category/news/press-release/" rel="tag">Press Releases</a></div>
+					<a class="wp-block-read-more" href="https://mariadb.org/mariadb-leads-as-migration-choice-for-mysql-users-in-2026-database-survey/" target="_self">Read more<span class="screen-reader-text">: MariaDB Leads as Migration Choice for MySQL Users in 2026 Database Survey</span></a>
+				</div>
+				
+				</li></ul>
+			</div>
+			
+
+			<p class="mariadb-home-tab-viewall"><a class="mariadb-section-link" href="https://mariadb.org/blog/">View all blog posts &rarr;</a></p>
+		</div>
+
+		<div class="mariadb-home-tab-panel" data-tab-panel="planet" hidden>
+			    <div class="mariadb-planet-feed mariadb-planet-feed--grid">
+                    <div class="mariadb-planet-item">
+                <h3 class="mariadb-planet-item-title">
+                    <a href="https://minervadb.com/postgresql-tde-key-management/" target="_blank" rel="noopener">One Data Key, Many Vaults: PostgreSQL TDE Key Management</a>
+                </h3>
+                                    <p class="mariadb-planet-item-snippet">PostgreSQL security · key management · as of December 2026 PostgreSQL TDE key management decides whether an encrypted cluster comes back after a region outage, a KMS migration or an&hellip;</p>
+                                <p class="mariadb-planet-item-meta">
+                                            <span>MinervaDB Corporation</span>
+                                                                <span>MinervaDB</span>
+                                        <span>2026-12-11</span>
+                </p>
+            </div>
+                    <div class="mariadb-planet-item">
+                <h3 class="mariadb-planet-item-title">
+                    <a href="https://mariadb.com/resources/blog/mariadb-connector-c-3-4-12-and-3-3-22-now-available/" target="_blank" rel="noopener">MariaDB Connector/C 3.4.12, and 3.3.22 now available</a>
+                </h3>
+                                    <p class="mariadb-planet-item-snippet">MariaDB is pleased to announce the immediate availability of MariaDB Connector/C 3.4.12, and 3.3.22. Download Now Notable items: Notable items: See the release notes and changelogs for more details and&hellip;</p>
+                                <p class="mariadb-planet-item-meta">
+                                            <span>Daniel Bartholomew</span>
+                                                                <span>MariaDB</span>
+                                        <span>2026-12-10</span>
+                </p>
+            </div>
+                    <div class="mariadb-planet-item">
+                <h3 class="mariadb-planet-item-title">
+                    <a href="https://mariadb.org/silk-deepens-commitment-to-mariadb-foundation-as-commerce-shifts-to-mariadb/" target="_blank" rel="noopener">Silk Deepens Commitment to MariaDB Foundation as Commerce Shifts to MariaDB</a>
+                </h3>
+                                    <p class="mariadb-planet-item-snippet">Silk and MariaDB Foundation partner to accelerate the commerce industry’s transition to MariaDB and help merchants thrive in the cloud KAUNIAINEN, Finland — December 3, 2026 — MariaDB Foundation today&hellip;</p>
+                                <p class="mariadb-planet-item-meta">
+                                            <span>Simona Aleksandrova</span>
+                                                                <span>MariaDB.org</span>
+                                        <span>2026-12-10</span>
+                </p>
+            </div>
+                    <div class="mariadb-planet-item">
+                <h3 class="mariadb-planet-item-title">
+                    <a href="https://mariadb.com/resources/blog/selecting-the-right-caching-pattern-for-mariadb-gridgain/" target="_blank" rel="noopener">Selecting The Right Caching Pattern for MariaDB GridGain</a>
+                </h3>
+                                    <p class="mariadb-planet-item-snippet">If your application needs a cache in front of MariaDB, something has to keep the two in step. Usually the application does it itself, a pattern called cache-aside: it invalidates&hellip;</p>
+                                <p class="mariadb-planet-item-meta">
+                                            <span>Alexander Korenshteyn</span>
+                                                                <span>MariaDB</span>
+                                        <span>2026-12-09</span>
+                </p>
+            </div>
+                    <div class="mariadb-planet-item">
+                <h3 class="mariadb-planet-item-title">
+                    <a href="https://mariadb.com/resources/blog/mariadb-migrator-1-6-0-released/" target="_blank" rel="noopener">MariaDB Migrator 1.6.0 Released</a>
+                </h3>
+                                    <p class="mariadb-planet-item-snippet">MariaDB Migrator 1.6.0 is now available. It catches what would break a migration before the load starts, and it ships as a single self-contained file. It replaces 1.5.0 as a&hellip;</p>
+                                <p class="mariadb-planet-item-meta">
+                                            <span>Ralf Gebhardt</span>
+                                                                <span>MariaDB</span>
+                                        <span>2026-12-09</span>
+                </p>
+            </div>
+                    <div class="mariadb-planet-item">
+                <h3 class="mariadb-planet-item-title">
+                    <a href="https://mariadb.org/hetzner-renews-gold-sponsorship-of-mariadb-foundation-for-2027/" target="_blank" rel="noopener">Hetzner renews Gold sponsorship of MariaDB Foundation for 2027</a>
+                </h3>
+                                    <p class="mariadb-planet-item-snippet">MariaDB Foundation is delighted to announce that Hetzner has renewed its Gold sponsorship through the end of 2027. Hetzner has supported the Foundation since 2025, providing infrastructure behind essential parts&hellip;</p>
+                                <p class="mariadb-planet-item-meta">
+                                            <span>Simona Aleksandrova</span>
+                                                                <span>MariaDB.org</span>
+                                        <span>2026-12-09</span>
+                </p>
+            </div>
+            </div>
+    
+
+			<p class="mariadb-home-tab-viewall"><a class="mariadb-section-link" href="/planet/">View all Planet MariaDB posts &rarr;</a></p>
+		</div>
+	</div>
+	</div>
+	
+</div>
+
+
+
+
+<div class="wp-block-group alignfull mariadb-get-involved has-background-color has-primary-background-color has-text-color has-background has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="padding-top:var(--wp--preset--spacing--60);padding-bottom:var(--wp--preset--spacing--60)">
+	
+	<h2 class="wp-block-heading has-text-align-center">Get involved</h2>
+	
+
+	
+	<p class="has-text-align-center wp-block-paragraph">MariaDB Server is built by a global community. Here is how you can help.</p>
+	
+
+	
+	<div class="wp-block-group mariadb-get-involved-buttons is-content-justification-center is-layout-flex wp-container-core-group-is-layout-b29d4327 wp-block-group-is-layout-flex">
+		
+		<div class="wp-block-button"><a class="wp-block-button__link has-primary-color has-background-background-color has-text-color has-background wp-element-button" href="/contribute/">Contribute</a></div>
+		
+
+		
+		<div class="wp-block-button"><a class="wp-block-button__link has-primary-color has-background-background-color has-text-color has-background wp-element-button" href="https://mariadb.org/sponsor/">Sponsor</a></div>
+		
+	</div>
+	
+</div>
+
+</main>
+
+
+<footer class="wp-block-template-part">
+<footer class="wp-block-group alignfull mariadb-site-footer has-global-padding is-layout-constrained wp-block-group-is-layout-constrained" style="padding-top:var(--wp--preset--spacing--50);padding-bottom:var(--wp--preset--spacing--30)">
+
+	
+	<div class="wp-block-group alignwide mariadb-footer-columns is-content-justification-space-between is-layout-flex wp-container-core-group-is-layout-e00cab3b wp-block-group-is-layout-flex">
+
+		
+		<div class="wp-block-group is-vertical is-layout-flex wp-container-core-group-is-layout-831b2db5 wp-block-group-is-layout-flex">
+			
+			<h3 class="wp-block-heading has-medium-font-size">Community</h3>
+			
+			<nav class="is-vertical wp-block-navigation is-layout-flex wp-container-core-navigation-is-layout-831b2db5 wp-block-navigation-is-layout-flex" aria-label="Community"><ul class="wp-block-navigation__container is-vertical wp-block-navigation" aria-label="Community"><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/blog/"><span class="wp-block-navigation-item__label">Blog</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/planet/"><span class="wp-block-navigation-item__label">Planet MariaDB</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/events/"><span class="wp-block-navigation-item__label">Events</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/contribute/"><span class="wp-block-navigation-item__label">Contribute</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/newsletter/"><span class="wp-block-navigation-item__label">Newsletter</span></a></li></ul></nav>
+		</div>
+		
+
+		
+		<div class="wp-block-group is-vertical is-layout-flex wp-container-core-group-is-layout-831b2db5 wp-block-group-is-layout-flex">
+			
+			<h3 class="wp-block-heading has-medium-font-size">Ecosystem</h3>
+			
+			<nav class="is-vertical wp-block-navigation is-layout-flex wp-container-core-navigation-is-layout-831b2db5 wp-block-navigation-is-layout-flex" aria-label="Ecosystem"><ul class="wp-block-navigation__container is-vertical wp-block-navigation" aria-label="Ecosystem"><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/download/"><span class="wp-block-navigation-item__label">Download</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/documentation/"><span class="wp-block-navigation-item__label">Documentation</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/projects/"><span class="wp-block-navigation-item__label">Projects</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="https://ecohub.mariadb.org/"><span class="wp-block-navigation-item__label">Ecosystem Hub</span></a></li></ul></nav>
+		</div>
+		
+
+		
+		<div class="wp-block-group is-vertical is-layout-flex wp-container-core-group-is-layout-831b2db5 wp-block-group-is-layout-flex">
+			
+			<h3 class="wp-block-heading has-medium-font-size">About</h3>
+			
+			<nav class="is-vertical wp-block-navigation is-layout-flex wp-container-core-navigation-is-layout-831b2db5 wp-block-navigation-is-layout-flex" aria-label="About"><ul class="wp-block-navigation__container is-vertical wp-block-navigation" aria-label="About"><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/about/"><span class="wp-block-navigation-item__label">About MariaDB Foundation</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/governance/"><span class="wp-block-navigation-item__label">Governance Overview</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/about/#maintenance-policy"><span class="wp-block-navigation-item__label">Maintenance Policy</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/about/security-policy/"><span class="wp-block-navigation-item__label">Security Policy</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/about/#logos-and-badges"><span class="wp-block-navigation-item__label">Logos and Badges</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/about/#usage-statistics"><span class="wp-block-navigation-item__label">Usage Statistics</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/contact/"><span class="wp-block-navigation-item__label">Contact</span></a></li><li class="wp-block-navigation-item wp-block-navigation-link"><a class="wp-block-navigation-item__content"  href="/sponsor/"><span class="wp-block-navigation-item__label">Sponsor</span></a></li></ul></nav>
+		</div>
+		
+
+		
+		<div class="wp-block-group mariadb-footer-brand is-vertical is-layout-flex wp-container-core-group-is-layout-831b2db5 wp-block-group-is-layout-flex">
+		
+		<a href="https://mariadb.org/" class="mariadb-site-logo" aria-label="MariaDB.org home">
+			<img decoding="async" class="mariadb-site-logo-light" src="https://mariadb.org/wp-content/themes/twentytwentyfive-child/icons/mariaDBFoundation_dark_transparent.svg" alt="MariaDB Foundation">
+			<img decoding="async" class="mariadb-site-logo-dark" src="https://mariadb.org/wp-content/themes/twentytwentyfive-child/icons/mariaDBFoundation_light_transparent.svg" alt="MariaDB Foundation">
+		</a>
+		
+		</div>
+		
+
+	</div>
+	
+
+	
+	<div class="wp-block-group alignwide mariadb-footer-bottom is-content-justification-space-between is-layout-flex wp-container-core-group-is-layout-13b221f0 wp-block-group-is-layout-flex">
+		
+		<p class="wp-block-paragraph">Copyright © 2009 &#8211; 2026 MariaDB Foundation.</p>
+		
+		
+		<p class="wp-block-paragraph"><a href="/privacy-policy/">Privacy Policy</a> · <button type="button" class="mariadb-cookie-settings" data-cc="show-preferencesModal" aria-haspopup="dialog">Cookie settings</button></p>
+		
+	</div>
+	
+
+</footer>
+</footer></div>
+<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/twentytwentyfive-child/*","/wp-content/themes/twentytwentyfive/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+<button type="button" id="mariadb-scroll-top" class="mariadb-scroll-top" aria-label="Scroll to top" hidden>
+  <svg viewBox="0 -0.5 17 17" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true" focusable="false"><path d="M15.812,9.896 C15.587,9.896 15.361,9.834 15.162,9.699 L8.932,5.543 L2.895,9.74 C2.354,10.099 1.625,9.953 1.266,9.412 C0.905,8.873 1.051,8.142 1.592,7.783 L8.28,3.152 C8.673,2.888 9.188,2.888 9.583,3.15 L16.464,7.74 C17.005,8.099 17.152,8.832 16.792,9.371 C16.564,9.713 16.191,9.896 15.812,9.896 L15.812,9.896 Z"></path></svg>
+</button>
+  <script data-wp-router-options="{&quot;loadOnClientNavigation&quot;:true}" fetchpriority="low" id="@wordpress/block-library/navigation/view-js-module" src="https://mariadb.org/wp-includes/js/dist/script-modules/block-library/navigation/view.min.js?ver=1bf28ded04f9f188bdcb" type="module"></script>
+<script id="mariadb-cookieconsent-js" src="https://mariadb.org/wp-content/mu-plugins/consent-analytics/cookieconsent.umd.js?ver=1793105688"></script>
+<script id="mariadb-consent-js-extra">
+var mariadbConsent = {"privacyUrl":"https://mariadb.org/privacy-policy/"};
+//# sourceURL=mariadb-consent-js-extra
+</script>
+<script id="mariadb-consent-js" src="https://mariadb.org/wp-content/mu-plugins/consent-analytics/consent.js?ver=1793105688"></script>
+<script id="twentytwentyfive-child-theme-toggle-js" src="https://mariadb.org/wp-content/themes/twentytwentyfive-child/js/theme-toggle.js?ver=0.300.0"></script>
+<script id="twentytwentyfive-child-scroll-top-js" src="https://mariadb.org/wp-content/themes/twentytwentyfive-child/js/scroll-top.js?ver=0.300.0"></script>
+<script id="twentytwentyfive-child-header-search-js" src="https://mariadb.org/wp-content/themes/twentytwentyfive-child/js/header-search.js?ver=0.300.0"></script>
+<script id="twentytwentyfive-child-github-stars-js" src="https://mariadb.org/wp-content/themes/twentytwentyfive-child/js/github-stars.js?ver=0.300.0"></script>
+<script id="twentytwentyfive-child-nav-submenu-js" src="https://mariadb.org/wp-content/themes/twentytwentyfive-child/js/nav-submenu.js?ver=0.300.0"></script>
+<script id="twentytwentyfive-child-announcement-js" src="https://mariadb.org/wp-content/themes/twentytwentyfive-child/js/announcement.js?ver=0.300.0"></script>
+<script id="twentytwentyfive-child-sponsors-marquee-js" src="https://mariadb.org/wp-content/themes/twentytwentyfive-child/js/sponsors-marquee.js?ver=0.300.0"></script>
+<script id="twentytwentyfive-child-page-toc-js" src="https://mariadb.org/wp-content/themes/twentytwentyfive-child/js/page-toc.js?ver=0.300.0"></script>
+<script id="jquery-core-js" src="https://mariadb.org/wp-includes/js/jquery/jquery.min.js?ver=3.7.1"></script>
+<script id="jquery-migrate-js" src="https://mariadb.org/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1"></script>
+<script id="wpforms-js" src="https://mariadb.org/wp-content/plugins/wpforms/assets/js/frontend/wpforms.min.js?ver=2.0.4"></script>
+<script id="wpforms-builder-conditionals-js" src="https://mariadb.org/wp-content/plugins/wpforms/assets/pro/js/frontend/conditional-logic-fields.min.js?ver=2.0.4"></script>
+<script id="wpforms-entry-preview-js" src="https://mariadb.org/wp-content/plugins/wpforms/assets/pro/js/frontend/fields/entry-preview.min.js?ver=2.0.4"></script>
+<script id="wpforms-iframe-js" src="https://mariadb.org/wp-content/plugins/wpforms/assets/pro/js/frontend/iframe.min.js?ver=2.0.4"></script>
+<script id="wpforms-validation-js" src="https://mariadb.org/wp-content/plugins/wpforms/assets/lib/jquery.validate.min.js?ver=1.22.1"></script>
+<script id="wpforms-generic-utils-js" src="https://mariadb.org/wp-content/plugins/wpforms/assets/js/share/utils.min.js?ver=2.0.4"></script>
+<script id="wpforms-modern-js" src="https://mariadb.org/wp-content/plugins/wpforms/assets/js/frontend/wpforms-modern.min.js?ver=2.0.4"></script>
+<script id="wpforms-analytics-js" src="https://mariadb.org/wp-content/plugins/wpforms/assets/js/frontend/analytics.min.js?ver=2.0.4"></script>
+<script id="wpforms-analytics-pro-js" src="https://mariadb.org/wp-content/plugins/wpforms/assets/pro/js/frontend/analytics-pro.min.js?ver=2.0.4"></script>
+<script id="wpforms-address-field-js" src="https://mariadb.org/wp-content/plugins/wpforms/assets/js/frontend/fields/address.min.js?ver=2.0.4"></script>
+<script id="wp-emoji-settings" type="application/json">
+{"baseUrl":"https://s.w.org/images/core/emoji/17.0.2/72x72/","ext":".png","svgUrl":"https://s.w.org/images/core/emoji/17.0.2/svg/","svgExt":".svg","source":{"concatemoji":"https://mariadb.org/wp-includes/js/wp-emoji-release.min.js?ver=7.1.5"}}
+</script>
+<script type="module">
+/*! This file is auto-generated */
+var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof HTMLScriptElement))throw new Error("Element missing: "+e);const r=JSON.parse(t.text),s=(window._wpemojiSettings=r,"wpEmojiSettingsSupports"),o=["flag","emoji"];function i(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(s,JSON.stringify(t))}catch(e){}}function c(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0);const r=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);return t.every((e,t)=>e===r[t])}function p(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var n=e.getImageData(16,16,1,1);for(let e=0;e<n.data.length;e++)if(0!==n.data[e])return!1;return!0}function u(e,t,n,r){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!r(e,"\ud83e\u1fac8")}return!1}function f(e,t,n,r){let a;const s=(a="undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):document.createElement("canvas")).getContext("2d",{willReadFrequently:!0}),o=(s.textBaseline="top",s.font="600 32px Arial",{});return e.forEach(e=>{o[e]=t(s,e,n,r)}),o}function a(e){var t=document.createElement("script");t.src=e,t.defer=!0,document.head.appendChild(t)}r.supports={everything:!0,everythingExceptFlag:!0},new Promise(t=>{let n=function(){try{var e=JSON.parse(sessionStorage.getItem(s));if("object"==typeof e&&"number"==typeof e.timestamp&&(new Date).valueOf()<e.timestamp+604800&&"object"==typeof e.supportTests)return e.supportTests}catch(e){}return null}();if(!n){if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&URL.createObjectURL&&"undefined"!=typeof Blob)try{var e="postMessage("+f.toString()+"("+[JSON.stringify(o),u.toString(),c.toString(),p.toString()].join(",")+"));",r=new Blob([e],{type:"text/javascript"});const a=new Worker(URL.createObjectURL(r),{name:"wpTestEmojiSupports"});return void(a.onmessage=e=>{i(n=e.data),a.terminate(),t(n)})}catch(e){}i(n=f(o,u,c,p))}t(n)}).then(e=>{for(const n in e)r.supports[n]=e[n],r.supports.everything=r.supports.everything&&r.supports[n],"flag"!==n&&(r.supports.everythingExceptFlag=r.supports.everythingExceptFlag&&r.supports[n]);var t;r.supports.everythingExceptFlag=r.supports.everythingExceptFlag&&!r.supports.flag,r.supports.everything||((t=r.source||{}).concatemoji?a(t.concatemoji):t.wpemoji&&t.twemoji&&(a(t.twemoji),a(t.wpemoji)))});
+//# sourceURL=https://mariadb.org/wp-includes/js/wp-emoji-loader.min.js
+</script>
+<script type='text/javascript'>
+/* <![CDATA[ */
+var wpforms_settings = {"val_required":"This field is required.","val_email":"Please enter a valid email address.","val_email_suggestion":"Did you mean {suggestion}?","val_email_suggestion_title":"Click to accept this suggestion.","val_email_restricted":"This email address is not allowed.","val_number":"Please enter a valid number.","val_number_positive":"Please enter a valid positive number.","val_minimum_price":"Amount entered is less than the required minimum.","val_confirm":"Field values do not match.","val_checklimit":"You have exceeded the number of allowed selections: {#}.","val_limit_characters":"{count} of {limit} max characters.","val_limit_words":"{count} of {limit} max words.","val_limit_min_characters":"Minimum is {min} characters. Characters needed: {needed}.","val_limit_min_words":"Minimum is {min} words. Words needed: {needed}.","val_limit_between_characters_needed":"Between {min} and {max} characters. Characters needed: {needed}","val_limit_between_characters_remaining":"Between {min} and {max} characters. Characters remaining: {remaining}","val_limit_between_words_needed":"Between {min} and {max} words. Words needed: {needed}","val_limit_between_words_remaining":"Between {min} and {max} words. Words remaining: {remaining}","val_min":"Please enter a value greater than or equal to {0}.","val_max":"Please enter a value less than or equal to {0}.","val_recaptcha_fail_msg":"Google reCAPTCHA verification failed, please try again later.","val_turnstile_fail_msg":"Cloudflare Turnstile verification failed, please try again later.","val_inputmask_incomplete":"Please fill out the field in required format.","uuid_cookie":"","locale":"en","country":"","country_list_label":"Country list","wpforms_plugin_url":"https:\/\/mariadb.org\/wp-content\/plugins\/wpforms\/","gdpr":"1","ajaxurl":"https:\/\/mariadb.org\/wp-admin\/admin-ajax.php","mailcheck_enabled":"","mailcheck_domains":[],"mailcheck_toplevel_domains":["dev"],"is_ssl":"1","nonce":"c682748f86","currency_code":"USD","currency_thousands":",","currency_decimals":"2","currency_decimal":".","currency_symbol":"$","currency_symbol_pos":"left","val_requiredpayment":"Payment is required.","val_creditcard":"Please enter a valid credit card number.","css_vars":["field-border-radius","field-border-style","field-border-size","field-background-color","field-border-color","field-text-color","field-menu-color","label-color","label-sublabel-color","label-error-color","button-border-radius","button-border-style","button-border-size","button-background-color","button-border-color","button-text-color","page-break-color","background-image","background-position","background-repeat","background-size","background-width","background-height","background-color","background-url","container-padding","container-border-style","container-border-width","container-border-color","container-border-radius","field-size-input-height","field-size-input-spacing","field-size-font-size","field-size-line-height","field-size-padding-h","field-size-checkbox-size","field-size-sublabel-spacing","field-size-icon-size","label-size-font-size","label-size-line-height","label-size-sublabel-font-size","label-size-sublabel-line-height","button-size-font-size","button-size-height","button-size-padding-h","button-size-margin-top","container-shadow-size-box-shadow"],"val_post_max_size":"The total size of the selected files {totalSize} MB exceeds the allowed limit {maxSize} MB.","val_time12h":"Please enter time in 12-hour AM\/PM format (eg 8:45 AM).","val_time24h":"Please enter time in 24-hour format (eg 22:45).","val_time_limit":"Please enter time between {minTime} and {maxTime}.","val_url":"Please enter a valid URL.","val_fileextension":"File type is not allowed.","val_filesize":"File exceeds max size allowed. File was not uploaded.","post_max_size":"134217728","isModernMarkupEnabled":"1","formErrorMessagePrefix":"Form error message","submitBtnDisabled":"Submit button is disabled during form submission.","readOnlyDisallowedFields":["captcha","repeater","map","content","divider","hidden","html","entry-preview","pagebreak","layout","payment-total","gdpr-checkbox"],"error_updating_token":"Error updating token. Please try again or contact support if the issue persists.","network_error":"Network error or server is unreachable. Check your connection or try again later.","token_cache_lifetime":"86400","hn_data":{"41865":1},"analytics_composite_field_types":["name","address","date-time","email","password","paypal-commerce"],"analytics_base64":"1","val_unique":"The value must be unique.","address_field":{"list_countries_without_states":["GB","DE","CH","NL"]},"val_phone":"Please enter a valid phone number.","val_password_strength":"A stronger password is required. Consider using upper and lower case letters, numbers, and symbols.","entry_preview_iframe_styles":["https:\/\/mariadb.org\/wp-includes\/js\/tinymce\/skins\/lightgray\/content.min.css?ver=7.1.5","https:\/\/mariadb.org\/wp-includes\/css\/dashicons.min.css?ver=7.1.5","https:\/\/mariadb.org\/wp-includes\/js\/tinymce\/skins\/wordpress\/wp-content.css?ver=7.1.5","https:\/\/mariadb.org\/wp-content\/plugins\/wpforms\/assets\/pro\/css\/fields\/richtext\/editor-content.min.css"],"indicatorStepsPattern":"Step {current} of {total}"}
+/* ]]> */
+</script>
+    <script type="text/javascript">
+        jQuery(function ($) {
+            $('.wpf-char-min input').attr('minlength', '5');
+            $('.wpf-char-min textarea').attr('minlength', '200');
+        });
+        if (window.wpforms) {
+            wpforms.scrollToError = function () {};
+            wpforms.animateScrollTop = function () {};
+        }
+    </script>
+    <script type='text/javascript'>
+/* <![CDATA[ */
+var wpforms_conditional_logic = {"41865":{"8":{"logic":[[{"field":"7","operator":"==","value":"Other","type":"checkbox"}]],"action":"show"},"10":{"logic":[[{"field":"9","operator":"==","value":"No","type":"radio"}]],"action":"show"},"13":{"logic":[[{"field":"10","operator":"==","value":"Other","type":"checkbox"}]],"action":"show"}}}
+/* ]]> */
+</script>
+</body>
+</html>

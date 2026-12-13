@@ -1,0 +1,3270 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" class=""><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tungsten Edge — 以窗口为单位的 macOS Dock 栏 · Per-Window Taskbar for Mac</title>
+<meta name="description" content="Tungsten Edge 钨极：以窗口为单位的 macOS Dock 栏，每个窗口一目了然、一点就到。切换准，窗口不乱跳；轻快精简，与系统浑然一体。开源，支持 macOS 12 及以上。">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://tungstenedge.app/">
+
+<!-- 中英两页互指。x-default 指英文页——认不出语言偏好的抓取器拿到英文，海外是主搜索市场。
+     ⚠️ 这三行两页必须成对存在：单向的 hreflang 会被 Google 直接忽略。 -->
+<link rel="alternate" hreflang="zh-Hans" href="https://tungstenedge.app/">
+<link rel="alternate" hreflang="en" href="https://tungstenedge.app/en/">
+<link rel="alternate" hreflang="x-default" href="https://tungstenedge.app/en/">
+
+<!-- Google Search Console 的所有权验证。它必须留在 <head> 里：Google 会不定期回访重验，
+     删掉这一行资源就会掉验证，站点地图状态和抓取报告一并失效。 -->
+<meta name="google-site-verification" content="E9eWiiidCRB4o-2B5wEgCvA2LytCqWl1ko9iOH-ni8o">
+
+<!-- 分享卡片：小红书 / B站 / 少数派 / 微信都是靠贴链接传播的，没有这几项别人转发只能
+     看到一条光秃秃的 URL。
+     ⚠️ og:image 必须是**绝对 URL**——相对路径大多数平台的抓取器读不到。
+     ⚠️ 三处文案（title / description / og:*）必须同源，不要写出第三套说法。
+     ⚠️ 平台会长期缓存抓取结果，改图或改字后要去各平台的调试器手动刷新，否则旧的会挂很久。 -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tungstenedge.app/">
+<meta property="og:title" content="Tungsten Edge — 以窗口为单位的 macOS Dock 栏 · Per-Window Taskbar for Mac">
+<meta property="og:description" content="Tungsten Edge 钨极：以窗口为单位的 macOS Dock 栏，每个窗口一目了然、一点就到。切换准，窗口不乱跳；轻快精简，与系统浑然一体。开源，支持 macOS 12 及以上。">
+<meta property="og:image" content="https://tungstenedge.app/og-image.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="1198">
+<meta property="og:image:alt" content="Tungsten Edge 钨极的 Dock 栏：一个应用的多扇窗口各占一张带窗口名的卡片。">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- 结构化数据（2026-08-21 加）：SoftwareApplication + FAQPage。
+     ⚠️ description 与上方 meta description 同源；FAQ 问答与页面底部 FAQ 区**逐字同源**
+     （Google 要求结构化数据与页面可见内容一致），改动必须两处一起改。
+     ⚠️ 故意不写 softwareVersion——写了每次发版就多一处要改，漏改比不写更糟。 -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Tungsten Edge",
+      "alternateName": "钨极",
+      "operatingSystem": "macOS 12.0 or later",
+      "applicationCategory": "UtilitiesApplication",
+      "description": "Tungsten Edge 钨极：以窗口为单位的 macOS Dock 栏，每个窗口一目了然、一点就到。切换准，窗口不乱跳；轻快精简，与系统浑然一体。开源，支持 macOS 12 及以上。",
+      "url": "https://tungstenedge.app/",
+      "downloadUrl": "https://tungstenedge.app/download/latest",
+      "image": "https://tungstenedge.app/og-image.jpg",
+      "author": { "@type": "Organization", "name": "Moonbai Studio" },
+      "sameAs": ["https://github.com/moonbai-studio/tungsten-edge"],
+      "inLanguage": ["zh-Hans", "en"]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Tungsten Edge 是免费的吗？", "acceptedAnswer": { "@type": "Answer", "text": "目前免费。正式版将采用一次性买断、不做订阅；在此之前留下邮箱并完成确认的原始用户永久免费。源码公开在 GitHub。" } },
+        { "@type": "Question", "name": "正式版怎么收费？", "acceptedAnswer": { "@type": "Answer", "text": "测试版期间免费。1.0 正式版起改为一次性买断、含终身更新，每一份都可以先免费试用 21 天，不做订阅；1.0 发布前完成邮件确认的原始用户免费获得授权。" } },
+        { "@type": "Question", "name": "和 uBar、DockDoor 这类工具有什么区别？", "acceptedAnswer": { "@type": "Answer", "text": "uBar 是一款成熟的付费任务栏；DockDoor 为系统 Dock 增加窗口预览。Tungsten Edge 钨极是开源的完整 Dock 替代，功夫主要花在两处：一是切换准——反复切换、最小化窗口，窗口在栏上的位置都不乱跳，访达切标签页也仍算同一个窗口，1,198 项单元测试中有 375 项专测窗口识别与切换；二是轻快精简——仅借鉴 Windows 的窗口管理，不引入开始菜单、系统托盘和时钟，外观与动画遵循 macOS，在 macOS 26 及以上采用系统原生液态玻璃，空闲时 CPU 占用低于 0.7%。" } },
+        { "@type": "Question", "name": "为什么需要辅助功能权限？", "acceptedAnswer": { "@type": "Answer", "text": "Dock 栏要靠它读取窗口列表、切换和最小化窗口，这是 macOS 对窗口管理类工具的标准要求。普通输入不会被记录、修改或上传，应用也不会自动上传任何使用数据。" } },
+        { "@type": "Question", "name": "支持哪些 Mac 和系统版本？", "acceptedAnswer": { "@type": "Answer", "text": "macOS 12 (Monterey) 及更新版本，Apple 芯片与 Intel 通用。安装包已通过 Apple 签名与公证，双击即可打开。" } },
+        { "@type": "Question", "name": "会不会拖慢系统？", "acceptedAnswer": { "@type": "Answer", "text": "不会。钨极用原生 Swift 编写，不是 Electron 套壳。空闲时 CPU 占用低于 0.7%，长时间运行的内存占用约 100 MB。" } },
+        { "@type": "Question", "name": "怎么安装？支持 Homebrew 吗？", "acceptedAnswer": { "@type": "Answer", "text": "从官网下载 dmg，拖进「应用程序」即可。也支持 Homebrew：brew install --cask tungsten-edge —— 钨极已进入 Homebrew 官方 cask 源。" } },
+        { "@type": "Question", "name": "怎么把系统自带的 Dock 藏起来？", "acceptedAnswer": { "@type": "Answer", "text": "不用去系统设置：点菜单栏上的钨极图标，「系统 Dock（⌥⌘D 显隐）」那条灰色标题下面有一根滑杆，拖到「不唤醒」再按一下浮出来的确认行——系统 Dock 就彻底收起，鼠标碰到屏幕底边也不会弹出来（每次写入都要重启一次 Dock、屏幕会闪一下，所以要按确认才生效）。首次运行时的引导窗里也有这一项，可以一键设好；随时按 ⌥⌘D 就能把它临时叫回来。" } },
+        { "@type": "Question", "name": "如何卸载？", "acceptedAnswer": { "@type": "Answer", "text": "如果你改过系统 Dock 的唤醒时间，先在状态栏菜单里把它调回「常驻」；然后退出钨极，把应用从「应用程序」拖到废纸篓，最后在系统设置的「隐私与安全性 → 辅助功能」里移除它的授权。" } }
+      ]
+    }
+  ]
+}
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async="" defer=""></script>
+<style>
+  @font-face {
+    font-family: 'Orbitron';
+    src: url('fonts/orbitron-medium.ttf') format('truetype');
+    font-weight: 500;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Orbitron';
+    src: url('fonts/orbitron-bold.ttf') format('truetype');
+    font-weight: 700;
+    font-display: swap;
+  }
+  /* 字标（导航左上 + 首屏那行 TUNGSTEN EDGE）专用。只切了 U+0020–007E 一段，7KB；
+     字标以外的地方不要用它，否则缺字会悄悄回落到系统字体。授权见 fonts/OFL.txt。 */
+  @font-face {
+    font-family: 'Poppins';
+    src: url('fonts/poppins-medium.otf') format('opentype');
+    font-weight: 500;
+    font-display: swap;
+  }
+  /* 200 = ExtraLight，只给 02 那四个大数字用。仓库里没有官方的 200 静态字重，
+     这份是从 Jost 官方可变字体按 wght=200 实例化再切到 U+0020–007E 的子集（10KB）。
+     ⚠️ 浏览器不会「合成」比现有字重更细的字，没有这个文件时 font-weight:200 会静默回落到
+     300，看着像没生效——别删。授权同属 OFL 1.1，版权行已在 fonts/OFL.txt。 */
+  @font-face {
+    font-family: 'Jost';
+    src: url('fonts/jost-extralight.ttf') format('truetype');
+    font-weight: 200;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Jost';
+    src: url('fonts/jost-light.ttf') format('truetype');
+    font-weight: 300;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Jost';
+    src: url('fonts/jost-regular.ttf') format('truetype');
+    font-weight: 400;
+    font-display: swap;
+  }
+  /* 500 / 600 是 2026-08-29 补的：品牌字从 Orbitron 换成 Jost 后，原先要 500/700 的地方
+     只有 300/400 可用，浏览器在合成假粗体。授权见同目录 OFL.txt（SIL OFL 1.1，可自托管）。 */
+  @font-face {
+    font-family: 'Jost';
+    src: url('fonts/jost-medium.ttf') format('truetype');
+    font-weight: 500;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: 'Jost';
+    src: url('fonts/jost-semibold.ttf') format('truetype');
+    font-weight: 600;
+    font-display: swap;
+  }
+
+  :root {
+    --brand: #38312a;
+    --brand-deep: #2a241f;
+    --cream: #faf8f4;
+    --paper: #ffffff;
+    --line: #e7e2d9;
+    --muted: #8a8175;
+    --radius: 20px;
+    --font-body: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    --font-display: 'Jost', var(--font-body);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--cream);
+    color: var(--brand);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  img, video { display: block; max-width: 100%; }
+  a { text-decoration: none; color: inherit; }
+
+  .wrap { width: min(1160px, 92vw); margin: 0 auto; }
+
+  /* ============ Nav ============ */
+  .nav {
+    position: fixed; inset: 0 0 auto 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px clamp(20px, 4vw, 48px);
+    transition: background .35s ease, box-shadow .35s ease, backdrop-filter .35s ease;
+  }
+  .nav.scrolled {
+    background: rgba(250, 248, 244, .82);
+    backdrop-filter: saturate(180%) blur(18px);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    box-shadow: 0 1px 0 var(--line);
+  }
+  .brand-mark { display: block; flex: none; }
+  .nav-brand { display: flex; align-items: center; gap: 12px; color: #fff; transition: color .35s ease; }
+  .nav-mark { height: 26px; width: auto; filter: drop-shadow(0 1px 8px rgba(0,0,0,.4)); transition: filter .35s ease; }
+  /* 字标用 Poppins Medium。末字后面那份字距会把文字整体挤偏，靠等量的负右边距抵掉，
+     字标才和图标对齐；line-height 写死 1，别让行高把它顶离图标中线。 */
+  .nav-word {
+    font-family: 'Poppins', var(--font-body); font-weight: 500; font-size: 13px;
+    letter-spacing: .14em; margin-right: -.14em;
+    line-height: 1; text-transform: uppercase; white-space: nowrap;
+    text-shadow: 0 1px 10px rgba(0,0,0,.45); transition: text-shadow .35s ease;
+  }
+  .nav.scrolled .nav-brand { color: #533f24; }
+  .nav.scrolled .nav-mark { filter: none; }
+  .nav.scrolled .nav-word { text-shadow: none; }
+  .nav-actions { display: flex; align-items: center; gap: 12px; }
+
+  /* 导航条上的 GitHub / 下载：首屏内不出现（首屏正中已经有同样两颗），滚过首屏才淡入。
+     ⚠️ 隐藏用 visibility 不用 display：占位保住，语言图标始终钉在最右，按钮出现时不推挤；
+     visibility 同时把它们移出 Tab 焦点顺序。位移用 translate 属性而不是 transform，
+     否则会盖掉 .btn:hover 的抬起效果。 */
+  .nav-cta {
+    visibility: hidden; opacity: 0; translate: 0 -6px;
+    transition: opacity .38s cubic-bezier(.4,0,.2,1), translate .38s cubic-bezier(.4,0,.2,1),
+                visibility 0s linear .38s;
+  }
+  .nav.past-hero .nav-cta {
+    visibility: visible; opacity: 1; translate: 0 0;
+    transition: opacity .38s cubic-bezier(.4,0,.2,1), translate .38s cubic-bezier(.4,0,.2,1),
+                visibility 0s;
+  }
+  .nav.past-hero .btn-solid.nav-cta { transition-delay: .06s, .06s, 0s; }
+
+  /* 语言切换：最右一枚地球图标 + 下拉。图标全用 circle/ellipse/line/polyline，
+     不用 <path>——.btn-ghost 那几条规则会给 path 填色，线稿图标会被填成实心块。 */
+  .lang { position: relative; }
+  .lang-btn { padding: 0 11px; gap: 5px; }
+  .lang-btn .lang-caret { width: 10px; height: 10px; transition: transform .22s ease; }
+  .lang.is-open .lang-caret { transform: rotate(180deg); }
+  .lang-menu {
+    position: absolute; top: calc(100% + 10px); right: 0; min-width: 136px; padding: 6px;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+    box-shadow: 0 18px 40px -22px rgba(42,36,31,.5);
+    opacity: 0; visibility: hidden; translate: 0 -6px;
+    transition: opacity .22s ease, translate .22s ease, visibility 0s linear .22s;
+  }
+  .lang.is-open .lang-menu {
+    opacity: 1; visibility: visible; translate: 0 0;
+    transition: opacity .22s ease, translate .22s ease, visibility 0s;
+  }
+  .lang-menu a {
+    display: block; padding: 8px 12px; border-radius: 8px;
+    font-size: 13.5px; color: var(--brand); white-space: nowrap;
+  }
+  .lang-menu a:hover { background: rgba(56,49,42,.06); }
+  .lang-menu a[aria-current] { font-weight: 600; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 38px; padding: 0 20px; border-radius: 999px;
+    font-size: 14px; font-weight: 500; letter-spacing: .02em;
+    border: 1px solid transparent; cursor: pointer;
+    transition: transform .2s ease, background .25s ease, color .25s ease, border-color .25s ease, box-shadow .2s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0) scale(.98); }
+  .btn svg { width: 16px; height: 16px; flex: none; }
+
+  .btn-ghost { border-color: rgba(255,255,255,.55); color: #fff; background: rgba(255,255,255,.06); }
+  .btn-ghost:hover { background: rgba(255,255,255,.16); }
+  .nav.scrolled .btn-ghost { border-color: var(--brand); color: var(--brand); background: transparent; }
+  .nav.scrolled .btn-ghost:hover { background: rgba(56,49,42,.06); }
+  .nav.scrolled .btn-ghost svg path { fill: var(--brand); }
+
+  .btn-solid { background: #fff; color: var(--brand); box-shadow: 0 4px 18px rgba(0,0,0,.18); }
+  .btn-solid:hover { box-shadow: 0 8px 26px rgba(0,0,0,.22); }
+  .nav.scrolled .btn-solid { background: var(--brand); color: #fff; box-shadow: none; }
+  .nav.scrolled .btn-solid svg path { fill: #fff; }
+
+  .btn-dark { background: var(--brand); color: #fff; }
+  .btn-dark:hover { background: var(--brand-deep); }
+  .btn-dark svg path { fill: #fff; }
+  .btn-outline { border-color: var(--brand); color: var(--brand); background: transparent; }
+  .btn-outline:hover { background: rgba(56,49,42,.06); }
+  .btn-outline svg path { fill: var(--brand); }
+
+  /* ============ Hero ============ */
+  /* 首屏是一块可交互的「桌面场景」：上半屏压成黄昏的暗色放文案（白字、导航条因此一个字
+     都没改），下半屏留封面图那股暖橘，放一条真能点、能拖的任务栏。
+     ⚠️ 任务栏里每个尺寸都写成「App 源码里的 pt 数 × var(--pt)」，逐个能对回 Swift。
+     别目测、别凑整；整体缩放只动 --pt。 */
+  .hero {
+    position: relative; height: 100svh; min-height: 620px;
+    display: flex; flex-direction: column; align-items: center;
+    overflow: hidden;
+    --pt: clamp(.6px, .0476vw + .464px, 1.2px);
+    /* macOS 的 Himalayas Aerial，2560×1440（owner 自己在用的桌面壁纸，2026-09-08 换的）。
+       ⚠️ 路径必须是 / 开头的绝对路径：中英两页的 <style> 是逐字比对的，
+       两边不能出现不同的 url()，而相对路径在 /en/ 下会 404。 */
+    background: #12233a url('/hero-wallpaper.jpg') center / cover no-repeat;
+  }
+  /* ⚠️ 这层遮罩铺满首屏、且没有自己的 z-index，绘制顺序排在所有子节点之后——它必须
+     pointer-events: none，否则底下的任务栏一个点击都收不到。.cta 的两个装饰圆就是因为
+     同样的问题在 390px 下把订阅按钮变成点不动的（见 .cta 那段注释）。 */
+  .hero::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 88% 46% at 50% -4%,
+        rgba(6,20,34,.58) 0%, rgba(6,20,34,.26) 60%, transparent 100%),
+      linear-gradient(180deg,
+        rgba(8,22,36,.44) 0%, rgba(8,22,36,.18) 40%,
+        rgba(8,22,36,.04) 68%, rgba(8,22,36,.22) 100%);
+  }
+  .hero-inner {
+    position: relative; z-index: 3; text-align: center; color: #fff;
+    padding: 0 24px; display: flex; flex-direction: column; align-items: center;
+    margin-top: clamp(140px, 19vh, 236px);
+  }
+  .hero-mark {
+    width: 64px; height: auto; margin-bottom: 28px; color: #fff;
+    filter: drop-shadow(0 2px 14px rgba(0,0,0,.45));
+    opacity: .95;
+  }
+  /* 居中的字标：text-indent 必须和 letter-spacing 等量，抵掉末字后面那份字距，
+     否则整行会往左偏半格（改字距时两个值一起改）。 */
+  .hero-eyebrow {
+    font-family: 'Poppins', var(--font-body); font-weight: 500;
+    font-size: 17px; letter-spacing: .18em; text-indent: .18em;
+    line-height: 1; text-transform: uppercase; opacity: .92; margin-bottom: 24px;
+    text-shadow: 0 1px 12px rgba(0,0,0,.6);
+  }
+  /* 中文字标：同字号下汉字几乎占满字身，比大写拉丁看着大一圈也重一圈，
+     所以收一档字号、字距也跟着收，视觉上才和 TUNGSTEN EDGE 齐平。 */
+  .hero-eyebrow-cn { font-size: .92em; letter-spacing: .1em; margin-left: .16em; }
+  .hero h1 {
+    font-size: clamp(30px, 5.2vw, 58px);
+    font-weight: 600; letter-spacing: .06em; line-height: 1.25;
+    margin-bottom: 18px;
+    text-shadow: 0 2px 28px rgba(0,0,0,.55), 0 1px 6px rgba(0,0,0,.4);
+  }
+  .hero p {
+    font-size: clamp(14px, 1.6vw, 17px); line-height: 1.9;
+    opacity: .92; max-width: 560px; margin-bottom: 40px; font-weight: 300;
+    text-shadow: 0 1px 14px rgba(0,0,0,.6);
+  }
+  .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .hero .btn { height: 46px; padding: 0 28px; font-size: 15px; }
+  .hero .btn svg { width: 18px; height: 18px; }
+  .hero .btn-ghost { border-color: rgba(255,255,255,.7); }
+  .hero .btn-ghost svg path { fill: #fff; }
+  .hero-proof { margin-top: 22px; font-size: 13px; line-height: 1.6; color: rgba(255,255,255,.74); text-shadow: 0 1px 10px rgba(0,0,0,.6); }
+  .hero-proof span { white-space: nowrap; }
+  .hero-proof a { color: inherit; text-decoration: none; }
+  .hero-proof a:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+
+  /* ---------- 首屏里的任务栏演示 ---------- */
+  .hero-stage {
+    position: relative; z-index: 2; margin-top: auto;
+    padding-bottom: clamp(26px, 6vh, 60px);
+    width: 100%; display: flex; flex-direction: column; align-items: center;
+  }
+  /* 免责小字：这条栏子是网页仿出来的，别让人拿它当产品本身的手感。钉在首屏左下角，
+     绝对定位落在 .hero-stage 的下内边距里，不占版面高度、不会把栏子往上顶。
+     ⚠️ 选择器必须带 .hero——上面的 .hero p 比单个类名更具体，会把字号盖回 17px。 */
+  .hero .hero-note {
+    position: absolute; left: clamp(16px, 3.4vw, 48px); bottom: clamp(10px, 1.4vh, 18px);
+    /* ⚠️ 左右都要钉住。只给 max-width: 56vw 的话，390px 宽的手机上只剩 218px，
+       而这句中文在 10px 下正好约 220px——卡在折行的临界点上。一折成两行它就往上长、
+       去贴甚至压住栏子（它是绝对定位的，长高不会把栏子顶上去）。 */
+    right: clamp(16px, 3.4vw, 48px);
+    margin: 0; max-width: 520px; text-align: left;
+    font-size: clamp(10px, .72vw, 11.5px); line-height: 1.5; letter-spacing: .04em;
+    font-weight: 300; opacity: 1;
+    color: rgba(255,255,255,.58); text-shadow: 0 1px 2px rgba(0,0,0,.4);
+  }
+  /* ⚠️ isolation 把窗口那几层 z-index 关在自己的层叠上下文里，再让 .dockdemo 压在它上面。
+     少了这两行，前台窗口(z-index 3)会盖住抽屉面板——被盖住的图标既点不到也拖不动，
+     因为指针命中的是窗口。 */
+  .hero-windows {
+    position: relative; width: min(660px, 78vw); z-index: 1; isolation: isolate;
+    height: clamp(110px, 18vh, 200px); margin-bottom: calc(34 * var(--pt));
+  }
+  /* ⚠️ 每扇窗口的位置是**固定**的，切到前台只换层级，绝不重排位置——真实的窗口被点到
+     前台时只是浮上来，不会在屏幕上跳到别处。之前按「前台/左后/右后」三个槽位重排，
+     点一下三扇窗口一起换位，是错的。 */
+  .hero-window {
+    position: absolute; bottom: 0; width: 54%; height: 86%; z-index: 1;
+    border-radius: calc(12 * var(--pt)); overflow: hidden;
+    /* 左边一条更深的窄带 = 侧栏，让它一眼是「一扇 app 窗口」而不是一张白卡片，
+       又不像任何一个具体的 app。 */
+    background: linear-gradient(90deg, rgba(238,233,226,.95) 0 24%, rgba(253,251,248,.95) 24%);
+    box-shadow: 0 12px 30px -14px rgba(46,24,12,.5);
+    filter: brightness(.93);
+    transition: transform .34s cubic-bezier(.2,.9,.3,1), opacity .34s ease,
+                filter .18s ease, box-shadow .18s ease;
+  }
+  .hero-window[data-window="w1"] { left: 0; bottom: 14%; }
+  .hero-window[data-window="w2"] { left: 23%; bottom: 0; }
+  .hero-window[data-window="w3"] { left: 46%; bottom: 8%; }
+  .hero-window[data-front] {
+    z-index: 3; filter: none;
+    box-shadow: 0 18px 46px -16px rgba(46,24,12,.6);
+  }
+  /* 最小化是唯一允许移动窗口的动作：缩向栏子方向并淡出。
+     ⚠️ 必须同时关掉命中：它透明了但还占着位置，不关就会吃掉底下那扇窗的点击。 */
+  .hero-window[data-min="1"] {
+    transform: translateY(46%) scale(.5); opacity: 0; pointer-events: none;
+  }
+  .hero-window-bar {
+    display: flex; align-items: center; gap: calc(5 * var(--pt));
+    height: calc(16 * var(--pt)); padding: 0 calc(8 * var(--pt));
+    background: rgba(238,233,226,.9);
+  }
+  /* 红黄灯能点：红=关闭、黄=最小化（owner 2026-09-08）。灯只有 5pt，光靠本体点不中——
+     命中区用伪元素撑到 10pt，正好等于灯心距，两颗之间不重叠。绿灯不接管，保持惰性。 */
+  .hero-window-bar i {
+    position: relative; flex: none;
+    width: calc(5 * var(--pt)); height: calc(5 * var(--pt)); border-radius: 50%;
+    transition: transform .12s ease-out, box-shadow .12s ease-out;
+  }
+  .hero-window-bar i:nth-child(-n+2)::after {
+    content: ""; position: absolute; inset: calc(-2.5 * var(--pt)); border-radius: 50%;
+  }
+  .hero-window-bar i:nth-child(-n+2):hover {
+    transform: scale(1.4);
+    box-shadow: inset 0 0 0 calc(.6 * var(--pt)) rgba(0,0,0,.35);
+  }
+  .hero-window-bar i:nth-child(1) { background: #ff5f57; }
+  .hero-window-bar i:nth-child(2) { background: #febc2e; }
+  .hero-window-bar i:nth-child(3) { background: #28c840; }
+  /* 三扇窗口必须一眼分得出，否则点 chip「升窗口」时画面看不出任何变化——
+     而那正是这个交互唯一要说明的事。标题栏放对应的应用图标和窗口名。 */
+  .hero-window-bar img {
+    width: calc(11 * var(--pt)); height: calc(11 * var(--pt));
+    margin-left: calc(4 * var(--pt)); flex: none;
+  }
+  .hero-window-bar em {
+    font-style: normal; font-size: calc(8.5 * var(--pt)); font-weight: 500;
+    color: rgba(56,49,42,.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .hero-window[data-front] .hero-window-bar { background: rgba(247,243,237,.95); }
+  .hero-window[data-front] .hero-window-bar em { color: rgba(56,49,42,.85); }
+  .hero-window-body { display: block; padding: calc(10 * var(--pt)); margin-left: 24%; }
+  .hero-window-body b {
+    display: block; height: calc(4 * var(--pt)); border-radius: 999px;
+    background: rgba(56,49,42,.16); margin-bottom: calc(6 * var(--pt));
+  }
+  .hero-window-body b:nth-child(1) { width: 46%; background: rgba(56,49,42,.3); }
+  .hero-window-body b:nth-child(2) { width: 88%; }
+  .hero-window-body b:nth-child(3) { width: 74%; }
+  .hero-window-body b:nth-child(4) { width: 82%; }
+
+  .dockdemo { position: relative; z-index: 2; display: flex; align-items: flex-end; }
+  /* ⚠️ chip 里是 <img>，浏览器原生就可拖拽。按住一动会启动 HTML5 拖放，
+     浏览器随即用 pointercancel 掐掉整条指针流——表现是「拖得起来但拖不动」：
+     载体建出来了，之后一个 pointermove 都收不到。必须两头都堵：这里禁掉原生拖图，
+     脚本里再 preventDefault 掉 dragstart。 */
+  .dockdemo, .dockdemo-carrier { -webkit-user-select: none; user-select: none; }
+  .dockdemo img, .dockdemo-carrier img { -webkit-user-drag: none; }
+  .dockdemo-strip {
+    position: relative; display: flex; align-items: flex-end;
+    height: calc(54 * var(--pt)); padding: 0 calc(20 * var(--pt));
+    border-radius: calc(16 * var(--pt));
+    background: rgba(127,127,127,.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.25);
+    backdrop-filter: blur(24px) saturate(1.25);
+    box-shadow: 0 3px 16px rgba(0,0,0,.14);
+    white-space: nowrap;
+  }
+  /* ⚠️ 绝不要给 .dockdemo-strip 加 transform 或 will-change：backdrop-filter 采样的是自己的
+     backdrop root，祖先上任何 transform / filter / opacity<1 都会新建一个 root，
+     让这块玻璃糊了个寂寞。缩放只允许发生在 chip 内层。 */
+  .dockdemo-strip::before, .dockdemo-capsule::before {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    border-radius: inherit;
+    border: .5px solid rgba(255,255,255,.42);
+    /* App 里四角的高光是径向调制的（一条对角线亮、另一条几乎没有），网页上这里
+       故意做成均匀的——54px 尺度上肉眼分不出，不值得为它挂一层 mask。 */
+    box-shadow: inset 0 0 0 .5px rgba(255,255,255,.21), inset 0 -.5px 0 rgba(0,0,0,.1);
+  }
+  .dockdemo-chip {
+    position: relative; flex: none; display: block;
+    height: calc(54 * var(--pt)); width: calc(40 * var(--pt));
+    margin: 0 calc(1 * var(--pt)); padding: 0; border: 0; background: none;
+    cursor: pointer; -webkit-appearance: none; appearance: none;
+    touch-action: pan-y;
+  }
+  /* ⚠️ chip 本身只做 translate，缩放放在内层 .dockdemo-body 上。两条 transform 通道分开，
+     悬停的 .12s 缓动才不会污染邻居让位的滑动；chip 自身不带 transform，
+     拖动时量到的 getBoundingClientRect 也才可信。 */
+  .dockdemo-body {
+    position: relative; display: flex; align-items: flex-start; justify-content: center;
+    width: 100%; height: 100%;
+    transform-origin: bottom center; transition: transform .12s ease-out;
+  }
+  .dockdemo-icon { display: block; width: calc(40 * var(--pt)); height: calc(40 * var(--pt)); }
+  /* ⚠️ 40 的图标槽在 54 的卡片里是**垂直居中**的，不是顶对齐——(54-40)/2 = 7。
+     真机实测：图标可见部分上距条顶 10.9pt、下距条底 11.3pt（= 7 + Apple 图标自带的
+     3.75 透明边）。顶对齐会让整排图标明显偏高、和窗口药丸对不齐。
+     药丸里那颗小图标(.dockdemo-icon-sm)靠 flex 居中，不能吃这条，所以用直接子选择器。 */
+  .dockdemo-body > .dockdemo-icon { margin-top: calc(7 * var(--pt)); }
+  .dockdemo-icon img { display: block; width: 100%; height: 100%; }
+  /* 抽屉里正在跑的应用带运行点，和栏子上一样 */
+  .dockdemo-drawer-item { position: relative; }
+  .dockdemo-drawer-item.is-running::after {
+    content: ""; position: absolute; left: 50%; bottom: calc(-5 * var(--pt));
+    width: calc(4 * var(--pt)); height: calc(4 * var(--pt));
+    margin-left: calc(-2 * var(--pt));
+    border-radius: 50%; background: rgba(0,0,0,.5);
+  }
+  .dockdemo-dot {
+    position: absolute; left: 50%; bottom: calc(2 * var(--pt));
+    width: calc(4 * var(--pt)); height: calc(4 * var(--pt));
+    margin-left: calc(-2 * var(--pt));
+    border-radius: 50%; background: rgba(0,0,0,.5);
+  }
+  .dockdemo-badge {
+    position: absolute; top: calc(5 * var(--pt)); right: 0;
+    min-width: calc(16 * var(--pt)); height: calc(16 * var(--pt));
+    padding: 0 calc(5 * var(--pt)); border-radius: 999px;
+    background: #ff3b30; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.25);
+    color: #fff; font-size: calc(10 * var(--pt)); font-weight: 700;
+    line-height: calc(16 * var(--pt)); text-align: center;
+  }
+  /* 带标题的卡片两侧各多 4 的内缩，所以相邻两张的可见间距是 4+4+2=10 */
+  .dockdemo-chip-window { width: auto; margin: 0 calc(5 * var(--pt)); }
+  .dockdemo-pill {
+    display: flex; align-items: center; gap: calc(6 * var(--pt));
+    height: calc(34 * var(--pt)); margin-top: calc(10 * var(--pt));
+    padding: 0 calc(10 * var(--pt)); border-radius: calc(10 * var(--pt));
+    background: rgba(255,255,255,.24);
+    box-shadow: inset 0 .5px 0 rgba(255,255,255,.55), inset 0 -.5px 0 rgba(0,0,0,.1);
+    transition: background .18s ease-in-out, box-shadow .18s ease-in-out;
+  }
+  .dockdemo-icon-sm { width: calc(22 * var(--pt)); height: calc(22 * var(--pt)); }
+  .dockdemo-title {
+    max-width: calc(140 * var(--pt));
+    font-family: ui-rounded, var(--font-body);
+    font-size: calc(12 * var(--pt)); font-weight: 500; line-height: 1;
+    color: rgba(0,0,0,.85);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .dockdemo-chip[data-min="1"] .dockdemo-title { color: rgba(0,0,0,.62); }
+  .dockdemo-capsule-wrap { position: relative; margin-left: calc(8 * var(--pt)); }
+  .dockdemo-capsule {
+    position: relative; display: grid; place-items: center;
+    width: calc(54 * var(--pt)); height: calc(54 * var(--pt));
+    padding: 0; border: 0; cursor: pointer;
+    border-radius: calc(16 * var(--pt));
+    background: rgba(127,127,127,.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.25);
+    backdrop-filter: blur(24px) saturate(1.25);
+    box-shadow: 0 3px 16px rgba(0,0,0,.14);
+    -webkit-appearance: none; appearance: none;
+  }
+  .dockdemo-grid {
+    display: grid; grid-template-columns: repeat(3, calc(9 * var(--pt)));
+    gap: calc(4 * var(--pt));
+    transform-origin: center; transition: transform .12s ease-out;
+  }
+  .dockdemo-grid img {
+    display: block; width: calc(9 * var(--pt)); height: calc(9 * var(--pt));
+    border-radius: calc(2.25 * var(--pt));
+  }
+  /* ⚠️ 抽屉弹层必须锚右边：往右溢出会被 body 的 overflow-x: hidden 无声裁掉，
+     眼睛和 scrollWidth 都发现不了（和 521-640px 那段导航溢出是同一个陷阱）。 */
+  .dockdemo-drawer {
+    position: absolute; right: 0; bottom: calc(62 * var(--pt));
+    display: grid; grid-template-columns: repeat(5, calc(30.8 * var(--pt)));
+    gap: calc(8 * var(--pt)); padding: calc(12 * var(--pt));
+    border-radius: calc(16 * var(--pt));
+    background: rgba(127,127,127,.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.25);
+    backdrop-filter: blur(24px) saturate(1.25);
+    box-shadow: 0 3px 16px rgba(0,0,0,.14);
+  }
+  /* ⚠️ 这条不能省：上面给了 display: grid，会盖掉 HTML 的 hidden 属性，
+     抽屉就会一直摊在外面（本站的全局重置里没有 [hidden] 的兜底规则）。 */
+  .dockdemo-drawer[hidden] { display: none; }
+  .dockdemo-drawer img {
+    display: block; width: calc(30.8 * var(--pt)); height: calc(30.8 * var(--pt));
+  }
+  /* 悬停：默认档（quiet）就是这个底部锚定的抬起，1.10 封顶；带标题的宽卡片受
+     每侧 3pt 的位移预算限制，实测只有约 1.036。 */
+  .dockdemo-chip:hover .dockdemo-body { transform: scale(1.1); }
+  .dockdemo-chip-window:hover .dockdemo-body { transform: scale(1.036); }
+  .dockdemo-chip-window:hover .dockdemo-pill {
+    background: rgba(255,255,255,.336);
+    box-shadow: inset 0 .5px 0 rgba(255,255,255,.7), inset 0 -.5px 0 rgba(0,0,0,.1);
+  }
+  .dockdemo-capsule:hover .dockdemo-grid { transform: scale(1.07); }
+  .dockdemo-chip:active .dockdemo-body { transform: scale(.93); transition-duration: .08s; }
+  .dockdemo-capsule:active .dockdemo-grid { transform: scale(.93); transition-duration: .08s; }
+  .dockdemo-chip:focus-visible, .dockdemo-capsule:focus-visible {
+    outline: 2px solid rgba(255,255,255,.92); outline-offset: 2px;
+    border-radius: calc(10 * var(--pt));
+  }
+
+  /* 名称气泡：整块（含朝下的尾巴）是同一条闭合路径，另画三角会露接缝。
+     出现与消失都是瞬时——App 里那 .05s 防抖和 .1s 淡入是当作自造延迟被删掉的。 */
+  .dockdemo-bubble {
+    position: fixed; z-index: 90; pointer-events: none;
+    padding: 0 calc(13 * var(--pt)); height: calc(26 * var(--pt));
+    max-width: calc(360 * var(--pt));
+    display: flex; align-items: center;
+    font-size: calc(14 * var(--pt)); line-height: 1; color: rgba(0,0,0,.85);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    background: rgba(246,246,247,.7);
+    -webkit-backdrop-filter: blur(24px) saturate(1.25);
+    backdrop-filter: blur(24px) saturate(1.25);
+    box-shadow: inset 0 0 0 .5px rgba(255,255,255,.45), 0 2px 10px rgba(0,0,0,.14);
+    border-radius: calc(13 * var(--pt));
+  }
+  .dockdemo-bubble::after {
+    content: ""; position: absolute; top: 100%; left: 50%;
+    width: calc(23 * var(--pt)); height: calc(6.5 * var(--pt));
+    margin-left: calc(-11.5 * var(--pt));
+    background: rgba(246,246,247,.7);
+    clip-path: polygon(0 0, 100% 0, 62% 100%, 38% 100%);
+  }
+
+  /* ⚠️ 和抽屉同一个坑：上面给了 display: flex，会盖掉 hidden 属性。 */
+  .dockdemo-bubble[hidden] { display: none; }
+  /* 运行点：退出之后灭，重新开出窗口再亮。静态标记里那几颗默认就是亮的（应用在跑），
+     所以用「退出才加」的 data-off 来关，而不是用「有窗口才亮」——后者会让首屏一颗点都没有。 */
+  .dockdemo-chip[data-off] .dockdemo-dot { opacity: 0; }
+
+  /* 右键菜单。尺寸**不跟 --pt 走**——系统菜单不随任务栏缩放，照 macOS 12+ 的上下文菜单来。
+     ⚠️ 和抽屉、气泡同一个坑：给了 display 就会盖掉 hidden 属性，必须补下面那条。 */
+  .dockdemo-menu {
+    position: fixed; z-index: 95; min-width: 176px;
+    padding: 5px 4px; border-radius: 6px;
+    background: rgba(246,246,247,.72);
+    -webkit-backdrop-filter: blur(24px) saturate(1.25);
+    backdrop-filter: blur(24px) saturate(1.25);
+    box-shadow: inset 0 0 0 .5px rgba(255,255,255,.45), 0 8px 24px rgba(0,0,0,.22);
+  }
+  .dockdemo-menu[hidden] { display: none; }
+  .dockdemo-menu-item {
+    display: flex; align-items: center; width: 100%;
+    height: 22px; padding: 0 12px; border: 0; border-radius: 4px;
+    background: none; font: inherit; font-size: 13px; line-height: 1;
+    color: rgba(0,0,0,.85); text-align: left; cursor: default;
+  }
+  .dockdemo-menu-item:hover:not(:disabled),
+  .dockdemo-menu-item:focus-visible { background: #0a7cff; color: #fff; outline: none; }
+  .dockdemo-menu-item:disabled { opacity: .35; }
+  .dockdemo-menu-sep {
+    display: block; height: 1px; margin: 4px 8px; background: rgba(0,0,0,.12);
+  }
+  /* 邻居让位用的滑动。App 里是 spring(response .28, damping .82)，网页上用等效的定时长曲线；
+     启动弹跳走的也是这条通道（translateY），两者不会同时发生。 */
+  /* 落位那一拍要连 DOM 重排一起做完，中间不许有过渡，否则 DOM 已经把 chip 挪过去了、
+     chip 还要再从残留的 transform 动回 0，眼睛看到的是「动了两次」。 */
+  .dockdemo-strip.no-anim .dockdemo-chip,
+  .dockdemo-strip.no-anim .dockdemo-body { transition: none !important; }
+  /* will-change 只在拖动期间挂：常驻会让十几个 chip 各占一个合成层，
+     Safari 还会把被提升图层里的文字重新栅格化，看着像字重在抖。 */
+  .dockdemo-strip.is-dragging .dockdemo-chip { will-change: transform; }
+  /* 拖动载体挂在 <body> 上的固定层：这样既不被 .hero 的 overflow: hidden 裁掉，
+     也不被 body 的 overflow-x: hidden 无声裁掉，更不受首屏那层遮罩的层叠影响。 */
+  .dockdemo-layer { position: fixed; inset: 0; pointer-events: none; z-index: 95; }
+  /* ⚠️ 位移和缩放必须拆在两层：外层只做 translate（拖动时要逐帧跟手，不能有过渡），
+     内层只做 scale（跨面板换算和落位要有 .12s 过渡）。合在一个 transform 里，
+     给缩放加过渡会连位移一起插值，载体就跟不上光标了。
+     两层都用 transform-origin: 0 0，这样「左上角对齐 + 缩放」能算得准，
+     抓取点也只需按缩放比例换算一次。 */
+  .dockdemo-carrier-pos {
+    position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform;
+  }
+  .dockdemo-carrier {
+    position: static; margin: 0; transform-origin: 0 0;
+    transition: transform .12s ease-out; will-change: transform; cursor: grabbing;
+  }
+  /* ⚠️ 载体的药丸**不要**改成不透明底色。落位那一刻它正悬在栏子玻璃的正上方，
+     沿用真实药丸的半透明（白 24% 叠在下面的玻璃上）合成出来的颜色几乎一致，
+     换成不透明就会在销毁那一帧「由亮突然变暗」——实测 (225,222,217) → (120,137,152)。
+     载体自身带 transform，backdrop-filter 在它里面本来就采样不到页面，所以也不必加。 */
+  .dockdemo-carrier .dockdemo-body { transform: none !important; }
+
+  /* 抽屉里的应用。抽屉是按应用组织的（一个 app 一格），可以拖回栏子。 */
+  .dockdemo-drawer-item {
+    display: block; width: calc(30.8 * var(--pt)); height: calc(30.8 * var(--pt));
+    padding: 0; border: 0; background: none; cursor: pointer;
+    -webkit-appearance: none; appearance: none; touch-action: pan-y;
+    transition: transform .12s ease-out;
+  }
+  .dockdemo-drawer-item img { display: block; width: 100%; height: 100%; }
+  .dockdemo-drawer-item:hover { transform: scale(1.12); }
+  .dockdemo-drawer-item:active { transform: scale(.93); transition-duration: .08s; }
+  .dockdemo-drawer-item:focus-visible {
+    outline: 2px solid rgba(255,255,255,.92); outline-offset: 2px; border-radius: calc(6 * var(--pt));
+  }
+  /* 拖到收纳区上方时胶囊亮起。
+     ⚠️ App 里这里是整块缩放 1.04，网页上不能照抄——胶囊自己带 backdrop-filter，
+     一旦有 transform 就会新建 backdrop root，玻璃当场变白糊。只做辉光。 */
+  .dockdemo-capsule.is-target {
+    box-shadow: 0 3px 16px rgba(0,0,0,.14), 0 0 0 calc(2 * var(--pt)) rgba(255,255,255,.32);
+    transition: box-shadow .22s ease-in-out;
+  }
+  /* 拖出条子外的 chip 会把自己的槽位收掉，条子跟着变窄（App 里是 easeInOut .22s）。 */
+  .dockdemo-chip.is-collapsed {
+    width: 0 !important; margin-left: 0; margin-right: 0; overflow: hidden;
+  }
+  .dockdemo-chip {
+    transition: transform .22s cubic-bezier(.2,.7,.3,1),
+                width .22s ease-in-out, margin .22s ease-in-out;
+  }
+  /* 抽屉空了的时候胶囊显示一个方格占位（对应 App 里的 square.grid.2x2） */
+  .dockdemo.drawer-empty .dockdemo-grid::before {
+    content: ""; display: block;
+    width: calc(20 * var(--pt)); height: calc(20 * var(--pt));
+    border-radius: calc(4 * var(--pt));
+    box-shadow: inset 0 0 0 calc(1.5 * var(--pt)) rgba(0,0,0,.55);
+  }
+
+  /* 首屏任务栏的收窄：先砍掉可选的图标 chip 与标题宽度，再砍掉一张窗口卡片。
+     这些断点是在 1440 / 1280 / 1024 / 768 / 390 五个宽度上实测定的，改之前先量。 */
+  @media (max-width: 900px) {
+    .dockdemo-chip[data-optional] { display: none; }
+    .dockdemo-title { max-width: calc(100 * var(--pt)); }
+  }
+  @media (max-width: 640px) {
+    .dockdemo-chip[data-optional-sm] { display: none; }
+    .dockdemo-title { max-width: calc(70 * var(--pt)); }
+  }
+
+  /* 矮视口：首屏是 100svh 但兜底 min-height: 620px，而这一屏里已经塞了字标、大标题、
+     副标题、两颗按钮、一摞窗口和一条栏子。不按高度收，620px 下栏子会被视口下边缘切掉、
+     文案会直接贴上窗口——实测 682 > 620。先收间距，再矮就把窗口整摞去掉。 */
+  @media (max-height: 800px) {
+    .hero-inner { margin-top: clamp(96px, 12vh, 150px); }
+    .hero-windows { height: clamp(84px, 12vh, 130px); margin-bottom: calc(24 * var(--pt)); }
+    /* 下界 44：免责小字绝对定位在这条内边距里（bottom 最小 10 + 一行 15），
+       给不够它就会往上压住栏子——横放的手机实测重叠过 5px。 */
+    .hero-stage { padding-bottom: clamp(44px, 5vh, 52px); }
+  }
+  @media (max-height: 660px) {
+    .hero-windows { display: none; }
+    .hero-proof { display: none; }
+  }
+
+  /* 手机（竖屏）：窗口层**不要**整个藏掉。藏了之后「点图标 → 窗口起落」这半个演示在手机上
+     完全看不见，而脚本那条链路照样在跑——窗口节点真的建出来了，只是父层 display:none，
+     于是点一颗图标除了跳一下什么反应都没有（owner 2026-09-08 报的就是这个）。
+     ⚠️ 这一块必须排在上面两条高度断点之后：手机同时命中宽度和高度断点，后者胜。 */
+  @media (max-width: 640px) and (min-height: 661px) {
+    .hero-windows {
+      display: block;
+      /* 窗口内部按自己的尺度画。跟着栏子那个 --pt（390px 宽时只有 .65）标题条只有 10px、
+         窗口名 5.5px，手机上根本读不出这是一扇窗。窗口的宽高是百分比，不受这行影响。 */
+      --pt: 1px;
+      width: min(660px, 92vw);
+      height: clamp(88px, 14vh, 150px);
+      margin-bottom: 16px;
+    }
+    .hero-stage { padding-bottom: clamp(52px, 8vh, 72px); }
+    .hero .hero-note { bottom: 14px; }
+  }
+  /* 矮的手机（SE 一档）：窗口层要占地方，就从标题块顶上的留白里匀 */
+  @media (max-width: 640px) and (max-height: 720px) {
+    .hero-inner { margin-top: clamp(40px, 6vh, 72px); }
+    .hero-windows { height: clamp(76px, 12vh, 110px); margin-bottom: 12px; }
+    .hero-stage { padding-bottom: clamp(56px, 8.5vh, 68px); }
+  }
+
+  /* 触屏上关掉窗口的红黄灯：灯只有 5pt、相邻也只隔 5pt，命中区撑到 10pt 仍然远小于手指，
+     点下去多半是隔壁那颗。手机上只保留「点窗口 = 升到前台」，激活和最小化走卡片。
+     命中目标因此落到标题栏上，脚本里那句 indexOf 得 −1，自然走升前台那条分支，不用改脚本。 */
+  @media (pointer: coarse) {
+    .hero-window-bar i { pointer-events: none; }
+  }
+
+  /* 全站第一处 prefers-reduced-motion：首屏现在会弹、会升、会滑，缺这条就是缺陷。 */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .hero-window, .hero-window-bar i, .dockdemo-chip, .dockdemo-body, .dockdemo-pill,
+    .dockdemo-grid { transition: none !important; }
+  }
+
+  .creed { padding: clamp(72px, 9vw, 128px) 0 0; text-align: center; }
+  /* 介绍视频套在 .feature-media 里，是为了让「看得见才播放」的脚本接管；换掉这层视频就不自动播了 */
+  .intro { padding: clamp(40px, 5vw, 72px) 0 clamp(60px, 7vw, 100px); }
+  .creed p { font-size: clamp(21px, 2.6vw, 34px); font-weight: 300; line-height: 1.6; letter-spacing: .015em; }
+  .creed p:lang(zh) { font-family: 'PingFang SC', var(--font-body); }
+  /* 窄屏也保留断行、字号随宽度缩：自动换行会把「缝隙」拆到两行 */
+  @media (max-width: 700px) { .creed p { font-size: clamp(16px, 4.9vw, 21px); letter-spacing: .01em; } }
+  /* MacBook 外框：边框、底座、凹口全用百分比（padding 的 % 按宽度算），屏幕多宽都等比缩放。
+     屏幕 16:10、视频 16:9，cover 会裁掉左右各一点。 */
+  .mac { width: min(100%, 1000px); margin: 0 auto; }
+  .mac-lid {
+    position: relative; width: 88%; margin: 0 auto;
+    padding: 1.7% 1.7% 2.1%;
+    background: #0c0c0e;
+    border-radius: clamp(9px, 1.7vw, 20px) clamp(9px, 1.7vw, 20px) clamp(2px, .3vw, 4px) clamp(2px, .3vw, 4px);
+    box-shadow: inset 0 0 0 1px #2c2c30, 0 0 0 clamp(1.5px, .2vw, 2.5px) #c3c4c8,
+      0 40px 70px -40px rgba(40, 34, 28, .45);
+  }
+  /* 摄像头：高度 = 上边框（1.7% × .mac 宽 ÷ 88% 的盖子宽），圆点在这条里居中 */
+  .mac-lid::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 0; padding-top: 1.93%;
+    background: radial-gradient(circle, #34343a 0 2px, transparent 2.5px) center / 6px 6px no-repeat;
+  }
+  .mac-screen { aspect-ratio: 16 / 10; overflow: hidden; background: #000; border-radius: 2px; }
+  .mac-screen video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .mac-base {
+    position: relative; height: 0; padding-top: 2.3%;
+    background: linear-gradient(180deg, #f3f3f5 0%, #dcdde0 30%, #bfc0c4 75%, #a2a3a8 100%);
+    border-radius: 1px 1px 5% 5% / 1px 1px 100% 100%;
+    box-shadow: 0 22px 34px -20px rgba(40, 34, 28, .5);
+  }
+  .mac-base::before {
+    content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 13%; height: 0; padding-top: .8%;
+    background: linear-gradient(180deg, #a7a8ad, #cdced2);
+    border-radius: 0 0 10px 10px / 0 0 6px 6px;
+  }
+
+  /* ============ Features ============ */
+  /* 底部只留一道缝：下面紧跟放心带，是同一组内容 */
+  .features { padding: 0 0 clamp(18px, 2.2vw, 30px); }
+  .section-head { text-align: center; margin-bottom: clamp(60px, 8vw, 110px); }
+  .section-head h2 { font-size: clamp(26px, 3.6vw, 42px); font-weight: 600; letter-spacing: .05em; }
+
+  /* 两个优势并排成两张等高卡片 */
+  .adv-pair {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: clamp(18px, 2.2vw, 30px); margin-bottom: clamp(18px, 2.2vw, 30px);
+  }
+  .feature {
+    display: flex; flex-direction: column;
+    border: 1px solid var(--line); background: var(--paper);
+  }
+  /* flex: 1 让两张卡的数字行都压到卡底对齐；去掉的话正文短的那张数字会浮上去 */
+  .feature-text {
+    flex: 1; text-align: left; padding: clamp(28px, 3.4vw, 46px) clamp(24px, 3vw, 44px);
+  }
+  /* 卡片只有三层：技术名眉题 → 标题 → 一段理念，底下一行数字（owner 2026-09-17：原先六层「不知道看哪里」，
+     撤掉了英文眉题、技术名的边框和四条灰色短句）。往卡里加东西前先想清楚它会抢走谁的注意力。 */
+  .feature-text h3 { margin-top: 12px; font-size: clamp(19px, 1.9vw, 24px); font-weight: 600; letter-spacing: .04em; }
+  /* 技术名当眉题：一行小字、不加边框——带框就像按钮，而点击跳转 owner 否过。每个名字都对应应用里真实存在的机制
+     （TrueTrack = 窗口身份 token；DualSource = AX 与 CG 两源；PureNative = 原生 Swift + 系统材质；
+     QuietIdle = 空闲时避让轮询从 0.2s 降到 1s），加新名字前先确认背后有实物。 */
+  .feature-tech { display: flex; flex-wrap: wrap; gap: 4px 1.6em; font-size: 12.5px; letter-spacing: .04em; color: var(--muted); }
+  .feature-tech span { display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+  .feature-tech b { font-family: var(--font-display); font-weight: 500; font-size: 13.5px; letter-spacing: .03em; color: var(--brand); }
+  .feature-text p {
+    margin-top: clamp(16px, 1.8vw, 24px);
+    font-size: 14px; line-height: 1.95; color: #6d655a; max-width: 42em;
+    text-wrap: pretty;
+  }
+
+  /* 两张卡底部的数字行：两张卡字号一致，并列关系才成立 */
+  .adv-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    border-top: 1px solid var(--line);
+    padding: clamp(22px, 2.6vw, 34px) clamp(24px, 3vw, 44px);
+  }
+  .board-stat em {
+    display: block; font-style: normal;
+    font-family: var(--font-display); font-weight: 500;
+    font-size: clamp(30px, 3.6vw, 50px); line-height: 1.05; letter-spacing: .01em;
+  }
+  .board-stat span {
+    display: block; margin-top: 8px;
+    font-size: 12.5px; letter-spacing: .04em; color: var(--muted);
+  }
+
+  /* ============ 机制图解板 ============
+     板上每个数字和说法都在代码里核实过，改文案前先回代码核对，别凭印象写。 */
+  .feature-board {
+    background: #ebe8e1; color: var(--brand);
+    padding: clamp(24px, 2.8vw, 40px) clamp(12px, 1.6vw, 26px);
+  }
+  .board-head { padding: 0 clamp(16px, 2vw, 30px) clamp(18px, 2.2vw, 30px); }
+  .board-head b {
+    display: block; font-family: var(--font-display); font-weight: 500;
+    font-size: 13px; letter-spacing: .32em; text-transform: uppercase; color: var(--muted);
+  }
+  .board-head > span:not([class]) { display: block; margin-top: 10px; font-size: 17px; font-weight: 600; letter-spacing: .04em; }
+  /* 板子默认收起成一行：标题和展开按钮居中排成一组，不露数字（owner 2026-09-17）。
+     不露数字：它紧挨着两张卡的数字行，再露四个大数字就是一屏八个数，抢走上面两张卡的注意力。
+     灰底保留：色块替页面分块（owner 试过细线框，要回了色块）。居中：只有左边一段字、右边孤零零一个按钮，左右不平衡。
+     展开后标题行不动、按钮原地变「−」，下面才是四张规格卡；内容一直在 DOM 里，搜索引擎和 AI 照样读得到。 */
+  .board-fold > summary {
+    list-style: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: clamp(14px, 1.6vw, 22px);
+  }
+  .board-fold > summary::-webkit-details-marker { display: none; }
+  .board-fold:not([open]) { padding-top: clamp(16px, 1.7vw, 24px); padding-bottom: clamp(16px, 1.7vw, 24px); }
+  .board-fold:not([open]) > summary { padding-bottom: 0; }
+  .board-head-text { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 20px; min-width: 0; }
+  /* 细体标题，和展开后规格卡上的细体数字同一种笔画 */
+  .board-head-text > span { font-size: clamp(16px, 1.5vw, 18px); font-weight: 300; letter-spacing: .06em; }
+  .board-fold .board-toggle { width: 30px; height: 30px; }
+  /* 手机上两段字会折成两行，居中后按钮被挤到一边反而不齐：改成字靠左、按钮靠右 */
+  @media (max-width: 520px) {
+    .board-head-text b { font-size: 11px; letter-spacing: .2em; }
+    .board-fold > summary { justify-content: space-between; }
+    .board-head-text { justify-content: flex-start; }
+  }
+  .board-toggle {
+    position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%;
+    border: 1px solid rgba(56,49,42,.22); transition: border-color .2s ease;
+  }
+  .board-toggle::before, .board-toggle::after {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.3px;
+    background: currentColor; transform: translate(-50%, -50%); transition: transform .25s ease;
+  }
+  .board-toggle::after { transform: translate(-50%, -50%) rotate(90deg); }
+  .board-fold[open] .board-toggle::after { transform: translate(-50%, -50%); }
+  .board-fold > summary:hover .board-toggle { border-color: currentColor; }
+  .board-fold[open] .board-cards { animation: board-open .45s ease both; }
+  @keyframes board-open { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .board-fold[open] .board-cards { animation: none; } }
+  /* 规格卡：深底上的浅色卡，左对齐，数字压着术语成一个排版块，细线分区。
+     数字只能用核实过的那四个（2/5/0/1），加数字前先回代码核对。 */
+  .board-cards { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .board-card {
+    display: flex; flex-direction: column;
+    padding: clamp(6px, 1vw, 14px) clamp(16px, 2vw, 30px);
+    border-left: 1px solid rgba(56,49,42,.13);
+  }
+  .board-card:first-child { border-left: 0; }
+  /* 四个大数字用 ExtraLight（200）：这么大的字号下 500 显得笨重，细笔画更像规格表上的数
+     （owner 2026-08-29）。200 有真字体文件（见上面那条 @font-face），不是合成细体。 */
+  .board-card em {
+    display: block; font-style: normal;
+    font-family: var(--font-display); font-weight: 200;
+    font-size: clamp(44px, 5vw, 72px); line-height: .95; letter-spacing: -.01em;
+  }
+  /* ⚠️ min-height 锁两行：四个英文术语有一行也有两行，不锁的话标题块高度不齐，
+     下面的说明块起点就会参差（owner 2026-08-29 指出）。2.32em = 2 行 × 1.16 行高，
+     跟着 font-size 的 clamp 一起缩放，不用写死像素。 */
+  .board-card > b {
+    display: block; margin-top: 8px; min-height: 2.32em;
+    font-family: var(--font-display); font-weight: 400;
+    font-size: clamp(17px, 1.7vw, 22px); line-height: 1.16; letter-spacing: .01em;
+  }
+  .board-card > i {
+    display: block; margin-top: 9px; font-style: normal;
+    font-size: 14.5px; font-weight: 600; letter-spacing: .02em;
+  }
+  /* 说明块顶部对齐（不再用 margin-top:auto 压到底线）——底线齐但顶线参差，读起来更乱。
+     上沿细线是**四条断开的短线**，各自缩在卡片的内边距里、在竖线处留缺口
+     （owner 2026-08-29 指定，照参考图）——不要用负外边距把它们连成一条通栏横线。 */
+  .board-body {
+    margin-top: clamp(18px, 2.2vw, 30px);
+    padding-top: clamp(14px, 1.6vw, 20px);
+    border-top: 1px solid rgba(56,49,42,.13);
+  }
+  .board-body strong { display: block; font-size: 13px; font-weight: 600; line-height: 1.6; }
+  .board-body strong + strong { margin-top: 3px; }
+
+  /* ============ 特色功能 + 更多功能 ============ */
+  /* 两层（owner 2026-09-17）：上面四个特色功能用大圆圈（名字在圈里，沿用 08-29 手绘稿），
+     下面其余功能收成紧凑的四列小排。窗口分组还没做但 owner 定为特色：圈改虚线、圈里带「即将推出」，排在最后。 */
+  .minis { padding: clamp(20px, 3vw, 50px) 0 clamp(90px, 12vw, 150px); }
+  .minis .section-head { margin-bottom: clamp(40px, 5vw, 64px); }
+  .sig-grid {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(24px, 3vw, 48px); margin: 0 auto;
+  }
+  .sig { text-align: center; }
+  /* 描边宽度写在每个 <svg> 的 stroke-width 上（1.2），加图标时别沿用旧的 1.5 */
+  .sig-icon {
+    width: clamp(140px, 14vw, 184px); height: clamp(140px, 14vw, 184px);
+    margin: 0 auto 20px; border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    border: 1px solid var(--line); color: var(--brand); position: relative;
+  }
+  .sig h3 { font-size: clamp(15px, 1.3vw, 17px); font-weight: 600; letter-spacing: .04em; }
+  .sig p { max-width: 21em; margin: 0 auto; font-size: 14px; line-height: 1.8; color: var(--muted); word-break: keep-all; }
+  .sig.soon .sig-icon { border-style: dashed; }
+  /* 「即将推出」绝对定位在名字下方，不占流——否则图标和名字会比另外三个圈高出一截 */
+  .sig-icon em { position: absolute; left: 0; right: 0; text-align: center; top: calc(50% + (clamp(84px, 7.8vw, 108px) * .55 + 37px) / 2 + 2px); font-style: normal; font-size: 11.5px; letter-spacing: .08em; color: var(--muted); }
+  /* 圆圈里是示意动画，不是录屏（owner 2026-09-17 问过）：圈只有 140–184px，录屏缩进去看不清，窗口分组也还录不了。
+     线稿画在 80×44 的 viewBox 里，深色线是主角、.c 淡色是背景、实心块用浅一档的 --sig-fill。
+     四个圈一直循环、同时在动，从左到右错开半秒起步（owner 2026-09-17：原先轮流播，看着像「鼠标移上去才动」）；
+     滚出视野时脚本给 .sig-grid 加 .is-paused 暂停，滚回来接着播。
+     ⚠️ 每段关键帧的 0% 与 100% 必须是同一帧，否则每次循环接缝处都会跳一下。
+     ⚠️ 只动 transform / opacity / stroke-dashoffset：把 rect 的 width、x 当 CSS 属性做动画，Safari 不认。
+     ⚠️ 四段共用 --sig-dur，且 50%–62% 都停在「做完」那一帧：减少动态效果时定格在 56%（本段末尾的媒体查询）。 */
+  .sig-grid { --sig-dur: 5.6s; --sig-fill: #a39c91; --sig-soft: #e9e4dc; }
+  /* 线宽约 1.2px（owner 2026-09-17 嫌 1.5 太粗）：写在 CSS 上盖过 svg 的 stroke-width 属性，手机上圈小、另给一档 */
+  .sig-icon svg.sig-anim { width: clamp(84px, 7.8vw, 108px); height: auto; aspect-ratio: 80 / 44; overflow: visible; stroke-width: .9; }
+  /* 淡色部件若由几段拼成（胶囊的两头半圆 + 两条线），淡色要加在外层 <g> 上：各自半透明时接缝处叠两层，会冒出小黑点 */
+  .sig-anim .c { opacity: .45; }
+  /* 实心块用实色调浅，不用半透明：跨屏拖拽的窗口按钮压在 Dock 线上，半透明会透出一道横线 */
+  .sig-anim [fill="currentColor"] { fill: var(--sig-fill); }
+  /* 窗口按钮是浅色底块、不描边（owner 2026-09-17）：按钮外面还套着胶囊或分组框，两圈描边只隔两三个单位，缩小后糊成一团。
+     一处只留一道线——外框描边，里面的按钮用底色区分。 */
+  .sig-anim .sx-p, .sig-anim .pill { fill: var(--sig-soft); stroke: none; }
+  /* 窗口分组里没被分进组的那个按钮：浅底块再叠 .45 就几乎看不见了，单独提一档 */
+  .sig-anim .gp-w2 { opacity: .6; }
+  .sig-anim * {
+    transform-box: fill-box; transform-origin: 50% 50%;
+    animation-duration: var(--sig-dur); animation-timing-function: cubic-bezier(.45, 0, .25, 1);
+    animation-iteration-count: infinite; animation-fill-mode: both;
+  }
+  .sig:nth-child(2) .sig-anim * { animation-delay: .5s; }
+  .sig:nth-child(3) .sig-anim * { animation-delay: 1s; }
+  .sig:nth-child(4) .sig-anim * { animation-delay: 1.5s; }
+  .sig-grid.is-paused .sig-anim * { animation-play-state: paused; }
+  /* 虚线段比路径略长、偏移略过头：刚好等于 1 时浮点误差会在起点漏出一丝线头 */
+  .sx-t, .gp-fr, .gp-lb { stroke-dasharray: 1 1.1; stroke-dashoffset: 1.05; stroke-linecap: butt; }
+
+  /* 跨屏拖拽 */
+  .sig-anim .xd-chip { animation-name: xd-chip; }
+  .sig-anim .xd-win { animation-name: xd-win; }
+  @keyframes xd-chip {
+    0%, 8% { transform: translate(0, 0); } 14% { transform: translate(0, -4px); } 30% { transform: translate(42px, -4px); }
+    36%, 62% { transform: translate(42px, 0); } 68% { transform: translate(42px, -4px); } 82% { transform: translate(0, -4px); }
+    88%, 100% { transform: translate(0, 0); }
+  }
+  /* 窗口不从两屏之间滑过去（会和显示器边框叠成十字），而是在原屏淡出、到新屏淡入 */
+  @keyframes xd-win {
+    0%, 36% { transform: translate(0, 0); opacity: 1; } 41% { transform: translate(6px, 0); opacity: 0; }
+    43% { transform: translate(36px, 0); opacity: 0; } 48%, 88% { transform: translate(42px, 0); opacity: 1; }
+    92% { transform: translate(36px, 0); opacity: 0; } 94% { transform: translate(6px, 0); opacity: 0; }
+    99%, 100% { transform: translate(0, 0); opacity: 1; }
+  }
+
+  /* 智能展开：只画 Dock 栏（owner 2026-09-18 试过上面加窗口，不要）。一枚图标时胶囊两头合成一个圆；
+     展开成两个带名字的浅色按钮。胶囊比按钮上下各宽 4 个单位：挨得再近，缩小后线和按钮会糊成一团。 */
+  .sx-lc { transform: translate(22px, 0); }
+  .sx-rc { transform: translate(-22px, 0); }
+  .sx-ln { transform: scaleX(0); }
+  .sx-p { opacity: 0; }
+  .sx-i1 { transform: translate(20.25px, 0) scale(1.45); }
+  .sx-i2 { transform: translate(-7.75px, 0) scale(1.45); opacity: 0; }
+  .sig-anim .sx-lc { animation-name: sx-lc; }
+  .sig-anim .sx-rc { animation-name: sx-rc; }
+  .sig-anim .sx-ln { animation-name: sx-ln; }
+  .sig-anim .sx-p { animation-name: sx-p; }
+  .sig-anim .sx-t { animation-name: sx-t; }
+  .sig-anim .sx-i1 { animation-name: sx-i1; }
+  .sig-anim .sx-i2 { animation-name: sx-i2; }
+  @keyframes sx-lc { 0%, 20% { transform: translate(22px, 0); } 38%, 72% { transform: translate(0, 0); } 92%, 100% { transform: translate(22px, 0); } }
+  @keyframes sx-rc { 0%, 20% { transform: translate(-22px, 0); } 38%, 72% { transform: translate(0, 0); } 92%, 100% { transform: translate(-22px, 0); } }
+  @keyframes sx-ln { 0%, 20% { transform: scaleX(0); } 38%, 72% { transform: scaleX(1); } 92%, 100% { transform: scaleX(0); } }
+  @keyframes sx-p { 0%, 28% { opacity: 0; } 40%, 68% { opacity: 1; } 76%, 100% { opacity: 0; } }
+  @keyframes sx-t { 0%, 34% { stroke-dashoffset: 1.05; } 46%, 66% { stroke-dashoffset: 0; } 72%, 100% { stroke-dashoffset: 1.05; } }
+  @keyframes sx-i1 { 0%, 20% { transform: translate(20.25px, 0) scale(1.45); } 38%, 72% { transform: translate(0, 0) scale(1); } 92%, 100% { transform: translate(20.25px, 0) scale(1.45); } }
+  @keyframes sx-i2 {
+    0%, 20% { transform: translate(-7.75px, 0) scale(1.45); opacity: 0; } 26% { opacity: 1; }
+    38%, 72% { transform: translate(0, 0) scale(1); opacity: 1; } 86% { opacity: 1; }
+    92%, 100% { transform: translate(-7.75px, 0) scale(1.45); opacity: 0; }
+  }
+
+  /* 应用抽屉：栏子收拢靠「两头的半圆平移 + 上下两条线横向缩放」，不改任何几何属性 */
+  .dr-ln { transform-origin: 0 50%; }
+  .sig-anim .dr-lc, .sig-anim .dr-i1 { animation-name: dr-in; }
+  .sig-anim .dr-rc, .sig-anim .dr-box { animation-name: dr-out; }
+  .sig-anim .dr-ln { animation-name: dr-ln; }
+  .sig-anim .dr-i2 { animation-name: dr-i2; }
+  .sig-anim .dr-i4 { animation-name: dr-i4; }
+  @keyframes dr-in { 0%, 38% { transform: translate(0, 0); } 50%, 72% { transform: translate(11px, 0); } 82%, 100% { transform: translate(0, 0); } }
+  @keyframes dr-out { 0%, 38% { transform: translate(0, 0); } 50%, 72% { transform: translate(-11px, 0); } 82%, 100% { transform: translate(0, 0); } }
+  @keyframes dr-ln { 0%, 38% { transform: translate(0, 0) scaleX(1); } 50%, 72% { transform: translate(11px, 0) scaleX(.405); } 82%, 100% { transform: translate(0, 0) scaleX(1); } }
+  @keyframes dr-i2 {
+    0%, 8% { transform: translate(0, 0) scale(1); } 15% { transform: translate(18px, -11px) scale(.8); }
+    26%, 38% { transform: translate(42.1px, 2.4px) scale(.533); } 50%, 72% { transform: translate(31.1px, 2.4px) scale(.533); }
+    81% { transform: translate(18px, -11px) scale(.8); } 90%, 100% { transform: translate(0, 0) scale(1); }
+  }
+  @keyframes dr-i4 {
+    0%, 18% { transform: translate(0, 0) scale(1); } 25% { transform: translate(8px, -9px) scale(.8); }
+    34%, 38% { transform: translate(24.9px, 2.4px) scale(.533); } 50%, 72% { transform: translate(13.9px, 2.4px) scale(.533); }
+    83% { transform: translate(6px, -9px) scale(.8); } 94%, 100% { transform: translate(0, 0) scale(1); }
+  }
+
+  /* 窗口分组：第三个窗口从上方越过第二个，落到第一个旁边，再画出分组框 */
+  .sig-anim .gp-w1 { animation-name: gp-w1; }
+  .sig-anim .gp-w2 { animation-name: gp-w2; }
+  .sig-anim .gp-w3 { animation-name: gp-w3; }
+  .sig-anim .gp-fr { animation-name: gp-fr; }
+  .sig-anim .gp-lb { animation-name: gp-lb; }
+  @keyframes gp-w1 { 0%, 26% { transform: translate(0, 0); } 34%, 80% { transform: translate(2.5px, 0); } 90%, 100% { transform: translate(0, 0); } }
+  @keyframes gp-w2 { 0%, 16% { transform: translate(0, 0); } 30%, 78% { transform: translate(27px, 0); } 92%, 100% { transform: translate(0, 0); } }
+  @keyframes gp-w3 {
+    0%, 10% { transform: translate(0, 0); } 16% { transform: translate(-4px, -12px); } 28% { transform: translate(-25px, -12px); }
+    34%, 74% { transform: translate(-29.5px, 0); } 80% { transform: translate(-25px, -12px); } 90% { transform: translate(-4px, -12px); }
+    96%, 100% { transform: translate(0, 0); }
+  }
+  @keyframes gp-fr { 0%, 34% { stroke-dashoffset: 1.05; } 46%, 70% { stroke-dashoffset: 0; } 78%, 100% { stroke-dashoffset: 1.05; } }
+  @keyframes gp-lb { 0%, 44% { stroke-dashoffset: 1.05; } 50%, 68% { stroke-dashoffset: 0; } 72%, 100% { stroke-dashoffset: 1.05; } }
+  @media (prefers-reduced-motion: reduce) {
+    .sig-grid .sig .sig-anim * { animation-play-state: paused; animation-delay: calc(var(--sig-dur) * -.56); }
+  }
+  /* 四列放不下一句中文分句（keep-all 不许在句中折行）时改成两行两个 */
+  @media (max-width: 1240px) { .sig-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; row-gap: clamp(40px, 5vw, 56px); } }
+
+  .more-head {
+    margin: clamp(64px, 8vw, 110px) 0 clamp(28px, 3vw, 40px); padding-top: clamp(28px, 3vw, 40px);
+    border-top: 1px solid var(--line); text-align: center;
+    font-family: var(--font-display); font-weight: 500; font-size: 13px;
+    letter-spacing: .32em; text-indent: .32em; text-transform: uppercase; color: var(--muted);
+  }
+  .more-head span { display: block; margin-top: 8px; font-family: var(--font-body); font-size: 16px; font-weight: 600; letter-spacing: .06em; text-indent: 0; text-transform: none; color: var(--brand); }
+  .minis-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px clamp(20px, 2.6vw, 40px); }
+  .mini { text-align: left; }
+  .mini-icon { display: flex; align-items: center; gap: 9px; color: var(--brand); }
+  .mini-icon svg { width: 22px; height: 22px; flex: none; }
+  .mini h4 { font-size: 14px; font-weight: 600; letter-spacing: .03em; }
+  .mini p { margin-top: 6px; padding-left: 31px; font-size: 13px; line-height: 1.7; color: var(--muted); }
+  /* 还没做的功能：图标和名字降成灰色，名字后跟一枚「即将推出」小标 */
+  .mini-icon em {
+    font-style: normal; font-size: 11px; letter-spacing: .06em; color: var(--muted);
+    padding: 1px 7px; border: 1px dashed var(--line); border-radius: 999px;
+  }
+  .mini.soon .mini-icon, .mini.soon h4 { color: var(--muted); }
+
+  /* 放心带：七枚图标胶囊，居中换行（owner 2026-09-17 在三个方案里选定）。
+     紧贴四项原则板子，上面只留和两张优势卡之间一样的缝，读作优势区的收尾。
+     第一枚整颗是 GitHub 链接：a::after 撑满胶囊，不在文字下画链接线。 */
+  .assure { padding: clamp(14px, 2vw, 24px) 0 clamp(60px, 7vw, 80px); }
+  .press-quote { margin: 0 auto clamp(28px, 4vw, 48px); max-width: 38em; padding: clamp(20px, 3vw, 36px) clamp(16px, 3vw, 32px); border: 1px solid var(--line); border-radius: var(--radius); text-align: center; font-size: clamp(16px, 1.8vw, 22px); line-height: 1.65; }
+  .press-quote .press-source { font-size: 13px; font-weight: 600; letter-spacing: .04em; }
+  .press-quote .press-score { margin-top: 6px; font-family: var(--font-display); font-size: clamp(32px, 4vw, 48px); line-height: 1.2; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .press-quote .press-score span { font-size: .5em; font-weight: 400; }
+  .press-quote .press-rank { margin-top: 4px; font-size: 15px; font-weight: 600; }
+  .press-quote .press-note { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  .press-quote blockquote { margin: 18px 0 0; padding-top: 18px; border-top: 1px solid var(--line); font-weight: 500; text-wrap: balance; }
+  .press-quote figcaption { display: block; margin-top: 9px; font-size: 13px; color: var(--muted); }
+  .press-quote a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .assure-list {
+    list-style: none; margin: 0; padding: 0;
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;
+  }
+  .assure-list li {
+    position: relative; display: inline-flex; align-items: center; gap: 8px;
+    padding: 9px 17px 9px 13px; border: 1px solid var(--line); border-radius: 999px;
+    background: var(--paper); color: var(--brand);
+    font-size: 14px; line-height: 1.4; letter-spacing: .03em;
+    transition: border-color .2s ease;
+  }
+  .assure-list svg { width: 18px; height: 18px; flex: none; }
+  .assure-list a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+  .assure-list li:has(a):hover { border-color: var(--muted); }
+  @media (max-width: 520px) {
+    .assure-list { gap: 10px 8px; }
+    .assure-list li { padding: 8px 14px 8px 11px; font-size: 13px; gap: 7px; }
+    .assure-list svg { width: 16px; height: 16px; }
+  }
+
+  /* ============ CTA ============ */
+  .cta {
+    position: relative; background: var(--brand); color: #fff;
+    padding: clamp(90px, 13vw, 170px) 0; text-align: center; overflow: hidden;
+  }
+  .cta::before, .cta::after {
+    content: ""; position: absolute; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.07);
+    /* ⚠️ 这两个装饰圆必须不吃鼠标事件。::after 是 .cta 的最后一个子节点，
+       绘制顺序在所有正文之后，而正文那些块只有 position:relative、没有 z-index，
+       压不过它。窄屏(≤430px)下这个 720px 的圆正好盖住订阅输入框和订阅按钮，
+       手机上根本点不动——而流量大头就在手机。实测 390px 复现，此行修复。
+       别改成给正文加 z-index：那要求以后每加一个子元素都记得加，迟早再漏一个。 */
+    pointer-events: none;
+  }
+  .cta::before { width: 560px; height: 560px; top: -260px; left: -180px; }
+  .cta::after { width: 720px; height: 720px; bottom: -360px; right: -220px; }
+  .cta-mark { width: 56px; margin: 0 auto 30px; color: #fff; opacity: .9; }
+  /* 标题和下载按钮是一组，间距 48px（2026-09-18 从 81px 收回来：81 是当年删掉标语后原样补上的空位，
+     标题因此和按钮脱节）。别在 h2 下面加回「免费下载 · 开源」那类标语：它和订阅区的付费版说明同屏自相矛盾。 */
+  .cta h2 { font-size: clamp(26px, 3.8vw, 44px); font-weight: 600; letter-spacing: .06em; margin-bottom: 48px; }
+  /* ⚠️ 这条不只服务那句已删的标语：.cta p 的特异度(0,1,1)高于 .dl-meta / .sub p 这些
+     单类选择器(0,1,0)，所以 CTA 区里每个 <p> 的 margin-bottom 实际都由它决定。不要顺手删。 */
+  .cta p { font-weight: 300; opacity: .75; font-size: 15px; letter-spacing: .1em; margin-bottom: 44px; }
+
+  /* ============ 下载区（#download） ============ */
+  /* ⚠️ 版本行要淡，用 color 的透明度，别用 opacity：它带着 .reveal.in，那条规则把 opacity 写死成 1，
+     这里的 opacity 一直没生效，版本行其实是纯白（2026-09-18 owner 看出来太亮）。 */
+  .dl-meta {
+    position: relative; font-size: 13px; letter-spacing: .02em;
+    color: rgba(255,255,255,.5); margin: 24px 0 0; font-weight: 300;
+  }
+  /* 本版更新说明：默认 hidden，由「更新了什么」按钮展开在次要入口那一行下面 */
+  .dl-note-body {
+    max-width: 640px; margin: 22px auto 18px;
+    text-align: left; font-size: 14px; line-height: 1.75; font-weight: 300;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 16px; padding: 22px 24px;
+  }
+  .dl-note-body p { font-size: 14px; letter-spacing: .02em; opacity: .82; margin: 0 0 12px; }
+  .dl-note-body p:last-child { margin-bottom: 0; }
+  .dl-note-body ol { margin: 0 0 12px; padding-left: 20px; opacity: .82; }
+  .dl-note-body li { margin-bottom: 8px; }
+  .dl-note-body b { font-weight: 500; opacity: 1; }
+
+  /* 版本号本身就是「本版更新了什么」的入口（owner 2026-09-18）：点「版本 0.11.5」，说明展开在版本行正下方，
+     Homebrew 命令那行跟着往下让。主按钮下面因此只剩「一行信息 + 一行命令」。
+     版本号按钮要看得出能点：比同行文字亮一档、虚线下划线、带小箭头——它混在一行淡色信息里，光靠光标变手没人发现。
+     Homebrew 命令四条容易凭直觉改坏的：
+     ① **整块命令是一颗按钮**，点哪儿都复制——只把复制做在那枚 14px 图标上，手机根本点不中。
+     ② **不加框、不做胶囊**：上面已经有一颗白胶囊，这里再来一个带框的块，读起来就像第二个 CTA 或多出来的一层。
+     ③ **不加「Homebrew 安装」这类标签**：命令自带 brew 三个字母，标签只会让整行左重右轻。
+     ④ **「已复制」走 ::after + attr(data-copied)**：文案留在标记里，脚本中英两页才能逐字相同；
+        绝对定位则保证提示出现时按钮不动位。命令等宽且 nowrap：折行会让人以为是两条命令。 */
+  /* 双类是必须的：.cta p 的特异度更高，单写 .dl-meta 时字号、字距一直被它盖成 15px / .1em（2026-09-18 才发现） */
+  .cta .dl-meta { margin-bottom: 12px; font-size: 13px; letter-spacing: .02em; }
+  /* 版本行每段包一个 span（第一段是按钮）、段内不折行：窄屏只在「·」处换行，免得「macOS 12 及以上」被拆开 */
+  .dl-meta span, .dl-meta button { white-space: nowrap; }
+  .dl-more { position: relative; display: flex; justify-content: center; }
+  /* 价格行（2026-10-01 owner 定加）：Paddle 正式账户审核要求官网价格「清楚可见」，问答里折叠的那句不够稳。
+     放在 Homebrew 命令和订阅框之间，和版本行同一档淡色小字，不抢下载按钮；不放标题下面（见 .cta h2 的注释）。
+     双类同 .cta .dl-meta：.cta p 的特异度更高。 */
+  .cta .dl-price {
+    max-width: 640px; margin: 40px auto 0; font-size: 13px; letter-spacing: .02em;
+    color: rgba(255,255,255,.62); font-weight: 300; line-height: 1.7; text-wrap: balance;
+  }
+  /* keep-all：中文只在标点和空格处换行（免得「终身」被拆开），再由 text-wrap: balance 把几行排匀 */
+  .cta .dl-price { word-break: keep-all; }
+  .dl-brew-cmd {
+    position: relative; display: inline-flex; align-items: center; gap: 8px;
+    max-width: 100%; padding: 4px 0; border: 0; background: none;
+    color: #fff; font-family: inherit; cursor: pointer;
+  }
+  .dl-brew-cmd code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px; opacity: .6; transition: opacity .2s ease;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .dl-brew-cmd svg { width: 13px; height: 13px; flex: 0 0 auto; opacity: .4; transition: opacity .2s ease; }
+  .dl-brew-cmd:hover code { opacity: .92; }
+  .dl-brew-cmd:hover svg { opacity: .75; }
+  .dl-note-toggle {
+    display: inline-flex; align-items: center; gap: 6px; padding: 0 0 1px; white-space: nowrap;
+    border: 0; border-bottom: 1px dashed rgba(255,255,255,.35); background: none; cursor: pointer;
+    font: inherit; letter-spacing: inherit; color: rgba(255,255,255,.78); transition: color .2s ease, border-color .2s ease;
+  }
+  .dl-note-toggle:hover, .dl-note-toggle[aria-expanded="true"] { color: #fff; border-bottom-color: rgba(255,255,255,.7); }
+  .dl-note-toggle::after {
+    content: ""; width: 4px; height: 4px; margin-top: -3px;
+    border-right: 1.2px solid currentColor; border-bottom: 1.2px solid currentColor;
+    transform: rotate(45deg); transition: transform .2s ease, margin .2s ease;
+  }
+  .dl-note-toggle[aria-expanded="true"]::after { transform: rotate(-135deg); margin-top: 2px; }
+  /* 「已复制」挂在命令**下方**：上面紧贴版本行（或展开的说明），浮上去会压字。 */
+  .dl-brew-cmd::after {
+    content: attr(data-copied);
+    position: absolute; left: 50%; top: calc(100% + 7px); transform: translateX(-50%);
+    font-size: 12px; line-height: 14px; letter-spacing: .05em; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity .2s ease;
+  }
+  .dl-brew-cmd.is-copied::after { opacity: .85; }
+
+  /* 邮件订阅：放进一块浅色底板，和上面的下载区分成两组（2026-09-18，原来只隔一条细线，
+     整区读起来是十行居中文字一路往下堆）。底部内边距几乎为 0 是故意的：Star 那行下面还有 20px 间距
+     和一行平时空着的 .sub-hint（占位，免得提示出现时整块往下跳），加起来才和顶部对称。 */
+  .sub {
+    position: relative; max-width: 720px; margin: 56px auto 0;
+    padding: 36px 40px 2px; border-radius: 22px;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08);
+  }
+  .sub h3 {
+    font-size: 19px; font-weight: 500; letter-spacing: .06em; margin-bottom: 10px;
+  }
+  .sub p { font-size: 13.5px; letter-spacing: .02em; opacity: .6; margin-bottom: 20px; font-weight: 300; }
+  .sub-form { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  /* honeypot：移出画面而不是 display:none。负 left 不会撑出横向滚动。 */
+  .sub-trap {
+    position: absolute; left: -9999px; top: 0;
+    width: 1px; height: 1px; opacity: 0; pointer-events: none;
+  }
+  .sub-form .btn[disabled] { opacity: .5; pointer-events: none; }
+  /* 订阅钮比输入框亮一档（底色 + 边框）：两者都是描边胶囊，手机上还上下叠成一样宽，不拉开就像两个输入框 */
+  .sub-form .btn-ghost { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.75); }
+  .sub-form .btn-ghost:hover { background: rgba(255,255,255,.22); }
+  .sub-turnstile {
+    flex: 0 0 100%; display: flex; justify-content: center;
+    min-height: 0; overflow: visible;
+  }
+  .sub-input {
+    flex: 0 1 220px; min-width: 0; height: 38px; padding: 0 16px;
+    border-radius: 999px; border: 1px solid rgba(255,255,255,.35);
+    background: rgba(255,255,255,.08); color: #fff; font-size: 14px;
+    font-family: var(--font-body); outline: none;
+    transition: border-color .25s ease, background .25s ease;
+  }
+  .sub-input::placeholder { color: rgba(255,255,255,.45); }
+  .sub-input:focus { border-color: rgba(255,255,255,.7); background: rgba(255,255,255,.14); }
+  .sub-hint {
+    margin: 14px 0 0; font-size: 12.5px; opacity: 0; min-height: 1.2em;
+    transition: opacity .25s ease;
+  }
+  .sub-hint.is-visible { opacity: .75; }
+  /* 双类才压得过 .sub p 的 20px 下边距（见上面 .cta p 那条注释） */
+  .sub p.sub-hint { margin-bottom: 0; }
+  /* 常驻的 Star 请求。比正文那句更淡——它是次要的顺手忙，不能压过留邮箱的真实理由。 */
+  .sub-star {
+    margin: 12px 0 0; font-size: 12.5px; letter-spacing: .02em;
+    opacity: .5; font-weight: 300;
+  }
+  .sub-star a {
+    color: inherit; text-decoration: underline; text-underline-offset: 3px;
+    transition: opacity .2s ease;
+  }
+  .sub-star a:hover { opacity: .7; }
+  .cta .hero-cta .btn-solid { box-shadow: none; }
+  .cta .btn-ghost svg path { fill: #fff; }
+
+  /* ============ Footer ============ */
+  footer {
+    background: var(--brand-deep); color: rgba(255,255,255,.55);
+    padding: 38px 0;
+  }
+  /* 两行，每行都是「左锚点 + 右锚点」（owner 2026-09-12 定的排布）：
+     上行品牌锁定块 ←→ 社媒图标，下行相关文章 + 隐私 ←→ 版权。
+     ⚠️ 别把这几样摊进同一个 space-between 里让它自己分：那样版权会被算到正中间、
+     「隐私」孤零零挂在右上、字标与社媒被版权隔成两行——同一天试过，就是这么怪的。
+     ⚠️ 图形标不要单独摆：它没有字标时读起来就是「一个大图标压着一串小图标」，
+     和社媒那排分不开。它必须和字标成一个锁定块（与导航条同一个写法）。 */
+  /* 行距只有 6px 看着像贴上了，其实不是：图标那排的可点框是 36×36、图形只有 18×18，
+     框自带 9px 上下留白，再加上相关文章那行 1.9 的行高，肉眼的墨迹间距约 20px。
+     ⚠️ 想再紧就动这个 gap 或行高，**别缩 36×36 那个框**——那是鼠标点得中的尺寸底线。 */
+  footer .wrap { display: flex; flex-direction: column; gap: 6px; }
+  .foot-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px 32px; flex-wrap: wrap;
+  }
+  .foot-nav { display: flex; align-items: baseline; gap: 14px 40px; flex-wrap: wrap; }
+  .foot-lockup { display: flex; align-items: center; gap: 12px; color: rgba(255,255,255,.82); }
+  /* 字标同导航条：Poppins Medium，末字后那份字距用等量负右边距抵掉，否则和图标对不齐。 */
+  .foot-word {
+    font-family: 'Poppins', var(--font-body); font-weight: 500; font-size: 12.5px;
+    letter-spacing: .14em; margin-right: -.14em;
+    line-height: 1; text-transform: uppercase; white-space: nowrap;
+  }
+  /* 相关文章那四篇是 SEO 落地页，首页访客基本不点，主要作用是让搜索引擎顺着内链爬到它们、
+     并且知道它们和首页是一伙的——所以链接必须留在页面上、必须是真链接，只是位置放低。
+     写法与四篇文章自己页脚的「相关：A · B · 回到首页」一致。
+     ⚠️ 别为了「更不打扰」把它调得更暗或更小：字号与对比度低到读不出来就成了隐藏链接，
+     搜索引擎按作弊处理，这排链接的唯一用处随之归零。
+     ⚠️ 别改用 flex + gap 摆这几条链接：中间那几个「·」会各自成为 flex item，折行时可能落在
+     行首。当作一句会自然折行的文字排就对了。 */
+  .foot-reads {
+    margin: 0; font-size: 12.5px; letter-spacing: .06em; line-height: 1.9;
+    color: rgba(255,255,255,.38);
+  }
+  .foot-reads a { margin: 0 3px; }
+  .foot-logo { height: 22px; width: auto; }
+  footer small { font-size: 12.5px; letter-spacing: .06em; }
+  footer a { font-size: 12.5px; letter-spacing: .06em; transition: color .2s; }
+  footer a:hover { color: #fff; }
+
+  /* 社媒图标排（2026-09-12 owner 定）。中英两页**不是同一组图标**：微信群只在中文页，
+     沿用 Discord 那次定的分法（Discord 面向海外、微信群面向中文用户），把对方看不懂的
+     入口摆上去只会让这一排显得更空。
+     图标一律 currentColor 单色：页脚底色是 --brand-deep，几枚彩色原版商标摆上去比正文还抢眼。
+     ⚠️ 图标数量少时不要给它加边框或底色块——空位会被边框放大成「这里本该有东西」。 */
+  .foot-social { display: flex; align-items: center; gap: 2px; margin-right: -9px; }
+  .foot-social a {
+    display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 9px;
+    color: rgba(255,255,255,.5); transition: color .2s, background .2s;
+  }
+  .foot-social a:hover { color: #fff; background: rgba(255,255,255,.09); }
+  .foot-social svg { width: 18px; height: 18px; fill: currentColor; display: block; }
+  /* 小红书给的是字标不是方形标（宽高比 2.8），按 18px 排进去三个字只有 6px 高、认不出来。
+     ⚠️ 尺寸必须走这个 class：svg 上的 width/height 是表现属性，优先级低于上面那条 CSS，
+     写在标签上不生效。RED 那枚几何标是 1:1、更整齐，但国内没人认得出它是小红书。 */
+  .foot-social .foot-wordmark { width: 22px; height: 22px; }
+  /* 微信只能给二维码，给不了链接，所以这一枚是 <details> 浮层而不是 <a>。用 details 不用
+     自己写开关：键盘、触屏、无 JS 时都能开，脚本只负责「点别处关掉」。 */
+  .foot-wechat { position: relative; }
+  .foot-wechat summary {
+    display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 9px; list-style: none; cursor: pointer;
+    color: rgba(255,255,255,.5); transition: color .2s, background .2s;
+  }
+  .foot-wechat summary::-webkit-details-marker { display: none; }
+  .foot-wechat summary:hover, .foot-wechat[open] summary { color: #fff; background: rgba(255,255,255,.09); }
+  .foot-qr {
+    position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+    width: 206px; max-width: calc(100vw - 40px); padding: 10px 10px 4px;
+    border-radius: 14px; background: #fff; box-shadow: 0 20px 44px rgba(0,0,0,.38); z-index: 4;
+  }
+  .foot-qr img { width: 186px; height: auto; display: block; margin: 0 auto; border-radius: 4px; }
+  .foot-qr p { margin: 8px 2px 6px; font-size: 11px; line-height: 1.55; color: #7a7169; text-align: center; }
+
+  /* ============ Reveal ============ */
+  .reveal { opacity: 0; transform: translateY(34px); transition: opacity .8s ease, transform .8s cubic-bezier(.22,.61,.36,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* ============ Responsive ============ */
+  @media (max-width: 860px) {
+    .adv-pair { grid-template-columns: 1fr; }
+    .feature-text p { max-width: none; }
+    .minis-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .board-cards { grid-template-columns: repeat(2, 1fr); row-gap: clamp(32px, 5vw, 48px); }
+    .board-card:nth-child(odd) { border-left: 0; }
+    .board-body { margin-top: clamp(16px, 3vw, 26px); padding-top: clamp(12px, 2vw, 18px); }
+    .nav-mark { height: 20px; }
+    .nav-word { font-size: 11.5px; letter-spacing: .13em; margin-right: -.13em; }
+    .btn { height: 34px; padding: 0 14px; font-size: 12.5px; }
+    footer .wrap { text-align: center; }
+    .foot-row, .foot-nav { justify-content: center; }
+    .foot-social { justify-content: center; margin-right: 0; }
+  }
+
+  /* ⚠️ 521–640px：导航要同时放下语言切换、GitHub、下载三个按钮，字标再一起挤就会把
+     **下载按钮顶出屏幕**（实测 521px 下 Download 的右缘是 528 > 521）。这类溢出肉眼和
+     scrollWidth 都查不出来——body 有 overflow-x: hidden，多出来的部分是被裁掉、不是被滚动。
+     这一段只留 Logo，字标让位；Logo 仍然是回首页的链接，首屏 eyebrow 里还有一遍完整字标。
+     ≤520px 不套用：那里两颗 CTA 已经隐藏，只剩一枚语言图标，字标有的是地方。 */
+  @media (min-width: 521px) and (max-width: 640px) {
+    .nav-word { display: none; }
+  }
+
+  @media (max-width: 520px) {
+    .nav { padding-inline: 16px; }
+    /* 窄屏只藏两颗 CTA，语言图标留着——手动切语言的入口不该没有 */
+    .nav-cta { display: none; }
+    .cta .dl-meta { font-size: 12px; line-height: 1.7; text-wrap: balance; }
+    /* 320px 下命令本体约 238px：字号收一档、内边距收紧，才不至于被 ellipsis 截尾 */
+    .dl-brew-cmd code { font-size: 12px; }
+    .dl-note-body { padding: 18px 16px; border-radius: 14px; }
+    .dl-note-body ol { padding-left: 18px; }
+    .sub { margin-top: 38px; padding: 28px 18px 0; border-radius: 18px; }
+    /* 窄屏输入框与按钮各占一行，避免挤成两个都点不准的小块 */
+    .sub-form { flex-direction: column; }
+    /* ⚠️ 主轴变竖直后，基础规则里的 flex: 1 1 240px 会把 240px 当成**高度**，
+       再叠加 border-radius: 999px 就撑成一个巨大椭圆。必须在这里解除伸缩。 */
+    .sub-form .sub-input { flex: 0 0 auto; width: 100%; }
+    .sub-form .btn { width: 100%; justify-content: center; }
+    /* 手机上特色功能改成左圈右字的横排，四个竖叠的大圆圈太长 */
+    .sig-grid { grid-template-columns: 1fr; gap: 22px; }
+    .sig { display: flex; align-items: center; gap: 18px; text-align: left; }
+    .sig-icon { width: 108px; height: 108px; margin: 0; flex: none; gap: 8px; }
+    .sig-icon svg.sig-anim { width: 60px; stroke-width: 1.4; }
+    .sig h3 { font-size: 14px; }
+    .sig-icon em { top: calc(50% + 33px); font-size: 10.5px; letter-spacing: .04em; }
+    .sig p { margin: 0; max-width: none; font-size: 13.5px; word-break: normal; text-wrap: pretty; }
+    .minis-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }
+    .mini p { padding-left: 0; font-size: 12.5px; text-wrap: pretty; }
+    .board-cards { grid-template-columns: 1fr; }
+    .board-card { border-left: 0; }
+    .board-card > b { min-height: 0; }
+  }
+
+  /* ============ FAQ（2026-08-21 加，可发现性一轮） ============ */
+  .faq { padding: clamp(70px, 9vw, 120px) 0 clamp(60px, 8vw, 100px); }
+  .faq .wrap { width: min(760px, 92vw); }
+  .faq .section-head { margin-bottom: clamp(30px, 4vw, 50px); }
+  .faq-item { border-bottom: 1px solid var(--line); }
+  .faq-item > summary {
+    cursor: pointer; list-style: none;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 20px 0; font-size: 16px; font-weight: 500; letter-spacing: .02em;
+  }
+  .faq-item > summary::-webkit-details-marker { display: none; }
+  .faq-item > summary::after {
+    content: '+'; flex: none; font-size: 20px; font-weight: 300; color: var(--muted);
+    transition: transform .25s ease;
+  }
+  .faq-item[open] > summary::after { transform: rotate(45deg); }
+  .faq-item > p { font-size: 14.5px; line-height: 1.9; opacity: .82; padding: 0 28px 20px 0; }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<header class="nav scrolled" id="nav">
+  <a class="nav-brand" href="#top" aria-label="Tungsten Edge 首页">
+    <svg class="brand-mark nav-mark" viewBox="0 0 92.29 89.97" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true">
+      <polygon points="12.21 15.19 1.67 15.19 1.67 1.83 9.01 4.33 12.21 15.19"></polygon>
+      <rect x="53.99" width="11.13" height="15.46"></rect>
+      <polygon points="88.62 31.95 77.5 22.31 77.5 4.52 88.62 4.52 88.62 31.95"></polygon>
+      <rect x="42.87" y="4.52" width="11.13" height="32.39"></rect>
+      <polygon points="16.69 89.97 5.56 78.84 5.56 27.31 16.69 27.31 16.69 89.97"></polygon>
+      <rect x="11.35" y="-5.36" width="11.13" height="30.5" transform="translate(26.81 -7.02) rotate(90)"></rect>
+      <rect x="48.43" y="-1.04" width="11.13" height="22.25" transform="translate(64.08 -43.91) rotate(90)"></rect>
+      <rect x="17" y="19.84" width="11.13" height="22.87" transform="translate(53.84 8.71) rotate(90)"></rect>
+      <polygon points="53.87 45.04 62.96 33.92 81.16 33.92 92.28 45.04 53.87 45.04"></polygon>
+      <rect x="43.97" y="37.43" width="11.13" height="47.61" rx="3.51" ry="3.51" transform="translate(110.76 11.7) rotate(90)"></rect>
+      <polygon points="0 36.84 0 25.71 12.94 25.71 5.56 41.66 0 36.84"></polygon>
+      <polygon points="16.69 89.97 5.56 78.84 39.61 78.84 30.34 89.97 16.69 89.97"></polygon>
+      <polygon points="81.16 33.92 81.16 78.84 56.83 78.84 47.29 89.97 62.39 89.97 64.22 89.97 81.2 89.97 92.29 78.84 92.29 45.04 81.16 33.92"></polygon>
+    </svg>
+    <span class="nav-word">Tungsten Edge</span>
+  </a>
+  <nav class="nav-actions">
+    <!-- GitHub 与下载按钮在首屏范围内不出现：首屏正中已经有同样的两颗，重复只会互相稀释。
+         滚过首屏后由 JS 给 .nav 加 past-hero 才淡入（隐藏用 visibility 不用 display，
+         这样占位还在、语言图标始终钉在最右，按钮出现时不推挤）。
+         语言切换是最右那枚图标，窄屏也保留——它只是一枚图标，放得下。 -->
+    <a class="btn btn-ghost nav-cta" href="https://github.com/moonbai-studio/tungsten-edge" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#ffffff" d="M12 2C6.475 2 2 6.475 2 12C2 16.425 4.8625 20.1625 8.8375 21.4875C9.3375 21.575 9.525 21.275 9.525 21.0125C9.525 20.775 9.5125 19.9875 9.5125 19.15C6.7375 19.75 6.15 18.0625 6.15 18.0625C5.6875 16.9125 5.0625 16.6 5.0625 16.6C4.175 16 5.125 16.0125 5.125 16.0125C6.1 16.0875 6.6125 17.0375 6.6125 17.0375C7.4875 18.525 8.9 18.1 9.4625 17.85C9.55 17.2125 9.8 16.7875 10.0875 16.5375C7.8625 16.2875 5.525 15.425 5.525 11.475C5.525 10.35 5.925 9.425 6.5875 8.7C6.475 8.45 6.125 7.3875 6.6875 5.9625C6.6875 5.9625 7.55 5.6875 9.525 7.025C10.35 6.8 11.225 6.6875 12.1 6.6875C12.975 6.6875 13.85 6.8 14.675 7.025C16.65 5.6875 17.5125 5.9625 17.5125 5.9625C18.075 7.3875 17.725 8.45 17.625 8.7C18.2875 9.425 18.6875 10.3375 18.6875 11.475C18.6875 15.4375 16.3375 16.275 14.1 16.525C14.4625 16.8375 14.775 17.4375 14.775 18.375C14.775 19.725 14.7625 20.8125 14.7625 21.0125C14.7625 21.275 14.95 21.5875 15.4625 21.4875C19.45 20.1625 22.3125 16.425 22.3125 12C22.3125 6.475 17.8375 2 12.3125 2H12Z"></path></svg>
+      GitHub
+    </a>
+    <a class="btn btn-solid nav-cta" href="#download">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#38312a" d="M16.365 1.43c0 1.14-.47 2.2-1.23 3.02-.79.86-2.08 1.52-3.15 1.44-.13-1.1.44-2.27 1.17-3.06.8-.86 2.16-1.5 3.21-1.4zM20.94 17.1c-.57 1.3-.84 1.88-1.58 3.03-1.02 1.58-2.47 3.55-4.26 3.56-1.59.02-2-.99-4.16-.98-2.16.01-2.61 1-4.2.98-1.79-.02-3.16-1.8-4.18-3.38C.45 17.25.3 13.1 1.7 10.6c1-1.8 2.8-2.86 4.4-2.86 1.64 0 2.67 1 4.03 1 1.31 0 2.11-1 4-1 1.43 0 2.94.78 4.02 2.12-3.53 1.94-2.96 6.97.79 8.24z"></path></svg>
+      Download for Mac
+    </a>
+    <div class="lang">
+      <button class="btn btn-ghost lang-btn" type="button" id="lang-button" aria-haspopup="menu" aria-expanded="false" aria-label="切换语言">
+        <svg class="lang-globe" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"></circle><ellipse cx="12" cy="12" rx="4" ry="8.6"></ellipse><line x1="3.6" y1="12" x2="20.4" y2="12"></line></svg>
+        <svg class="lang-caret" viewBox="0 0 12 12" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 4.8 6 7.8 9 4.8"></polyline></svg>
+      </button>
+      <!-- ?hl= 是给根路径分流 Function 看的显式选择（functions/index.js）：点一下就写进
+           te_lang cookie，此后不再按浏览器语言与地区嗅探。两页的这两条链接必须成对带着它。 -->
+      <div class="lang-menu" role="menu" aria-labelledby="lang-button">
+        <a role="menuitem" href="/" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">中文</a>
+        <a role="menuitem" href="/en/?hl=en" hreflang="en" lang="en">English</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<!-- Hero -->
+<section class="hero" id="top">
+  <div class="hero-inner">
+    <svg class="brand-mark hero-mark" viewBox="0 0 92.29 89.97" xmlns="http://www.w3.org/2000/svg" fill="currentColor" role="img" aria-label="T.E. 标志">
+      <polygon points="12.21 15.19 1.67 15.19 1.67 1.83 9.01 4.33 12.21 15.19"></polygon>
+      <rect x="53.99" width="11.13" height="15.46"></rect>
+      <polygon points="88.62 31.95 77.5 22.31 77.5 4.52 88.62 4.52 88.62 31.95"></polygon>
+      <rect x="42.87" y="4.52" width="11.13" height="32.39"></rect>
+      <polygon points="16.69 89.97 5.56 78.84 5.56 27.31 16.69 27.31 16.69 89.97"></polygon>
+      <rect x="11.35" y="-5.36" width="11.13" height="30.5" transform="translate(26.81 -7.02) rotate(90)"></rect>
+      <rect x="48.43" y="-1.04" width="11.13" height="22.25" transform="translate(64.08 -43.91) rotate(90)"></rect>
+      <rect x="17" y="19.84" width="11.13" height="22.87" transform="translate(53.84 8.71) rotate(90)"></rect>
+      <polygon points="53.87 45.04 62.96 33.92 81.16 33.92 92.28 45.04 53.87 45.04"></polygon>
+      <rect x="43.97" y="37.43" width="11.13" height="47.61" rx="3.51" ry="3.51" transform="translate(110.76 11.7) rotate(90)"></rect>
+      <polygon points="0 36.84 0 25.71 12.94 25.71 5.56 41.66 0 36.84"></polygon>
+      <polygon points="16.69 89.97 5.56 78.84 39.61 78.84 30.34 89.97 16.69 89.97"></polygon>
+      <polygon points="81.16 33.92 81.16 78.84 56.83 78.84 47.29 89.97 62.39 89.97 64.22 89.97 81.2 89.97 92.29 78.84 92.29 45.04 81.16 33.92"></polygon>
+    </svg>
+    <div class="hero-eyebrow">Tungsten Edge <span class="hero-eyebrow-cn">钨极</span></div>
+    <h1>窗口一目了然的 Dock 栏</h1>
+    <p>Windows 的高效，Mac 的优雅。</p>
+    <div class="hero-cta">
+      <a class="btn btn-solid" href="#download">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#38312a" d="M16.365 1.43c0 1.14-.47 2.2-1.23 3.02-.79.86-2.08 1.52-3.15 1.44-.13-1.1.44-2.27 1.17-3.06.8-.86 2.16-1.5 3.21-1.4zM20.94 17.1c-.57 1.3-.84 1.88-1.58 3.03-1.02 1.58-2.47 3.55-4.26 3.56-1.59.02-2-.99-4.16-.98-2.16.01-2.61 1-4.2.98-1.79-.02-3.16-1.8-4.18-3.38C.45 17.25.3 13.1 1.7 10.6c1-1.8 2.8-2.86 4.4-2.86 1.64 0 2.67 1 4.03 1 1.31 0 2.11-1 4-1 1.43 0 2.94.78 4.02 2.12-3.53 1.94-2.96 6.97.79 8.24z"></path></svg>
+        Download for Mac
+      </a>
+      <a class="btn btn-ghost" href="https://github.com/moonbai-studio/tungsten-edge" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#ffffff" d="M12 2C6.475 2 2 6.475 2 12C2 16.425 4.8625 20.1625 8.8375 21.4875C9.3375 21.575 9.525 21.275 9.525 21.0125C9.525 20.775 9.5125 19.9875 9.5125 19.15C6.7375 19.75 6.15 18.0625 6.15 18.0625C5.6875 16.9125 5.0625 16.6 5.0625 16.6C4.175 16 5.125 16.0125 5.125 16.0125C6.1 16.0875 6.6125 17.0375 6.6125 17.0375C7.4875 18.525 8.9 18.1 9.4625 17.85C9.55 17.2125 9.8 16.7875 10.0875 16.5375C7.8625 16.2875 5.525 15.425 5.525 11.475C5.525 10.35 5.925 9.425 6.5875 8.7C6.475 8.45 6.125 7.3875 6.6875 5.9625C6.6875 5.9625 7.55 5.6875 9.525 7.025C10.35 6.8 11.225 6.6875 12.1 6.6875C12.975 6.6875 13.85 6.8 14.675 7.025C16.65 5.6875 17.5125 5.9625 17.5125 5.9625C18.075 7.3875 17.725 8.45 17.625 8.7C18.2875 9.425 18.6875 10.3375 18.6875 11.475C18.6875 15.4375 16.3375 16.275 14.1 16.525C14.4625 16.8375 14.775 17.4375 14.775 18.375C14.775 19.725 14.7625 20.8125 14.7625 21.0125C14.7625 21.275 14.95 21.5875 15.4625 21.4875C19.45 20.1625 22.3125 16.425 22.3125 12C22.3125 6.475 17.8375 2 12.3125 2H12Z"></path></svg>
+        在 GitHub 查看
+      </a>
+    </div>
+    <div class="hero-proof"><span>3,000+ 原始用户</span> · <span><a href="https://www.reddit.com/r/macapps/comments/1wn5mh0/" target="_blank" rel="noopener noreferrer">r/macapps 发帖当天版块第一</a></span> · <span>收进 <a href="https://github.com/jaywcjlove/awesome-mac" target="_blank" rel="noopener noreferrer">awesome-mac</a></span></div>
+  </div>
+  <div class="hero-stage">
+    <div class="hero-windows" data-windows aria-hidden="true">
+    </div>
+    <div class="dockdemo" data-dock data-win-label="切换到 %s 窗口" role="group" aria-label="Tungsten Edge 任务栏演示，可以点击、拖动">
+      <div class="dockdemo-strip" data-strip>
+      <button class="dockdemo-chip" type="button" data-chip="messages" data-app="messages" data-kind="icon" data-name="信息" aria-label="信息"><span class="dockdemo-body"><span class="dockdemo-icon"><img src="/hero-dock/messages.png" alt="" width="128" height="128" decoding="async"></span><span class="dockdemo-badge">1</span><span class="dockdemo-dot"></span></span></button>
+      <button class="dockdemo-chip" type="button" data-chip="dia" data-app="dia" data-kind="icon" data-name="Dia" data-optional="" aria-label="Dia"><span class="dockdemo-body"><span class="dockdemo-icon"><img src="/hero-dock/dia.png" alt="" width="128" height="128" decoding="async"></span><span class="dockdemo-dot"></span></span></button>
+      <button class="dockdemo-chip" type="button" data-chip="obsidian" data-app="obsidian" data-kind="icon" data-name="Obsidian" aria-label="Obsidian"><span class="dockdemo-body"><span class="dockdemo-icon"><img src="/hero-dock/obsidian.png" alt="" width="128" height="128" decoding="async"></span><span class="dockdemo-dot"></span></span></button>
+      <button class="dockdemo-chip" type="button" data-chip="tungsten" data-app="tungsten" data-kind="icon" data-name="Tungsten Edge" aria-label="Tungsten Edge"><span class="dockdemo-body"><span class="dockdemo-icon"><img src="/hero-dock/tungsten.png" alt="" width="128" height="128" decoding="async"></span><span class="dockdemo-dot"></span></span></button>
+      <button class="dockdemo-chip dockdemo-chip-window" type="button" data-chip="old_updates" data-multi="" data-titles="下载|文稿|图片" data-app="finder" data-name="访达" data-kind="window" data-optional-sm="" aria-pressed="false" aria-label="切换到 old_updates 窗口"><span class="dockdemo-body"><span class="dockdemo-pill"><span class="dockdemo-icon dockdemo-icon-sm"><img src="/hero-dock/finder.png" alt="" width="128" height="128" decoding="async"></span><span class="dockdemo-title">old_updates</span></span></span></button>
+      <button class="dockdemo-chip dockdemo-chip-window" type="button" data-chip="raw" data-multi="" data-titles="下载|文稿|图片" data-app="finder" data-name="访达" data-kind="window" aria-pressed="false" aria-label="切换到 Raw 窗口"><span class="dockdemo-body"><span class="dockdemo-pill"><span class="dockdemo-icon dockdemo-icon-sm"><img src="/hero-dock/finder.png" alt="" width="128" height="128" decoding="async"></span><span class="dockdemo-title">Raw</span></span></span></button>
+      <button class="dockdemo-chip" type="button" data-chip="chatgpt" data-app="chatgpt" data-kind="icon" data-name="ChatGPT" data-optional="" aria-label="ChatGPT"><span class="dockdemo-body"><span class="dockdemo-icon"><img src="/hero-dock/chatgpt.png" alt="" width="128" height="128" decoding="async"></span><span class="dockdemo-dot"></span></span></button>
+      <button class="dockdemo-chip dockdemo-chip-window" type="button" data-chip="chrome" data-multi="" data-titles="新标签页|发布说明" data-app="chrome" data-name="Google Chrome" data-kind="window" aria-pressed="false" aria-label="切换到 Google 窗口"><span class="dockdemo-body"><span class="dockdemo-pill"><span class="dockdemo-icon dockdemo-icon-sm"><img src="/hero-dock/chrome.png" alt="" width="128" height="128" decoding="async"></span><span class="dockdemo-title">Google</span></span></span></button>
+      <button class="dockdemo-chip dockdemo-chip-window" type="button" data-chip="chrome-2" data-multi="" data-titles="新标签页|发布说明" data-app="chrome" data-name="Google Chrome" data-kind="window" aria-pressed="false" aria-label="切换到 GitHub-Tungsten Edge 窗口"><span class="dockdemo-body"><span class="dockdemo-pill"><span class="dockdemo-icon dockdemo-icon-sm"><img src="/hero-dock/chrome.png" alt="" width="128" height="128" decoding="async"></span><span class="dockdemo-title">GitHub-Tungsten Edge</span></span></span></button>
+      <button class="dockdemo-chip" type="button" data-chip="illustrator" data-app="illustrator" data-kind="icon" data-name="Adobe Illustrator" data-optional="" aria-label="Adobe Illustrator"><span class="dockdemo-body"><span class="dockdemo-icon"><img src="/hero-dock/illustrator.png" alt="" width="128" height="128" decoding="async"></span><span class="dockdemo-dot"></span></span></button>
+      </div>
+      <div class="dockdemo-capsule-wrap">
+        <button class="dockdemo-capsule" type="button" data-drawer aria-expanded="false" aria-label="打开抽屉"><span class="dockdemo-grid" data-grid></span></button>
+        <div class="dockdemo-drawer" data-drawer-panel hidden><button class="dockdemo-drawer-item" type="button" data-app="safari" data-name="Safari" aria-label="Safari"><img src="/hero-dock/safari.png" alt="" width="128" height="128" decoding="async"></button><button class="dockdemo-drawer-item" type="button" data-app="photoshop" data-name="Adobe Photoshop" aria-label="Adobe Photoshop"><img src="/hero-dock/photoshop.png" alt="" width="128" height="128" decoding="async"></button><button class="dockdemo-drawer-item" type="button" data-app="raycast" data-name="Raycast" aria-label="Raycast"><img src="/hero-dock/raycast.png" alt="" width="128" height="128" decoding="async"></button><button class="dockdemo-drawer-item" type="button" data-app="keynote" data-name="Keynote" aria-label="Keynote"><img src="/hero-dock/keynote.png" alt="" width="128" height="128" decoding="async"></button><button class="dockdemo-drawer-item" type="button" data-app="numbers" data-name="Numbers" aria-label="Numbers"><img src="/hero-dock/numbers.png" alt="" width="128" height="128" decoding="async"></button></div>
+      </div>
+    </div>
+    <p class="hero-note">网页仅作演示，实际手感和功能请以应用为准</p>
+  </div>
+  <div class="dockdemo-bubble" data-bubble hidden></div>
+  <div class="dockdemo-menu" data-menu role="menu" hidden><button class="dockdemo-menu-item" type="button" role="menuitem" data-act="new">新建窗口</button><span class="dockdemo-menu-sep"></span><button class="dockdemo-menu-item" type="button" role="menuitem" data-act="quit">退出 App</button></div>
+</section>
+
+<section class="creed">
+  <div class="wrap">
+    <p class="reveal in">钨极认为，好的工具<br>应当从系统的缝隙中生长出来</p>
+  </div>
+</section>
+
+<section class="intro">
+  <div class="wrap">
+    <div class="mac reveal in">
+      <div class="mac-lid">
+        <div class="mac-screen feature-media">
+          <video src="网页演示视频/intro-zh.mp4" poster="网页演示视频/intro-zh-poster.jpg" muted="" loop="" playsinline="" preload="metadata"></video>
+        </div>
+      </div>
+      <div class="mac-base"></div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<main class="features">
+  <div class="wrap">
+    <div class="adv-pair">
+      <!-- 优势一 -->
+      <section class="feature">
+        <div class="feature-text reveal in">
+          <div class="feature-tech"><span><b>TrueTrack</b>窗口身份引擎</span><span><b>DualSource</b>双源交叉验证</span></div>
+          <h3>切换准，窗口不乱跳</h3>
+          <p>切换是每天重复最多的动作，容不得一次意外。在钨极的 Dock 栏上，一个窗口只占一个位置，点哪个，就到哪个。</p>
+        </div>
+        <div class="adv-stats reveal in">
+          <div class="board-stat"><em>1,198</em><span>项单元测试</span></div>
+          <div class="board-stat"><em>375</em><span>项专测窗口识别与切换</span></div>
+        </div>
+      </section>
+
+      <!-- 优势二 -->
+      <section class="feature">
+        <div class="feature-text reveal in">
+          <div class="feature-tech"><span><b>PureNative</b>纯原生架构</span><span><b>QuietIdle</b>空闲降频</span></div>
+          <h3>轻快精简，与系统浑然一体</h3>
+          <p>出色的 Dock 应当如同系统自带：外观与 macOS 一脉相承，运行时几乎无从察觉。钨极仅借鉴 Windows 的窗口管理，不引入任何多余的设计。</p>
+        </div>
+        <!-- 两个数都是实测的。<0.7%：Docs/26 2026-08-09 落地后复测（11 个前台 app 的轻环境：避让关 0.576%、避让开 0.691%）；
+             24 个前台 app 的重负载下测到过 0.823%，owner 知情选择写 <0.7%，下次轻环境重测也超 0.7 就退回 <1%。
+             内存取 phys_footprint（活动监视器那一栏，别用 ps 的 RSS）：正式版连续运行约 5 小时 101 MB、峰值 126 MB；
+             刚启动只有约 40 MB，所以按长时间运行的值写。 -->
+        <div class="adv-stats reveal in">
+          <div class="board-stat"><em>&lt;0.7%</em><span>空闲时 CPU 占用</span></div>
+          <div class="board-stat"><em>~100 MB</em><span>长时间运行的内存占用</span></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ⚠️ 板上每个数字与说法都对得上应用仓库 .claude/rules/window-inventory.md（2026-09-17 重写时逐条核对）：
+         2 = 辅助功能（AXWindows，唯一能建座位）+ 窗口服务器（CG，只能证实 / 保留 / 否决）；
+         5 = PhantomSeatDecision 的五道闸门，含宽限期；0 = AX 缺席不算关闭、不按标题 + 相近位置合并、
+         同一位置只有唯一匹配时才接管（seatsAtFrame == 1）；别写「无概率匹配」——Core 里有带 confidence 的旧模块；
+         1 = 座位 token 由单调计数器签发、不取自 cgWindowID，进程存活只认 kill(pid, 0)。
+         原来的「5 级身份阶梯」找不到对应机制，已换掉。改文案前回规则原文核对，这是对外的技术承诺。 -->
+    <details class="feature-board board-fold reveal in">
+      <summary class="board-head"><span class="board-head-text"><b>TrueTrack Identity Engine</b><span>确定性窗口识别架构</span></span><span class="board-toggle" aria-hidden="true"></span></summary>
+      <div class="board-cards">
+        <div class="board-card">
+          <em>2</em>
+          <b>Dual-Source Arbitration</b>
+          <i>双源仲裁</i>
+          <div class="board-body">
+            <strong>AX 与 CG 双通道交叉采样。</strong>
+            <strong>AX 独享添加权，CG 仅作核验。</strong>
+          </div>
+        </div>
+        <div class="board-card">
+          <em>5</em>
+          <b>Five-Gate Release</b>
+          <i>五重释放判定</i>
+          <div class="board-body">
+            <strong>五项条件同时成立，方可释放。</strong>
+            <strong>失效安全：存疑即保留。</strong>
+          </div>
+        </div>
+        <div class="board-card">
+          <em>0</em>
+          <b>Zero Guesswork</b>
+          <i>零猜测策略</i>
+          <div class="board-body">
+            <strong>不做标题、位置的模糊合并。</strong>
+            <strong>缺席 ≠ 关闭，唯一匹配才接管。</strong>
+          </div>
+        </div>
+        <div class="board-card">
+          <em>1</em>
+          <b>Immutable Identity</b>
+          <i>不可变身份</i>
+          <div class="board-body">
+            <strong>单调计数签发，与系统 ID 解耦。</strong>
+            <strong>kill(pid, 0) 内核级存活判定。</strong>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+</main>
+
+<!-- 放心带 -->
+<section class="assure">
+  <div class="wrap">
+    <figure class="press-quote reveal in">
+      <p class="press-source">PureApp Reviews · 独立评测</p>
+      <p class="press-score">4.6 <span>/ 5</span></p>
+      <p class="press-rank"><a href="https://www.pureapp.reviews/apps/" target="_blank" rel="noopener">全站最高评分</a></p>
+      <p class="press-note">截至 2026 年 12 月 1 日 · 评分不计个人工作流适配度</p>
+      <blockquote>“钨极是 macOS 上最好的按窗口显示的任务栏。”</blockquote>
+      <figcaption>— Cliff Wade，<a href="https://www.pureapp.reviews/tungsten-edge-review-macos-per-window-taskbar/" target="_blank" rel="noopener">阅读完整评测</a>（译自英文原文）</figcaption>
+    </figure>
+    <ul class="assure-list reveal in">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 7.5 4 12l4.5 4.5M15.5 7.5 20 12l-4.5 4.5M13.4 5.2l-2.8 13.6"></path></svg><a href="https://github.com/moonbai-studio/tungsten-edge" target="_blank" rel="noopener">源代码公开（GPL-3.0）</a></li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2"></rect><path d="M9 20.5h6"></path><circle cx="12" cy="10.75" r="2.4"></circle><path d="m4.5 3 15 16"></path></svg>无需屏幕录制权限</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 12s3.4-5.8 9.2-5.8 9.2 5.8 9.2 5.8-3.4 5.8-9.2 5.8S2.8 12 2.8 12z"></path><circle cx="12" cy="12" r="2.6"></circle><path d="m4.5 4 15 16"></path></svg>不收集使用数据</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 5 5.8v5.6c0 4.3 3 7.7 7 9.2 4-1.5 7-4.9 7-9.2V5.8z"></path><path d="m8.9 12 2.2 2.2 4-4.2"></path></svg>Apple 签名与公证</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="4.4" width="17.2" height="15.2" rx="2.6"></rect><path d="M3.4 8.6h17.2"></path><path d="M6 6.5h.01M8 6.5h.01M10 6.5h.01"></path></svg>支持 macOS 12–27</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 12.1V4.6a1 1 0 0 1 1-1h7.5l8.2 8.2a1.4 1.4 0 0 1 0 2l-6.6 6.6a1.4 1.4 0 0 1-2 0z"></path><circle cx="8.2" cy="8.2" r="1.3"></circle></svg>正式版一次性买断，无订阅</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.4" r="3"></circle><path d="M3.4 19.2c.6-3 2.8-4.9 5.6-4.9s5 1.9 5.6 4.9"></path><circle cx="16.6" cy="9.4" r="2.4"></circle><path d="M15.9 14.4c2.4.1 4.1 1.8 4.7 4.3"></path></svg>超过 3,000 位原始用户</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 特色功能：四个大圆圈 + 更多功能紧凑排 -->
+<section class="minis">
+  <div class="section-head reveal in">
+    <h2>特色功能</h2>
+  </div>
+  <div class="wrap">
+    <div class="sig-grid">
+      <div class="sig reveal in">
+        <div class="sig-icon"><svg class="sig-anim" viewBox="0 0 80 44" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="c" x="1.5" y="5" width="35" height="25" rx="2.5"></rect><rect class="c" x="43.5" y="5" width="35" height="25" rx="2.5"></rect><path class="c" d="M19 30v8M14 38h10M61 30v8M56 38h10M10 26h18M52 26h18"></path><g class="xd-win"><rect x="7" y="9.5" width="17" height="11" rx="1.5"></rect><path d="M7 13h17"></path></g><rect class="xd-chip" x="14.5" y="24.4" width="9" height="3.2" rx="1.6" fill="currentColor" stroke="none"></rect></svg><h3>跨屏拖拽</h3></div>
+        <p>把 Dock&nbsp;栏上的窗口拖到另一块屏，窗口随之移动，大小与位置保持不变。</p>
+      </div>
+      <div class="sig reveal in">
+        <div class="sig-icon"><svg class="sig-anim" viewBox="0 0 80 44" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="c"><path class="sx-lc" d="M18 13a9 9 0 0 0 0 18"></path><path class="sx-rc" d="M62 13a9 9 0 0 1 0 18"></path><path class="sx-ln" d="M18 13h44M18 31h44"></path></g><rect class="sx-p" x="14" y="17" width="24" height="10" rx="3"></rect><rect class="sx-p" x="42" y="17" width="24" height="10" rx="3"></rect><path class="sx-t" d="M25.5 22h7.5" pathLength="1"></path><path class="sx-t" d="M53.5 22h7.5" pathLength="1"></path><rect class="sx-i2" x="45" y="19.25" width="5.5" height="5.5" rx="1.4" fill="currentColor" stroke="none"></rect><rect class="sx-i1" x="17" y="19.25" width="5.5" height="5.5" rx="1.4" fill="currentColor" stroke="none"></rect></svg><h3>智能展开</h3></div>
+        <p>只开一个窗口时是一枚图标；开了多个，每个窗口自动带上名字分开列出。</p>
+      </div>
+      <div class="sig reveal in">
+        <div class="sig-icon"><svg class="sig-anim" viewBox="0 0 80 44" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="c"><path class="dr-lc" d="M10 15.5a6.5 6.5 0 0 0 0 13"></path><path class="dr-rc" d="M47 15.5a6.5 6.5 0 0 1 0 13"></path><path class="dr-ln" d="M10 15.5h37M10 28.5h37"></path></g><g class="dr-box"><rect class="c" x="57.5" y="15.5" width="20" height="13" rx="6.5"></rect><rect x="63.5" y="18" width="3.2" height="3.2" rx=".8" fill="currentColor" stroke="none"></rect><rect x="68.3" y="18" width="3.2" height="3.2" rx=".8" fill="currentColor" stroke="none"></rect></g><rect class="dr-i1" x="9" y="19" width="6" height="6" rx="1.6" fill="currentColor" stroke="none"></rect><rect x="31" y="19" width="6" height="6" rx="1.6" fill="currentColor" stroke="none"></rect><rect class="dr-i4" x="42" y="19" width="6" height="6" rx="1.6" fill="currentColor" stroke="none"></rect><rect class="dr-i2" x="20" y="19" width="6" height="6" rx="1.6" fill="currentColor" stroke="none"></rect></svg><h3>应用抽屉</h3></div>
+        <p>不常用的应用收进抽屉，Dock&nbsp;栏始终保持清爽。</p>
+      </div>
+      <div class="sig soon reveal in">
+        <div class="sig-icon"><svg class="sig-anim" viewBox="0 0 80 44" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="gp-fr" d="M7.5 15h38a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-38a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4z" pathLength="1"></path><path class="gp-lb" d="M5.5 11h9" pathLength="1"></path><g class="gp-w1"><rect class="pill" x="3.5" y="17.5" width="19" height="9" rx="2.5"></rect><rect x="5.8" y="19.8" width="4.4" height="4.4" rx="1.2" fill="currentColor" stroke="none"></rect><path d="M13 22h6.5"></path></g><g class="gp-w2 c"><rect class="pill" x="30.5" y="17.5" width="19" height="9" rx="2.5"></rect><rect x="32.8" y="19.8" width="4.4" height="4.4" rx="1.2" fill="currentColor" stroke="none"></rect><path d="M40 22h6.5"></path></g><g class="gp-w3"><rect class="pill" x="57.5" y="17.5" width="19" height="9" rx="2.5"></rect><rect x="59.8" y="19.8" width="4.4" height="4.4" rx="1.2" fill="currentColor" stroke="none"></rect><path d="M67 22h6.5"></path></g></svg><h3>窗口分组</h3><em>即将推出</em></div>
+        <p>把相关的窗口拖成一组，同一项工作归拢在一处。</p>
+      </div>
+    </div>
+    <h3 class="more-head">More features<span>更多功能</span></h3>
+    <div class="minis-grid">
+      <div class="mini reveal in">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4.5" width="16" height="4" rx="1"></rect><path d="M5.5 8.5V18a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V8.5"></path><path d="M10 12.5h4"></path></svg><h4>中转站</h4></div>
+        <p>文件先扔进中转站，回头再拖走。</p>
+      </div>
+      <div class="mini reveal in">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 6.6h16.4"></path><path d="M9.6 6.6V4.8a1 1 0 0 1 1-1h2.8a1 1 0 0 1 1 1v1.8"></path><path d="M5.9 6.6 6.8 19a1.6 1.6 0 0 0 1.6 1.5h7.2a1.6 1.6 0 0 0 1.6-1.5l.9-12.4"></path><path d="M10.3 10.2v6.6M13.7 10.2v6.6"></path></svg><h4>废纸篓</h4></div>
+        <p>废纸篓就在栏的最右端，能看、能拖进去删、能直接清倒。</p>
+      </div>
+      <!-- 消息固定区只在中文页（owner 2026-08-29）：微信 / 飞书这类应用是中文用户的日常，
+           英文页不列，免得英文读者对着一个用不上的功能发问。 -->
+      <div class="mini reveal in">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4.5" width="12" height="9" rx="2.5"></rect><path d="M9.8 13.5 9 17.5l4.4-4"></path><path d="M2.8 3.5v17M21.2 3.5v17"></path></svg><h4>消息固定区</h4></div>
+        <p>消息应用固定在一格，没开着也在，点一下就唤起。</p>
+      </div>
+      <div class="mini reveal in">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="14" height="14" rx="3.5"></rect><circle cx="18.5" cy="6" r="3" fill="currentColor" stroke="none"></circle></svg><h4>未读角标</h4></div>
+        <p>消息应用的未读数，一眼看见。</p>
+      </div>
+      <div class="mini reveal in">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="9" rx="1.5"></rect><path d="M9.5 15v3M6.5 18h6"></path><rect x="17.5" y="9" width="4" height="7" rx="1"></rect></svg><h4>多屏显示</h4></div>
+        <p>每台显示器都有自己的 Dock 栏，每条只列本屏的窗口。</p>
+      </div>
+      <div class="mini reveal in">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="7" width="7" height="10" rx="1.6"></rect><path d="M5.2 12H2.4m0 0 2-2m-2 2 2 2"></path><path d="M18.8 12h2.8m0 0-2-2m2 2-2 2"></path></svg><h4>任意拖拽</h4></div>
+        <p>栏上的应用和窗口都能拖，顺序你自己排。</p>
+      </div>
+      <div class="mini reveal in">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.6" y="3.2" width="16.8" height="10.6" rx="2"></rect><path d="M12 15.4v1.6"></path><rect x="2.6" y="18.2" width="18.8" height="3.2" rx="1.6"></rect></svg><h4>不挡窗口</h4></div>
+        <p>窗口最大化时自动让出底边，不被 Dock 栏盖住。</p>
+      </div>
+      <div class="mini reveal in">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6v6.8m0 0-2.4-2.4M12 10.4l2.4-2.4"></path><rect x="3.2" y="13.4" width="17.6" height="3.4" rx="1.7"></rect><path d="M3.2 20.4h17.6"></path></svg><h4>自动隐藏</h4></div>
+        <p>不用的时候收起来，鼠标碰到屏幕底边再浮出来。</p>
+      </div>
+      <div class="mini reveal in">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.6" y="14.4" width="3.8" height="5.8" rx="1.1"></rect><rect x="7.7" y="11.8" width="3.8" height="8.4" rx="1.1"></rect><rect x="12.8" y="9.2" width="3.8" height="11" rx="1.1"></rect><rect x="17.9" y="6.6" width="3.8" height="13.6" rx="1.1"></rect></svg><h4>任意高度</h4></div>
+        <p>按住 Dock 栏边缘上下拖，调到合手的高度。</p>
+      </div>
+      <div class="mini reveal in">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.4" y="3.6" width="13.2" height="6.4" rx="2"></rect><path d="M8.4 10v2.8l3.1-2.8"></path><path d="m14.2 13.4 7 2.7-3 1.2-1.2 3z"></path></svg><h4>悬停提示</h4></div>
+        <p>鼠标停在图标上，应用名浮出来。</p>
+      </div>
+      <!-- 启动台还没做（应用里没有任何实现），所以带「即将推出」标记、名字降灰。
+           soon 项排在这一栏最后，别插进已实现的功能中间。 -->
+      <div class="mini soon reveal in">
+        <div class="mini-icon"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"></rect><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"></rect><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"></rect><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"></rect></svg><h4>启动台</h4><em>即将推出</em></div>
+        <p>全部应用一页排开，不用再翻文件夹。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="download">
+  <div class="wrap">
+    <svg class="brand-mark cta-mark reveal in" viewBox="0 0 92.29 89.97" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-hidden="true">
+      <polygon points="12.21 15.19 1.67 15.19 1.67 1.83 9.01 4.33 12.21 15.19"></polygon>
+      <rect x="53.99" width="11.13" height="15.46"></rect>
+      <polygon points="88.62 31.95 77.5 22.31 77.5 4.52 88.62 4.52 88.62 31.95"></polygon>
+      <rect x="42.87" y="4.52" width="11.13" height="32.39"></rect>
+      <polygon points="16.69 89.97 5.56 78.84 5.56 27.31 16.69 27.31 16.69 89.97"></polygon>
+      <rect x="11.35" y="-5.36" width="11.13" height="30.5" transform="translate(26.81 -7.02) rotate(90)"></rect>
+      <rect x="48.43" y="-1.04" width="11.13" height="22.25" transform="translate(64.08 -43.91) rotate(90)"></rect>
+      <rect x="17" y="19.84" width="11.13" height="22.87" transform="translate(53.84 8.71) rotate(90)"></rect>
+      <polygon points="53.87 45.04 62.96 33.92 81.16 33.92 92.28 45.04 53.87 45.04"></polygon>
+      <rect x="43.97" y="37.43" width="11.13" height="47.61" rx="3.51" ry="3.51" transform="translate(110.76 11.7) rotate(90)"></rect>
+      <polygon points="0 36.84 0 25.71 12.94 25.71 5.56 41.66 0 36.84"></polygon>
+      <polygon points="16.69 89.97 5.56 78.84 39.61 78.84 30.34 89.97 16.69 89.97"></polygon>
+      <polygon points="81.16 33.92 81.16 78.84 56.83 78.84 47.29 89.97 62.39 89.97 64.22 89.97 81.2 89.97 92.29 78.84 92.29 45.04 81.16 33.92"></polygon>
+    </svg>
+    <h2 class="reveal in">现在开始，重塑你的 Dock</h2>
+    <div class="hero-cta reveal in">
+      <a class="btn btn-solid" href="/download/latest" download="">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#38312a" d="M16.365 1.43c0 1.14-.47 2.2-1.23 3.02-.79.86-2.08 1.52-3.15 1.44-.13-1.1.44-2.27 1.17-3.06.8-.86 2.16-1.5 3.21-1.4zM20.94 17.1c-.57 1.3-.84 1.88-1.58 3.03-1.02 1.58-2.47 3.55-4.26 3.56-1.59.02-2-.99-4.16-.98-2.16.01-2.61 1-4.2.98-1.79-.02-3.16-1.8-4.18-3.38C.45 17.25.3 13.1 1.7 10.6c1-1.8 2.8-2.86 4.4-2.86 1.64 0 2.67 1 4.03 1 1.31 0 2.11-1 4-1 1.43 0 2.94.78 4.02 2.12-3.53 1.94-2.96 6.97.79 8.24z"></path></svg>
+        下载 Tungsten Edge
+      </a>
+      <a class="btn btn-ghost" href="https://github.com/moonbai-studio/tungsten-edge" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="#ffffff" d="M12 2C6.475 2 2 6.475 2 12C2 16.425 4.8625 20.1625 8.8375 21.4875C9.3375 21.575 9.525 21.275 9.525 21.0125C9.525 20.775 9.5125 19.9875 9.5125 19.15C6.7375 19.75 6.15 18.0625 6.15 18.0625C5.6875 16.9125 5.0625 16.6 5.0625 16.6C4.175 16 5.125 16.0125 5.125 16.0125C6.1 16.0875 6.6125 17.0375 6.6125 17.0375C7.4875 18.525 8.9 18.1 9.4625 17.85C9.55 17.2125 9.8 16.7875 10.0875 16.5375C7.8625 16.2875 5.525 15.425 5.525 11.475C5.525 10.35 5.925 9.425 6.5875 8.7C6.475 8.45 6.125 7.3875 6.6875 5.9625C6.6875 5.9625 7.55 5.6875 9.525 7.025C10.35 6.8 11.225 6.6875 12.1 6.6875C12.975 6.6875 13.85 6.8 14.675 7.025C16.65 5.6875 17.5125 5.9625 17.5125 5.9625C18.075 7.3875 17.725 8.45 17.625 8.7C18.2875 9.425 18.6875 10.3375 18.6875 11.475C18.6875 15.4375 16.3375 16.275 14.1 16.525C14.4625 16.8375 14.775 17.4375 14.775 18.375C14.775 19.725 14.7625 20.8125 14.7625 21.0125C14.7625 21.275 14.95 21.5875 15.4625 21.4875C19.45 20.1625 22.3125 16.425 22.3125 12C22.3125 6.475 17.8375 2 12.3125 2H12Z"></path></svg>
+        GitHub
+      </a>
+    </div>
+
+    <p class="dl-meta reveal in"><button class="dl-note-toggle" type="button" aria-expanded="false" aria-controls="dl-note" aria-label="版本 0.19.1，查看本版更新了什么">版本 0.19.1</button> · <span>5.4 MB</span> · <span>macOS 12 及以上</span> · <span>Apple 芯片与 Intel 通用</span></p>
+    <div class="dl-note-body" id="dl-note" hidden>
+        <p>优化高级设置布局，部分设置默认折叠。</p>
+        <p>新增「点抽屉图标总是展开抽屉」选项。</p>
+        <p>首次使用引导新增关闭系统 Dock 图标跳动提醒的选项，不影响正常通知。</p>
+        <p>从菜单退出钨极时，可按提示选择是否恢复系统 Dock 设置。</p>
+        <p>修复从文件夹弹层拖动文件至废纸篓时，偶发未能删除原文件的问题。</p>
+        <p>修复部分情况下微信出现重复窗口标签且无法正常收起的问题。</p>
+        <p>修复跨屏及应用自行调整窗口尺寸时，最大化避让偶发失效的问题。</p>
+    </div>
+
+    <!-- 下载按钮下面只有两行（2026-09-18 整合，原来是版本行、带框的命令条、虚线链接三行三种样子，owner 嫌挤）：
+         ① 版本行——第一段「版本 0.11.5」就是「本版更新了什么」的按钮，说明块紧跟在版本行后面，默认收起（hidden，单测钉着）；
+         ② Homebrew 命令。
+         Homebrew：⚠️ 命令写 `brew install --cask tungsten-edge`（官方 cask 源），**不要**改回带仓库全名的
+         `moonbai-studio/tungsten-edge/tungsten-edge`——那是进官方源之前的写法，还能用但更长。
+         命令原文在 data-copy 上、单测钉着；`<code>` 里那份是给眼睛看的，两处必须一致。
+         ⚠️ 不要在前面补一句「Homebrew 安装」之类的标签，理由见 <style> 里同名注释。
+         更新说明：⚠️ **每次发版都要换**：owner 2026-08-20 要求下载区这个位置介绍当前版本的新东西，
+         而不是永远挂着安装须知。原来那块「安装后要开一个权限」他同日决定整个删掉——
+         权限说明的兜底在应用内首次运行引导、两份 README、cask caveats 和每版发布说明里。 -->
+    <div class="dl-more reveal in">
+      <button class="dl-brew-cmd" type="button" data-copy="brew install --cask tungsten-edge" data-copied="已复制" aria-label="复制安装命令 brew install --cask tungsten-edge">
+        <code>brew install --cask tungsten-edge</code>
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"></rect><path d="M6.5 15h-1A1.5 1.5 0 0 1 4 13.5v-8A1.5 1.5 0 0 1 5.5 4h8A1.5 1.5 0 0 1 15 5.5v1"></path></svg>
+      </button>
+    </div>
+
+    <p class="dl-price reveal in">1.0 正式版起：海外 US$24 一次性买断（含税、含终身更新），中国大陆另有人民币价。现在测试版免费。</p>
+    <!-- ⚠️ 这段是 owner 逐句敲定的公开承诺，两处承重：
+         ①「原始用户」——蹭「原始股」语感，比中性的「早期用户」更能驱动行动。
+            页面**故意不写截止日期**：边界由动作划定（付费版上线前留过邮箱/装过的人就是），
+            写死日期反而把自己框住。
+         ②「更换设备或重装系统均不会丢失」——不是话术：首装时间戳存在本机 UserDefaults，
+            换机就没了，邮箱名单是它唯一的兜底。删了这句，留邮箱的真实理由就没了。
+         ⚠️ owner 要的是**短**。他主动砍掉了「钨极 Dock 栏后续将推出付费版本，此前下载的用户
+         不受影响」「后续版本同样适用」「不发营销邮件，可随时退订」三句，**是看过取舍后砍的，
+         不要好心加回去**。已知代价他清楚：「届时」「授权」少了指代，标题的「永久免费」没有
+         限定词。退订合规不受影响——Buttondown 双重确认 + 邮件页脚自带退订链接。
+         别再"优化"回去的写法：「极大优惠」（模糊承诺）、「基础核心功能永久免费」（基础功能
+         对所有人免费的话，这对原始用户是空承诺）、「你现在装的这份永久免费」（语气在自辩）。 -->
+    <div class="sub reveal in">
+      <h3>原始用户，永久免费</h3>
+      <p>留下邮箱并完成邮件确认，届时授权将直接发送给你，更换设备或重装系统均不会丢失。</p>
+      <form class="sub-form" id="subscribe-form">
+        <input class="sub-input" type="email" name="email" placeholder="you@example.com" aria-label="邮箱地址" autocomplete="email" required="">
+        <!-- honeypot：视觉上移出画面，真人填不到，脚本会填。非空即静默丢弃。
+             不要改成 display:none 或 type=hidden——那两种机器人会跳过。 -->
+        <input class="sub-trap" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <!-- 订阅用描边按钮：整区只留「下载」一颗白色实心按钮，两颗白胶囊会抢主次（2026-09-18） -->
+        <button class="btn btn-ghost" type="submit">订阅</button>
+        <div class="sub-turnstile" id="subscribe-turnstile" aria-live="polite"><div><input type="hidden" name="cf-turnstile-response" id="cf-chl-widget-y6qmn_response"></div></div>
+      </form>
+      <!-- ⚠️ Star 请求**常驻**在这里，不是提交成功后才出现（owner 2026-08-13 拍板）。
+           理由是「预期」而不是「触达」：用户在填邮箱之前就该知道这里还有个能顺手帮的忙，
+           到时候点起来才顺理成章；只在结果提示或确认邮件里出现是突然袭击，他当时并没有
+           "要去点星"这个准备。
+           ⚠️ 也**只说这一次**：常驻之后，成功提示里不要再重复它——它一直在视野里，
+           重复只会变吵，而且会跟「去邮箱点确认」抢注意力（确认是承重的，不点就进不了名单）。
+           ⚠️ 不要并进上面那句正文：「更换设备或重装系统均不会丢失」是留邮箱的**真实理由**、
+           承重，掺进 Star 会稀释它。 -->
+      <p class="sub-star">
+        订阅之后顺手在
+        <a href="https://github.com/moonbai-studio/tungsten-edge" target="_blank" rel="noopener noreferrer">GitHub</a>
+        点个免费的 Star，可以让 Tungsten Edge 钨极变得更好 (◍·ᴗ·◍)❤
+      </p>
+      <p class="sub-hint" id="subscribe-hint" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ：可抓取的问答区（2026-08-21 加，可发现性一轮——页面正文原本几乎全在视频里，
+     搜索引擎和 AI 读不到，这一区就是给它们读的）。
+     ⚠️ 问答文字与 <head> 里 FAQPage JSON-LD 逐字同源，改一处必须两处一起改。 -->
+<section class="faq" id="faq">
+  <div class="wrap">
+    <div class="section-head reveal in">
+      <h2>常见问题</h2>
+    </div>
+    <details class="faq-item reveal in">
+      <summary>Tungsten Edge 是免费的吗？</summary>
+      <p>目前免费。正式版将采用一次性买断、不做订阅；在此之前留下邮箱并完成确认的原始用户永久免费。源码公开在 GitHub。</p>
+    </details>
+    <details class="faq-item reveal in">
+      <summary>正式版怎么收费？</summary>
+      <p>测试版期间免费。1.0 正式版起改为一次性买断、含终身更新，每一份都可以先免费试用 21 天，不做订阅；1.0 发布前完成邮件确认的原始用户免费获得授权。</p>
+    </details>
+    <details class="faq-item reveal in">
+      <summary>和 uBar、DockDoor 这类工具有什么区别？</summary>
+      <p>uBar 是一款成熟的付费任务栏；DockDoor 为系统 Dock 增加窗口预览。Tungsten Edge 钨极是开源的完整 Dock 替代，功夫主要花在两处：一是切换准——反复切换、最小化窗口，窗口在栏上的位置都不乱跳，访达切标签页也仍算同一个窗口，1,198 项单元测试中有 375 项专测窗口识别与切换；二是轻快精简——仅借鉴 Windows 的窗口管理，不引入开始菜单、系统托盘和时钟，外观与动画遵循 macOS，在 macOS 26 及以上采用系统原生液态玻璃，空闲时 CPU 占用低于 0.7%。</p>
+    </details>
+    <details class="faq-item reveal in">
+      <summary>为什么需要辅助功能权限？</summary>
+      <p>Dock 栏要靠它读取窗口列表、切换和最小化窗口，这是 macOS 对窗口管理类工具的标准要求。普通输入不会被记录、修改或上传，应用也不会自动上传任何使用数据。</p>
+    </details>
+    <details class="faq-item reveal in">
+      <summary>支持哪些 Mac 和系统版本？</summary>
+      <p>macOS 12 (Monterey) 及更新版本，Apple 芯片与 Intel 通用。安装包已通过 Apple 签名与公证，双击即可打开。</p>
+    </details>
+    <details class="faq-item reveal in">
+      <summary>会不会拖慢系统？</summary>
+      <p>不会。钨极用原生 Swift 编写，不是 Electron 套壳。空闲时 CPU 占用低于 0.7%，长时间运行的内存占用约 100 MB。</p>
+    </details>
+    <details class="faq-item reveal in">
+      <summary>怎么安装？支持 Homebrew 吗？</summary>
+      <p>从官网下载 dmg，拖进「应用程序」即可。也支持 Homebrew：brew install --cask tungsten-edge —— 钨极已进入 Homebrew 官方 cask 源。</p>
+    </details>
+    <details class="faq-item reveal in">
+      <summary>怎么把系统自带的 Dock 藏起来？</summary>
+      <p>不用去系统设置：点菜单栏上的钨极图标，「系统 Dock（⌥⌘D 显隐）」那条灰色标题下面有一根滑杆，拖到「不唤醒」再按一下浮出来的确认行——系统 Dock 就彻底收起，鼠标碰到屏幕底边也不会弹出来（每次写入都要重启一次 Dock、屏幕会闪一下，所以要按确认才生效）。首次运行时的引导窗里也有这一项，可以一键设好；随时按 ⌥⌘D 就能把它临时叫回来。</p>
+    </details>
+    <details class="faq-item reveal in">
+      <summary>如何卸载？</summary>
+      <p>如果你改过系统 Dock 的唤醒时间，先在状态栏菜单里把它调回「常驻」；然后退出钨极，把应用从「应用程序」拖到废纸篓，最后在系统设置的「隐私与安全性 → 辅助功能」里移除它的授权。</p>
+    </details>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="wrap">
+    <div class="foot-row">
+      <span class="foot-lockup">
+        <svg class="brand-mark foot-logo" viewBox="0 0 92.29 89.97" xmlns="http://www.w3.org/2000/svg" fill="currentColor" role="img" aria-label="Tungsten Edge">
+          <polygon points="12.21 15.19 1.67 15.19 1.67 1.83 9.01 4.33 12.21 15.19"></polygon>
+          <rect x="53.99" width="11.13" height="15.46"></rect>
+          <polygon points="88.62 31.95 77.5 22.31 77.5 4.52 88.62 4.52 88.62 31.95"></polygon>
+          <rect x="42.87" y="4.52" width="11.13" height="32.39"></rect>
+          <polygon points="16.69 89.97 5.56 78.84 5.56 27.31 16.69 27.31 16.69 89.97"></polygon>
+          <rect x="11.35" y="-5.36" width="11.13" height="30.5" transform="translate(26.81 -7.02) rotate(90)"></rect>
+          <rect x="48.43" y="-1.04" width="11.13" height="22.25" transform="translate(64.08 -43.91) rotate(90)"></rect>
+          <rect x="17" y="19.84" width="11.13" height="22.87" transform="translate(53.84 8.71) rotate(90)"></rect>
+          <polygon points="53.87 45.04 62.96 33.92 81.16 33.92 92.28 45.04 53.87 45.04"></polygon>
+          <rect x="43.97" y="37.43" width="11.13" height="47.61" rx="3.51" ry="3.51" transform="translate(110.76 11.7) rotate(90)"></rect>
+          <polygon points="0 36.84 0 25.71 12.94 25.71 5.56 41.66 0 36.84"></polygon>
+          <polygon points="16.69 89.97 5.56 78.84 39.61 78.84 30.34 89.97 16.69 89.97"></polygon>
+          <polygon points="81.16 33.92 81.16 78.84 56.83 78.84 47.29 89.97 62.39 89.97 64.22 89.97 81.2 89.97 92.29 78.84 92.29 45.04 81.16 33.92"></polygon>
+        </svg>
+        <span class="foot-word">Tungsten Edge</span>
+      </span>
+      <!-- 社媒排（2026-09-12）。它取代了原来那两条文字链接（GitHub 全地址 + Discord）：
+           同一个去处不要在页脚出现两次，一次是入口，两次是噪声。
+           中英不是同一组：中文页是 GitHub / Discord / 微信群 / B站 / 小红书，英文页是
+           GitHub / Discord / X / Instagram / YouTube。渠道本来就按语言分，把对方够不着的入口摆上去
+           （中文用户点不开 YouTube、英文用户扫不了微信群）只会让这一排显得更空。
+           ⚠️ /wechat-group.png 是一份**会过期的静态资源**：微信群二维码只有 7 天有效期。
+           换码时把新图裁成同样的构图（群名 + 码 + 有效期那行）覆盖它，再重新部署官网。
+           别把这枚图标改成指向 GitHub 的 README——README 的推送经常被「已提交但还没发版」的
+           内容卡住（2026-09-12 就是这样），那边的码反而比官网这份更旧。 -->
+      <div class="foot-social">
+        <a href="https://github.com/moonbai-studio/tungsten-edge" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"></path></svg></a>
+        <a href="https://discord.gg/QnKjUMVzdC" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"></path></svg></a>
+        <details class="foot-wechat">
+          <summary aria-label="微信交流群" title="微信交流群"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M8.691 2.188C3.891 2.188 0 5.476 0 9.53c0 2.212 1.17 4.203 3.002 5.55a.59.59 0 0 1 .213.665l-.39 1.48c-.019.07-.048.141-.048.213 0 .163.13.295.29.295a.326.326 0 0 0 .167-.054l1.903-1.114a.864.864 0 0 1 .717-.098 10.16 10.16 0 0 0 2.837.403c.276 0 .543-.027.811-.05-.857-2.578.157-4.972 1.932-6.446 1.703-1.415 3.882-1.98 5.853-1.838-.576-3.583-4.196-6.348-8.596-6.348zM5.785 5.991c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178A1.17 1.17 0 0 1 4.623 7.17c0-.651.52-1.18 1.162-1.18zm5.813 0c.642 0 1.162.529 1.162 1.18a1.17 1.17 0 0 1-1.162 1.178 1.17 1.17 0 0 1-1.162-1.178c0-.651.52-1.18 1.162-1.18zm5.34 2.867c-1.797-.052-3.746.512-5.28 1.786-1.72 1.428-2.687 3.72-1.78 6.22.942 2.453 3.666 4.229 6.884 4.229.826 0 1.622-.12 2.361-.336a.722.722 0 0 1 .598.082l1.584.926a.272.272 0 0 0 .14.047c.134 0 .24-.111.24-.247 0-.06-.023-.12-.038-.177l-.327-1.233a.582.582 0 0 1-.023-.156.49.49 0 0 1 .201-.398C23.024 18.48 24 16.82 24 14.98c0-3.21-2.931-5.837-6.656-6.088V8.89c-.135-.01-.27-.027-.407-.03zm-2.53 3.274c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.97-.982zm4.844 0c.535 0 .969.44.969.982a.976.976 0 0 1-.969.983.976.976 0 0 1-.969-.983c0-.542.434-.982.969-.982z"></path></svg></summary>
+          <div class="foot-qr">
+            <img src="/wechat-group.png" alt="钨极 Dock 微信交流群二维码" width="186" height="244" loading="lazy">
+            <p>二维码每周更新。过期了到 GitHub Issues 留言，我换新的。</p>
+          </div>
+        </details>
+        <a href="https://space.bilibili.com/107456846" target="_blank" rel="noopener noreferrer" aria-label="哔哩哔哩" title="哔哩哔哩"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z"></path></svg></a>
+        <a href="https://www.xiaohongshu.com/user/profile/64f82709000000000500087f" target="_blank" rel="noopener noreferrer" aria-label="小红书" title="小红书"><svg class="foot-wordmark" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M22.405 9.879c.002.016.01.02.07.019h.725a.797.797 0 0 0 .78-.972.794.794 0 0 0-.884-.618.795.795 0 0 0-.692.794c0 .101-.002.666.001.777zm-11.509 4.808c-.203.001-1.353.004-1.685.003a2.528 2.528 0 0 1-.766-.126.025.025 0 0 0-.03.014L7.7 16.127a.025.025 0 0 0 .01.032c.111.06.336.124.495.124.66.01 1.32.002 1.981 0 .01 0 .02-.006.023-.015l.712-1.545a.025.025 0 0 0-.024-.036zM.477 9.91c-.071 0-.076.002-.076.01a.834.834 0 0 0-.01.08c-.027.397-.038.495-.234 3.06-.012.24-.034.389-.135.607-.026.057-.033.042.003.112.046.092.681 1.523.787 1.74.008.015.011.02.017.02.008 0 .033-.026.047-.044.147-.187.268-.391.371-.606.306-.635.44-1.325.486-1.706.014-.11.021-.22.03-.33l.204-2.616.022-.293c.003-.029 0-.033-.03-.034zm7.203 3.757a1.427 1.427 0 0 1-.135-.607c-.004-.084-.031-.39-.235-3.06a.443.443 0 0 0-.01-.082c-.004-.011-.052-.008-.076-.008h-1.48c-.03.001-.034.005-.03.034l.021.293c.076.982.153 1.964.233 2.946.05.4.186 1.085.487 1.706.103.215.223.419.37.606.015.018.037.051.048.049.02-.003.742-1.642.804-1.765.036-.07.03-.055.003-.112zm3.861-.913h-.872a.126.126 0 0 1-.116-.178l1.178-2.625a.025.025 0 0 0-.023-.035l-1.318-.003a.148.148 0 0 1-.135-.21l.876-1.954a.025.025 0 0 0-.023-.035h-1.56c-.01 0-.02.006-.024.015l-.926 2.068c-.085.169-.314.634-.399.938a.534.534 0 0 0-.02.191.46.46 0 0 0 .23.378.981.981 0 0 0 .46.119h.59c.041 0-.688 1.482-.834 1.972a.53.53 0 0 0-.023.172.465.465 0 0 0 .23.398c.15.092.342.12.475.12l1.66-.001c.01 0 .02-.006.023-.015l.575-1.28a.025.025 0 0 0-.024-.035zm-6.93-4.937H3.1a.032.032 0 0 0-.034.033c0 1.048-.01 2.795-.01 6.829 0 .288-.269.262-.28.262h-.74c-.04.001-.044.004-.04.047.001.037.465 1.064.555 1.263.01.02.03.033.051.033.157.003.767.009.938-.014.153-.02.3-.06.438-.132.3-.156.49-.419.595-.765.052-.172.075-.353.075-.533.002-2.33 0-4.66-.007-6.991a.032.032 0 0 0-.032-.032zm11.784 6.896c0-.014-.01-.021-.024-.022h-1.465c-.048-.001-.049-.002-.05-.049v-4.66c0-.072-.005-.07.07-.07h.863c.08 0 .075.004.075-.074V8.393c0-.082.006-.076-.08-.076h-3.5c-.064 0-.075-.006-.075.073v1.445c0 .083-.006.077.08.077h.854c.075 0 .07-.004.07.07v4.624c0 .095.008.084-.085.084-.37 0-1.11-.002-1.304 0-.048.001-.06.03-.06.03l-.697 1.519s-.014.025-.008.036c.006.01.013.008.058.008 1.748.003 3.495.002 5.243.002.03-.001.034-.006.035-.033v-1.539zm4.177-3.43c0 .013-.007.023-.02.024-.346.006-.692.004-1.037.004-.014-.002-.022-.01-.022-.024-.005-.434-.007-.869-.01-1.303 0-.072-.006-.071.07-.07l.733-.003c.041 0 .081.002.12.015.093.025.16.107.165.204.006.431.002 1.153.001 1.153zm2.67.244a1.953 1.953 0 0 0-.883-.222h-.18c-.04-.001-.04-.003-.042-.04V10.21c0-.132-.007-.263-.025-.394a1.823 1.823 0 0 0-.153-.53 1.533 1.533 0 0 0-.677-.71 2.167 2.167 0 0 0-1-.258c-.153-.003-.567 0-.72 0-.07 0-.068.004-.068-.065V7.76c0-.031-.01-.041-.046-.039H17.93s-.016 0-.023.007c-.006.006-.008.012-.008.023v.546c-.008.036-.057.015-.082.022h-.95c-.022.002-.028.008-.03.032v1.481c0 .09-.004.082.082.082h.913c.082 0 .072.128.072.128V11.19s.003.117-.06.117h-1.482c-.068 0-.06.082-.06.082v1.445s-.01.068.064.068h1.457c.082 0 .076-.006.076.079v3.225c0 .088-.007.081.082.081h1.43c.09 0 .082.007.082-.08v-3.27c0-.029.006-.035.033-.035l2.323-.003c.098 0 .191.02.28.061a.46.46 0 0 1 .274.407c.008.395.003.79.003 1.185 0 .259-.107.367-.33.367h-1.218c-.023.002-.029.008-.028.033.184.437.374.871.57 1.303a.045.045 0 0 0 .04.026c.17.005.34.002.51.003.15-.002.517.004.666-.01a2.03 2.03 0 0 0 .408-.075c.59-.18.975-.698.976-1.313v-1.981c0-.128-.01-.254-.034-.38 0 .078-.029-.641-.724-.998z"></path></svg></a>
+      </div>
+    </div>
+    <div class="foot-row">
+      <div class="foot-nav">
+        <p class="foot-reads">相关：<a href="/mac-see-all-windows">怎么看到所有窗口</a> · <a href="/mac-taskbar">Mac 有没有任务栏</a> · <a href="/mac-finder-windows">访达窗口怎么切换</a> · <a href="/compare">Dock 替代软件对比</a></p>
+        <a href="/terms">服务条款</a>
+        <a href="/refund">退款政策</a>
+        <a href="/privacy">隐私</a>
+        <a href="/press">媒体资料</a>
+      </div>
+      <small>© 2026 Moonbai Studio · Tungsten Edge</small>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // 页脚微信二维码：<details> 自己管开合，这里只补「点别处关掉」。
+  // 中英两页这段逐字相同（英文页没有这枚图标，querySelector 拿不到就整段不生效）。
+  document.addEventListener('click', function (event) {
+    var wechat = document.querySelector('.foot-wechat[open]');
+    if (wechat && !wechat.contains(event.target)) wechat.removeAttribute('open');
+  });
+
+  // Nav state on scroll
+  var nav = document.getElementById('nav');
+  // 首屏高度缓存在变量里、resize 时重量一次——别在滚动回调里读布局。
+  var heroSection = document.getElementById('top');
+  var heroGate = 400;
+  function measureHero() {
+    // 阈值取「首屏那两颗按钮的下沿刚被固定导航条盖住」的位置，而不是整屏高度——
+    // 按钮在屏幕上看不见的那一刻，导航条上就该把同样两颗补出来（owner 2026-09-08）。
+    var heroCta = heroSection ? heroSection.querySelector('.hero-cta') : null;
+    if (heroCta) {
+      var r = heroCta.getBoundingClientRect();
+      heroGate = Math.max(r.bottom + window.scrollY - nav.offsetHeight, 120);
+      return;
+    }
+    heroGate = heroSection ? Math.max(heroSection.offsetHeight - 100, 120) : 400;
+  }
+  measureHero();
+  window.addEventListener('resize', measureHero);
+  function onScroll() {
+    var y = window.scrollY;
+    nav.classList.toggle('scrolled', y > 40);
+    // past-hero 才显示导航条上的 GitHub / 下载：首屏正中已经有同样两颗
+    nav.classList.toggle('past-hero', y > heroGate);
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // 语言切换下拉
+  (function () {
+    var lang = document.querySelector('.lang');
+    if (!lang) return;
+    var button = lang.querySelector('.lang-btn');
+    function close() {
+      lang.classList.remove('is-open');
+      button.setAttribute('aria-expanded', 'false');
+    }
+    button.addEventListener('click', function (event) {
+      event.stopPropagation();
+      var open = lang.classList.toggle('is-open');
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (event) {
+      if (!lang.contains(event.target)) close();
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && lang.classList.contains('is-open')) {
+        close();
+        button.focus();
+      }
+    });
+  })();
+
+  // 下载区的 Homebrew 命令：点整块复制。文案（「已复制」）在 CSS 的 attr(data-copied) 里，
+  // 命令原文在 data-copy 上，所以这段中英两页逐字相同。
+  (function () {
+    var brew = document.querySelector('.dl-brew-cmd');
+    if (!brew) return;
+    var timer = 0;
+    // 复制不成（非安全上下文、旧浏览器、用户拒绝授权）就把命令选中，让人自己 ⌘C——
+    // 静默失败的话，点下去什么都没发生，看着就是按钮坏了。
+    function selectInstead() {
+      var code = brew.querySelector('code');
+      var selection = window.getSelection();
+      if (!code || !selection) return;
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    function flash() {
+      brew.classList.add('is-copied');
+      clearTimeout(timer);
+      timer = setTimeout(function () { brew.classList.remove('is-copied'); }, 1600);
+    }
+    brew.addEventListener('click', function () {
+      var text = brew.getAttribute('data-copy') || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(flash, selectInstead);
+      } else {
+        selectInstead();
+      }
+    });
+  })();
+
+  // 下载区「更新了什么」：点开 / 收起下面那块说明（默认收起，单测钉着 hidden）
+  (function () {
+    var toggle = document.querySelector('.dl-note-toggle');
+    var panel = toggle && document.getElementById(toggle.getAttribute('aria-controls'));
+    if (!panel) return;
+    toggle.addEventListener('click', function () {
+      var open = toggle.getAttribute('aria-expanded') !== 'true';
+      toggle.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+    });
+  })();
+
+  // Scroll reveal
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+
+  // 特色功能的四段示意动画在样式里一直循环；这里只管滚出视野时暂停、滚回来接着播
+  (function () {
+    var grid = document.querySelector('.sig-grid');
+    if (!grid || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(function (entries) {
+      grid.classList.toggle('is-paused', !entries[0].isIntersecting);
+    }).observe(grid);
+  })();
+
+  // Play feature videos only when visible
+  var vio = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var v = e.target;
+      if (e.isIntersecting) { v.play().catch(function () {}); }
+      else { v.pause(); }
+    });
+  }, { threshold: 0.25 });
+  document.querySelectorAll('.feature-media video').forEach(function (v) { vio.observe(v); });
+
+  // 邮箱订阅：Turnstile 通过后提交到本站 /api/subscribe。
+  (function () {
+    var form = document.getElementById('subscribe-form');
+    if (!form) return;
+    var hint = document.getElementById('subscribe-hint');
+    var button = form.querySelector('button[type="submit"]');
+    var busy = false;
+    var widgetId = null;
+    var pendingEmail = '';
+    var retried = false;
+    // 网页验证过不去时给的退路：应用内订阅不走 Turnstile。
+    var inApp = '也可以直接在钨极「设置 → 授权」里填邮箱订阅，不用验证。';
+    var fallback = '可以关掉代理或换个节点后刷新再试；' + inApp;
+    var unsupportedText = '这个浏览器不支持人机验证，请换 Safari 或 Chrome 再试；' + inApp;
+    var unsupported = false;
+
+    function say(text) {
+      if (!hint) return;
+      hint.textContent = text;
+      hint.classList.add('is-visible');
+    }
+
+    function finish() {
+      if (widgetId !== null && window.turnstile) window.turnstile.reset(widgetId);
+      pendingEmail = '';
+      busy = false;
+      retried = false;
+      if (button) button.disabled = false;
+    }
+
+    function submit(email, token) {
+      fetch('/api/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: email,
+          website: form.elements.website.value || '',
+          turnstileToken: token
+        })
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          // 文案一律由服务端给，前端不自己拼——两边各写一套必然会漂。
+          // Star 请求常驻在上面那行，**不要**在这里再拼一次。
+          say(data.message || (res.ok ? '确认邮件已发送，请前往邮箱完成确认。QQ 邮箱多半会把它放进垃圾箱，请到那里找一下；找到后点一下「不是垃圾邮件」，下次就能直接进收件箱了。Gmail 则要看「推广」标签页。' : '提交失败，请稍后再试。'));
+          if (res.ok) form.reset();
+        });
+      }).catch(function () {
+        say('网络异常，请稍后再试。');
+      }).then(finish);
+    }
+
+    function renderTurnstile() {
+      if (!window.turnstile || widgetId !== null) return;
+      widgetId = window.turnstile.render('#subscribe-turnstile', {
+        sitekey: '0x4AAAAAAESzhBZqT5FfAqxO',
+        action: 'subscribe',
+        appearance: 'interaction-only',
+        execution: 'execute',
+        // 重试由下面的 error-callback 自己做一次；Turnstile 的自动重试会和它叠在一起。
+        retry: 'never',
+        callback: function (token) {
+          if (busy && pendingEmail) submit(pendingEmail, token);
+        },
+        // 国内网络连 Cloudflare 常抖一下，第一次出错先静默重试；错误码显示出来，
+        // 用户截图就能看出是网络问题还是被判成可疑流量。
+        'error-callback': function (code) {
+          if (!busy) return true;
+          if (!retried && !/^110/.test(String(code))) {
+            retried = true;
+            say('正在重新验证…');
+            window.setTimeout(function () {
+              if (!busy || widgetId === null || !window.turnstile) return;
+              window.turnstile.reset(widgetId);
+              window.turnstile.execute(widgetId);
+            }, 1500);
+            return true;
+          }
+          say('人机验证没通过' + (code ? '（错误码 ' + code + '）' : '') + '。' + fallback);
+          finish();
+          return true;
+        },
+        // 可能在页面刚加载、还没人提交时就触发，所以只记下来，提交时再说。
+        'unsupported-callback': function () {
+          unsupported = true;
+          if (busy) {
+            say(unsupportedText);
+            finish();
+          }
+        },
+        'expired-callback': function () {
+          say('验证已过期，请重新提交。');
+          finish();
+        }
+      });
+    }
+
+    var turnstileReady = window.setInterval(function () {
+      if (!window.turnstile) return;
+      window.clearInterval(turnstileReady);
+      renderTurnstile();
+    }, 100);
+    window.setTimeout(function () { window.clearInterval(turnstileReady); }, 10000);
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (busy) return;
+      var email = (form.elements.email.value || '').trim();
+      if (!email) return;
+      renderTurnstile();
+      if (widgetId === null || !window.turnstile) {
+        say('验证组件还没加载出来。' + fallback);
+        return;
+      }
+      if (unsupported) {
+        say(unsupportedText);
+        return;
+      }
+
+      busy = true;
+      pendingEmail = email;
+      if (button) button.disabled = true;
+      say('正在验证…');
+      window.turnstile.execute(widgetId);
+    });
+  })();
+</script>
+
+
+<script id="taskbar-hero">
+// 首屏任务栏演示。⚠️ 中英两页逐字相同，由 tests/site-structure.test.mjs 钉住：
+// 这里不许出现任何文案或 URL，全部从 HTML 的 data-* 属性上读。
+(function () {
+  var dock = document.querySelector('[data-dock]');
+  if (!dock) return;
+  var strip = dock.querySelector('[data-strip]');
+  var bubble = document.querySelector('[data-bubble]');
+  var winLayer = document.querySelector('[data-windows]');
+  var drawerBtn = dock.querySelector('[data-drawer]');
+  var drawerPanel = dock.querySelector('[data-drawer-panel]');
+  var menu = document.querySelector('[data-menu]');
+  var menuItems = menu ? [].slice.call(menu.querySelectorAll('[data-act]')) : [];
+  var menuFor = null, menuScrollY = 0;
+  var winLabel = dock.getAttribute('data-win-label') || '';
+  var grid = dock.querySelector('[data-grid]');
+  var divider = strip.querySelector('.dockdemo-divider');
+  var wins = winLayer ? [].slice.call(winLayer.querySelectorAll('[data-window]')) : [];
+  var mq = window.matchMedia;
+  var reduce = mq && mq('(prefers-reduced-motion: reduce)').matches;
+  var coarse = mq && mq('(pointer: coarse)').matches;
+  var chips = [], drags = [];
+
+  // ⚠️ 不要读 getComputedStyle 的 --pt：未注册的自定义属性不会被解析，
+  //    拿回来的是 'clamp(.6px, …)' 原文，parseFloat 得 NaN。直接从条子实测高度反推。
+  function pt() { return (strip.getBoundingClientRect().height / 54) || 1; }
+
+  function refresh() {
+    chips = [].slice.call(strip.querySelectorAll('.dockdemo-chip'));
+    drags = [];
+    for (var i = 0; i < chips.length; i++) {
+      // 分区竖线左边是消息区，和右边不是同一个区，不参与重排。
+      if (!divider || (divider.compareDocumentPosition(chips[i]) & 4)) drags.push(chips[i]);
+    }
+  }
+  function drawerItems() { return [].slice.call(drawerPanel.querySelectorAll('.dockdemo-drawer-item')); }
+  // 栏子上的 chip 用 data-chip，抽屉里的用 data-app，其余逻辑完全一样
+  function keyOf(el) { return el.getAttribute('data-chip') || el.getAttribute('data-app'); }
+  // 分组键：同一个应用的多张窗口卡片共用一个 data-app。抽屉是按应用组织的，
+  // 拖一张进去就是整个应用进去，拖出来把这个应用的卡片整块放回（和 App 一致）。
+  function appOf(el) { return el.getAttribute('data-app') || el.getAttribute('data-chip'); }
+  function blockOf(chip) {
+    var key = appOf(chip), out = [], i;
+    for (i = 0; i < chips.length; i++) if (appOf(chips[i]) === key) out.push(chips[i]);
+    return out.length ? out : [chip];
+  }
+  function cleanChip(n) {
+    var c = n.cloneNode(true);
+    c.classList.remove('is-collapsed');
+    c.removeAttribute('style');
+    c.removeAttribute('data-win');
+    c.removeAttribute('data-min');
+    c.setAttribute('aria-pressed', 'false');
+    return c;
+  }
+  function artOf(el) { return el.querySelector('img'); }
+  // 窗口标题：带标题的卡片用卡面那行字，图标 chip 用 data-name
+  function nameOf(el) {
+    var t = el.querySelector('.dockdemo-title');
+    return (t ? t.textContent : el.getAttribute('data-name')) || el.getAttribute('aria-label') || '';
+  }
+  // 应用名（抽屉那一格用）：窗口卡片上那行是窗口标题，不是应用名
+  function appNameOf(el) { return el.getAttribute('data-name') || nameOf(el); }
+  // 新窗口的名字池子：文案在 HTML 的 data-titles 上（竖线分隔），消耗进度按应用记。
+  var used = {}, uid = 0;
+  function titlePool(el) {
+    var raw = el.getAttribute('data-titles');
+    return raw ? raw.split('|') : [];
+  }
+  function peekTitle(el) {
+    var pool = titlePool(el), i = used[appOf(el)] || 0;
+    return i < pool.length ? pool[i] : null;
+  }
+  function nextTitle(el) {
+    var t = peekTitle(el);
+    if (t !== null) used[appOf(el)] = (used[appOf(el)] || 0) + 1;
+    return t;
+  }
+  function splittable(el) { return el.getAttribute('data-kind') === 'icon'; }
+
+  // 胶囊上那个九宫格是抽屉内容的预览，不是装饰——收纳/取出后要跟着变（最多 9 个）。
+  function renderGrid() {
+    var items = drawerItems(), i;
+    grid.textContent = '';
+    for (i = 0; i < items.length && i < 9; i++) {
+      grid.appendChild(items[i].querySelector('img').cloneNode(true));
+    }
+    dock.classList.toggle('drawer-empty', items.length === 0);
+  }
+
+  // ---------- 模型：持久、离散。render() 只读它，且拖动期间一行 chip 的 transform 都不写。
+  var model = { front: 'w2', min: {} };
+
+  function render() {
+    var i, w, id, visible = null;
+    for (i = 0; i < wins.length; i++) {
+      id = wins[i].getAttribute('data-window');
+      if (!model.min[id] && visible === null) visible = id;
+    }
+    if (model.min[model.front] && visible) model.front = visible;
+    for (i = 0; i < wins.length; i++) {
+      w = wins[i]; id = w.getAttribute('data-window');
+      // ⚠️ 只动层级和明暗，**不动位置**：窗口的位置由 CSS 按 data-window 钉死。
+      if (model.min[id]) w.setAttribute('data-min', '1');
+      else w.removeAttribute('data-min');
+      if (id === model.front && !model.min[id]) w.setAttribute('data-front', '');
+      else w.removeAttribute('data-front');
+      w.setAttribute('aria-hidden', 'true');
+    }
+    var all = chips.concat(drawerItems());
+    for (i = 0; i < all.length; i++) {
+      var win = all[i].getAttribute('data-win');
+      all[i].classList.toggle('is-running', !!win && !model.min[win]);
+      if (!win) { all[i].setAttribute('aria-pressed', 'false'); continue; }
+      if (model.min[win]) all[i].setAttribute('data-min', '1');
+      else all[i].removeAttribute('data-min');
+      all[i].setAttribute('aria-pressed', win === model.front && !model.min[win] ? 'true' : 'false');
+    }
+  }
+
+  // 每扇窗口的位置固定，新开的窗口从这张表里按顺序取位，避免和已有的完全重叠。
+  // 左偏移全部 <= 46%，加上窗口自身的 54% 宽正好不超出 .hero-windows，
+  // 否则新开的窗口会往右溢出、贴到抽屉胶囊上。
+  var winSlots = [[0, 14], [23, 0], [46, 8], [12, 21], [35, 17], [42, 4], [6, 6], [29, 11]];
+  var winSeq = 0;   // 默认一扇窗口都不开，落位表从头用起
+
+  // 图标 chip 第一次被点：启动弹跳 + 开一扇属于它的窗口（App 里应用级 chip
+  // 就是「前台→隐藏，否则唤出；没在跑就启动」）。之后就和窗口卡片一样了。
+  function ensureWindow(chip) { return chip.getAttribute('data-win') || spawnWindow(chip, null); }
+  function spawnWindow(chip, title) {
+    var id = 'w-' + keyOf(chip);
+    chip.removeAttribute('data-off');   // 又跑起来了，运行点亮回来
+    var el = document.createElement('div');
+    el.className = 'hero-window';
+    el.setAttribute('data-window', id);
+    // 位置表用完之后要错开一点，否则第 N+1 扇窗和第 1 扇**完全重合**，看着像什么都没发生。
+    var slot = winSlots[winSeq % winSlots.length], cyc = Math.floor(winSeq / winSlots.length);
+    winSeq++;
+    el.style.left = Math.min(46, slot[0] + (cyc % 3) * 4) + '%';
+    el.style.bottom = (slot[1] + (cyc % 2) * 3) + '%';
+    var bar = document.createElement('span');
+    bar.className = 'hero-window-bar';
+    for (var t = 0; t < 3; t++) bar.appendChild(document.createElement('i'));
+    var img = artOf(chip);
+    if (img) bar.appendChild(img.cloneNode(true));
+    var em = document.createElement('em');
+    em.textContent = title || nameOf(chip);
+    bar.appendChild(em);
+    var body = document.createElement('span');
+    body.className = 'hero-window-body';
+    for (var k = 0; k < 4; k++) body.appendChild(document.createElement('b'));
+    el.appendChild(bar);
+    el.appendChild(body);
+    // 红黄灯 = bar 的前两个子节点（第三个绿灯不接管）。点标题栏以外的任何地方都是升到前台，
+    // 和 macOS 一样——窗口对点击有反应，那两颗灯才会被人发现。
+    el.addEventListener('click', function (e) {
+      var k = [].indexOf.call(bar.children, e.target);
+      if (k === 0) { closeWindow(id); return; }
+      if (k === 1) { model.min[id] = 1; render(); return; }
+      model.front = id;
+      render();
+    });
+    winLayer.appendChild(el);
+    wins.push(el);
+    chip.setAttribute('data-win', id);
+    return id;
+  }
+
+  function dropWindow(id) {
+    for (var i = 0; i < wins.length; i++) {
+      if (wins[i].getAttribute('data-window') !== id) continue;
+      if (wins[i].parentNode) wins[i].parentNode.removeChild(wins[i]);
+      wins.splice(i, 1);
+      break;
+    }
+    delete model.min[id];
+  }
+
+  function activate(chip) {
+    var win = chip.getAttribute('data-win');
+    if (!win) {
+      if (!winLayer) { bounce(chip); return; }
+      bounce(chip);
+      model.front = ensureWindow(chip);
+      render();
+      return;
+    }
+    if (model.min[win]) { delete model.min[win]; model.front = win; }
+    else if (model.front === win) { model.min[win] = 1; }
+    else { model.front = win; }
+    render();
+  }
+
+  // 启动弹跳：offset(y:-6)，easeInOut .25s，走 chip 自己的 translate 通道。
+  function bounce(chip) {
+    if (reduce) return;
+    chip.style.transform = 'translateY(' + (-6 * pt()) + 'px)';
+    window.setTimeout(function () { chip.style.transform = ''; }, 250);
+  }
+
+  // ---------- 右键菜单的两个动作：新建窗口 / 退出 App
+  // data-multi（能不能新建窗口）和 data-titles（新窗口的名字池子）都必须跟着卡片走，
+  // 少带一个，这个应用退出之后就再也新建不了窗口。
+  function carry(from, to) {
+    var i, k = ['data-multi', 'data-titles'], v;
+    for (i = 0; i < k.length; i++) {
+      v = from.getAttribute(k[i]);
+      if (v !== null) to.setAttribute(k[i], v);
+    }
+  }
+  // 带标题的标签。data-chip 只是标识（不是文案），data-app 必须原样带走——
+  // blockOf、抽屉整块收纳/还原、拖动重排全靠它认「同一个应用」。
+  function makeWindowChip(src, title, noBind) {
+    var b = document.createElement('button');
+    b.className = 'dockdemo-chip dockdemo-chip-window';
+    b.type = 'button';
+    b.setAttribute('data-chip', appOf(src) + '-n' + (++uid));
+    b.setAttribute('data-app', appOf(src));
+    b.setAttribute('data-kind', 'window');
+    b.setAttribute('data-name', appNameOf(src));
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', winLabel.replace('%s', title));
+    carry(src, b);
+    var body = document.createElement('span'); body.className = 'dockdemo-body';
+    var pill = document.createElement('span'); pill.className = 'dockdemo-pill';
+    var icon = document.createElement('span'); icon.className = 'dockdemo-icon dockdemo-icon-sm';
+    var art = artOf(src);
+    if (art) icon.appendChild(art.cloneNode(true));
+    var t = document.createElement('span'); t.className = 'dockdemo-title';
+    t.textContent = title;
+    pill.appendChild(icon); pill.appendChild(t);
+    body.appendChild(pill); b.appendChild(body);
+    if (!noBind) bindChip(b);
+    return b;
+  }
+  // 退出之后收回的那颗应用图标
+  function makeIconChip(src) {
+    var b = document.createElement('button');
+    b.className = 'dockdemo-chip';
+    b.type = 'button';
+    b.setAttribute('data-chip', appOf(src) + '-a' + (++uid));
+    b.setAttribute('data-app', appOf(src));
+    b.setAttribute('data-kind', 'icon');
+    b.setAttribute('data-name', appNameOf(src));
+    b.setAttribute('aria-label', appNameOf(src));
+    carry(src, b);   // 池子不带过去的话，退出之后就再也新建不了窗口了
+    var body = document.createElement('span'); body.className = 'dockdemo-body';
+    var icon = document.createElement('span'); icon.className = 'dockdemo-icon';
+    var art = artOf(src);
+    if (art) icon.appendChild(art.cloneNode(true));
+    var dot = document.createElement('span'); dot.className = 'dockdemo-dot';
+    body.appendChild(icon); body.appendChild(dot);
+    b.appendChild(body);
+    bindChip(b);
+    return b;
+  }
+
+  // 收拢：先钉住当前宽度再加类，才有 0.22s 的过渡可走——直接摘节点条子的宽度是瞬间跳的。
+  function collapseNodes(list) {
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      el.style.pointerEvents = 'none';
+      el.style.opacity = '';
+      if (el.classList.contains('is-collapsed')) continue;
+      el.style.width = el.getBoundingClientRect().width + 'px';
+      void el.offsetWidth;
+      el.classList.add('is-collapsed');
+    }
+  }
+  // 生长：反过来走同一条路。必须先量到自然宽度再折成 0——width 没法从 0 过渡到 auto。
+  // 量宽和折 0 在同一拍里做完，中间不会有一帧被画出来。
+  function grow(el) {
+    if (reduce) return;
+    var w = el.getBoundingClientRect().width;
+    el.style.width = w + 'px';
+    el.classList.add('is-collapsed');
+    void el.offsetWidth;
+    el.classList.remove('is-collapsed');
+    window.setTimeout(function () { el.style.width = ''; }, 240);
+  }
+
+  // 栏子撑爆视口是**无声**的（.hero 是 overflow: hidden，scrollWidth 也查不出来），
+  // 所以「还能不能再加一张标签」必须在开菜单那一刻算一次，加不下就把这项置灰。
+  // ⚠️ 别拿「现有最宽的标签」去估——条子上有一张 GitHub 那种长标题，比池子里的名字宽一倍，
+  //    闸门会提前落下。直接把候选卡片以绝对定位塞进条子实测：绝对定位不占位，排版不受影响。
+  function measureTab(src, title) {
+    var probe = makeWindowChip(src, title, true);
+    probe.style.position = 'absolute';
+    probe.style.visibility = 'hidden';
+    probe.style.left = '-9999px';
+    strip.appendChild(probe);
+    var w = probe.getBoundingClientRect().width;
+    strip.removeChild(probe);
+    return w;
+  }
+  function fits(add) {
+    // 两边各留 5% 视口，再减抽屉胶囊和它到条子的间距。留白不能只留 8px——
+    // 条子顶到视口两端就不像一条浮在桌面上的栏子了，像页面排版出了错。
+    return strip.getBoundingClientRect().width + add <= window.innerWidth * 0.9 - 62 * pt();
+  }
+  // 只有访达和 Chrome 给「新建窗口」（标记在 HTML 的 data-multi 上，owner 2026-09-08）：
+  // 多窗口是它们的日常，别的应用裂成一堆标签不像真实使用。
+  function canNewWindow(chip) {
+    if (!chip.hasAttribute('data-multi')) return false;
+    var add = 0;
+    if (splittable(chip)) {
+      // 第一扇窗只开窗、卡片还是那颗图标：条子不变宽，也不消耗名字池子
+      if (!chip.getAttribute('data-win')) return true;
+      add += measureTab(chip, nameOf(chip)) - chip.getBoundingClientRect().width;
+    }
+    var t = peekTitle(chip);
+    if (t === null) return false;
+    return fits(add + measureTab(chip, t));
+  }
+
+  function newWindow(chip) {
+    if (!canNewWindow(chip)) return;
+    if (splittable(chip)) {
+      var had = chip.getAttribute('data-win');
+      // ⚠️ 只有一扇窗的应用在钨极里就是一颗**不带名称**的图标，这时候不裂（owner 2026-09-08）。
+      if (!had) { model.front = spawnWindow(chip, nameOf(chip)); render(); return; }
+      // 开第二扇才裂成标签——这正是钨极区别于原生 Dock 的地方。
+      // 原来那扇归第一张标签、名字用应用名，新开的这扇再从池子里取名。
+      var first = makeWindowChip(chip, nameOf(chip));
+      chip.parentNode.replaceChild(first, chip);
+      first.setAttribute('data-win', had);
+      refresh();
+      chip = first;
+    }
+    var title = nextTitle(chip);
+    if (title === null) { render(); return; }
+    var block = blockOf(chip), anchor = block[block.length - 1];
+    var tab = makeWindowChip(chip, title);
+    strip.insertBefore(tab, anchor.nextSibling);   // 同一个应用的卡片必须连续
+    refresh();
+    grow(tab);
+    model.front = spawnWindow(tab, title);
+    render();
+  }
+
+  // 退出：关掉该应用全部窗口。整块标签收拢消失，原地长出一颗应用图标——
+  // 真实 App 里非保留应用退出后是整个消失的，演示里那样几下就能把栏子清空。
+  function quitApp(chip) {
+    var block = blockOf(chip), i, wid;
+    for (i = 0; i < block.length; i++) {
+      wid = block[i].getAttribute('data-win');
+      if (wid) dropWindow(wid);
+      block[i].removeAttribute('data-win');
+    }
+    used[appOf(chip)] = 0;
+    // ⚠️ 两条分支都要熄掉运行点。本来就是图标形态的那条最容易漏——卡片留在原地，
+    //    它的圆点是静态标记里写死的，不主动关就一直亮着（owner 2026-09-08 指出）。
+    if (chip.getAttribute('data-kind') === 'icon') {
+      chip.setAttribute('data-off', '');
+      render();
+      return;
+    }
+    var icon = makeIconChip(block[0]);
+    icon.setAttribute('data-off', '');
+    strip.insertBefore(icon, block[0]);
+    refresh();
+    grow(icon);
+    collapseNodes(block);
+    window.setTimeout(function () {
+      for (var k = 0; k < block.length; k++) {
+        if (block[k].parentNode) block[k].parentNode.removeChild(block[k]);
+      }
+      refresh(); render();
+    }, 240);
+    render();
+  }
+
+  // ---------- 名称气泡：只给图标 chip（带标题的卡片上标题已经写着了）。
+  // 出现与消失都是瞬时，离开后 90ms 才收；指针移出整条栏子则立刻收。
+  var bubbleTimer = null;
+  function showBubble(el) {
+    var name = el.getAttribute('data-name');
+    if (!name || drag.phase !== 'idle') return;
+    window.clearTimeout(bubbleTimer);
+    bubble.textContent = name;
+    bubble.hidden = false;
+    var r = el.getBoundingClientRect();
+    var b = bubble.getBoundingClientRect();
+    var left = r.left + r.width / 2 - b.width / 2;
+    left = Math.max(8, Math.min(left, window.innerWidth - b.width - 8));
+    bubble.style.left = left + 'px';
+    bubble.style.top = (r.top - b.height - 13 * pt()) + 'px';
+  }
+  function hideBubble(now) {
+    window.clearTimeout(bubbleTimer);
+    if (now) { bubble.hidden = true; return; }
+    bubbleTimer = window.setTimeout(function () { bubble.hidden = true; }, 90);
+  }
+
+  // ---------- 抽屉。App 里抽屉「打开没有动画」，这里照做。
+  function setDrawer(open) {
+    drawerPanel.hidden = !open;
+    drawerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  drawerBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    setDrawer(drawerPanel.hidden);
+  });
+  document.addEventListener('click', function (e) {
+    if (!dock.contains(e.target)) setDrawer(false);
+  });
+
+  // ---------- 窗口左上角的红灯：关掉这扇窗
+  function chipOfWindow(id) {
+    for (var i = 0; i < chips.length; i++) {
+      if (chips[i].getAttribute('data-win') === id) return chips[i];
+    }
+    return null;
+  }
+  // 就地把一张带标题的标签换回一颗应用图标（连它那扇窗口一起带过去），一收一长有过渡
+  function swapToIcon(chip) {
+    var icon = makeIconChip(chip), win = chip.getAttribute('data-win');
+    if (win) icon.setAttribute('data-win', win);
+    if (chip.hasAttribute('data-off')) icon.setAttribute('data-off', '');
+    chip.parentNode.insertBefore(icon, chip);
+    refresh();
+    grow(icon);
+    collapseNodes([chip]);
+    window.setTimeout(function () {
+      if (chip.parentNode) chip.parentNode.removeChild(chip);
+      refresh(); render();
+    }, 240);
+    return icon;
+  }
+  function closeWindow(id) {
+    var chip = chipOfWindow(id), i;
+    dropWindow(id);
+    if (!chip) { render(); return; }
+    var block = blockOf(chip), rest = [];
+    for (i = 0; i < block.length; i++) if (block[i] !== chip) rest.push(block[i]);
+    if (!rest.length) {
+      // 这个应用只有这一张卡片：窗口关了卡片还在（应用没退出，运行点照旧亮着），
+      // 只是不再对着哪扇窗。它若还是标签形态，收回成一颗不带名称的图标。
+      chip.removeAttribute('data-win');
+      used[appOf(chip)] = 0;
+      if (chip.getAttribute('data-kind') === 'window') swapToIcon(chip);
+      refresh(); render();
+      return;
+    }
+    // 还有别的卡片：这张标签跟着窗口一起消失。
+    // ⚠️ 剩下正好一张时要收回成图标——钨极里单卡就是不显示窗口名（showsTitle = 卡数 >= 2）。
+    if (rest.length === 1) { swapToIcon(rest[0]); used[appOf(chip)] = 0; }
+    collapseNodes([chip]);
+    window.setTimeout(function () {
+      if (chip.parentNode) chip.parentNode.removeChild(chip);
+      refresh(); render();
+    }, 240);
+    refresh(); render();
+  }
+
+  // ---------- 右键菜单。两项的字在 HTML 上，这里只认 data-act。
+  // 手机长按不接管（owner 2026-09-08 定）：iOS 的长按还要和系统的选择/预览手势打架。
+  function openMenu(chip) {
+    if (!menu) return;
+    end(false);          // 右键把正在进行的拖动中止掉，别让载体钉在视口上
+    hideBubble(true);
+    setDrawer(false);
+    menuFor = chip;
+    for (var i = 0; i < menuItems.length; i++) {
+      if (menuItems[i].getAttribute('data-act') === 'new') menuItems[i].disabled = !canNewWindow(chip);
+    }
+    menu.hidden = false;
+    menuScrollY = window.scrollY;
+    // ⚠️ 锚的是卡片不是光标。栏子贴着屏幕底边，按光标定位会把菜单压在卡片和条子上，
+    //    盖住你正要操作的那一张——原生 Dock 的菜单也是从图标正上方弹出来的。
+    var r = menu.getBoundingClientRect(), c = chip.getBoundingClientRect();
+    var top = c.top - r.height - 6 * pt();
+    if (top < 8) top = Math.min(c.bottom + 6 * pt(), window.innerHeight - r.height - 8);
+    var left = c.left + c.width / 2 - r.width / 2;
+    menu.style.left = Math.max(8, Math.min(left, window.innerWidth - r.width - 8)) + 'px';
+    menu.style.top = Math.max(8, top) + 'px';
+  }
+  function closeMenu(refocus) {
+    if (!menu || menu.hidden) return;
+    menu.hidden = true;
+    var c = menuFor;
+    menuFor = null;
+    if (refocus && c && c.parentNode) c.focus({ preventScroll: true });
+  }
+  for (var mi = 0; mi < menuItems.length; mi++) {
+    menuItems[mi].addEventListener('click', function (e) {
+      var act = e.currentTarget.getAttribute('data-act'), chip = menuFor;
+      closeMenu(false);
+      if (!chip || !chip.parentNode) return;
+      if (act === 'new') newWindow(chip); else quitApp(chip);
+    });
+  }
+  if (menu) menu.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    var live = [], i;
+    for (i = 0; i < menuItems.length; i++) if (!menuItems[i].disabled) live.push(menuItems[i]);
+    if (!live.length) return;
+    var at = live.indexOf(document.activeElement);
+    at = (at + (e.key === 'ArrowDown' ? 1 : live.length - 1) + live.length) % live.length;
+    live[at].focus({ preventScroll: true });
+  });
+  function menuFocusFirst() {
+    for (var i = 0; i < menuItems.length; i++) {
+      if (!menuItems[i].disabled) { menuItems[i].focus({ preventScroll: true }); return; }
+    }
+  }
+  document.addEventListener('pointerdown', function (e) {
+    if (menu && !menu.hidden && !menu.contains(e.target)) closeMenu(false);
+  }, true);
+  // ⚠️ 只在页面**真的**滚了才关。捕获阶段会收到页面里任何元素的滚动事件，
+  //    照单全收会让菜单刚弹出来就被一个无关的滚动关掉。
+  window.addEventListener('scroll', function () {
+    if (window.scrollY !== menuScrollY) closeMenu(false);
+  }, true);
+
+  // ---------- 拖动。状态分两块：model 持久，drag 只活在一次手势里
+  // （槽位表手势外零缓存 = 零过期；页面还要加载 8 个自定义字体，初始化时量到的宽度不作数）。
+  var drag = { phase: 'idle', suppressClick: false };
+  var layer = null;
+
+  function slotTable() {
+    var t = [], i, r, cs;
+    for (i = 0; i < drags.length; i++) {
+      r = drags[i].getBoundingClientRect();
+      cs = getComputedStyle(drags[i]);
+      t.push({
+        left: r.left, top: r.top, width: r.width, height: r.height,
+        outer: r.width + parseFloat(cs.marginLeft) + parseFloat(cs.marginRight),
+        outerLeft: r.left - parseFloat(cs.marginLeft)
+      });
+    }
+    return t;
+  }
+
+  // 落点 = 「原始中心」在载体中心左边的非源 chip 个数。
+  // ⚠️ 必须拿手势开始时冻结下来的原始中心比，两个理由：
+  //    ① 零位移时必然算回原位（用抽掉源槽后的压缩坐标比就不成立——后面的 chip 已经左移了
+  //       一整个源宽度，窄 chip 的中心会跑到源的原位左边，手一动就换位）；
+  //    ② 冻结的表是常量，函数对 centerX 单调，不可能来回抖。拿实时几何比才会抖。
+  function targetIndex(centerX) {
+    var idx = 0, k, c;
+    for (k = 0; k < drags.length; k++) {
+      if (k === drag.from) continue;
+      c = drag.slots[k].outerLeft + drag.slots[k].outer / 2;
+      if (centerX <= c) break;
+      idx++;
+    }
+    return idx;
+  }
+
+  function setOffsets(to) {
+    var k, dx;
+    for (k = 0; k < drags.length; k++) {
+      dx = 0;
+      if (drag.from < 0) {
+        // 从抽屉拖进来：落点右边的都让开一个图标 chip 的宽度
+        if (k >= to) dx = drag.insertW;
+      } else if (k !== drag.from) {
+        if (drag.from < to && k > drag.from && k <= to) dx = -drag.slots[drag.from].outer;
+        else if (drag.from > to && k >= to && k < drag.from) dx = drag.slots[drag.from].outer;
+      }
+      drags[k].style.transform = dx ? 'translateX(' + dx + 'px)' : '';
+    }
+  }
+  function clearOffsets() {
+    for (var k = 0; k < drags.length; k++) drags[k].style.transform = '';
+  }
+
+  // 收纳落点 = 胶囊可见范围 + 一点容差，抽屉开着时再加上抽屉本体。
+  // ⚠️ 要同时算「条子收缩前」和「此刻」两个位置的并集：条子一收缩胶囊就往左移，
+  //    只按其中一个位置判定，会在「命中→展开→脱靶→收缩→又命中」之间来回抖。
+  function hit(r, x, y, tol) {
+    return r && x >= r.left - tol && x <= r.right + tol && y >= r.top - tol && y <= r.bottom + tol;
+  }
+  function inStashZone(x, y) {
+    var tol = 8 * pt();
+    if (hit(drag.capRect, x, y, tol)) return true;
+    if (hit(drawerBtn.getBoundingClientRect(), x, y, tol)) return true;
+    if (hit(drag.panelRect, x, y, 0)) return true;
+    return false;
+  }
+
+  // 离开条子的判定只看竖向，且带 6pt 迟滞（和 App 的 .stripPresence 一致）：
+  // 越出条子上/下沿 6pt 才算离开，回到沿内才算回来——没有迟滞会在边界上反复收放。
+  function outsideStrip(y) {
+    var r = drag.stripRect, u = pt();
+    if (drag.collapsed) return y < r.top || y > r.bottom;
+    return y < r.top - 6 * u || y > r.bottom + 6 * u;
+  }
+
+  function collapse(on) {
+    if (on === drag.collapsed) return;
+    drag.collapsed = on;
+    clearOffsets();
+    drag.to = drag.from;
+    if (on) {
+      drag.chip.style.width = drag.slots[drag.from].width + 'px';
+      void drag.chip.offsetWidth;
+      drag.chip.classList.add('is-collapsed');
+    } else {
+      drag.chip.classList.remove('is-collapsed');
+      window.setTimeout(function () {
+        if (!drag.collapsed && drag.chip) drag.chip.style.width = '';
+      }, 240);
+    }
+  }
+  function onDown(e) {
+    if (coarse || e.button !== 0 || e.isPrimary === false) return;
+    drag.suppressClick = false;
+    if (drag.phase === 'flying') finish();
+    drag.phase = 'pending';
+    drag.chip = e.currentTarget;
+    drag.origin = drag.chip.classList.contains('dockdemo-drawer-item') ? 'drawer' : 'strip';
+    drag.id = e.pointerId;
+    drag.x = e.clientX; drag.y = e.clientY;
+  }
+
+  function begin(e) {
+    drag.phase = 'dragging';
+    drag.suppressClick = true;   // ⚠️ 在这里置位，不是在 pointerup：手势被 cancel 时
+                                 //    click 根本不会来，置晚了会去吃掉下一次正常点击。
+    hideBubble(true);
+    drag.slots = slotTable();
+    drag.from = drag.origin === 'strip' ? drags.indexOf(drag.chip) : -1;
+    drag.to = drag.from < 0 ? drags.length : drag.from;
+    drag.insertW = 42 * pt();
+    drag.capRect = drawerBtn.getBoundingClientRect();
+    drag.stripRect = strip.getBoundingClientRect();
+    drag.panelRect = drawerPanel.hidden ? null : drawerPanel.getBoundingClientRect();
+    drag.overZone = false;
+    drag.collapsed = false;
+    drag.converted = drag.origin === 'strip';   // 栏子来的本来就是栏子渲染
+
+    var s = drag.chip.getBoundingClientRect();
+    drag.natW = s.width; drag.natH = s.height;   // 载体的自然尺寸（缩放前）
+    drag.grabX = drag.x - s.left;                // 抓取点也记在自然尺寸下
+    drag.grabY = drag.y - s.top;
+    drag.scale = 1;
+
+    layer = document.createElement('div');
+    layer.className = 'dockdemo-layer';
+    // ⚠️ --pt 声明在 .hero 上，而这一层挂在 <body> 下、继承不到它。不带上它，
+    //    载体里所有 calc(N * var(--pt)) 全部失效，图标、药丸、圆点、字号会整个变形。
+    layer.style.setProperty('--pt', pt() + 'px');
+
+    var clone = drag.chip.cloneNode(true);
+    var withId = clone.querySelectorAll('[id]');
+    for (var i = 0; i < withId.length; i++) withId[i].removeAttribute('id');
+    clone.removeAttribute('id');
+    clone.removeAttribute('data-chip');
+    clone.classList.add('dockdemo-carrier');
+    // 载体和原槽逐像素相同，只有一处例外：拖动时运行点不显示
+    var dot = clone.querySelector('.dockdemo-dot');
+    if (dot) dot.parentNode.removeChild(dot);
+    clone.style.width = s.width + 'px';
+    clone.style.height = s.height + 'px';
+    var pos = document.createElement('div');
+    pos.className = 'dockdemo-carrier-pos';
+    pos.appendChild(clone);
+    layer.appendChild(pos);
+    document.body.appendChild(layer);
+    drag.pos = pos;
+    drag.carrier = clone;
+    drag.chip.style.opacity = '0';
+    strip.classList.add('is-dragging');
+    try { drag.chip.setPointerCapture(drag.id); } catch (err) {}
+    move(e);
+  }
+
+  // 拖到收纳区上方：载体缩到 0.82（.12s），胶囊亮起，源槽收拢、条子跟着变窄。
+  function setPos(x, y) {
+    drag.px = x; drag.py = y;
+    drag.pos.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+  }
+  function setScale(s) {
+    if (s === drag.scale) return;
+    drag.scale = s;
+    drag.carrier.style.transform = 'scale(' + s + ')';
+  }
+
+  function setZone(on) {
+    if (on === drag.overZone) return;
+    drag.overZone = on;
+    drawerBtn.classList.toggle('is-target', on);
+    if (drag.origin !== 'strip') return;
+    setScale(on ? 0.82 : 1);
+  }
+
+  function move(e) {
+    // ⚠️ 顺序不能反：先定尺寸（换装 / 缩放），再按最终尺寸算位置。
+    //    反过来的话，尺寸变化那一帧的位置还按旧尺寸算，光标会从图标上滑开一下。
+    setZone(inStashZone(e.clientX, e.clientY));
+    // 抽屉里的图标**只要拖出抽屉**就是奔任务条去的，不必精确落在条子的矩形里
+    // （owner 2026-09-08）。抽屉和胶囊自己的范围由 setZone 管，上面已经拦掉了。
+    if (!drag.overZone && drag.origin === 'drawer') convertCarrier(true);
+    // 收缩**只**由「是否在条子外」决定，和收纳区无关（owner 2026-09-08）：
+    // 胶囊贴着条子右端，条子一变宽窄它就左右跑，正在瞄准它的光标当场落空。
+    // 侧向直接移到胶囊上时竖向没出条子，本来就不会收缩；先拖出条外再过来的，
+    // 也保持已收缩的状态不动。胶囊的命中区取「收缩前 + 此刻」两个位置的并集，两种情况都点得到。
+    // ⚠️ 光标一旦横向越过条子**当前**右缘（=奔着胶囊去了），尺寸就冻住，不再收也不再放。
+    //    不冻的话：从条子上方绕向胶囊时会先重新进入条子的竖向范围 → 展开 → 胶囊右跳，
+    //    正在瞄准它的光标当场落空。用实时右缘而不是起手时的，收缩状态下也成立。
+    if (drag.origin === 'strip' && !drag.overZone &&
+        e.clientX <= strip.getBoundingClientRect().right + 2) {
+      collapse(outsideStrip(e.clientY));
+    }
+    setPos(e.clientX - drag.grabX * drag.scale, e.clientY - drag.grabY * drag.scale);
+    if (drag.overZone) return;
+    if (drag.collapsed) return;
+    var to = targetIndex(drag.px + drag.natW * drag.scale / 2);
+    if (to !== drag.to) { drag.to = to; setOffsets(to); }
+  }
+
+  function onMove(e) {
+    if (drag.phase === 'idle' || drag.phase === 'flying' || e.pointerId !== drag.id) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (drag.phase === 'pending') {
+      // 半径 8px 的门槛，和 App 的 minimumDistance 一致，**不带方向限制**：
+      // 拖进抽屉本来就是往上/斜着拖，横向优先的门槛会让它整个起不来。
+      // 页面滚动不靠这里保护——粗指针下拖动整个关掉了，chip 上还有 touch-action: pan-y。
+      if (Math.sqrt(dx * dx + dy * dy) <= 8) return;
+      begin(e);
+      return;
+    }
+    move(e);
+  }
+
+  function applyOrder(to) {
+    var arr = drags.slice(), i;
+    arr.splice(drag.from, 1);
+    arr.splice(to, 0, drag.chip);
+    // drags 都排在分区竖线之后、且是 strip 的最后一批子节点，
+    // 所以按新顺序逐个 appendChild 就重建出了正确的顺序，竖线不动。
+    for (i = 0; i < arr.length; i++) strip.appendChild(arr[i]);
+    refresh();
+  }
+
+  // 从抽屉拖到栏子上：抽屉是按应用组织的，落到栏子上就是一张应用级图标 chip。
+  function makeChip(src, noBind) {
+    var b;
+    // ⚠️ 收进抽屉时记下了它在栏子上原本的样子，拖回来要原样还原——带标题的窗口卡片
+    //    不能退化成一颗光图标（App 里一个抽屉图标对应该应用的整块卡片）。
+    if (src.savedChips && src.savedChips.length) {
+      b = src.savedChips[0].cloneNode(true);
+    } else {
+      b = document.createElement('button');
+      b.className = 'dockdemo-chip';
+      b.type = 'button';
+      b.setAttribute('data-chip', keyOf(src));
+      b.setAttribute('data-app', appOf(src));   // 分组键，漏了就只能靠 data-chip 兜底
+      b.setAttribute('data-kind', 'icon');
+      b.setAttribute('data-name', src.getAttribute('data-name'));
+      b.setAttribute('aria-label', src.getAttribute('aria-label'));
+      var body = document.createElement('span'); body.className = 'dockdemo-body';
+      var icon = document.createElement('span'); icon.className = 'dockdemo-icon';
+      var srcArt = artOf(src);
+      if (srcArt) icon.appendChild(srcArt.cloneNode(true));
+      var dot = document.createElement('span'); dot.className = 'dockdemo-dot';
+      body.appendChild(icon); body.appendChild(dot);
+      b.appendChild(body);
+    }
+    if (!noBind) bindChip(b);
+    return b;
+  }
+  function makeDrawerItem(chip, noBind) {
+    var b = document.createElement('button');
+    b.className = 'dockdemo-drawer-item';
+    b.type = 'button';
+    b.setAttribute('data-app', appOf(chip));
+    b.setAttribute('data-name', appNameOf(chip));
+    b.setAttribute('aria-label', chip.getAttribute('aria-label'));
+    var chipArt = artOf(chip);
+    if (chipArt) b.appendChild(chipArt.cloneNode(true));
+    if (chip.classList.contains('dockdemo-chip')) {
+      // 存下该应用在栏子上的**整块**卡片（去掉拖动期间的内联样式和上一轮的窗口状态）
+      var block = blockOf(chip), keep = [], i;
+      for (i = 0; i < block.length; i++) keep.push(cleanChip(block[i]));
+      b.savedChips = keep;
+    } else if (chip.savedChips) {
+      b.savedChips = chip.savedChips;   // 载体换装时别把它弄丢
+    }
+    if (!noBind) bindChip(b);
+    return b;
+  }
+  // 从抽屉拖回栏子：把该应用的卡片整块还原
+  function restoreChips(item) {
+    var out = [], i;
+    if (item.savedChips && item.savedChips.length) {
+      for (i = 0; i < item.savedChips.length; i++) {
+        var c = item.savedChips[i].cloneNode(true);
+        bindChip(c);
+        out.push(c);
+      }
+      return out;
+    }
+    return [makeChip(item)];
+  }
+
+  // 跨面板换装：把载体整个换成目标面板那一格的渲染（抽屉格 30.8 方 ↔ 栏子 chip 40×54）。
+  // ⚠️ 只靠缩放是不够的——两者的宽高比根本不同，落位时载体和 chip 对不齐，
+  //    销毁那一刻必然跳一下，就是「飞到落位有个卡顿」。换装之后目标缩放恒为 1，
+  //    落位是逐像素重合的。抓取点按相对位置换算，光标不会跳。
+  function convertCarrier(toStrip) {
+    if (toStrip === drag.converted) return;
+    drag.converted = toStrip;
+    var fx = drag.grabX / drag.natW, fy = drag.grabY / drag.natH;
+    var node = toStrip ? makeChip(drag.chip, true) : makeDrawerItem(drag.chip, true);
+    node.classList.add('dockdemo-carrier');
+    var d = node.querySelector('.dockdemo-dot');
+    if (d) d.parentNode.removeChild(d);
+    node.style.transition = 'none';
+    node.style.transform = 'scale(1)';
+    drag.pos.replaceChild(node, drag.carrier);
+    // ⚠️ 尺寸必须实测，不能按「40×54 图标格」写死：带标题的窗口卡片宽度是随文字变的
+    //    （实测 204px）。写死的话落位时又会对不齐、跳一下。
+    var r = node.getBoundingClientRect();
+    var w = r.width, h = r.height;
+    if (!toStrip) { w = 30.8 * pt(); h = w; }
+    node.style.width = w + 'px';
+    node.style.height = h + 'px';
+    drag.carrier = node;
+    drag.natW = w; drag.natH = h;
+    drag.grabX = fx * w; drag.grabY = fy * h;
+    drag.scale = 1;
+  }
+
+  function end(commit) {
+    if (drag.phase === 'idle') return;
+    if (drag.phase === 'pending') { drag.phase = 'idle'; return; }
+    if (drag.phase === 'flying') return;
+    drag.phase = 'flying';
+    try { drag.chip.releasePointerCapture(drag.id); } catch (err) {}
+    drawerBtn.classList.remove('is-target');
+
+    if (commit && drag.origin === 'strip' && drag.overZone) { stashFlight(); return; }
+
+    strip.classList.add('no-anim');
+    clearOffsets();
+    if (drag.collapsed) {
+      drag.chip.classList.remove('is-collapsed');
+      drag.chip.style.width = '';
+      drag.collapsed = false;
+    }
+
+    if (commit && drag.origin === 'drawer' && drag.to >= 0 && !drag.overZone) {
+      var list = restoreChips(drag.chip);
+      var ref = drags[drag.to] || null;
+      for (var q = 0; q < list.length; q++) {
+        // ⚠️ 载体还在飞，新 chip 必须先透明——否则同一个图标同时出现两处，就是「残影」。
+        // 条内拖动的源槽也是同一个道理（opacity 0 占位，finish() 里再还原）。
+        list[q].style.opacity = '0';
+        if (ref) strip.insertBefore(list[q], ref); else strip.appendChild(list[q]);
+      }
+      drag.landed = list;
+      drag.chip.parentNode.removeChild(drag.chip);
+      drag.chip = list[0];
+      refresh(); renderGrid();
+    } else if (commit && drag.origin === 'strip' && drag.to !== drag.from) {
+      applyOrder(drag.to);
+    }
+    void strip.offsetWidth;
+    strip.classList.remove('no-anim');
+    fly(drag.chip.getBoundingClientRect());
+  }
+
+  // 收纳：飞向胶囊中心、缩到 0.3、淡出，固定 0.35s。这条不会被改道、不能中途抓回。
+  // 松手就开始收条子，让它和「飞进胶囊」同时进行——等飞完（0.35s）再收，
+  // 中间那段静止会让整个动作看着一顿一顿的。节点等收拢过渡走完在 finish() 里摘。
+  function collapseBlock() {
+    drag.stashBlock = blockOf(drag.chip);
+    collapseNodes(drag.stashBlock);
+  }
+
+  function stashFlight() {
+    var r = drawerBtn.getBoundingClientRect(), s = 0.3;
+    collapseBlock();
+    var x = r.left + r.width / 2 - drag.natW * s / 2;
+    var y = r.top + r.height / 2 - drag.natH * s / 2;
+    drag.stash = true;
+    if (reduce) { finish(); return; }
+    drag.pos.style.transition = 'transform .35s cubic-bezier(.25,.46,.45,.94)';
+    drag.carrier.style.transition = 'transform .35s cubic-bezier(.25,.46,.45,.94), opacity .35s linear';
+    drag.pos.addEventListener('transitionend', onFlyEnd);
+    drag.carrier.addEventListener('transitionend', onFlyEnd);
+    drag.timer = window.setTimeout(finish, 430);
+    setPos(x, y);
+    drag.carrier.style.transform = 'scale(' + s + ')';
+    drag.carrier.style.opacity = '0';
+  }
+
+  function fly(dest) {
+    // 目标缩放 = 目的槽宽 / 载体自然宽。抽屉→栏子时两者不同，必须把缩放也飞过去，
+    // 落位时尺寸才严丝合缝（左上角对齐 + 同宽 = 完全重合）。
+    var toScale = dest.width / drag.natW;
+    var travel = Math.sqrt(Math.pow(dest.left - drag.px, 2) + Math.pow(dest.top - drag.py, 2));
+    // ⚠️ 目标值和当前值都相同的话不会有过渡、transitionend 也不会来，
+    //    载体就会永远钉在视口上。这里直接短路，另有超时兜底。
+    if ((travel < 1 && Math.abs(toScale - drag.scale) < 0.005) || reduce) { finish(); return; }
+    var f = Math.min(1, Math.sqrt(travel / 300));
+    var dur = 0.32 + (0.5 - 0.32) * f;
+    // 曲线也按距离在两条之间插值；绝不能换成弹簧——弹簧在 .26s 时还没停住，
+    // 载体销毁会把它砍在半空，看着像跳帧。
+    var p = [0.25 + (0.2 - 0.25) * f, 0.46 + (0.9 - 0.46) * f,
+             0.45 + (0.3 - 0.45) * f, 0.94 + (1.0 - 0.94) * f];
+    var tr = 'transform ' + dur.toFixed(3) + 's cubic-bezier(' +
+      p[0].toFixed(3) + ',' + p[1].toFixed(3) + ',' + p[2].toFixed(3) + ',' + p[3].toFixed(3) + ')';
+    drag.pos.style.transition = tr;
+    drag.carrier.style.transition = tr;
+    drag.pos.addEventListener('transitionend', onFlyEnd);
+    drag.carrier.addEventListener('transitionend', onFlyEnd);
+    drag.timer = window.setTimeout(finish, dur * 1000 + 80);
+    setPos(dest.left, dest.top);
+    drag.scale = toScale;
+    drag.carrier.style.transform = 'scale(' + toScale + ')';
+  }
+
+  function onFlyEnd(e) {
+    if (e.propertyName !== 'transform') return;
+    if (e.target !== drag.pos && e.target !== drag.carrier) return;
+    finish();
+  }
+
+  function finish() {
+    if (drag.phase !== 'flying' && drag.phase !== 'dragging') { drag.phase = 'idle'; return; }
+    window.clearTimeout(drag.timer);
+    if (drag.carrier) drag.carrier.removeEventListener('transitionend', onFlyEnd);
+    if (drag.pos) drag.pos.removeEventListener('transitionend', onFlyEnd);
+    if (layer && layer.parentNode) layer.parentNode.removeChild(layer);
+    layer = null;
+    if (drag.stash && drag.chip) {
+      // 整个应用一起进抽屉：先建那一格（它要读还在栏子上的整块卡片），再把卡片收走。
+      // ⚠️ 不能直接 removeChild —— 那样条子的宽度是瞬间跳的。先给每张卡片钉住当前宽度、
+      //    再加 is-collapsed 走完 .22s 的收拢过渡，过渡结束才摘节点，条子才是「收」不是「跳」。
+      // 卡片在松手那一刻已经开始收拢（见 collapseBlock），这里只负责摘节点
+      var block = drag.stashBlock || blockOf(drag.chip);
+      drawerPanel.appendChild(makeDrawerItem(drag.chip));
+      for (var q = 0; q < block.length; q++) {
+        var wid = block[q].getAttribute('data-win');
+        if (wid) dropWindow(wid);
+        if (block[q].parentNode) block[q].parentNode.removeChild(block[q]);
+      }
+      drag.stashBlock = null;
+      drag.chip = null;   // 下面那段收尾不要再去动它们
+      refresh(); renderGrid(); render();
+    }
+    if (drag.landed) {
+      for (var z = 0; z < drag.landed.length; z++) drag.landed[z].style.opacity = '';
+      drag.landed = null;
+    }
+    if (drag.chip) {
+      drag.chip.style.opacity = '';
+      drag.chip.style.transform = '';
+      drag.chip.style.width = '';
+      drag.chip.classList.remove('is-collapsed');
+    }
+    clearOffsets();
+    drawerBtn.classList.remove('is-target');
+    strip.classList.remove('is-dragging');
+    drag.stash = false;
+    drag.collapsed = false;
+    drag.carrier = null;
+    drag.pos = null;
+    drag.phase = 'idle';
+  }
+
+  // 出口只有一个 end()/finish()，每条退出路径都走它——少接一条就会漏一个清理。
+  window.addEventListener('pointermove', function (e) {
+    onMove(e);
+  });
+  window.addEventListener('pointerup', function (e) { if (e.pointerId === drag.id) end(true); });
+  window.addEventListener('pointercancel', function () { end(false); });
+  window.addEventListener('lostpointercapture', function () { end(false); });
+  window.addEventListener('blur', function () { end(false); });
+  window.addEventListener('resize', function () { end(false); closeMenu(false); });   // 重算槽位表会把落点从指针底下抽走
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { end(false); closeMenu(false); }
+  });
+  document.addEventListener('contextmenu', function () { end(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { end(false); setDrawer(false); hideBubble(true); closeMenu(true); }
+  });
+
+  // 见 .dockdemo 那段注释：不堵掉原生拖图，整条指针流会被 pointercancel 掐断。
+  dock.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+  // ⚠️ 第二道保险：每次 pointerdown 都先清掉这个标记。松手位置不在任何元素上时
+  //    浏览器根本不发 click，标记会一直留着，去吃掉**下一次**正常点击
+  //    （表现是拖完之后点抽屉没反应）。捕获阶段挂在 dock 上，比 chip 自己的处理器先跑。
+  dock.addEventListener('pointerdown', function () { drag.suppressClick = false; }, true);
+
+  // 真拖动之后 preventDefault 压不住随后的 click，只能在捕获阶段吃掉一发。
+  dock.addEventListener('click', function (e) {
+    if (!drag.suppressClick) return;
+    drag.suppressClick = false;
+    e.stopPropagation();
+    e.preventDefault();
+  }, true);
+
+  // ---------- 绑定
+  function bindChip(el) {
+    var isDrawer = el.classList.contains('dockdemo-drawer-item');
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('click', function (e) {
+      // 抽屉里点一下也要能把应用叫起来（App 里抽屉点击就是「前台→隐藏，否则唤出；
+      // 没在跑就启动」），不能只弹跳一下什么都不发生。
+      if (isDrawer) e.stopPropagation();
+      activate(el);
+    });
+    if (!coarse && (isDrawer || el.getAttribute('data-kind') === 'icon')) {
+      el.addEventListener('mouseenter', function () { showBubble(el); });
+      el.addEventListener('mouseleave', function () { hideBubble(false); });
+    }
+    if (!coarse && !isDrawer) {
+      el.addEventListener('contextmenu', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        openMenu(el);
+      });
+    }
+    // 键盘也要能重排，否则这个功能对键盘用户完全不可达
+    el.addEventListener('keydown', function (e) {
+      if (!isDrawer && !coarse && (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10'))) {
+        e.preventDefault();
+        openMenu(el);
+        menuFocusFirst();
+        return;
+      }
+      if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      var i = drags.indexOf(el);
+      if (i < 0) return;
+      e.preventDefault();
+      var j = Math.max(0, Math.min(drags.length - 1, i + (e.key === 'ArrowLeft' ? -1 : 1)));
+      if (j === i) return;
+      var arr = drags.slice();
+      arr.splice(i, 1); arr.splice(j, 0, el);
+      for (var k = 0; k < arr.length; k++) strip.appendChild(arr[k]);
+      refresh();
+      el.focus({ preventScroll: true });   // scroll-behavior: smooth，聚焦会带着页面滑走
+    });
+  }
+
+  refresh();
+  for (var n = 0; n < chips.length; n++) bindChip(chips[n]);
+  var di = drawerItems();
+  for (var m = 0; m < di.length; m++) bindChip(di[m]);
+  dock.addEventListener('mouseleave', function () { hideBubble(true); });
+  renderGrid();
+  render();
+})();
+</script>
+
+</body></html>

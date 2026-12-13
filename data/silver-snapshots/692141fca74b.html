@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cram: It's test time</title>
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="/includes/bitheap.css">
+</head>
+<body>
+<div id="container">
+<div id="header">
+<div id="logo"><a href="/"><span>bit</span><span>heap</span></a></div>
+</div>
+<div id="content">
+
+<h1>Cram: It's test time</h1>
+
+<p>Cram is a functional testing framework for command line applications.
+Cram tests look like snippets of interactive shell sessions. Cram runs
+each command and compares the command output in the test with the
+command's actual output.</p>
+
+<p>Here's a snippet from <a href="https://github.com/aiiie/cram/blob/0.7/tests/usage.t">Cram's own test
+suite</a>:</p>
+
+<pre><code>Set up cram alias and example tests:
+
+  $ . "$TESTDIR"/setup.sh
+
+Usage:
+
+  $ cram -h
+  [Uu]sage: cram \[OPTIONS\] TESTS\.\.\. (re)
+
+  [Oo]ptions: (re)
+    -h, --help          show this help message and exit
+    -V, --version       show version information and exit
+    -q, --quiet         don't print diffs
+    -v, --verbose       show filenames and test status
+    -i, --interactive   interactively merge changed test output
+    -d, --debug         write script output directly to the terminal
+    -y, --yes           answer yes to all questions
+    -n, --no            answer no to all questions
+    -E, --preserve-env  don't reset common environment variables
+    --keep-tmpdir       keep temporary directories
+    --shell=PATH        shell to use for running tests (default: /bin/sh)
+    --shell-opts=OPTS   arguments to invoke shell with
+    --indent=NUM        number of spaces to use for indentation (default: 2)
+    --xunit-file=PATH   path to write xUnit XML output
+</code></pre>
+
+<p>The format in a nutshell:</p>
+
+<ul>
+<li>Cram tests use the <code>.t</code> file extension.</li>
+<li>Lines beginning with two spaces, a dollar sign, and a space are run in
+the shell.</li>
+<li>Lines beginning with two spaces, a greater than sign, and a space
+allow multi-line commands.</li>
+<li>All other lines beginning with two spaces are considered command
+output.</li>
+<li>Output lines ending with a space and the keyword <code>(re)</code> are matched as
+<a href="https://en.wikipedia.org/wiki/Perl_Compatible_Regular_Expressions">Perl-compatible regular
+expressions</a>.</li>
+<li>Lines ending with a space and the keyword <code>(glob)</code> are matched with a
+glob-like syntax. The only special characters supported are <code>*</code> and
+<code>?</code>. Both characters can be escaped using <code>\</code>, and the backslash can
+be escaped itself.</li>
+<li>Output lines ending with either of the above keywords are always first
+matched literally with actual command output.</li>
+<li>Lines ending with a space and the keyword <code>(no-eol)</code> will match actual
+output that doesn't end in a newline.</li>
+<li>Actual output lines containing unprintable characters are escaped and
+suffixed with a space and the keyword <code>(esc)</code>. Lines matching
+unprintable output must also contain the keyword.</li>
+<li>Anything else is a comment.</li>
+</ul>
+
+<h2>Download</h2>
+
+<ul>
+<li><a href="https://bitheap.org/cram/cram-0.7.tar.gz">cram-0.7.tar.gz</a> (32 KB,
+requires Python 2.4-2.7 or Python 3.1 or newer)</li>
+</ul>
+
+<h2>Installation</h2>
+
+<p>Install Cram using make:</p>
+
+<pre><code>$ wget https://bitheap.org/cram/cram-0.7.tar.gz
+$ tar zxvf cram-0.7.tar.gz
+$ cd cram-0.7
+$ make install
+</code></pre>
+
+<h2>Usage</h2>
+
+<p>Cram will print a dot for each passing test. If a test fails, a <a href="https://en.wikipedia.org/wiki/Diff#Unified_format">unified
+context diff</a> is
+printed showing the test's expected output and the actual output.
+Skipped tests (empty tests and tests that exit with return code <code>80</code>)
+are marked with <code>s</code> instead of a dot.</p>
+
+<p>For example, if we run Cram on <a href="https://github.com/aiiie/cram/tree/0.7/examples">its own example
+tests</a>:</p>
+
+<pre><code>.s.!
+--- examples/fail.t
++++ examples/fail.t.err
+@@ -3,21 +3,22 @@
+   $ echo 1
+   1
+   $ echo 1
+-  2
++  1
+   $ echo 1
+   1
+
+ Invalid regex:
+
+   $ echo 1
+-  +++ (re)
++  1
+
+ Offset regular expression:
+
+   $ printf 'foo\nbar\nbaz\n\n1\nA\n@\n'
+   foo
++  bar
+   baz
+
+   \d (re)
+   [A-Z] (re)
+-  #
++  @
+s.
+# Ran 6 tests, 2 skipped, 1 failed.
+</code></pre>
+
+<p>Cram will also write the test with its actual output to
+<code>examples/fail.t.err</code>, allowing you to use other diff tools. This file
+is automatically removed the next time the test passes.</p>
+
+<p>When you're first writing a test, you might just write the commands and
+run the test to see what happens. If you run Cram with <code>-i</code> or
+<code>--interactive</code>, you'll be prompted to merge the actual output back into
+the test. This makes it easy to quickly prototype new tests.</p>
+
+<p>You can specify a default set of options by creating a <code>.cramrc</code> file.
+For example:</p>
+
+<pre><code>[cram]
+verbose = True
+indent = 4
+</code></pre>
+
+<p>Is the same as invoking Cram with <code>--verbose</code> and <code>--indent=4</code>.</p>
+
+<p>To change what configuration file Cram loads, you can set the <code>CRAMRC</code>
+environment variable. You can also specify command line options in the
+<code>CRAM</code> environment variable.</p>
+
+<p>Note that the following environment variables are reset before tests are
+run:</p>
+
+<ul>
+<li><code>TMPDIR</code>, <code>TEMP</code>, and <code>TMP</code> are set to the test runner's <code>tmp</code>
+directory.</li>
+<li><code>LANG</code>, <code>LC_ALL</code>, and <code>LANGUAGE</code> are set to <code>C</code>.</li>
+<li><code>TZ</code> is set to <code>GMT</code>.</li>
+<li><code>COLUMNS</code> is set to <code>80</code>. (Note: When using <code>--shell=zsh</code>, this cannot
+be reset. It will reflect the actual terminal's width.)</li>
+<li><code>CDPATH</code> and <code>GREP_OPTIONS</code> are set to an empty string.</li>
+</ul>
+
+<p>Cram also provides the following environment variables to tests:</p>
+
+<ul>
+<li><code>CRAMTMP</code>, set to the test runner's temporary directory.</li>
+<li><code>TESTDIR</code>, set to the directory containing the test file.</li>
+<li><code>TESTFILE</code>, set to the basename of the current test file.</li>
+<li><code>TESTSHELL</code>, set to the value specified by <code>--shell</code>.</li>
+</ul>
+
+<p>Also note that care should be taken with commands that close the test
+shell's <code>stdin</code>. For example, if you're trying to invoke <code>ssh</code> in a
+test, try adding the <code>-n</code> option to prevent it from closing <code>stdin</code>.
+Similarly, if you invoke a daemon process that inherits <code>stdout</code> and
+fails to close it, it may cause Cram to hang while waiting for the test
+shell's <code>stdout</code> to be fully closed.</p>
+
+<h2>Development</h2>
+
+<p>Download the official development repository using
+<a href="http://git-scm.com/">Git</a>:</p>
+
+<pre><code>git clone https://github.com/aiiie/cram.git
+</code></pre>
+
+<p>Test Cram using Cram:</p>
+
+<pre><code>pip install -r requirements.txt
+make test
+</code></pre>
+
+<p>Visit <a href="https://github.com/aiiie/cram">GitHub</a> if you'd like to fork the
+project, watch for new changes, or report issues.</p>
+</div>
+</div>
+</body>
+</html>
+

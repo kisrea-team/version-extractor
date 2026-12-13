@@ -1,0 +1,1432 @@
+
+<!doctype html>
+<html lang="zh-CN"><head><script data-od-sandbox-shim="">(function(){
+  function makeStore(){
+    var data = {};
+    var api = {
+      getItem: function(k){ return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null; },
+      setItem: function(k, v){ data[k] = String(v); },
+      removeItem: function(k){ delete data[k]; },
+      clear: function(){ data = {}; },
+      key: function(i){ return Object.keys(data)[i] || null; }
+    };
+    Object.defineProperty(api, 'length', { get: function(){ return Object.keys(data).length; } });
+    return api;
+  }
+  function tryShim(name){
+    var works = false;
+    try { works = !!window[name] && typeof window[name].getItem === 'function'; void window[name].length; }
+    catch (_) { works = false; }
+    if (works) return;
+    try { Object.defineProperty(window, name, { configurable: true, value: makeStore() }); }
+    catch (_) { try { window[name] = makeStore(); } catch (__) {} }
+  }
+  tryShim('localStorage');
+  tryShim('sessionStorage');
+  document.addEventListener('click', (e) => {
+    if (!e.target || !(e.target instanceof Element)) return;
+    var link = e.target.closest('a[href]');
+    if (!link) return;
+    var href = link.getAttribute('href');
+    if (href === null) return;
+    var isAnchor = href.startsWith('#') || href === '';
+    if (isAnchor) {
+      e.preventDefault();
+      if (href === '' || href === '#') {
+        window.scrollTo({ top: 0 });
+        history.replaceState(null, '', ' ');
+      } else {
+        var targetId = href.slice(1);
+        var target = targetId ? document.getElementById(targetId) : null;
+        if (target) {
+          target.scrollIntoView();
+          location.hash === href && history.replaceState(null, '', ' ');
+          location.hash = href;
+        }
+      }
+    } else if (link.getAttribute('target') === '_blank') {
+      e.preventDefault();
+      let safe = false;
+      try {
+        var url = new URL(href, location.href);
+        safe =
+          url.protocol === 'http:' ||
+          url.protocol === 'https:' ||
+          url.protocol === 'mailto:';
+      } catch (_) {}
+      safe && window.open(href, '_blank', 'noopener,noreferrer');
+    }
+  });
+})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* 主题初始化:本地存储优先,其次跟随系统,默认日间 —— 需在渲染前执行避免闪烁 */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('sina-theme'); } catch (e) {}
+  if (!t) {
+    t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'night' : 'day';
+  }
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<title>新浪财经客户端 — 焕新升级 V1.2.4 · 官方下载</title>
+<meta name="description" content="新浪财经桌面客户端官方下载。全球行情实时数据,更大 K 线全新配色,全局夜间模式。支持 Windows 与 macOS(Apple Silicon / Intel),移动端支持 iOS / Android / HarmonyOS。">
+<link rel="icon" type="image/png" href="https://n2.sinaimg.cn/finance/66ceb6d9/20260811/img_f57dec2d2a.png">
+<link rel="apple-touch-icon" href="https://n2.sinaimg.cn/finance/66ceb6d9/20260811/img_f57dec2d2a.png">
+<style>
+/* ============================================================
+   设计令牌 — 源自 BMW M 设计系统
+   纯黑画布 / 白色 Light 大标题 / 1px 发丝线 / 0 圆角
+   电光蓝为唯一界面点缀;行情语义色遵循红涨绿跌
+   ============================================================ */
+:root{
+  --canvas:#000000;
+  --surface-soft:#0d0d0d;
+  --surface-card:#1a1a1a;
+  --surface-elevated:#262626;
+  --hairline:#3c3c3c;
+  --hairline-strong:#262626;
+  --on-dark:#ffffff;
+  --body:#c8c8c8;
+  --body-strong:#e6e6e6;
+  --muted:#7e7e7e;
+  --accent:#0653b6;               /* electric blue — 唯一界面点缀 */
+  --accent-soft:color-mix(in oklch, var(--accent) 55%, white);
+  --up:#f0584f;                   /* 红涨(降饱和偏暖) */
+  --down:#3eb48c;                 /* 绿跌(降饱和青绿) */
+  --up-soft:color-mix(in srgb, var(--up) 16%, transparent);
+  --down-soft:color-mix(in srgb, var(--down) 16%, transparent);
+  --radius-xs:3px;
+  --radius-sm:6px;
+  --radius-md:10px;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+  --shadow-md:0 8px 28px -8px rgba(0,0,0,.85),0 0 0 1px var(--hairline);
+  --font:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"SF Mono",ui-monospace,SFMono-Regular,Menlo,"PingFang SC",monospace;
+  --maxw:1440px;
+  --section:96px;
+}
+/* ---------- 日间模式令牌(夜间为上方 :root 默认) ---------- */
+:root[data-theme="day"]{
+  --canvas:#f5f6f8;
+  --surface-soft:#ffffff;
+  --surface-card:#edeff3;
+  --surface-elevated:#e1e4ea;
+  --hairline:#d6dae1;
+  --hairline-strong:#e3e6ec;
+  --on-dark:#11141a;
+  --body:#3f454e;
+  --body-strong:#181c22;
+  --muted:#7d838c;
+  --accent-soft:#0653b6;
+  --up:#d23f36;
+  --down:#2e9e6b;
+  --up-soft:color-mix(in srgb, var(--up) 12%, transparent);
+  --down-soft:color-mix(in srgb, var(--down) 12%, transparent);
+  --shadow-sm:0 1px 2px rgba(17,20,26,.04),0 1px 1px rgba(17,20,26,.03);
+  --shadow-md:0 6px 22px -6px rgba(17,20,26,.14),0 2px 6px -2px rgba(17,20,26,.07);
+}
+/* 日间模式组件适配(标题统一中粗,正文加重以提升浅底对比度) */
+[data-theme="day"] .log-ver .v{font-weight:300}
+[data-theme="day"] .lede,
+[data-theme="day"] .screens-intro{font-weight:400}
+[data-theme] img.logo-day{display:none}
+[data-theme="day"] img.logo-night{display:none}
+[data-theme="day"] img.logo-day{display:block}
+[data-theme] img.hero-glow-day{display:none}
+[data-theme] img.shot-day{display:none}
+[data-theme="day"] .hero-globe{display:none}
+[data-theme="day"] img.hero-glow-day{display:block}
+[data-theme="day"] img.shot-night{display:none}
+[data-theme="day"] img.shot-day{display:block}
+.theme-toggle{
+  width:40px;height:40px;border-radius:50%;background:var(--surface-card);
+  display:grid;place-items:center;color:var(--on-dark);flex:none;
+  box-shadow:var(--shadow-sm);
+  transition:background .18s,box-shadow .2s,transform .2s;
+}
+.theme-toggle:hover{background:var(--surface-elevated);transform:translateY(-1px)}
+.theme-toggle svg{width:19px;height:19px}
+.theme-toggle .ic-moon{display:none}
+.theme-toggle .ic-moon path{fill:currentColor;stroke:none}
+[data-theme="day"] .theme-toggle .ic-sun{display:none}
+[data-theme="day"] .theme-toggle .ic-moon{display:block}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--canvas);
+  color:var(--body);
+  font:16px/1.6 var(--font);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:var(--accent);color:#fff}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;background:none;border:0;color:inherit}
+img{display:block;max-width:100%}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 48px}
+.tabular{font-variant-numeric:tabular-nums}
+
+/* ---------- 通用排版 ---------- */
+.eyebrow{
+  font-size:13px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;
+  color:var(--muted);
+}
+.eyebrow b{color:var(--accent-soft);font-weight:700}
+.h-display{
+  color:var(--on-dark);font-weight:300;line-height:1.08;letter-spacing:-0.02em;
+  text-wrap:pretty;
+}
+.lede{color:var(--body-strong);font-size:18px;line-height:1.7;max-width:56ch;font-weight:400}
+.section{padding:var(--section) 0;border-top:1px solid var(--hairline-strong)}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:32px;margin-bottom:56px}
+.section-head h2{font-size:44px;font-weight:400;color:var(--on-dark);line-height:1.15;margin-top:14px;letter-spacing:-0.01em;text-wrap:pretty}
+
+/* ---------- 按钮(BMW M:直角、描边、全大写 1.5px 字距) ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:48px;padding:14px 30px;
+  border:1px solid var(--on-dark);border-radius:0;
+  color:var(--on-dark);
+  font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  transition:background .18s,color .18s,border-color .18s;
+  white-space:nowrap;
+}
+.btn:hover{background:var(--on-dark);color:var(--canvas)}
+.btn--solid{background:var(--on-dark);color:var(--canvas)}
+.btn--solid:hover{background:var(--body-strong);border-color:var(--body-strong)}
+.btn--ghost{border-color:var(--hairline);color:var(--body-strong)}
+.btn--ghost:hover{border-color:var(--on-dark);background:transparent;color:var(--on-dark)}
+.btn--sm{min-height:40px;padding:10px 20px;font-size:12px}
+.btn .os-ic{width:15px;height:15px;flex:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- 导航 ---------- */
+.nav{
+  position:sticky;top:0;z-index:100;
+  background:color-mix(in srgb,var(--canvas) 88%,transparent);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--hairline-strong);
+}
+.nav-in{display:flex;align-items:center;height:64px;gap:40px}
+.brand{display:flex;align-items:center;gap:12px;flex:none}
+.brand img{height:30px;width:auto;display:block}
+.nav-links{display:flex;gap:28px;margin-left:auto}
+.nav-links a{
+  font-size:14px;color:var(--body);letter-spacing:.5px;padding:6px 0;
+  border-bottom:2px solid transparent;transition:color .15s;
+}
+.nav-links a:hover{color:var(--on-dark)}
+.nav-cta{margin-left:8px;flex:none}
+.nav-burger{display:none;width:44px;height:44px;flex-direction:column;align-items:center;justify-content:center;gap:5px;margin-left:auto}
+.nav-burger span{width:20px;height:1.5px;background:var(--on-dark);display:block}
+
+/* ---------- Hero ---------- */
+.hero{padding:104px 0 0;position:relative;overflow:hidden}
+.hero-brand{display:flex;align-items:center;gap:16px}
+.hero-brand--lockup{flex-direction:column;align-items:flex-start;gap:14px}
+.hero-brand img{width:54px;height:54px;display:block}
+.hero-brand--lockup img{width:auto;height:62px}
+.hero-brand .eyebrow{line-height:1.7}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:64px;align-items:center}
+.hero-grid>*{min-width:0}
+.hero h1{font-size:76px;margin:22px 0 26px}
+.hero .lede{margin-bottom:40px}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;position:relative;z-index:5}
+.hero-ctas .btn{padding:14px 16px;font-size:13px;letter-spacing:1px}
+.hero-ctas .btn-mobile{display:flex}
+.hero-meta{
+  display:flex;flex-wrap:wrap;gap:10px 28px;
+  font-size:13px;color:var(--muted);letter-spacing:.5px;
+}
+.hero-meta .dot::before{content:"";display:inline-block;width:5px;height:5px;background:var(--accent);margin-right:9px;vertical-align:2px}
+/* 移动端下载:悬停/点按向上弹出二维码 */
+.btn-mobile{position:relative}
+.qr-pop{
+  position:absolute;bottom:calc(100% + 14px);left:50%;
+  transform:translate(-50%,6px);
+  background:var(--canvas);border:1px solid var(--hairline);
+  padding:18px 18px 14px;text-align:center;z-index:60;
+  opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;
+  pointer-events:none;width:max-content;max-width:80vw;
+  border-radius:var(--radius-sm);box-shadow:var(--shadow-md);
+}
+.qr-pop::after{
+  content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);
+  border:7px solid transparent;border-top-color:var(--hairline);
+}
+.qr-pop img{width:140px;height:140px;display:block;margin:0 auto;background:#fff;padding:6px}
+.qr-pop p{margin-top:12px;font-size:13px;color:var(--body-strong);letter-spacing:.5px;line-height:1.7}
+.qr-pop p span{display:block;font-size:11px;color:var(--muted);letter-spacing:1px}
+.btn-mobile:hover .qr-pop,
+.btn-mobile:focus-within .qr-pop,
+.btn-mobile.open .qr-pop{opacity:1;visibility:visible;transform:translate(-50%,0);pointer-events:auto}
+.hero-note{
+  margin-top:64px;border-top:1px solid var(--hairline-strong);
+  padding:14px 0;font-size:12px;color:var(--muted);letter-spacing:.5px;
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+
+/* ---------- 行情走马灯 ---------- */
+.ticker-band{border-block:1px solid var(--hairline-strong);background:var(--surface-soft);overflow:hidden;margin-top:80px}
+.ticker{display:flex;width:max-content;animation:tick 46s linear infinite}
+/* 仅在支持精确悬停的设备(PC)上,鼠标移入暂停滚动;触屏设备不触发,避免点击后粘住 */
+@media (hover:hover) and (pointer:fine){
+  .ticker-band:hover .ticker{animation-play-state:paused}
+}
+@keyframes tick{to{transform:translateX(-50%)}}
+.tick-item{
+  display:flex;align-items:center;gap:12px;padding:14px 28px;flex:none;
+  border-right:1px solid var(--hairline-strong);
+  font-size:13px;letter-spacing:.5px;
+}
+.tick-item .name{color:var(--body-strong);font-weight:400}
+.tick-item .val{font-family:var(--mono);font-size:15px;font-weight:500;color:var(--on-dark)}
+.tick-item .chg{
+  font-family:var(--mono);font-size:12px;font-weight:600;
+  display:inline-flex;align-items:center;padding:3px 8px;border-radius:var(--radius-xs);
+  letter-spacing:.3px;
+}
+.tick-item .chg.up{color:var(--up)}
+.tick-item .chg.down{color:var(--down)}
+.tick-item .chg.flat{color:var(--muted)}
+
+/* ---------- 软件截图 ---------- */
+.shot-frame{
+  border:1px solid var(--hairline);
+  background:var(--surface-soft);
+  overflow:hidden;
+  border-radius:var(--radius-sm);
+  box-shadow:var(--shadow-sm);
+}
+.shot-frame img{display:block;width:100%;height:auto}
+.hero-shot{position:relative}
+/* 软件图后方的纯净蓝色渐变氛围(无纹理) */
+.hero-visual{position:relative}
+.hero-globe,.hero-glow-day{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:185%;max-width:none;z-index:0;pointer-events:none;opacity:.95;
+  -webkit-mask-image:radial-gradient(72% 72% at 50% 50%,#000 40%,transparent 79%);
+  mask-image:radial-gradient(72% 72% at 50% 50%,#000 40%,transparent 79%);
+  will-change:transform,opacity;
+}
+/* 呼吸:仅动 transform/opacity,GPU 合成,不触发重排,性能开销极低 */
+@keyframes breathe{
+  from{transform:translate(-50%,-50%) scale(1);opacity:.72}
+  to{transform:translate(-50%,-50%) scale(1.05);opacity:.98}
+}
+.hero-visual .hero-shot{position:relative;z-index:1;margin:12% 0}
+@media (min-width:1024px){
+  .hero-visual .hero-shot{margin:6% -4% 6% 0;width:104%}
+}
+
+/* ---------- 特性 ---------- */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.feat-card{
+  background:var(--surface-card);padding:36px 32px 40px;border:1px solid transparent;
+  display:flex;flex-direction:column;gap:0;
+  border-radius:var(--radius-sm);
+  box-shadow:var(--shadow-sm);
+  transition:border-color .2s,box-shadow .25s,transform .25s;
+}
+.feat-card:hover{border-color:var(--hairline);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.feat-ic{width:44px;height:44px;margin-bottom:28px;color:var(--accent)}
+.feat-ic svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.4}
+.feat-card h3{font-size:24px;font-weight:700;color:var(--on-dark);line-height:1.3;margin-bottom:14px;letter-spacing:-0.01em}
+.feat-card p{font-size:15px;color:var(--body);line-height:1.7}
+.feat-tag{
+  margin-top:auto;padding-top:26px;
+  font-size:12px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;font-weight:700;
+}
+
+.screens-intro{margin-top:18px;font-size:15px;color:var(--muted);max-width:56ch;line-height:1.7}
+
+/* ---------- 截图轮播 ---------- */
+.shots{position:relative;max-width:980px;margin:0 auto}
+.shot-viewport{overflow:hidden}
+.shot-track{display:flex;transition:transform .5s cubic-bezier(.22,.8,.24,1)}
+.shot{flex:0 0 100%;padding:0 1px}
+.shot figcaption{
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  padding:18px 2px 0;font-size:13px;color:var(--muted);letter-spacing:.5px;
+}
+.shot figcaption b{color:var(--body-strong);font-weight:400}
+.shot-nav{display:flex;align-items:center;gap:14px}
+.round-btn{
+  width:48px;height:48px;border-radius:50%;background:var(--surface-card);
+  display:grid;place-items:center;color:var(--on-dark);
+  box-shadow:var(--shadow-sm);
+  transition:background .18s,box-shadow .2s,transform .2s;flex:none;
+}
+.round-btn:hover{background:var(--surface-elevated);transform:translateY(-1px)}
+.round-btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.shot-dots{display:flex;gap:8px}
+.shot-dots button{width:24px;height:3px;background:var(--surface-elevated);transition:background .2s}
+.shot-dots button.on{background:var(--on-dark)}
+
+/* ---------- 下载 ---------- */
+.dl-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.dl-card{
+  border:1px solid var(--hairline);padding:32px 28px;position:relative;
+  display:flex;flex-direction:column;background:var(--canvas);
+  border-radius:var(--radius-sm);
+  box-shadow:var(--shadow-sm);
+  transition:border-color .2s,box-shadow .25s,transform .25s;
+}
+.dl-card:hover{border-color:var(--muted);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.dl-card.rec{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),var(--shadow-sm)}
+.dl-rec{
+  position:absolute;top:0;right:0;background:var(--accent);color:#fff;
+  font-size:11px;font-weight:700;letter-spacing:1.5px;padding:6px 12px;text-transform:uppercase;
+  border-radius:0 var(--radius-sm) 0 var(--radius-xs);
+}
+.dl-os{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.dl-os .os-ic{width:22px;height:22px;color:var(--on-dark);flex:none}
+.dl-os h3{font-size:20px;font-weight:700;color:var(--on-dark)}
+.dl-sub{font-size:13px;color:var(--muted);margin-bottom:24px;min-height:20px}
+.dl-meta{
+  font-family:var(--mono);font-size:12px;color:var(--muted);
+  border-top:1px solid var(--hairline-strong);padding-top:14px;margin-top:auto;margin-bottom:20px;
+  display:grid;gap:5px;
+}
+.dl-meta b{color:var(--body-strong);font-weight:400}
+.dl-card .btn{width:100%}
+.qr-box{
+  width:132px;height:132px;border:1px solid var(--hairline);margin:6px auto 20px;
+  display:grid;place-items:center;background:#fff;padding:8px;position:relative;
+  border-radius:var(--radius-xs);
+}
+.qr-box img{width:100%;height:100%;image-rendering:pixelated}
+.qr-fallback{
+  position:absolute;inset:8px;display:grid;place-items:center;background:#fff;color:#000;
+  font-size:12px;letter-spacing:2px;text-align:center;line-height:1.8;
+}
+.dl-platforms{display:flex;justify-content:center;gap:14px;font-size:12px;color:var(--muted);letter-spacing:1px}
+.dl-foot{margin-top:32px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.dl-foot a{border-bottom:1px solid var(--hairline);padding-bottom:2px}
+.dl-foot a:hover{color:var(--on-dark);border-color:var(--on-dark)}
+
+/* ---------- 更新日志 ---------- */
+.log{border-top:1px solid var(--hairline)}
+.log-row{
+  display:grid;grid-template-columns:200px 1fr;gap:40px;padding:40px 0;
+  border-bottom:1px solid var(--hairline-strong);
+}
+.log-ver .v{font-size:28px;font-weight:300;color:var(--on-dark)}
+.log-ver .t{font-size:12px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-top:6px}
+.log-badge{
+  display:inline-block;margin-left:12px;vertical-align:4px;
+  font-size:10px;font-weight:700;letter-spacing:1.5px;color:#fff;background:var(--accent);
+  padding:4px 9px;text-transform:uppercase;
+}
+.log-list{display:grid;gap:14px;font-size:15px}
+@media (min-width:1024px){
+  .log-list{grid-template-columns:1fr 1fr;column-gap:48px}
+}
+.log-body{display:grid;gap:18px}
+.log-group{
+  font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--muted);padding-bottom:2px;
+}
+.log-group + .log-list{margin-top:-6px}
+.log-body .log-group:not(:first-child){margin-top:14px;padding-top:22px;border-top:1px solid var(--hairline-strong)}
+.log-list li{list-style:none;display:flex;gap:14px;align-items:baseline}
+.log-list li::before{content:"";width:18px;height:1px;background:var(--hairline);flex:none;transform:translateY(-5px)}
+.log-list b{color:var(--body-strong);font-weight:400}
+
+/* ---------- FAQ ---------- */
+.faq-list{border-top:1px solid var(--hairline)}
+.faq-item{border-bottom:1px solid var(--hairline-strong)}
+.faq-q{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:24px;
+  padding:28px 0;text-align:left;color:var(--on-dark);font-size:19px;font-weight:400;
+}
+.faq-q .pm{
+  width:36px;height:36px;flex:none;border:1px solid var(--hairline);
+  display:grid;place-items:center;transition:transform .3s,border-color .2s;
+}
+.faq-q .pm svg{width:14px;height:14px;stroke:currentColor;stroke-width:1.6;fill:none}
+.faq-item.open .pm{transform:rotate(45deg);border-color:var(--on-dark)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.faq-a p{padding:0 0 30px;max-width:72ch;color:var(--body);font-size:15px;line-height:1.8}
+.faq-a b{color:var(--body-strong);font-weight:400}
+
+/* ---------- 页脚 ---------- */
+.footer{border-top:1px solid var(--hairline);padding:64px 0 40px;background:var(--canvas)}
+.foot-grid{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:40px;margin-bottom:56px}
+.foot-brand img{height:54px;width:auto;display:block}
+.foot-col h4{font-size:12px;font-weight:700;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:20px}
+.foot-col a{display:block;font-size:14px;color:var(--body);padding:5px 0}
+.foot-col a:hover{color:var(--on-dark)}
+.foot-base{
+  border-top:1px solid var(--hairline-strong);padding-top:26px;
+  display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  font-size:12px;color:var(--muted);letter-spacing:.5px;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1180px){
+  .dl-grid{grid-template-columns:repeat(2,1fr)}
+  .foot-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:1023px){
+  .wrap{padding:0 32px}
+  .hero{padding-top:80px}
+  .hero-grid{grid-template-columns:1fr;gap:48px}
+  .hero h1{font-size:56px}
+  .feat-grid{grid-template-columns:1fr;gap:16px}
+  .section-head{flex-direction:column;align-items:flex-start;gap:24px;margin-bottom:40px}
+  .section-head h2{font-size:36px}
+}
+@media (max-width:767px){
+  :root{--section:72px}
+  .wrap{padding:0 20px}
+  .nav-links,.nav-cta{display:none}
+  .nav-burger{display:flex}
+  .nav-links.open{
+    display:flex;position:fixed;inset:64px 0 auto 0;z-index:99;
+    flex-direction:column;gap:0;background:var(--canvas);
+    border-bottom:1px solid var(--hairline);padding:8px 20px 20px;
+  }
+  .nav-links.open a{padding:16px 0;font-size:17px;border-bottom:1px solid var(--hairline-strong)}
+  .hero{padding-top:56px}
+  .hero-brand img{width:44px;height:44px}
+  .hero-brand--lockup img{width:auto;height:44px}
+  .hero h1{font-size:40px}
+  .hero .lede{font-size:16px}
+  .hero-ctas .btn{flex:1 1 100%}
+  .hero-ctas .btn-mobile{flex:1 1 100%}
+  .hero-ctas .btn-mobile .btn{width:100%}
+  .qr-pop{left:0;transform:translate(0,6px)}
+  .qr-pop::after{left:32px}
+  .btn-mobile:hover .qr-pop,.btn-mobile:focus-within .qr-pop,.btn-mobile.open .qr-pop{transform:translate(0,0)}
+  .dl-grid{grid-template-columns:1fr}
+  .log-row{grid-template-columns:1fr;gap:18px;padding:32px 0}
+  .foot-grid{grid-template-columns:1fr;gap:32px}
+  .tick-item{padding:14px 22px}
+  .section-head h2{font-size:30px}
+  .faq-q{font-size:17px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ticker{animation:none}
+  .hero-globe,.hero-glow-day{animation:none}
+  .shot-track{transition:none}
+  html{scroll-behavior:auto}
+}
+</style>
+<style data-od-tweaks-bridge-style="">
+[data-od-tweaks-hidden] .tw-panel {
+  transform: translateX(calc(100% + 32px)) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.tw-restore { display: none !important; }
+</style><script data-od-tweaks-bridge="">(function(){
+  // Synchronously hide BEFORE the artifact body parses so the panel never
+  // flashes on initial paint. The host removes the attribute via postMessage
+  // once it knows the desired state.
+  document.documentElement.setAttribute('data-od-tweaks-hidden', '');
+
+  var suppressEcho = false;
+  var observer = null;
+
+  function panelEl(){ return document.querySelector('.tw-panel'); }
+
+  function applyClassesToPanel(visible){
+    var panel = panelEl();
+    if (panel) panel.classList.toggle('tw-hidden', !visible);
+  }
+
+  function setPanelVisible(visible){
+    suppressEcho = true;
+    document.documentElement.toggleAttribute('data-od-tweaks-hidden', !visible);
+    applyClassesToPanel(visible);
+    // Clear flag after the MutationObserver has had a chance to fire for this
+    // change so we don't echo our own host-driven toggles back to the host.
+    Promise.resolve().then(function(){ suppressEcho = false; });
+  }
+
+  function postState(){
+    var panel = panelEl();
+    if (!panel) return;
+    try {
+      parent.postMessage({
+        type: 'od:tweaks-panel-state',
+        visible: !panel.classList.contains('tw-hidden'),
+      }, '*');
+    } catch (e) {}
+  }
+
+  function postAvailability(){
+    try {
+      parent.postMessage({
+        type: 'od:tweaks-available',
+        available: !!panelEl(),
+      }, '*');
+    } catch (e) {}
+  }
+
+  function attachObserver(){
+    var panel = panelEl();
+    if (!panel || observer) return;
+    observer = new MutationObserver(function(){
+      if (suppressEcho) return;
+      postState();
+    });
+    observer.observe(panel, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  function onReady(){
+    // Capture the panel authored visibility BEFORE we apply the host hidden
+    // attribute. The bridge sets data-od-tweaks-hidden synchronously in head
+    // (before the body parses), so on entry to onReady the attribute is
+    // always present even though the artifact may have authored the panel
+    // as default-visible. Reading the panel class first is the only place
+    // we can still observe the author intent. Then drive the attribute,
+    // classes, and posted state from that captured value so a default
+    // visible tw-panel reports visible:true and the toolbar toggle starts
+    // ON. Issue surfaced in PR #1643 review.
+    var panel = panelEl();
+    var initialVisible = !!panel && !panel.classList.contains('tw-hidden');
+    document.documentElement.toggleAttribute('data-od-tweaks-hidden', !initialVisible);
+    applyClassesToPanel(initialVisible);
+    attachObserver();
+    postAvailability();
+    // Post the captured initial visibility so the toolbar toggle reflects
+    // the default state on mount. Without this the toggle reads OFF while
+    // a default-visible tw-panel artifact clearly shows its panel and the
+    // user would have to click toggle-on then toggle-off to actually hide.
+    postState();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onReady);
+  } else {
+    onReady();
+  }
+
+  window.addEventListener('message', function(ev){
+    if (!ev.data || ev.data.type !== 'od:tweaks-panel-visible') return;
+    setPanelVisible(!!ev.data.visible);
+  });
+})();</script><meta name="sudameta" content="dataid:wpcomos:294468" /></head>
+<body><!-- body code begin -->
+
+<!-- SUDA_CODE_START --> 
+<script type="text/javascript"> 
+//<!--
+(function(){var an="V=2.1.16";var ah=window,F=document,s=navigator,W=s.userAgent,ao=ah.screen,j=ah.location.href;var aD="https:"==ah.location.protocol?"https://s":"http://",ay="beacon.sina.com.cn";var N=aD+ay+"/a.gif?",z=aD+ay+"/g.gif?",R=aD+ay+"/f.gif?",ag=aD+ay+"/e.gif?",aB=aD+"beacon.sinauda.com/i.gif?";var aA=F.referrer.toLowerCase();var aa="SINAGLOBAL",Y="FSINAGLOBAL",H="Apache",P="ULV",l="SUP",aE="UOR",E="_s_acc",X="_s_tentry",n=false,az=false,B=(document.domain=="sina.com.cn")?true:false;var o=0;var aG=false,A=false;var al="";var m=16777215,Z=0,C,K=0;var r="",b="",a="";var M=[],S=[],I=[];var u=0;var v=0;var p="";var am=false;var w=false;function O(){var e=document.createElement("iframe");e.src=aD+ay+"/data.html?"+new Date().getTime();e.id="sudaDataFrame";e.style.height="0px";e.style.width="1px";e.style.overflow="hidden";e.frameborder="0";e.scrolling="no";document.getElementsByTagName("head")[0].appendChild(e)}function k(){var e=document.createElement("iframe");e.src=aD+ay+"/ckctl.html";e.id="ckctlFrame";e.style.height="0px";e.style.width="1px";e.style.overflow="hidden";e.frameborder="0";e.scrolling="no";document.getElementsByTagName("head")[0].appendChild(e)}function q(){var e=document.createElement("script");e.src=aD+ay+"/h.js";document.getElementsByTagName("head")[0].appendChild(e)}function h(aH,i){var D=F.getElementsByName(aH);var e=(i>0)?i:0;return(D.length>e)?D[e].content:""}function aF(){var aJ=F.getElementsByName("sudameta");var aR=[];for(var aO=0;aO<aJ.length;aO++){var aK=aJ[aO].content;if(aK){if(aK.indexOf(";")!=-1){var D=aK.split(";");for(var aH=0;aH<D.length;aH++){var aP=aw(D[aH]);if(!aP){continue}aR.push(aP)}}else{aR.push(aK)}}}var aM=F.getElementsByTagName("meta");for(var aO=0,aI=aM.length;aO<aI;aO++){var aN=aM[aO];if(aN.name=="tags"){aR.push("content_tags:"+encodeURI(aN.content))}}var aL=t("vjuids");aR.push("vjuids:"+aL);var e="";var aQ=j.indexOf("#");if(aQ!=-1){e=escape(j.substr(aQ+1));aR.push("hashtag:"+e)}return aR}function V(aK,D,aI,aH){if(aK==""){return""}aH=(aH=="")?"=":aH;D+=aH;var aJ=aK.indexOf(D);if(aJ<0){return""}aJ+=D.length;var i=aK.indexOf(aI,aJ);if(i<aJ){i=aK.length}return aK.substring(aJ,i)}function t(e){if(undefined==e||""==e){return""}return V(F.cookie,e,";","")}function at(aI,e,i,aH){if(e!=null){if((undefined==aH)||(null==aH)){aH="sina.com.cn"}if((undefined==i)||(null==i)||(""==i)){F.cookie=aI+"="+e+";domain="+aH+";path=/"}else{var D=new Date();var aJ=D.getTime();aJ=aJ+86400000*i;D.setTime(aJ);aJ=D.getTime();F.cookie=aI+"="+e+";domain="+aH+";expires="+D.toUTCString()+";path=/"}}}function f(D){try{var i=document.getElementById("sudaDataFrame").contentWindow.storage;return i.get(D)}catch(aH){return false}}function ar(D,aH){try{var i=document.getElementById("sudaDataFrame").contentWindow.storage;i.set(D,aH);return true}catch(aI){return false}}function L(){var aJ=15;var D=window.SUDA.etag;if(!B){return"-"}if(u==0){O();q()}if(D&&D!=undefined){w=true}ls_gid=f(aa);if(ls_gid===false||w==false){return false}else{am=true}if(ls_gid&&ls_gid.length>aJ){at(aa,ls_gid,3650);n=true;return ls_gid}else{if(D&&D.length>aJ){at(aa,D,3650);az=true}var i=0,aI=500;var aH=setInterval((function(){var e=t(aa);if(w){e=D}i+=1;if(i>3){clearInterval(aH)}if(e.length>aJ){clearInterval(aH);ar(aa,e)}}),aI);return w?D:t(aa)}}function U(e,aH,D){var i=e;if(i==null){return false}aH=aH||"click";if((typeof D).toLowerCase()!="function"){return}if(i.attachEvent){i.attachEvent("on"+aH,D)}else{if(i.addEventListener){i.addEventListener(aH,D,false)}else{i["on"+aH]=D}}return true}function af(){if(window.event!=null){return window.event}else{if(window.event){return window.event}var D=arguments.callee.caller;var i;var aH=0;while(D!=null&&aH<40){i=D.arguments[0];if(i&&(i.constructor==Event||i.constructor==MouseEvent||i.constructor==KeyboardEvent)){return i}aH++;D=D.caller}return i}}function g(i){i=i||af();if(!i.target){i.target=i.srcElement;i.pageX=i.x;i.pageY=i.y}if(typeof i.layerX=="undefined"){i.layerX=i.offsetX}if(typeof i.layerY=="undefined"){i.layerY=i.offsetY}return i}function aw(aH){if(typeof aH!=="string"){throw"trim need a string as parameter"}var e=aH.length;var D=0;var i=/(\u3000|\s|\t|\u00A0)/;while(D<e){if(!i.test(aH.charAt(D))){break}D+=1}while(e>D){if(!i.test(aH.charAt(e-1))){break}e-=1}return aH.slice(D,e)}function c(e){return Object.prototype.toString.call(e)==="[object Array]"}function J(aH,aL){var aN=aw(aH).split("&");var aM={};var D=function(i){if(aL){try{return decodeURIComponent(i)}catch(aP){return i}}else{return i}};for(var aJ=0,aK=aN.length;aJ<aK;aJ++){if(aN[aJ]){var aI=aN[aJ].split("=");var e=aI[0];var aO=aI[1];if(aI.length<2){aO=e;e="$nullName"}if(!aM[e]){aM[e]=D(aO)}else{if(c(aM[e])!=true){aM[e]=[aM[e]]}aM[e].push(D(aO))}}}return aM}function ac(D,aI){for(var aH=0,e=D.length;aH<e;aH++){aI(D[aH],aH)}}function ak(i){var e=new RegExp("^http(?:s)?://([^/]+)","im");if(i.match(e)){return i.match(e)[1].toString()}else{return""}}function aj(aO){try{var aL="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";var D="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_=";var aQ=function(e){var aR="",aS=0;for(;aS<e.length;aS++){aR+="%"+aH(e[aS])}return decodeURIComponent(aR)};var aH=function(e){var i="0"+e.toString(16);return i.length<=2?i:i.substr(1)};var aP=function(aY,aV,aR){if(typeof(aY)=="string"){aY=aY.split("")}var aX=function(a7,a9){for(var a8=0;a8<a7.length;a8++){if(a7[a8]==a9){return a8}}return -1};var aS=[];var a6,a4,a1="";var a5,a3,a0,aZ="";if(aY.length%4!=0){}var e=/[^A-Za-z0-9\+\/\=]/g;var a2=aL.split("");if(aV=="urlsafe"){e=/[^A-Za-z0-9\-_\=]/g;a2=D.split("")}var aU=0;if(aV=="binnary"){a2=[];for(aU=0;aU<=64;aU++){a2[aU]=aU+128}}if(aV!="binnary"&&e.exec(aY.join(""))){return aR=="array"?[]:""}aU=0;do{a5=aX(a2,aY[aU++]);a3=aX(a2,aY[aU++]);a0=aX(a2,aY[aU++]);aZ=aX(a2,aY[aU++]);a6=(a5<<2)|(a3>>4);a4=((a3&15)<<4)|(a0>>2);a1=((a0&3)<<6)|aZ;aS.push(a6);if(a0!=64&&a0!=-1){aS.push(a4)}if(aZ!=64&&aZ!=-1){aS.push(a1)}a6=a4=a1="";a5=a3=a0=aZ=""}while(aU<aY.length);if(aR=="array"){return aS}var aW="",aT=0;for(;aT<aS.lenth;aT++){aW+=String.fromCharCode(aS[aT])}return aW};var aI=[];var aN=aO.substr(0,3);var aK=aO.substr(3);switch(aN){case"v01":for(var aJ=0;aJ<aK.length;aJ+=2){aI.push(parseInt(aK.substr(aJ,2),16))}return decodeURIComponent(aQ(aP(aI,"binnary","array")));break;case"v02":aI=aP(aK,"urlsafe","array");return aQ(aP(aI,"binnary","array"));break;default:return decodeURIComponent(aO)}}catch(aM){return""}}var ap={screenSize:function(){return(m&8388608==8388608)?ao.width+"x"+ao.height:""},colorDepth:function(){return(m&4194304==4194304)?ao.colorDepth:""},appCode:function(){return(m&2097152==2097152)?s.appCodeName:""},appName:function(){return(m&1048576==1048576)?((s.appName.indexOf("Microsoft Internet Explorer")>-1)?"MSIE":s.appName):""},cpu:function(){return(m&524288==524288)?(s.cpuClass||s.oscpu):""},platform:function(){return(m&262144==262144)?(s.platform):""},jsVer:function(){if(m&131072!=131072){return""}var aI,e,aK,D=1,aH=0,i=(s.appName.indexOf("Microsoft Internet Explorer")>-1)?"MSIE":s.appName,aJ=s.appVersion;if("MSIE"==i){e="MSIE";aI=aJ.indexOf(e);if(aI>=0){aK=window.parseInt(aJ.substring(aI+5));if(3<=aK){D=1.1;if(4<=aK){D=1.3}}}}else{if(("Netscape"==i)||("Opera"==i)||("Mozilla"==i)){D=1.3;e="Netscape6";aI=aJ.indexOf(e);if(aI>=0){D=1.5}}}return D},network:function(){if(m&65536!=65536){return""}var i="";i=(s.connection&&s.connection.type)?s.connection.type:i;try{F.body.addBehavior("#default#clientCaps");i=F.body.connectionType}catch(D){i="unkown"}return i},language:function(){return(m&32768==32768)?(s.systemLanguage||s.language):""},timezone:function(){return(m&16384==16384)?(new Date().getTimezoneOffset()/60):""},flashVer:function(){if(m&8192!=8192){return""}var aK=s.plugins,aH,aL,aN;if(aK&&aK.length){for(var aJ in aK){aL=aK[aJ];if(aL.description==null){continue}if(aH!=null){break}aN=aL.description.toLowerCase();if(aN.indexOf("flash")!=-1){aH=aL.version?parseInt(aL.version):aN.match(/\d+/);continue}}}else{if(window.ActiveXObject){for(var aI=10;aI>=2;aI--){try{var D=new ActiveXObject("ShockwaveFlash.ShockwaveFlash."+aI);if(D){aH=aI;break}}catch(aM){}}}else{if(W.indexOf("webtv/2.5")!=-1){aH=3}else{if(W.indexOf("webtv")!=-1){aH=2}}}}return aH},javaEnabled:function(){if(m&4096!=4096){return""}var D=s.plugins,i=s.javaEnabled(),aH,aI;if(i==true){return 1}if(D&&D.length){for(var e in D){aH=D[e];if(aH.description==null){continue}if(i!=null){break}aI=aH.description.toLowerCase();if(aI.indexOf("java plug-in")!=-1){i=parseInt(aH.version);continue}}}else{if(window.ActiveXObject){i=(new ActiveXObject("JavaWebStart.IsInstalled")!=null)}}return i?1:0}};var ad={pageId:function(i){var D=i||r,aK="-9999-0-0-1";if((undefined==D)||(""==D)){try{var aH=h("publishid");if(""!=aH){var aJ=aH.split(",");if(aJ.length>0){if(aJ.length>=3){aK="-9999-0-"+aJ[1]+"-"+aJ[2]}D=aJ[0]}}else{D="0"}}catch(aI){D="0"}D=D+aK}return D},sessionCount:function(){var e=t("_s_upa");if(e==""){e=0}return e},excuteCount:function(){return SUDA.sudaCount},referrer:function(){if(m&2048!=2048){return""}var e=/^[^\?&#]*.swf([\?#])?/;if((aA=="")||(aA.match(e))){var i=V(j,"ref","&","");if(i!=""){return escape(i)}}return escape(aA)},isHomepage:function(){if(m&1024!=1024){return""}var D="";try{F.body.addBehavior("#default#homePage");D=F.body.isHomePage(j)?"Y":"N"}catch(i){D="unkown"}return D},PGLS:function(){return(m&512==512)?h("stencil"):""},ZT:function(){if(m&256!=256){return""}var e=h("subjectid");e.replace(",",".");e.replace(";",",");return escape(e)},mediaType:function(){return(m&128==128)?h("mediaid"):""},domCount:function(){return(m&64==64)?F.getElementsByTagName("*").length:""},iframeCount:function(){return(m&32==32)?F.getElementsByTagName("iframe").length:""}};var av={visitorId:function(){var i=15;var e=t(aa);if(e.length>i&&u==0){return e}else{return}},fvisitorId:function(e){if(!e){var e=t(Y);return e}else{at(Y,e,3650)}},sessionId:function(){var e=t(H);if(""==e){var i=new Date();e=Math.random()*10000000000000+"."+i.getTime()}return e},flashCookie:function(e){if(e){}else{return p}},lastVisit:function(){var D=t(H);var aI=t(P);var aH=aI.split(":");var aJ="",i;if(aH.length>=6){if(D!=aH[4]){i=new Date();var e=new Date(window.parseInt(aH[0]));aH[1]=window.parseInt(aH[1])+1;if(i.getMonth()!=e.getMonth()){aH[2]=1}else{aH[2]=window.parseInt(aH[2])+1}if(((i.getTime()-e.getTime())/86400000)>=7){aH[3]=1}else{if(i.getDay()<e.getDay()){aH[3]=1}else{aH[3]=window.parseInt(aH[3])+1}}aJ=aH[0]+":"+aH[1]+":"+aH[2]+":"+aH[3];aH[5]=aH[0];aH[0]=i.getTime();at(P,aH[0]+":"+aH[1]+":"+aH[2]+":"+aH[3]+":"+D+":"+aH[5],360)}else{aJ=aH[5]+":"+aH[1]+":"+aH[2]+":"+aH[3]}}else{i=new Date();aJ=":1:1:1";at(P,i.getTime()+aJ+":"+D+":",360)}return aJ},userNick:function(){if(al!=""){return al}var D=unescape(t(l));if(D!=""){var i=V(D,"ag","&","");var e=V(D,"user","&","");var aH=V(D,"uid","&","");var aJ=V(D,"sex","&","");var aI=V(D,"dob","&","");al=i+":"+e+":"+aH+":"+aJ+":"+aI;return al}else{return""}},userOrigin:function(){if(m&4!=4){return""}var e=t(aE);var i=e.split(":");if(i.length>=2){return i[0]}else{return""}},advCount:function(){return(m&2==2)?t(E):""},setUOR:function(){var aL=t(aE),aP="",i="",aO="",aI="",aM=j.toLowerCase(),D=F.referrer.toLowerCase();var aQ=/[&|?]c=spr(_[A-Za-z0-9]{1,}){3,}/;var aK=new Date();if(aM.match(aQ)){aO=aM.match(aQ)[0]}else{if(D.match(aQ)){aO=D.match(aQ)[0]}}if(aO!=""){aO=aO.substr(3)+":"+aK.getTime()}if(aL==""){if(t(P)==""){aP=ak(D);i=ak(aM)}at(aE,aP+","+i+","+aO,365)}else{var aJ=0,aN=aL.split(",");if(aN.length>=1){aP=aN[0]}if(aN.length>=2){i=aN[1]}if(aN.length>=3){aI=aN[2]}if(aO!=""){aJ=1}else{var aH=aI.split(":");if(aH.length>=2){var e=new Date(window.parseInt(aH[1]));if(e.getTime()<(aK.getTime()-86400000*30)){aJ=1}}}if(aJ){at(aE,aP+","+i+","+aO,365)}}},setAEC:function(e){if(""==e){return}var i=t(E);if(i.indexOf(e+",")<0){i=i+e+","}at(E,i,7)},ssoInfo:function(){var D=unescape(aj(t("sso_info")));if(D!=""){if(D.indexOf("uid=")!=-1){var i=V(D,"uid","&","");return escape("uid:"+i)}else{var e=V(D,"u","&","");return escape("u:"+unescape(e))}}else{return""}},subp:function(){return t("SUBP")}};var ai={CI:function(){var e=["sz:"+ap.screenSize(),"dp:"+ap.colorDepth(),"ac:"+ap.appCode(),"an:"+ap.appName(),"cpu:"+ap.cpu(),"pf:"+ap.platform(),"jv:"+ap.jsVer(),"ct:"+ap.network(),"lg:"+ap.language(),"tz:"+ap.timezone(),"fv:"+ap.flashVer(),"ja:"+ap.javaEnabled()];return"CI="+e.join("|")},PI:function(e){var i=["pid:"+ad.pageId(e),"st:"+ad.sessionCount(),"et:"+ad.excuteCount(),"ref:"+ad.referrer(),"hp:"+ad.isHomepage(),"PGLS:"+ad.PGLS(),"ZT:"+ad.ZT(),"MT:"+ad.mediaType(),"keys:","dom:"+ad.domCount(),"ifr:"+ad.iframeCount()];return"PI="+i.join("|")},UI:function(){var e=["vid:"+av.visitorId(),"sid:"+av.sessionId(),"lv:"+av.lastVisit(),"un:"+av.userNick(),"uo:"+av.userOrigin(),"ae:"+av.advCount(),"lu:"+av.fvisitorId(),"si:"+av.ssoInfo(),"rs:"+(n?1:0),"dm:"+(B?1:0),"su:"+av.subp()];return"UI="+e.join("|")},EX:function(i,e){if(m&1!=1){return""}i=(null!=i)?i||"":b;e=(null!=e)?e||"":a;return"EX=ex1:"+i+"|ex2:"+e},MT:function(){return"MT="+aF().join("|")},V:function(){return an},R:function(){return"gUid_"+new Date().getTime()}};function ax(){var aK="-",aH=F.referrer.toLowerCase(),D=j.toLowerCase();if(""==t(X)){if(""!=aH){aK=ak(aH)}at(X,aK,"","weibo.com")}var aI=/weibo.com\/reg.php/;if(D.match(aI)){var aJ=V(unescape(D),"sharehost","&","");var i=V(unescape(D),"appkey","&","");if(""!=aJ){at(X,aJ,"","weibo.com")}at("appkey",i,"","weibo.com")}}function d(e,i){G(e,i)}function G(i,D){D=D||{};var e=new Image(),aH;if(D&&D.callback&&typeof D.callback=="function"){e.onload=function(){clearTimeout(aH);aH=null;D.callback(true)}}SUDA.img=e;e.src=i;aH=setTimeout(function(){if(D&&D.callback&&typeof D.callback=="function"){D.callback(false);e.onload=null}},D.timeout||2000)}function x(e,aH,D,aI){SUDA.sudaCount++;if(!av.visitorId()&&!L()){if(u<3){u++;setTimeout(x,500);return}}var i=N+[ai.V(),ai.CI(),ai.PI(e),ai.UI(),ai.MT(),ai.EX(aH,D),ai.R()].join("&");G(i,aI)}function y(e,D,i){if(aG||A){return}if(SUDA.sudaCount!=0){return}x(e,D,i)}function ab(e,aH){if((""==e)||(undefined==e)){return}av.setAEC(e);if(0==aH){return}var D="AcTrack||"+t(aa)+"||"+t(H)+"||"+av.userNick()+"||"+e+"||";var i=ag+D+"&gUid_"+new Date().getTime();d(i)}function aq(aI,e,i,aJ){aJ=aJ||{};if(!i){i=""}else{i=escape(i)}var aH="UATrack||"+t(aa)+"||"+t(H)+"||"+av.userNick()+"||"+aI+"||"+e+"||"+ad.referrer()+"||"+i+"||"+(aJ.realUrl||"")+"||"+(aJ.ext||"");var D=ag+aH+"&gUid_"+new Date().getTime();d(D,aJ)}function aC(aK){var i=g(aK);var aI=i.target;var aH="",aL="",D="";var aJ;if(aI!=null&&aI.getAttribute&&(!aI.getAttribute("suda-uatrack")&&!aI.getAttribute("suda-actrack")&&!aI.getAttribute("suda-data"))){while(aI!=null&&aI.getAttribute&&(!!aI.getAttribute("suda-uatrack")||!!aI.getAttribute("suda-actrack")||!!aI.getAttribute("suda-data"))==false){if(aI==F.body){return}aI=aI.parentNode}}if(aI==null||aI.getAttribute==null){return}aH=aI.getAttribute("suda-actrack")||"";aL=aI.getAttribute("suda-uatrack")||aI.getAttribute("suda-data")||"";sudaUrls=aI.getAttribute("suda-urls")||"";if(aL){aJ=J(aL);if(aI.tagName.toLowerCase()=="a"){D=aI.href}opts={};opts.ext=(aJ.ext||"");aJ.key&&SUDA.uaTrack&&SUDA.uaTrack(aJ.key,aJ.value||aJ.key,D,opts)}if(aH){aJ=J(aH);aJ.key&&SUDA.acTrack&&SUDA.acTrack(aJ.key,aJ.value||aJ.key)}}if(window.SUDA&&Object.prototype.toString.call(window.SUDA)==="[object Array]"){for(var Q=0,ae=SUDA.length;Q<ae;Q++){switch(SUDA[Q][0]){case"setGatherType":m=SUDA[Q][1];break;case"setGatherInfo":r=SUDA[Q][1]||r;b=SUDA[Q][2]||b;a=SUDA[Q][3]||a;break;case"setPerformance":Z=SUDA[Q][1];break;case"setPerformanceFilter":C=SUDA[Q][1];break;case"setPerformanceInterval":K=SUDA[Q][1]*1||0;K=isNaN(K)?0:K;break;case"setGatherMore":M.push(SUDA[Q].slice(1));break;case"acTrack":S.push(SUDA[Q].slice(1));break;case"uaTrack":I.push(SUDA[Q].slice(1));break}}}aG=(function(D,i){if(ah.top==ah){return false}else{try{if(F.body.clientHeight==0){return false}return((F.body.clientHeight>=D)&&(F.body.clientWidth>=i))?false:true}catch(aH){return true}}})(320,240);A=(function(){return false})();av.setUOR();var au=av.sessionId();window.SUDA=window.SUDA||[];SUDA.sudaCount=SUDA.sudaCount||0;SUDA.log=function(){x.apply(null,arguments)};SUDA.acTrack=function(){ab.apply(null,arguments)};SUDA.uaTrack=function(){aq.apply(null,arguments)};U(F.body,"click",aC);window.GB_SUDA=SUDA;GB_SUDA._S_pSt=function(){};GB_SUDA._S_acTrack=function(){ab.apply(null,arguments)};GB_SUDA._S_uaTrack=function(){aq.apply(null,arguments)};window._S_pSt=function(){};window._S_acTrack=function(){ab.apply(null,arguments)};window._S_uaTrack=function(){aq.apply(null,arguments)};window._S_PID_="";if(!window.SUDA.disableClickstream){y()}try{k()}catch(T){}})();
+//-->
+</script> 
+<noScript> 
+<div style='position:absolute;top:0;left:0;width:0;height:0;visibility:hidden'><img width=0 height=0 src='//beacon.sina.com.cn/a.gif?noScript' border='0' alt='' /></div> 
+</noScript> 
+<!-- SUDA_CODE_END -->
+
+<!-- SSO_GETCOOKIE_START -->
+<script type="text/javascript">var sinaSSOManager=sinaSSOManager||{};sinaSSOManager.getSinaCookie=function(){function dc(u){if(u==undefined){return""}var decoded=decodeURIComponent(u);return decoded=="null"?"":decoded}function ps(str){var arr=str.split("&");var arrtmp;var arrResult={};for(var i=0;i<arr.length;i++){arrtmp=arr[i].split("=");arrResult[arrtmp[0]]=dc(arrtmp[1])}return arrResult}function gC(name){var Res=eval("/"+name+"=([^;]+)/").exec(document.cookie);return Res==null?null:Res[1]}var sup=dc(gC("SUP"));if(!sup){sup=dc(gC("SUR"))}if(!sup){return null}return ps(sup)};</script>
+<!-- SSO_GETCOOKIE_END -->
+
+<script type="text/javascript">new function(r,s,t){this.a=function(n,t,e){if(window.addEventListener){n.addEventListener(t,e,false);}else if(window.attachEvent){n.attachEvent("on"+t,e);}};this.b=function(f){var t=this;return function(){return f.apply(t,arguments);};};this.c=function(){var f=document.getElementsByTagName("form");for(var i=0;i<f.length;i++){var o=f[i].action;if(this.r.test(o)){f[i].action=o.replace(this.r,this.s);}}};this.r=r;this.s=s;this.d=setInterval(this.b(this.c),t);this.a(window,"load",this.b(function(){this.c();clearInterval(this.d);}));}(/http:\/\/www\.google\.c(om|n)\/search/, "http://keyword.sina.com.cn/searchword.php", 250);</script>
+<!-- body code end -->
+
+
+<!-- ================= 导航 ================= -->
+<header class="nav" data-od-id="nav">
+  <div class="wrap nav-in" data-od-id="path-0-0">
+    <a class="brand" href="https://finance.sina.com.cn" target="_blank" data-od-id="brand" aria-label="新浪财经客户端 首页">
+      <img class="logo-night" src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_ede047235e.png" alt="新浪财经" height="148">
+      <img class="logo-day" src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_9e90605ec1.png" alt="新浪财经" height="148">
+    </a>
+    <nav class="nav-links" id="nav-links" data-od-id="nav-links" aria-label="页面导航">
+      <a href="#features" data-od-id="path-0-0-1-0">功能特性</a>
+      <a href="#screens" data-od-id="path-0-0-1-1">界面预览</a>
+      <a href="#download" data-od-id="path-0-0-1-2">立即下载</a>
+      <a href="#changelog" data-od-id="path-0-0-1-3">更新日志</a>
+      <a href="#faq" data-od-id="path-0-0-1-4">常见问题</a>
+    </nav>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换日间 / 夜间模式" data-od-id="path-0-0-2">
+      <svg class="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"></path></svg>
+      <svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.4 8.4 0 1 1 11.3 3.6a6.6 6.6 0 0 0 9.2 10.6z"></path></svg>
+    </button>
+    <a class="btn btn--sm nav-cta" href="#download" data-od-id="nav-cta">下载客户端</a>
+    <button class="nav-burger" id="nav-burger" aria-label="打开菜单" aria-expanded="false" data-od-id="path-0-0-4">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="top" data-od-id="path-1">
+
+  <!-- ================= Hero ================= -->
+  <section class="hero" data-od-id="hero">
+    <div class="wrap" data-od-id="path-1-0-0">
+      <div class="hero-grid">
+        <div>
+          <div class="hero-brand hero-brand--lockup" data-od-id="hero-brand">
+            <img class="logo-night" src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_2351bc2c8b.png" alt="新浪财经客户端" width="900" height="199">
+            <img class="logo-day" src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_4d94849012.png" alt="新浪财经客户端" width="900" height="199">
+          </div>
+          <h1 class="h-display" data-od-id="hero-title">工作时,<br>也能把握环球<br>经济脉搏。</h1>
+          <p class="lede" data-od-id="hero-lede">
+            全球行情实时呈现,更大 K 线与全新配色,以及全局夜间模式。
+          </p>
+          <div class="hero-ctas" data-od-id="hero-ctas">
+            <a class="btn btn--solid" data-dl="win" href="https://file.finance.sina.com.cn/sinafinancedesktop/install/sinafinancedesktop_windows_installer_x64_1.2.4(1.2.4).exe" data-od-id="path-1-0-0-0-0-3-0">
+              <svg class="os-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.6 4.2 21 3v8.5h-9.4zM3 12.5h7.5v7.1L3 18.5zM11.6 12.5H21V21l-9.4-1.3z"></path></svg>
+              Windows 下载
+            </a>
+            <a class="btn btn--ghost" data-dl="mac-arm" href="https://file.finance.sina.com.cn/sinafinancedesktop/install/sinafinancedesktop-1.2.4-arm64.dmg" data-od-id="path-1-0-0-0-0-3-1">
+              <svg class="os-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.49.96 1.39 2.1 2.94 3.6 2.88 1.45-.06 2-.93 3.75-.93s2.25.93 3.78.9c1.56-.03 2.55-1.41 3.5-2.8 1.1-1.61 1.55-3.17 1.58-3.25-.04-.02-3.03-1.16-3.09-4.59zM14.16 4.06c.8-.97 1.34-2.32 1.19-3.66-1.15.05-2.55.77-3.38 1.74-.74.85-1.39 2.23-1.22 3.54 1.29.1 2.6-.65 3.41-1.62z"></path></svg>
+              Mac 下载 · M 芯片
+            </a>
+            <a class="btn btn--ghost" data-dl="mac-intel" href="https://file.finance.sina.com.cn/sinafinancedesktop/install/sinafinancedesktop-1.2.4-x64.dmg" data-od-id="path-1-0-0-0-0-3-2">
+              <svg class="os-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.49.96 1.39 2.1 2.94 3.6 2.88 1.45-.06 2-.93 3.75-.93s2.25.93 3.78.9c1.56-.03 2.55-1.41 3.5-2.8 1.1-1.61 1.55-3.17 1.58-3.25-.04-.02-3.03-1.16-3.09-4.59zM14.16 4.06c.8-.97 1.34-2.32 1.19-3.66-1.15.05-2.55.77-3.38 1.74-.74.85-1.39 2.23-1.22 3.54 1.29.1 2.6-.65 3.41-1.62z"></path></svg>
+              Mac · Intel 芯片
+            </a>
+            <div class="btn-mobile" data-od-id="hero-mobile-dl">
+              <button class="btn btn--ghost" type="button" id="mobile-dl-btn" aria-haspopup="true" aria-expanded="false" data-od-id="path-1-0-0-0-0-3-3-0">
+                <svg class="os-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"></rect><path d="M10.5 5h3"></path></svg>
+                移动端下载
+              </button>
+              <div class="qr-pop" id="qr-pop" role="tooltip" data-od-id="path-1-0-0-0-0-3-3-1">
+                <img src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_3a501d7221.png" alt="新浪财经移动版下载二维码" width="280" height="280">
+                <p>扫码下载移动版<span>iOS · Android · HarmonyOS</span></p>
+              </div>
+            </div>
+          </div>
+          <div class="hero-meta" data-od-id="hero-meta">
+            <span class="dot">当前版本 V1.2.4</span>
+            <span class="dot">免费下载使用</span>
+            <span class="dot">Windows 10+ / macOS 12+ 双平台</span>
+            <span class="dot">移动版:iOS · Android · HarmonyOS</span>
+          </div>
+        </div>
+        <!-- Hero:真实软件界面(浅色主题 · 个股 K 线) + 蓝色渐变氛围背景 -->
+        <div class="hero-visual">
+          <img class="hero-globe" src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_f978b02d39.jpg" alt="" aria-hidden="true" loading="lazy">
+          <img class="hero-glow-day" src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_93f7906b53.png" alt="" aria-hidden="true" loading="lazy">
+          <figure class="shot-frame hero-shot" data-od-id="hero-shot">
+            <img class="shot-night" src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_977d9a28f8.png" alt="新浪财经客户端首页:今日概览,7×24 快讯、时事焦点、自选列表与热门板块一屏聚合" width="2500" height="1306" fetchpriority="high">
+            <img class="shot-day" src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_c91d9626dd.png" alt="新浪财经客户端首页(日间主题):今日概览,7×24 快讯、时事焦点、自选列表与热门板块一屏聚合" width="2500" height="1339" loading="lazy">
+          </figure>
+        </div>
+      </div>
+      <div class="hero-note">
+        <span>走马灯行情数据仅为演示 · 软件界面以实际版本为准</span>
+        <span>沪深京 · 港股 · 美股 · 期货 · 外汇 · 全球指数</span>
+      </div>
+    </div>
+
+    <!-- 行情走马灯 -->
+    <div class="ticker-band" data-od-id="ticker" aria-label="全球主要指数行情示意">
+      <div class="ticker" id="ticker" data-od-id="path-1-0-1-0"></div>
+    </div>
+  </section>
+
+  <!-- ================= 功能特性 ================= -->
+  <section class="section" id="features" data-od-id="features">
+    <div class="wrap" data-od-id="path-1-1-0">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Features</p>
+          <h2 data-od-id="path-1-1-0-0-0-1">为桌面看盘,<br>重做每一个细节。</h2>
+        </div>
+        <a class="btn btn--ghost btn--sm" href="#download" data-od-id="path-1-1-0-0-1">立即体验</a>
+      </div>
+      <div class="feat-grid">
+        <article class="feat-card" data-od-id="feat-global">
+          <div class="feat-ic" aria-hidden="true" data-od-id="path-1-1-0-1-0-0">
+            <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="17"></circle><path d="M5 22h34M22 5c6 5 6 29 0 34c-6-5-6-29 0-34z"></path></svg>
+          </div>
+          <h3 data-od-id="path-1-1-0-1-0-1">全球行情,实时呈现</h3>
+          <p>覆盖沪深京 A 股、港股、美股、国内期货、现货、外汇与全球重要指数。一屏尽览环球市场,数据实时刷新。</p>
+          <p class="feat-tag">A股 · 港股 · 美股 · 期货 · 外汇</p>
+        </article>
+        <article class="feat-card" data-od-id="feat-kline">
+          <div class="feat-ic" aria-hidden="true" data-od-id="path-1-1-0-1-1-0">
+            <svg viewBox="0 0 44 44"><line x1="12" y1="6" x2="12" y2="14"></line><line x1="12" y1="26" x2="12" y2="36"></line><rect x="8" y="14" width="8" height="12"></rect><line x1="22" y1="4" x2="22" y2="10"></line><line x1="22" y1="24" x2="22" y2="40"></line><rect x="18" y="10" width="8" height="14"></rect><line x1="32" y1="10" x2="32" y2="20"></line><line x1="32" y1="30" x2="32" y2="38"></line><rect x="28" y="20" width="8" height="10"></rect></svg>
+          </div>
+          <h3 data-od-id="path-1-1-0-1-1-1">更大 K 线,全新配色</h3>
+          <p>所有系统组件支持自由拉伸,行情图表想多大就多大。K 线全新特调颜色,视觉更柔和,兼具色盲友好与护眼。</p>
+          <p class="feat-tag">自由拉伸 · 色盲友好 · 护眼配色</p>
+        </article>
+        <article class="feat-card" data-od-id="feat-night">
+          <div class="feat-ic" aria-hidden="true" data-od-id="path-1-1-0-1-2-0">
+            <svg viewBox="0 0 44 44"><path d="M30 6a16 16 0 1 0 8 28A18 18 0 0 1 30 6z"></path></svg>
+          </div>
+          <h3 data-od-id="path-1-1-0-1-2-1">全局夜间模式</h3>
+          <p>所有页面均适配夜间模式,降低夜间看盘的视觉负担。右上角头像 → 设置 → 显示模式,一键切换,舒适陪伴每个交易夜。</p>
+          <p class="feat-tag">全局适配 · 一键切换</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 界面预览 ================= -->
+  <section class="section" id="screens" data-od-id="screens">
+    <div class="wrap" data-od-id="path-1-2-0">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Interface</p>
+          <h2 data-od-id="path-1-2-0-0-0-1">界面预览。</h2>
+          <p class="screens-intro">芝麻AI 助理、全市场行情、个股 K 线、夜间模式——每个界面,都为高效看盘而设计。</p>
+        </div>
+        <div class="shot-nav" data-od-id="shot-nav">
+          <div class="shot-dots" id="shot-dots" role="tablist" aria-label="截图切换" data-od-id="path-1-2-0-0-1-0"></div>
+          <button class="round-btn" id="shot-prev" aria-label="上一张" data-od-id="path-1-2-0-0-1-1">
+            <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"></path></svg>
+          </button>
+          <button class="round-btn" id="shot-next" aria-label="下一张" data-od-id="path-1-2-0-0-1-2">
+            <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"></path></svg>
+          </button>
+        </div>
+      </div>
+      <div class="shots">
+        <div class="shot-viewport">
+          <div class="shot-track" id="shot-track" data-od-id="path-1-2-0-1-0-0">
+            <figure class="shot">
+              <div class="shot-frame">
+                <img src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_a25005d6ec.png" alt="新浪财经芝麻AI:AI 投资助理对话界面" width="2500" height="1402" loading="lazy">
+              </div>
+              <figcaption><b>01 · 新浪财经芝麻AI</b><span>投资,就找新浪财经芝麻AI</span></figcaption>
+            </figure>
+            <figure class="shot">
+              <div class="shot-frame">
+                <img src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_977d9a28f8.png" alt="首页:今日概览,7×24 快讯、时事焦点、自选列表与热门板块一屏聚合" width="2500" height="1306" loading="lazy">
+              </div>
+              <figcaption><b>02 · 首页</b><span>7×24 快讯 · 时事焦点 · 自选 · 热门板块,开屏即览</span></figcaption>
+            </figure>
+            <figure class="shot">
+              <div class="shot-frame">
+                <img src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_32632a2f3d.png" alt="全市场行情:指数总览与沪深行情列表" width="3032" height="1624" loading="lazy">
+              </div>
+              <figcaption><b>03 · 全市场行情</b><span>指数总览 · 沪深京行情列表,一屏尽览</span></figcaption>
+            </figure>
+            <figure class="shot">
+              <div class="shot-frame">
+                <img src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_5d0821df3d.png" alt="个股 K 线:更大图表与个股资讯同屏" width="3032" height="1624" loading="lazy">
+              </div>
+              <figcaption><b>04 · 个股 K 线</b><span>更大 K 线图表 · 资讯评论同屏联动</span></figcaption>
+            </figure>
+            <figure class="shot">
+              <div class="shot-frame">
+                <img src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_ebeee24350.png" alt="夜间模式:自选列表与个股面板深色界面" width="3032" height="1624" loading="lazy">
+              </div>
+              <figcaption><b>05 · 全局夜间模式</b><span>所有页面适配深色,夜间看盘更舒适</span></figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 下载 ================= -->
+  <section class="section" id="download" data-od-id="download">
+    <div class="wrap" data-od-id="path-1-3-0">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Download</p>
+          <h2 data-od-id="path-1-3-0-0-0-1">选择你的平台,<br>即刻开始。</h2>
+        </div>
+      </div>
+      <div class="dl-grid">
+        <article class="dl-card" data-od-id="dl-win" data-os="win">
+          <span class="dl-rec" hidden="">推荐</span>
+          <div class="dl-os" data-od-id="path-1-3-0-1-0-1">
+            <svg class="os-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.6 4.2 21 3v8.5h-9.4zM3 12.5h7.5v7.1L3 18.5zM11.6 12.5H21V21l-9.4-1.3z"></path></svg>
+            <h3 data-od-id="path-1-3-0-1-0-1-1">Windows</h3>
+          </div>
+          <p class="dl-sub">64 位桌面安装包</p>
+          <div class="dl-meta" data-od-id="path-1-3-0-1-0-3">
+            <span>版本 <b>V1.2.4</b></span>
+            <span>格式 <b>.exe 安装程序</b></span>
+            <span>架构 <b>x64</b></span>
+          </div>
+          <a class="btn btn--solid" href="https://file.finance.sina.com.cn/sinafinancedesktop/install/sinafinancedesktop_windows_installer_x64_1.2.4(1.2.4).exe" data-od-id="path-1-3-0-1-0-4">下载 Windows 版</a>
+        </article>
+        <article class="dl-card" data-od-id="dl-mac-arm" data-os="mac-arm">
+          <span class="dl-rec" hidden="">推荐</span>
+          <div class="dl-os" data-od-id="path-1-3-0-1-1-1">
+            <svg class="os-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.49.96 1.39 2.1 2.94 3.6 2.88 1.45-.06 2-.93 3.75-.93s2.25.93 3.78.9c1.56-.03 2.55-1.41 3.5-2.8 1.1-1.61 1.55-3.17 1.58-3.25-.04-.02-3.03-1.16-3.09-4.59zM14.16 4.06c.8-.97 1.34-2.32 1.19-3.66-1.15.05-2.55.77-3.38 1.74-.74.85-1.39 2.23-1.22 3.54 1.29.1 2.6-.65 3.41-1.62z"></path></svg>
+            <h3 data-od-id="path-1-3-0-1-1-1-1">macOS</h3>
+          </div>
+          <p class="dl-sub">适配 Apple M 系列芯片</p>
+          <div class="dl-meta" data-od-id="path-1-3-0-1-1-3">
+            <span>版本 <b>V1.2.4</b></span>
+            <span>格式 <b>.dmg 镜像</b></span>
+            <span>架构 <b>arm64</b></span>
+          </div>
+          <a class="btn btn--solid" href="https://file.finance.sina.com.cn/sinafinancedesktop/install/sinafinancedesktop-1.2.4-arm64.dmg" data-od-id="path-1-3-0-1-1-4">下载 M 系列版</a>
+        </article>
+        <article class="dl-card" data-od-id="dl-mac-intel" data-os="mac-intel">
+          <div class="dl-os" data-od-id="path-1-3-0-1-2-0">
+            <svg class="os-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.05 12.54c-.03-2.89 2.36-4.27 2.47-4.34-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.49.96 1.39 2.1 2.94 3.6 2.88 1.45-.06 2-.93 3.75-.93s2.25.93 3.78.9c1.56-.03 2.55-1.41 3.5-2.8 1.1-1.61 1.55-3.17 1.58-3.25-.04-.02-3.03-1.16-3.09-4.59zM14.16 4.06c.8-.97 1.34-2.32 1.19-3.66-1.15.05-2.55.77-3.38 1.74-.74.85-1.39 2.23-1.22 3.54 1.29.1 2.6-.65 3.41-1.62z"></path></svg>
+            <h3 data-od-id="path-1-3-0-1-2-0-1">macOS</h3>
+          </div>
+          <p class="dl-sub">适配 Intel 芯片</p>
+          <div class="dl-meta" data-od-id="path-1-3-0-1-2-2">
+            <span>版本 <b>V1.2.4</b></span>
+            <span>格式 <b>.dmg 镜像</b></span>
+            <span>架构 <b>x64</b></span>
+          </div>
+          <a class="btn" href="https://file.finance.sina.com.cn/sinafinancedesktop/install/sinafinancedesktop-1.2.4-x64.dmg" data-od-id="path-1-3-0-1-2-3">下载 Intel 版</a>
+        </article>
+        <article class="dl-card" data-od-id="dl-mobile">
+          <div class="dl-os" data-od-id="path-1-3-0-1-3-0">
+            <svg class="os-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"></rect><path d="M10.5 5h3"></path></svg>
+            <h3 data-od-id="path-1-3-0-1-3-0-1">移动版</h3>
+          </div>
+          <p class="dl-sub">扫码下载手机客户端</p>
+          <div class="qr-box" data-od-id="dl-qr">
+            <img id="qr-img" width="116" height="116" alt="新浪财经移动版下载二维码" src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_3a501d7221.png" data-od-id="path-1-3-0-1-3-2-0">
+          </div>
+          <div class="dl-platforms" data-od-id="path-1-3-0-1-3-3"><span>iOS</span><span>·</span><span>Android</span><span>·</span><span>HarmonyOS</span></div>
+        </article>
+      </div>
+      <div class="dl-foot">
+        <span>下载即表示同意新浪财经软件许可协议 · 客户端免费提供</span>
+        <span>安装遇到问题?<a href="#faq" data-od-id="path-1-3-0-2-1-0">查看常见问题</a></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 更新日志 ================= -->
+  <section class="section" id="changelog" data-od-id="changelog">
+    <div class="wrap" data-od-id="path-1-4-0">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Changelog</p>
+          <h2 data-od-id="path-1-4-0-0-0-1">更新日志。</h2>
+        </div>
+      </div>
+      <div class="log">
+        <div class="log-row" data-od-id="log-123">
+          <div class="log-ver">
+            <p class="v">V1.2.4<span class="log-badge">Latest</span></p>
+            <p class="t">焕新升级</p>
+          </div>
+          <div class="log-body">
+            <p class="log-group">新功能 · Features</p>
+            <ul class="log-list">
+              <li><span>新闻 7×24 整体升级</span></li>
+              <li><span>自选股分时预览</span></li>
+              <li><span>行情现价线支持</span></li>
+              <li><span>红绿切换设置</span></li>
+              <li><span>行情列表增加右键菜单</span></li>
+              <li><span>行情 MACD、KDJ 显示金叉、死叉</span></li>
+              <li><span>列表现价增加红绿变化</span></li>
+              <li><span>行情 spot 类型支持分钟 K</span></li>
+              <li><span>首页 7×24 卡片新增挂链及标题样式</span></li>
+              <li><span>通知设置引导</span></li>
+            </ul>
+            <p class="log-group">优化与修复 · Improvements</p>
+            <ul class="log-list">
+              <li><span>行情引擎全面优化,毫秒级刷新速度</span></li>
+              <li><span>滚动加载优化</span></li>
+              <li><span>内存占用优化</span></li>
+              <li><span>行情预览图样式优化</span></li>
+              <li><span>夜间模式表格样式适配</span></li>
+              <li><span>一些问题修复</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="section" id="faq" data-od-id="faq">
+    <div class="wrap" data-od-id="path-1-5-0">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">FAQ</p>
+          <h2 data-od-id="path-1-5-0-0-0-1">常见问题。</h2>
+        </div>
+      </div>
+      <div class="faq-list" id="faq-list" data-od-id="path-1-5-0-1">
+        <div class="faq-item" data-od-id="faq-free">
+          <button class="faq-q" aria-expanded="false" data-od-id="path-1-5-0-1-0-0">
+            新浪财经客户端收费吗?
+            <span class="pm"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></span>
+          </button>
+          <div class="faq-a"><p>不收费。新浪财经桌面客户端<b>免费提供下载与使用</b>,全球行情、K 线图表与夜间模式等核心功能均可直接使用。</p></div>
+        </div>
+        <div class="faq-item" data-od-id="faq-os">
+          <button class="faq-q" aria-expanded="false" data-od-id="path-1-5-0-1-1-0">
+            支持哪些操作系统?
+            <span class="pm"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></span>
+          </button>
+          <div class="faq-a"><p>客户端提供 <b>Windows(x64)</b> 与 <b>macOS</b> 版本,其中 macOS 同时提供 <b>Apple M 系列(arm64)</b> 与 <b>Intel(x64)</b> 两个安装包;移动版支持 <b>iOS、Android 与 HarmonyOS</b>,可在下载区扫码安装。</p></div>
+        </div>
+        <div class="faq-item" data-od-id="faq-data">
+          <button class="faq-q" aria-expanded="false" data-od-id="path-1-5-0-1-2-0">
+            行情数据是实时的吗?覆盖哪些市场?
+            <span class="pm"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></span>
+          </button>
+          <div class="faq-a"><p>支持实时行情。覆盖范围包括<b>沪深京 A 股、国内期货、国内现货、港股、美股、外汇以及全球重要指数</b>,满足跨市场盯盘需求。</p></div>
+        </div>
+        <div class="faq-item" data-od-id="faq-night">
+          <button class="faq-q" aria-expanded="false" data-od-id="path-1-5-0-1-3-0">
+            如何开启夜间模式?
+            <span class="pm"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg></span>
+          </button>
+          <div class="faq-a"><p>点击客户端<b>右上角头像</b>进入设置页面,打开「显示模式」,选择「夜间」即可。所有页面均已适配深色显示。</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ================= 页脚 ================= -->
+<footer class="footer" data-od-id="footer">
+  <div class="wrap" data-od-id="path-2-0">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <img class="logo-night" src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_5f42bcda33.png" alt="新浪财经 · 打破信息不对称" width="436" height="159">
+        <img class="logo-day" src="https://n.sinaimg.cn/finance/66ceb6d9/20260811/img_5779805d33.png" alt="新浪财经 · 打破信息不对称" width="436" height="159">
+      </div>
+      <div class="foot-col">
+        <h4 data-od-id="path-2-0-0-1-0">产品</h4>
+        <a href="#features" data-od-id="path-2-0-0-1-1">功能特性</a>
+        <a href="#screens" data-od-id="path-2-0-0-1-2">界面预览</a>
+        <a href="#download" data-od-id="path-2-0-0-1-3">立即下载</a>
+        <a href="#changelog" data-od-id="path-2-0-0-1-4">更新日志</a>
+      </div>
+      <div class="foot-col">
+        <h4 data-od-id="path-2-0-0-2-0">支持</h4>
+        <a href="#faq" data-od-id="path-2-0-0-2-1">常见问题</a>
+        <a href="https://finance.sina.com.cn/" target="_blank" rel="noopener" data-od-id="path-2-0-0-2-2">新浪财经首页</a>
+      </div>
+      <div class="foot-col">
+        <h4 data-od-id="path-2-0-0-3-0">公司</h4>
+        <a href="https://marketing.hd.weibo.com/" target="_blank" rel="noopener" data-od-id="path-2-0-0-3-1">广告营销</a>
+        <a href="http://www.sina.com.cn/contactus.html" target="_blank" rel="noopener" data-od-id="path-2-0-0-3-2">联系我们</a>
+        <a href="http://corp.sina.com.cn/chn/sina_job.html" target="_blank" rel="noopener" data-od-id="path-2-0-0-3-2">招聘信息</a>
+      </div>
+      <div class="foot-col">
+        <h4 data-od-id="path-2-0-0-4-0">其他</h4>
+        <a href="https://finance.sina.cn/finance_zt/financeapp/feedback_index.shtml" target="_blank" rel="noopener" data-od-id="path-2-0-0-4-1">意见反馈</a>
+      </div>
+    </div>
+    <div class="foot-base">
+      <span>Copyright © 1996–2026 SINA Corporation, All Rights Reserved</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   交互脚本
+   1) 行情走马灯(示意数据,确定性伪随机涨跌幅)
+   2) 截图轮播
+   3) 下载系统识别与推荐标记
+   4) FAQ 手风琴 / 移动端导航
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* ---------- 走马灯指数数据(新浪实时行情) ---------- */
+  /* 数据源:https://hq.sinajs.cn/list=...  返回 GBK 编码的 var hq_str_代码="字段..."  */
+  /* 字段位置因品种而异,priceIdx=最新价字段,pct 取值方式见 parser */
+  var TICKS = [
+    { n: '上证指数', code: 'sh000001', priceIdx: 3, prevIdx: 2, pctMode: 'calc' },
+    { n: '深证成指', code: 'sz399001', priceIdx: 3, prevIdx: 2, pctMode: 'calc' },
+    { n: '创业板指', code: 'sz399006', priceIdx: 3, prevIdx: 2, pctMode: 'calc' },
+    { n: '恒生指数', code: 'rt_hkHSI', priceIdx: 6, prevIdx: 3, pctMode: 'calc' },
+    { n: '纳斯达克', code: 'gb_ixic', priceIdx: 1, pctIdx: 2, pctMode: 'direct' },
+    { n: '标普500', code: 'gb_inx', priceIdx: 1, pctIdx: 2, pctMode: 'direct' },
+    { n: '道琼斯', code: 'gb_dji', priceIdx: 1, pctIdx: 2, pctMode: 'direct' },
+    { n: '美元/人民币', code: 'fx_susdcny', priceIdx: 8, prevIdx: 3, pctMode: 'calc' },
+    { n: '伦敦金', code: 'hf_XAU', priceIdx: 0, prevIdx: 7, pctMode: 'calc' },
+    { n: '布伦特原油', code: 'hf_OIL', priceIdx: 0, prevIdx: 7, pctMode: 'calc' }
+  ];
+
+  /* ---------- 行情走马灯 ---------- */
+  (function () {
+    var t = document.getElementById('ticker');
+    if (!t) return;
+
+    /* 千分位格式化 */
+    function fmt(num, decimals) {
+      if (num === null || num === undefined || isNaN(num)) return '--';
+      var fixed = Number(num).toFixed(decimals);
+      var parts = fixed.split('.');
+      parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return parts.join('.');
+    }
+
+    /* 价格小数位:指数/美股 2 位,外汇 4 位,黄金 2 位,原油 2 位 */
+    function decimalsOf(name) {
+      if (name === '美元/人民币') return 4;
+      return 2;
+    }
+
+    /* 渲染单条 */
+    function render(item) {
+      var name = item.n;
+      var price = item.price;
+      var pct = item.pct;
+      var dec = decimalsOf(name);
+      var pStr = (price === null || price === undefined) ? '--' : fmt(price, dec);
+      var cStr, cls;
+      if (pct === null || pct === undefined || isNaN(pct)) {
+        cStr = '--'; cls = 'flat';
+      } else {
+        cls = pct > 0.001 ? 'up' : (pct < -0.001 ? 'down' : 'flat');
+        /* 先四舍五入到两位,再用 parseFloat 消除 "-0.00"(如 -0.00003 → 0),避免负零不好看 */
+        var pctFixed = parseFloat(pct.toFixed(2));
+        cStr = (pctFixed > 0 ? '+' : '') + pctFixed.toFixed(2) + '%';
+      }
+      return '<span class="tick-item"><span class="name">' + name + '</span>' +
+        '<span class="val tabular">' + pStr + '</span>' +
+        '<span class="chg ' + cls + '">' + cStr + '</span></span>';
+    }
+
+    /* 刷新走马灯 DOM(保留双份实现无缝滚动) */
+    function paint() {
+      var html = TICKS.map(render).join('');
+      t.innerHTML = html + html;
+    }
+
+    /* 解析一条行情串,写入 item.price / item.pct */
+    function parse(item, str) {
+      if (!str) return;
+      var arr = str.split(',');
+      var price = parseFloat(arr[item.priceIdx]);
+      if (!isNaN(price)) item.price = price;
+
+      var pct;
+      if (item.pctMode === 'direct' && item.pctIdx != null) {
+        pct = parseFloat(arr[item.pctIdx]);
+      } else if (item.prevIdx != null) {
+        var prev = parseFloat(arr[item.prevIdx]);
+        if (!isNaN(prev) && prev !== 0) pct = (price - prev) / prev * 100;
+      }
+      if (pct !== undefined && !isNaN(pct)) item.pct = pct;
+    }
+
+    /* 用 JSONP(script 标签)方式请求新浪行情,绕过跨域限制
+       hq.sinajs.cn/list=a,b,c 返回 GBK 编码的多个 var hq_str_代码="...",浏览器执行后挂到 window 上
+       注意:该接口不支持除 list 外的任何参数(不能加时间戳等),故用随机查询名避免缓存 */
+    var pendingScript = null;
+    function fetchQuotes() {
+      if (pendingScript && pendingScript.parentNode) pendingScript.parentNode.removeChild(pendingScript);
+
+      var codes = TICKS.map(function (item) { return item.code; }).join(',');
+      var s = document.createElement('script');
+      s.src = 'https://hq.sinajs.cn/list=' + codes;
+      s.charset = 'gbk';
+      s.async = true;
+      s.onload = s.onerror = function () {
+        TICKS.forEach(function (item) {
+          var raw = '';
+          try { raw = window['hq_str_' + item.code]; } catch (e) { raw = ''; }
+          parse(item, raw);
+        });
+        paint();
+        if (s.parentNode) s.parentNode.removeChild(s);
+        pendingScript = null;
+      };
+      pendingScript = s;
+      document.head.appendChild(s);
+    }
+
+    /* 首屏先用占位渲染,避免空白;随后立即拉取真实行情 */
+    paint();
+    fetchQuotes();
+    /* 每 10 秒刷新一次价格与涨跌幅 */
+    setInterval(fetchQuotes, 10000);
+  })();
+
+  /* ---------- 截图轮播 ---------- */
+  (function () {
+    var track = document.getElementById('shot-track');
+    if (!track) return;
+    var slides = track.children, idx = 0;
+    var dots = document.getElementById('shot-dots');
+    for (var i = 0; i < slides.length; i++) {
+      var b = document.createElement('button');
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-label', '第 ' + (i + 1) + ' 张截图');
+      (function (k) { b.addEventListener('click', function () { go(k); }); })(i);
+      dots.appendChild(b);
+    }
+    function go(k) {
+      idx = (k + slides.length) % slides.length;
+      track.style.transform = 'translateX(-' + idx * 100 + '%)';
+      Array.prototype.forEach.call(dots.children, function (d, j) {
+        d.classList.toggle('on', j === idx);
+      });
+    }
+    document.getElementById('shot-prev').addEventListener('click', function () { go(idx - 1); });
+    document.getElementById('shot-next').addEventListener('click', function () { go(idx + 1); });
+    /* 触摸滑动 */
+    var sx = null;
+    track.addEventListener('pointerdown', function (e) { sx = e.clientX; });
+    window.addEventListener('pointerup', function (e) {
+      if (sx === null) return;
+      var dx = e.clientX - sx; sx = null;
+      if (Math.abs(dx) > 48) go(idx + (dx < 0 ? 1 : -1));
+    });
+    go(0);
+  })();
+
+  /* ---------- 系统识别:标记推荐下载 ---------- */
+  (function () {
+    var ua = navigator.userAgent || '';
+    var os = null;
+    if (/Windows/i.test(ua)) os = 'win';
+    else if (/Mac OS X/i.test(ua)) {
+      /* 浏览器无法可靠区分 Apple Silicon 与 Intel;现役 Mac 以 M 系列为主,默认推荐 arm64 */
+      os = 'mac-arm';
+    }
+    if (!os) return;
+    var card = document.querySelector('.dl-card[data-os="' + os + '"]');
+    // if (card) {
+    //   card.classList.add('rec');
+    //   var tag = card.querySelector('.dl-rec');
+    //   if (tag) tag.hidden = false;
+    // }
+    var heroBtn = document.querySelector('.hero-ctas [data-dl="' + os + '"]');
+    if (heroBtn) heroBtn.setAttribute('data-rec', '1');
+  })();
+
+  /* ---------- FAQ 手风琴 ---------- */
+  document.querySelectorAll('.faq-item').forEach(function (item) {
+    var q = item.querySelector('.faq-q'), a = item.querySelector('.faq-a');
+    q.addEventListener('click', function () {
+      var open = item.classList.toggle('open');
+      q.setAttribute('aria-expanded', String(open));
+      a.style.maxHeight = open ? a.scrollHeight + 'px' : '0px';
+    });
+  });
+
+  /* ---------- 主题切换 ---------- */
+  (function () {
+    var btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'day' ? 'night' : 'day';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('sina-theme', next); } catch (e) {}
+    });
+  })();
+
+  /* ---------- 移动端下载二维码弹层(触屏点按) ---------- */
+  (function () {
+    var wrap = document.querySelector('.btn-mobile');
+    var btn = document.getElementById('mobile-dl-btn');
+    if (!wrap || !btn) return;
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = wrap.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', function (e) {
+      if (!wrap.contains(e.target)) {
+        wrap.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        wrap.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  })();
+
+  /* ---------- 移动端导航 ---------- */
+  (function () {
+    var burger = document.getElementById('nav-burger');
+    var links = document.getElementById('nav-links');
+    burger.addEventListener('click', function () {
+      var open = links.classList.toggle('open');
+      burger.setAttribute('aria-expanded', String(open));
+    });
+    links.addEventListener('click', function (e) {
+      if (e.target.tagName === 'A') links.classList.remove('open');
+    });
+  })();
+
+  /* ---------- 二维码加载失败时的占位兜底 ---------- */
+  (function () {
+    var img = document.getElementById('qr-img');
+    if (!img) return;
+    img.addEventListener('error', function () {
+      var box = img.parentElement;
+      img.remove();
+      var d = document.createElement('div');
+      d.className = 'qr-fallback';
+      d.textContent = '扫码下载';
+      box.appendChild(d);
+    });
+  })();
+})();
+</script>
+
+
+<script data-od-snapshot-bridge="">(function(){
+  var SNAPSHOT_STYLE_PROPS = [
+    'display','position','box-sizing','width','height','min-width','max-width','min-height','max-height',
+    'margin','margin-top','margin-right','margin-bottom','margin-left',
+    'padding','padding-top','padding-right','padding-bottom','padding-left',
+    'border','border-top','border-right','border-bottom','border-left','border-radius',
+    'font','font-family','font-size','font-weight','font-style','line-height','letter-spacing',
+    'color','background-color','opacity','transform','transform-origin','overflow','overflow-x','overflow-y',
+    'white-space','text-align','vertical-align','object-fit','object-position',
+    'flex','flex-direction','flex-wrap','flex-grow','flex-shrink','flex-basis',
+    'grid','grid-template-columns','grid-template-rows','grid-column','grid-row',
+    'gap','row-gap','column-gap','align-items','align-content','align-self',
+    'justify-items','justify-content','justify-self','inset','top','right','bottom','left',
+    'z-index','box-shadow','text-shadow'
+  ];
+  function copyComputedStyle(source, target){
+    if (!source || !target || source.nodeType !== 1 || target.nodeType !== 1) return;
+    var computed = window.getComputedStyle(source);
+    var style = target.getAttribute('style') || '';
+    for (var i = 0; i < SNAPSHOT_STYLE_PROPS.length; i++){
+      var prop = SNAPSHOT_STYLE_PROPS[i];
+      var value = computed.getPropertyValue(prop);
+      if (value) style += prop + ':' + value + ';';
+    }
+    target.setAttribute('style', style);
+  }
+  function syncElementState(source, target){
+    var tag = source.tagName ? source.tagName.toLowerCase() : '';
+    if (tag === 'img' && source.currentSrc) target.setAttribute('src', source.currentSrc);
+    if (tag === 'input' || tag === 'textarea') target.setAttribute('value', source.value || '');
+    if (tag === 'canvas') {
+      try {
+        var img = document.createElement('img');
+        img.setAttribute('src', source.toDataURL('image/png'));
+        img.setAttribute('style', target.getAttribute('style') || '');
+        target.parentNode && target.parentNode.replaceChild(img, target);
+      } catch (_) {}
+    }
+  }
+  function inlineSnapshotStyles(originalRoot, cloneRoot){
+    copyComputedStyle(originalRoot, cloneRoot);
+    syncElementState(originalRoot, cloneRoot);
+    var originals = originalRoot.querySelectorAll('*');
+    var clones = cloneRoot.querySelectorAll('*');
+    var count = Math.min(originals.length, clones.length, 3500);
+    for (var i = 0; i < count; i++){
+      copyComputedStyle(originals[i], clones[i]);
+      syncElementState(originals[i], clones[i]);
+    }
+    var scripts = cloneRoot.querySelectorAll('script');
+    for (var s = scripts.length - 1; s >= 0; s--) scripts[s].remove();
+    var links = cloneRoot.querySelectorAll('link[rel~="stylesheet"], link[rel~="preload"], link[rel~="preconnect"]');
+    for (var l = links.length - 1; l >= 0; l--) links[l].remove();
+    var styles = cloneRoot.querySelectorAll('style');
+    for (var st = 0; st < styles.length; st++) {
+      styles[st].textContent = (styles[st].textContent || '')
+        .replace(/@import[^;]+;/gi, '')
+        .replace(/@font-face\s*\{[^}]*\}/gi, '');
+    }
+  }
+  function waitForImages(){
+    var imgs = Array.prototype.slice.call(document.images || []);
+    return Promise.all(imgs.map(function(img){
+      if (img.complete) return Promise.resolve();
+      return new Promise(function(resolve){
+        img.addEventListener('load', resolve, { once: true });
+        img.addEventListener('error', resolve, { once: true });
+      });
+    }));
+  }
+  function scrollOffset(){
+    var doc = document.documentElement;
+    var body = document.body;
+    return {
+      x: Math.max(window.scrollX || 0, doc ? doc.scrollLeft || 0 : 0, body ? body.scrollLeft || 0 : 0),
+      y: Math.max(window.scrollY || 0, doc ? doc.scrollTop || 0 : 0, body ? body.scrollTop || 0 : 0)
+    };
+  }
+  function escapeAttribute(value){
+    return String(value || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  }
+  function renderSnapshot(id){
+    var w = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 1);
+    var h = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 1);
+    var dpr = window.devicePixelRatio || 1;
+    var docW = Math.max(w, document.documentElement.scrollWidth || 0, document.body ? document.body.scrollWidth : 0);
+    var docH = Math.max(h, document.documentElement.scrollHeight || 0, document.body ? document.body.scrollHeight : 0);
+    var clone = document.documentElement.cloneNode(true);
+    clone.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+    inlineSnapshotStyles(document.documentElement, clone);
+    var scroll = scrollOffset();
+    var cloneBody = clone.querySelector('body');
+    var rootStyle = clone.getAttribute('style') || '';
+    var bodyStyle = cloneBody ? cloneBody.getAttribute('style') || '' : '';
+    // foreignObject requires well-formed XHTML: empty elements (input, img, br,
+    // hr, meta...) must be self-closing and attributes/entities must be escaped.
+    // innerHTML serializes as HTML and leaves <input> unclosed, which makes the
+    // SVG image fail to parse ('snapshot image failed'). XMLSerializer emits
+    // valid XML so foreignObject can render it.
+    var serializer = new XMLSerializer();
+    var contentRoot = cloneBody || clone;
+    var bodyContent = '';
+    var kids = contentRoot.childNodes;
+    for (var k = 0; k < kids.length; k++) {
+      try { bodyContent += serializer.serializeToString(kids[k]); } catch (_) {}
+    }
+    var wrapperStyle = rootStyle + bodyStyle +
+      'margin:0;position:relative;left:' + (-scroll.x) + 'px;top:' + (-scroll.y) + 'px;' +
+      'width:' + docW + 'px;height:' + docH + 'px;overflow:visible;';
+    var html = '<div xmlns="http://www.w3.org/1999/xhtml" style="' + escapeAttribute(wrapperStyle) + '">' + bodyContent + '</div>';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+      '<foreignObject x="0" y="0" width="' + docW + '" height="' + docH + '">' +
+      html +
+      '</foreignObject></svg>';
+    var img = new Image();
+    img.onload = function(){
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.floor(w * dpr));
+        canvas.height = Math.max(1, Math.floor(h * dpr));
+        var ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('no 2d context');
+        ctx.scale(dpr, dpr);
+        ctx.drawImage(img, 0, 0, w, h);
+        window.parent.postMessage({ type: 'od:snapshot:result', id: id, dataUrl: canvas.toDataURL('image/png'), w: canvas.width, h: canvas.height }, '*');
+      } catch (err) {
+        window.parent.postMessage({ type: 'od:snapshot:result', id: id, error: String(err && err.message || err) }, '*');
+      }
+    };
+    function encodedSvgDataUrl(){
+      var encoded = encodeURIComponent(svg);
+      return 'data:image/svg+xml;charset=utf-8,' + encoded;
+    }
+    img.onerror = function(){
+      window.parent.postMessage({ type: 'od:snapshot:result', id: id, error: 'snapshot image failed' }, '*');
+    };
+    img.src = encodedSvgDataUrl();
+  }
+  window.addEventListener('message', function(ev){
+    var data = ev && ev.data;
+    if (!data || data.type !== 'od:snapshot' || !data.id) return;
+    waitForImages().then(function(){ renderSnapshot(String(data.id)); });
+  });
+})();</script><script data-od-srcdoc-transport-activation="">(function(){
+  window.addEventListener('message', function(ev){
+    var data = ev && ev.data;
+    if (!data || data.type !== 'od:srcdoc-transport-activate' || typeof data.html !== 'string') return;
+    document.open();
+    document.write(data.html);
+    document.close();
+  });
+})();</script><script src="https://pluto.sina.cn/gk/match?id=1"></script><script src="https://n.sinaimg.cn/default/7bd4e141/20251210/log.js"></script><!-- body code begin -->
+
+<!-- SSO_UPDATECOOKIE_START -->
+<script type="text/javascript">var sinaSSOManager=sinaSSOManager||{};sinaSSOManager.q=function(b){if(typeof b!="object"){return""}var a=new Array();for(key in b){a.push(key+"="+encodeURIComponent(b[key]))}return a.join("&")};sinaSSOManager.es=function(f,d,e){var c=document.getElementsByTagName("head")[0];var a=document.getElementById(f);if(a){c.removeChild(a)}var b=document.createElement("script");if(e){b.charset=e}else{b.charset="gb2312"}b.id=f;b.type="text/javascript";d+=(/\?/.test(d)?"&":"?")+"_="+(new Date()).getTime();b.src=d;c.appendChild(b)};sinaSSOManager.doCrossDomainCallBack=function(a){sinaSSOManager.crossDomainCounter++;document.getElementsByTagName("head")[0].removeChild(document.getElementById(a.scriptId))};sinaSSOManager.crossDomainCallBack=function(a){if(!a||a.retcode!=0){return false}var d=a.arrURL;var b,f;var e={callback:"sinaSSOManager.doCrossDomainCallBack"};sinaSSOManager.crossDomainCounter=0;if(d.length==0){return true}for(var c=0;c<d.length;c++){b=d[c];f="ssoscript"+c;e.scriptId=f;b=b+(/\?/.test(b)?"&":"?")+sinaSSOManager.q(e);sinaSSOManager.es(f,b)}};sinaSSOManager.updateCookieCallBack=function(c){var d="ssoCrossDomainScriptId";var a="http://login.sina.com.cn/sso/crossdomain.php";if(c.retcode==0){var e={scriptId:d,callback:"sinaSSOManager.crossDomainCallBack",action:"login",domain:"sina.com.cn"};var b=a+"?"+sinaSSOManager.q(e);sinaSSOManager.es(d,b)}else{}};sinaSSOManager.updateCookie=function(){var g=1800;var p=7200;var b="ssoLoginScript";var h=3600*24;var i="sina.com.cn";var m=1800;var l="http://login.sina.com.cn/sso/updatetgt.php";var n=null;var f=function(e){var r=null;var q=null;switch(e){case"sina.com.cn":q=sinaSSOManager.getSinaCookie();if(q){r=q.et}break;case"sina.cn":q=sinaSSOManager.getSinaCookie();if(q){r=q.et}break;case"51uc.com":q=sinaSSOManager.getSinaCookie();if(q){r=q.et}break}return r};var j=function(){try{return f(i)}catch(e){return null}};try{if(g>5){if(n!=null){clearTimeout(n)}n=setTimeout("sinaSSOManager.updateCookie()",g*1000)}var d=j();var c=(new Date()).getTime()/1000;var o={};if(d==null){o={retcode:6102}}else{if(d<c){o={retcode:6203}}else{if(d-h+m>c){o={retcode:6110}}else{if(d-c>p){o={retcode:6111}}}}}if(o.retcode!==undefined){return false}var a=l+"?callback=sinaSSOManager.updateCookieCallBack";sinaSSOManager.es(b,a)}catch(k){}return true};sinaSSOManager.updateCookie();</script>
+<!-- SSO_UPDATECOOKIE_END -->
+
+<!-- body code end -->
+
+</body></html>

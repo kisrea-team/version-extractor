@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <title>wax and wane - cliPSafe</title>
+        <link rel="shortcut icon" href="/favicon.ico" type="image/x-icon">
+        <meta name="author" content="Ross P Mohn">
+        <meta name="copyright" content="(C)opyright 2006-2023 by Ross P Mohn">
+        <meta name="robots" content="index,follow">
+        <link rel="stylesheet" type="text/css" href="styles/ww.css">
+    </head>
+    <body>
+        <div id="sidebar">
+        <a href='https://waxandwane.org/'><img src='images/waxandwane-logo100.png' alt="wax and wane logo"></a>
+        <div id="phase"></div>
+<h2>menu</h2>
+    <a href='https://www.a4term.com'>a4</a><br>
+    <a href='https://waxandwane.org/dvtm.html'>dvtm</a><br>
+    <a href='https://waxandwane.org/clipsafe.html'>clipsafe</a><br>
+    <a href='https://waxandwane.org/oldtime.html'>Old-Time Music</a><br>
+    <a href='https://waxandwane.org/gamelan.html'>Gamelan</a><br>
+    <a href='https://waxandwane.org/NMA.html'>New Music America 1986</a><br>
+    <a href='https://waxandwane.org/zines.html'>'Zines of the 1980s</a><br>
+    <a href='https://waxandwane.org/TaoistFarmer.html'>Taoist Farmer &#x9053;&#x4eba;</a><br>
+        </div>
+        <div id="page">
+<img src="/images/safe_22950.png" style="float:right; margin-bottom:5px;" alt="clipsafe logo">
+<h1>cliPSafe</h1>
+<i>A Command Line Interface to Password Safe</i>
+<hr style="clear:both">
+
+<table id="topmenu">
+    <tr>
+        <td>|
+            <a href="#Description">Description</a> |
+            <a href="#Download">Download</a> |
+            <a href="#Usage">Usage</a> |
+            <a href="#Commands">Commands</a> |
+        </td>
+    </tr>
+</table>
+
+<h2 id="Description">Description</h2>
+
+<p>cliPSafe is a command line interface (cli) to <a
+    href="http://passwordsafe.sourceforge.net/">Password Safe</a> databases.
+cliPSafe only works with version 3 databases and it currently only operates in
+read only mode. Password Safe was originally written by <a
+    href="http://www.schneier.com/passsafe.html">Bruce Schneier</a> and is now
+run as an open source project hosted on <a
+    href="http://sf.net/">SourceForge</a>.</p>
+
+<p>cliPSafe is written in Perl and requires that the following CPAN modules be
+installed:</p>
+
+<ul>
+    <li><code><a href="http://search.cpan.org/dist/Digest-SHA/lib/Digest/SHA.pm">Digest::SHA</a></code></li>
+    <li><code><a href="http://search.cpan.org/dist/Crypt-Twofish/Twofish.pm">Crypt::TwoFish</a></code></li>
+    <li><code><a href="http://search.cpan.org/dist/DateTime/lib/DateTime.pm">DateTime</a></code></li>
+</ul>
+<p>Everything else you need should come standard with your Perl installation.
+I've imported perl code from <a
+    href="http://search.cpan.org/dist/Crypt-Pwsafe/lib/Crypt/Pwsafe.pm"><code>Crypt::Pwsafe</code></a>,
+by Shufeng Tan, and the core module <a
+    href="http://perldoc.perl.org/Term/Complete.html"><code>Term::Complete</code></a>,
+by Wayne Thompson, in order to make small modifications.</p>
+
+<p>Please send all questions, comments, suggestions to me!
+<a href="mailto:rpmohn@waxandwane.org">rpmohn@waxandwane.org</a>.
+Copyright (C) 2008  Ross Palmer Mohn,
+Licensed under the
+<a href="http://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU GPLv2</a>
+for now.</p>
+
+<h2 id="Download">Download</h2>
+
+<ul>
+    <li><a href="/download/clipsafe-1.1.tar.gz">clipsafe-1.1.tar.gz</a> v1.1 (6.1k) (20081208) (<a href="/download/clipsafe-1.1.tar.gz.sha1">clipsafe-1.1.tar.gz.sha1</a>)</li>
+    <!--li><a href="/download/clipsafe-1.0.tar.gz">clipsafe-1.0.tar.gz</a> v1.0 (6.0k) (20081206)</li-->
+</ul>
+
+<h2 id="Usage">Usage</h2>
+
+<pre>    clipsafe [-f dbfname] [rxp]</pre>
+
+<p>If you just want to look up a single entry in the database, the quickest way
+is to put the entry name (or a matching regular expression) right on the
+command line. For example: <code>clipsafe mybank</code>. It's treated the same
+as if you were in the application and entered <code>show -l mybank</code>. You
+will be prompted for your master password, and then the entry will be
+displayed.</p>
+
+<p>You can specify the psafe database path on the command line using the
+<code>-f</code> switch. By default, the program looks in
+<code>~/.passwordsafe/preferences.properties</code> for your most recently used
+file. If neither of those methods work, the program prompts you to enter the
+path.</p>
+
+<h2 id="Commands">Commands</h2>
+<pre>
+    Valid commands are:
+        ls [group]      - list groups &amp; entries
+        cg &lt;group&gt;      - change group (root = /)
+        show [-l] &lt;rxp&gt; - show an entry, use -f to treat db as a flat list
+        exit            - exit clipsafe
+
+    Commands ls and cg support tab completion on group names
+</pre>
+
+<h3>ls</h3>
+
+<p>The <code>ls</code> command displays a list of entries. If you are at the
+top level, then it displays a list of groups, then a list of top level
+entries.</p>
+
+<h3>cg</h3>
+
+<p>The <code>cg</code> command is used to change from the top level into a specific
+group. To get back to the top level, enter the command <code>cg /</code>. The
+command <code>cd</code> is a synonym for <code>cg</code>.</p>
+
+<h3>show</h3>
+
+<p>The <code>show</code> command displays all the information about an entry.
+You specify the name of the entry, or you can specify a regular expression to
+match the name of the entry. If there is more than one entry that matches the
+regular expression, it will print all the matches and prompt you to enter the
+number of the one you want, or <code>0</code> (zero) to cancel.</p>
+
+<p>Using the <code>-l</code> switches tells cliPSafe to treat the database of
+entries as a single, flat list of entries rather than a hierarchy of
+sub-groups. This is useful if you know the entry name but aren't sure which
+group it is filed under.</p>
+
+<h3>exit</h3>
+
+<p>The <code>exit</code> command exits the program. You can use
+<code>quit</code> as well.</p>
+
+<hr>
+
+        </div>
+        <div id="foot">
+        <small>last modified 2022-12-31<br>
+        &copy; Copyright 2006-2023, Ross P Mohn</small>
+        </div>
+    </body>
+</html>

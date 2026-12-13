@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TickerNotch: stock and crypto ticker in your MacBook notch</title>
+  <meta name="description" content="TickerNotch puts stock and crypto prices, weather and news beside your MacBook notch. Free version forever.">
+  <meta name="theme-color" content="#0A0E15">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://bitvibelabs.com/tickernotch/">
+  <!-- Safari Smart App Banner: iPhone visitors of the Mac page get a one-tap
+       install of TickerNotch for iPhone (App Store id 6777011689). -->
+  <meta name="apple-itunes-app" content="app-id=6777011689">
+
+  <link rel="icon" type="image/svg+xml" href="/tickernotch/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/tickernotch/favicon-32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/tickernotch/apple-touch-icon.png">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://bitvibelabs.com/tickernotch/">
+  <meta property="og:title" content="TickerNotch: stock and crypto ticker in your MacBook notch">
+  <meta property="og:description" content="TickerNotch puts stock and crypto prices, weather and news beside your MacBook notch. Free version forever.">
+  <meta property="og:image" content="https://bitvibelabs.com/tickernotch/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TickerNotch wordmark on a dark background with a notch silhouette and a green price chart">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TickerNotch: stock and crypto ticker in your MacBook notch">
+  <meta name="twitter:description" content="TickerNotch puts stock and crypto prices, weather and news beside your MacBook notch. Free version forever.">
+  <meta name="twitter:image" content="https://bitvibelabs.com/tickernotch/og.png">
+
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "@id":"https://bitvibelabs.com/tickernotch/#app",
+  "name": "TickerNotch",
+  "alternateName": "TickerNotch for Mac",
+  "description": "Stock and crypto ticker, weather, social counts, system stats and news beside the MacBook notch, with menu bar pins and candlestick charts.",
+  "operatingSystem": "macOS 14 or later",
+  "applicationCategory": "FinanceApplication",
+  "softwareVersion": "1.10.4",
+  "url": "https://bitvibelabs.com/tickernotch/",
+  "downloadUrl": "https://bitvibelabs.com/tickernotch/latest.dmg",
+  "installUrl": "https://apps.apple.com/us/app/tickernotch-live-market/id6776753039?mt=12",
+  "screenshot": [
+    "https://bitvibelabs.com/tickernotch/shots/01-strip.png",
+    "https://bitvibelabs.com/tickernotch/shots/02-panel.png",
+    "https://bitvibelabs.com/tickernotch/shots/04-chart-indicators.png"
+  ],
+  "image": "https://bitvibelabs.com/tickernotch/icon-512.png",
+  "offers": [
+    {
+      "@type": "Offer",
+      "name": "Free",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    {
+      "@type": "Offer",
+      "name": "Pro monthly",
+      "price": "5",
+      "priceCurrency": "USD",
+      "priceSpecification": {
+        "@type": "UnitPriceSpecification",
+        "price": "5",
+        "priceCurrency": "USD",
+        "billingDuration": "P1M"
+      }
+    },
+    {
+      "@type": "Offer",
+      "name": "Pro lifetime",
+      "price": "40",
+      "priceCurrency": "USD"
+    }
+  ],
+  "sameAs": [
+    "https://apps.apple.com/us/app/tickernotch-live-market/id6776753039?mt=12",
+    "https://setapp.com/apps/tickernotch",
+    "https://www.producthunt.com/products/tickernotch",
+    "https://formulae.brew.sh/cask/tickernotch"
+  ],
+  "isRelatedTo": {
+    "@id":"https://bitvibelabs.com/tickernotch/ios/#app"
+  },
+  "publisher": {
+    "@id":"https://bitvibelabs.com/#org"
+  }
+}
+  </script>
+
+  <style>
+    /* iOS Safari chin tint: pure black so the notch + safe-area inset blend.
+       See ~/.claude/rules/ios-safari-chin-tint.md */
+    html, body { background-color: #0A0E15; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; max-width: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", system-ui, sans-serif;
+      color: #E6E8EB;
+      line-height: 1.55;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; }
+    a { color: #3CD787; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    /* Inline links inside running text are underlined so they do not rely on colour alone. */
+    p a:not([class]):not([style]), .ios-row span a { text-decoration: underline; text-underline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+    header.hero {
+      padding: 96px 0 64px;
+      text-align: center;
+    }
+    header.hero h1 {
+      font-size: clamp(40px, 7vw, 76px);
+      margin: 24px 0 12px;
+    }
+    header.hero h1 .accent { color: #3CD787; }
+    header.hero p.tag {
+      font-size: clamp(16px, 2.2vw, 20px);
+      color: #A0A6AD;
+      max-width: 580px;
+      margin: 0 auto 36px;
+    }
+
+    /* MacSources review badge (05-08-2026). Sits in the hero under the CTAs.
+       #EF005D is MacSources' own brand crimson and is deliberately NOT mapped
+       to a TickerNotch accent. Collapses to a stacked layout under 560px. */
+    .review-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 20px;
+      margin: 34px auto 0;
+      padding: 16px 24px;
+      max-width: 560px;
+      text-align: left;
+      border: 1px solid rgba(239, 0, 93, 0.34);
+      border-radius: 14px;
+      background: linear-gradient(180deg, rgba(239, 0, 93, 0.09), rgba(239, 0, 93, 0.03));
+      color: #E6E8EB;
+      text-decoration: none;
+      transition: border-color 200ms ease, background 200ms ease, transform 200ms ease;
+    }
+    .review-badge:hover {
+      border-color: rgba(239, 0, 93, 0.7);
+      background: linear-gradient(180deg, rgba(239, 0, 93, 0.15), rgba(239, 0, 93, 0.05));
+      transform: translateY(-1px);
+      text-decoration: none;
+    }
+    .review-badge:focus-visible { outline: 2px solid #EF005D; outline-offset: 3px; }
+    .review-badge__logo { display: block; width: 164px; height: auto; flex-shrink: 0; }
+    .review-badge__rule {
+      width: 1px; align-self: stretch;
+      background: rgba(239, 0, 93, 0.3);
+      flex-shrink: 0;
+    }
+    .review-badge__score {
+      font-size: 38px; font-weight: 700; line-height: 1;
+      letter-spacing: -0.03em;
+      color: #FF3D7F;
+      flex-shrink: 0;
+    }
+    .review-badge__score .pct { font-size: 19px; margin-left: 1px; }
+    .review-badge__body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .review-badge__quote { font-size: 14px; line-height: 1.4; color: #E6E8EB; }
+    .review-badge__cta { font-size: 12.5px; color: #FF7FAA; }
+    @media (max-width: 560px) {
+      .review-badge {
+        flex-direction: column; gap: 12px;
+        text-align: center; padding: 20px 18px;
+      }
+      .review-badge__rule { display: none; }
+      .review-badge__body { align-items: center; }
+    }
+
+    .hero-video {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9; /* reserve the box before the lazily attached source loads */
+      max-width: 760px;
+      margin: 30px auto 14px;
+      border-radius: 16px;
+      box-shadow: 0 24px 70px rgba(0,0,0,0.55);
+      background: #000;
+      cursor: pointer;
+    }
+    .sound-hint {
+      font-size: 13px;
+      color: #80868D;
+      margin: 0 0 30px;
+    }
+
+    .cta {
+      display: inline-block;
+      padding: 16px 28px;
+      border-radius: 12px;
+      background: #3CD787;
+      color: #0A0E15;
+      font-weight: 700;
+      font-size: 17px;
+      transition: transform 0.15s ease;
+    }
+    .cta:hover { transform: translateY(-1px); text-decoration: none; }
+    /* Mac App Store badge = primary CTA since 09-08-2026 (John's call).
+       Apple's badge guidelines: official artwork only, never recoloured or
+       restyled, clear space at least a quarter of the badge height. */
+    .cta-mas {
+      display: inline-block;
+      transition: transform 0.15s ease;
+    }
+    .cta-mas img { display: block; height: 52px; width: auto; }
+    .cta-mas:hover { transform: translateY(-1px); }
+    /* Store badges side by side: Mac App Store + Setapp (self-hosted copy of the official
+       Partner-page badge: their <setapp-badge> embed script is blocked by our CSP, so the
+       link replicates exactly what the component builds, keeping partner attribution. */
+    .badge-row { display: inline-flex; gap: 18px; align-items: center; justify-content: center; flex-wrap: wrap; }
+    /* Badge sizes chosen so the row's total width (414 + 18 + 235 = 667px) matches the
+       669px span of the download/buy button row beneath it: measured, not eyeballed.
+       MAS stays the visually dominant mark (taller AND wider) per John 14-08. */
+    .badge-row .cta-mas img { height: 106px; }
+    .cta-setapp { display: inline-block; transition: transform 0.15s ease; }
+    .cta-setapp img { display: block; height: 94px; width: auto; border-radius: 16px; }
+    .cta-setapp:hover { transform: translateY(-1px); }
+    @media (max-width: 720px) {
+      .badge-row .cta-mas img { height: 64px; }
+      .cta-setapp img { height: 57px; border-radius: 10px; }
+    }
+    /* Equal-size trio matching the badge row's span above (John 14-08): flex thirds
+       inside the same 667px, so badges and buttons form one aligned column. The
+       download label splits onto a sub-line so all three buttons share one width. */
+    .direct-row {
+      margin: 16px auto 0;
+      display: flex;
+      gap: 16px;
+      width: 667px;
+      max-width: 100%;
+      align-items: stretch;
+      justify-content: center;
+    }
+    .direct-row .cta, .direct-row .cta-secondary {
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 10px;
+      margin-left: 0;
+      text-align: center;
+    }
+    .cta .sub { display: block; font-size: 12.5px; font-weight: 600; opacity: 0.78; margin-top: 2px; }
+    @media (max-width: 720px) {
+      .direct-row { flex-direction: column; width: auto; max-width: 340px; align-items: stretch; }
+    }
+    .eu-note {
+      margin: 12px auto 0;
+      font-size: 13px;
+      color: #80868D;
+      max-width: 560px;
+    }
+    /* TickerNotch for iPhone (live on the App Store 20-08-2026, id 6777011689).
+       One compact line; official Apple badge, self-hosted like the Mac one (CSP
+       blocks third-party assets). Never retinted per Apple's badge guidelines. */
+    .ios-row {
+      margin: 22px auto 0;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      font-size: 14px;
+      color: #A0A6AD;
+    }
+    .cta-ios { display: inline-block; transition: transform 0.15s ease; }
+    .cta-ios img { display: block; height: 44px; width: auto; }
+    .cta-ios:hover { transform: translateY(-1px); }
+    .cta-stack .cta { margin: 14px 0 0; }
+    .cta-secondary {
+      display: inline-block;
+      padding: 16px 28px;
+      border-radius: 12px;
+      background: transparent;
+      color: #E6E8EB;
+      border: 1px solid #2A323D;
+      font-weight: 600;
+      font-size: 15px;
+      margin-left: 12px;
+    }
+    .cta-guide { margin-left: 0; margin-top: 4px; }
+    .cta-secondary .price {
+      color: #8C939B;
+      font-weight: 500;
+      margin-left: 6px;
+    }
+    /* The live strip, pinned to the top of the viewport so it reads as if the
+       app were already running on the visitor's own screen. Absolutely
+       positioned: it must never displace the page below it. */
+    .screen-strip {
+      position: absolute;
+      top: calc(14px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      /* reserve 310px each side so the wordmark (~265px) always clears it */
+      width: min(862px, calc(100vw - 620px));
+      pointer-events: none;
+    }
+    .screen-strip video {
+      display: block;
+      width: 100%;
+      border-radius: 6px;
+      background: #000;
+    }
+    /* Below this width the strip would collide with the BitVibe Labs wordmark. */
+    @media (max-width: 1080px) { .screen-strip { display: none; } }
+    /* Demo stack under the hero video: each clip is a muted looping MP4 (the
+       GIF originals were 8.8 MB together, these are 731 KB) with a download
+       button between them so the CTA is never far from whatever convinced them. */
+    .demos {
+      padding: 8px 0 0;
+      text-align: center;
+    }
+    .demos video {
+      display: block;
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      border-radius: 12px;
+      background: #000;
+      box-shadow: 0 18px 50px rgba(0,0,0,0.45);
+    }
+    .demos .cta-stack {
+      margin: 34px 0 46px;
+    }
+    .demos.post-features {
+      padding: 0;
+    }
+    .demos.post-features .cta-stack {
+      margin: 0 0 56px;
+    }
+
+    .features {
+      padding: 64px 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .feat {
+      background: #11161E;
+      padding: 24px;
+      border-radius: 14px;
+      border: 1px solid #1B222C;
+    }
+    .feat h3 { margin: 0 0 8px; font-size: 17px; }
+    .feat p { margin: 0; font-size: 14px; color: #A0A6AD; }
+
+    .install {
+      background: #11161E;
+      border: 1px solid #1B222C;
+      border-radius: 16px;
+      padding: 32px;
+      /* `auto` sides, NOT 0: this rule comes after .wrap with equal
+         specificity, so `margin: 32px 0` silently killed .wrap's `0 auto`
+         and the panel hugged the left edge instead of centering under the
+         feature grid. */
+      margin: 32px auto;
+    }
+    .install ol { margin: 0; padding-left: 22px; }
+    .install code {
+      background: #06090F;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      color: #3CD787;
+    }
+    .install pre {
+      background: #06090F;
+      padding: 14px 16px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 13px;
+      color: #E6E8EB;
+      margin: 12px 0;
+    }
+    .install h3 { margin: 22px 0 6px; font-size: 16px; color: #E6E8EB; }
+    .install h3:first-of-type { margin-top: 6px; }
+    .install p { margin: 0; font-size: 14px; color: #A0A6AD; line-height: 1.55; }
+    .install ul { margin: 4px 0 0; padding-left: 20px; color: #A0A6AD; font-size: 14px; line-height: 1.55; }
+    .install ul li { margin: 2px 0; }
+    .install .pro { font-size: 11px; font-weight: 600; color: #3CD787; border: 1px solid #3CD787; border-radius: 5px; padding: 1px 6px; margin-left: 6px; vertical-align: middle; }
+    .install .fineprint { margin-top: 20px; font-size: 12px; color: #80868D; }
+
+    footer {
+      padding: 64px 0 96px;
+      text-align: center;
+      color: #80868D;
+      font-size: 13px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+    /* BitVibe Labs wordmark, top-left, links home. Palette hex on the spans
+       (this page has no brand tokens); Jost served from the parent's own kit. */
+    @font-face {
+      font-family: "Jost";
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url("/assets/fonts/jost.woff2") format("woff2");
+    }
+    .bvl-home {
+      position: absolute;
+      top: calc(14px + env(safe-area-inset-top));
+      left: calc(18px + env(safe-area-inset-left));
+      z-index: 5;
+      text-decoration: none;
+      opacity: 0.92;
+      transition: opacity 0.15s ease;
+    }
+    .bvl-home:hover { opacity: 1; text-decoration: none; }
+    .bvl-home .bvl-wm-3d { font-size: 45px; }
+    /* tri-colour faces + darker extrusion sides, palette hex (no tokens here) */
+    .bvl-home .bvl-wm-scene .word:nth-child(1) { color: #1FB8FF; --ext: #0d4a66; }
+    .bvl-home .bvl-wm-scene .word:nth-child(2) { color: #FF4520; --ext: #66200f; }
+    .bvl-home .bvl-wm-scene .word:nth-child(3) { color: #EFECE6; --ext: #55524d; }
+    .bvl-home-sub {
+      display: block;
+      margin-top: 2px;
+      font-family: "Jost", -apple-system, system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #80868D;
+    }
+    .bvl-home:hover .bvl-home-sub { color: #A0A6AD; }
+  </style>
+  <link rel="stylesheet" href="/assets/wordmark-3d.css">
+</head>
+<body>
+  <a class="bvl-home" href="https://bitvibelabs.com" aria-label="BitVibe Labs homepage">
+    <span class="bvl-wm-3d" role="img" aria-label="BitVibe Labs"><span class="bvl-wm-scene"><span class="word">Bit</span><span class="word">Vibe</span><span class="word"> Labs</span></span></span>
+    <span class="bvl-home-sub">Homepage</span>
+  </a>
+
+  <div class="screen-strip" aria-hidden="true">
+    <video autoplay muted loop playsinline preload="none" width="862" height="46" style="aspect-ratio: 862 / 46; height: auto;">
+      <source data-src="/tickernotch/strip-loop.mp4" type="video/mp4">
+    </video>
+  </div>
+  <header class="hero">
+    <div class="wrap">
+      <h1>Ticker<span class="accent">Notch</span></h1>
+      <p class="tag">Stock and crypto tickers, weather and social counts beside your MacBook notch, with your own news scrolling alongside. Pin any of it to the menu bar. 7-day full trial, then a free version forever. No card required.</p>
+      <div class="badge-row"><a class="cta-mas" href="https://apps.apple.com/us/app/tickernotch-live-market/id6776753039?mt=12">
+        <img src="/assets/mac-app-store-badge.svg" alt="Download on the Mac App Store" width="414" height="106" loading="lazy">
+      </a>
+      <a class="cta-setapp" href="https://go.setapp.com/stp1592?refAppID=1987&amp;utm_medium=vendor_program&amp;utm_content=button" aria-label="Available on Setapp">
+        <img src="/assets/setapp-badge.svg" alt="Available on Setapp" width="235" height="94" loading="lazy">
+      </a></div>
+      <div class="direct-row">
+        <a class="cta" href="/tickernotch/TickerNotch-v1.10.4.dmg">Direct download <span class="sub">free &middot; v1.10.4</span></a>
+        <!-- Dodo hosted checkout via the activation Worker's /buy routes (21-07):
+             each click creates a checkout SESSION (Apple Pay + Google Pay enabled,
+             minimal_address = country+zip only) — static /buy links can configure
+             neither. Worker falls back to the static link if the session API is
+             down. Gumroad links remain valid for old buyers (dual-provider Worker). -->
+        <a class="cta-secondary" href="https://activate.bitvibelabs.com/buy/lifetime">Pro lifetime <span class="price">$40</span></a>
+        <a class="cta-secondary" href="https://activate.bitvibelabs.com/buy/monthly">or monthly <span class="price">$5</span></a>
+      </div>
+      <p class="eu-note">In the EU? The Mac App Store doesn't carry TickerNotch there; use the direct download. The Pro buttons unlock the direct version. On the App Store version you upgrade in-app.</p>
+      <div class="ios-row">
+        <span><a href="/tickernotch/ios/">Also on iPhone.</a> Live tickers in the Dynamic Island.</span>
+        <a class="cta-ios" href="https://apps.apple.com/us/app/tickernotch-stocks-crypto/id6777011689?ppid=76fb2664-ced3-42f1-b17e-c165ecc524f7" aria-label="Download TickerNotch for iPhone on the App Store">
+          <img src="/assets/app-store-badge.svg" alt="Download on the App Store" width="120" height="40" loading="lazy">
+        </a>
+      </div>
+      <p style="margin:18px 0 0; font-size:13px; color:#80868D;"><a href="#install" style="color:#A0A6AD;">How to install →</a></p>
+
+      <!-- MacSources review badge, 05-08-2026. Logo files supplied by Nicholas
+           Calderone (MacSources) with permission to display them alongside the
+           score, and permission to recolour the black "Mac" to white for a dark
+           background. Their crimson #EF005D is kept exactly: it is their mark,
+           not one of our accents, so the portfolio palette rules do not apply. -->
+      <a class="review-badge" href="https://macsources.com/tickernotch-macos-app-review/"
+         target="_blank" rel="noopener">
+        <img class="review-badge__logo" src="/assets/macsources-lockup-white.svg"
+             alt="MacSources" width="164" height="37" loading="lazy">
+        <span class="review-badge__rule" aria-hidden="true"></span>
+        <span class="review-badge__score">97<span class="pct">%</span></span>
+        <span class="review-badge__body">
+          <span class="review-badge__quote">&ldquo;An excellent companion for investors and traders&rdquo;</span>
+          <span class="review-badge__cta">Read the full review &rarr;</span>
+        </span>
+      </a>
+      <video class="hero-video" autoplay muted loop playsinline preload="none" width="1280" height="720"
+             poster="/tickernotch/tickernotch-ad-poster-v2.webp"
+             onclick="if(!this.controls){this.muted=false;this.controls=true;this.play();}">
+        <source data-src="/tickernotch/tickernotch-ad-v2.mp4" type="video/mp4">
+      </video>
+      <p class="sound-hint">Click the video for sound 🔊</p>
+    </div>
+  </header>
+
+  <section class="wrap demos">
+    <video autoplay muted loop playsinline preload="none" width="800" height="404" style="aspect-ratio: 800 / 404; height: auto;" aria-label="Clicking a slot opens its detail panel">
+      <source data-src="/tickernotch/demo-panel-open.mp4" type="video/mp4">
+    </video>
+    <div class="cta-stack">
+      <div class="badge-row"><a class="cta-mas" href="https://apps.apple.com/us/app/tickernotch-live-market/id6776753039?mt=12">
+        <img src="/assets/mac-app-store-badge.svg" alt="Download on the Mac App Store" width="414" height="106" loading="lazy">
+      </a>
+      <a class="cta-setapp" href="https://go.setapp.com/stp1592?refAppID=1987&amp;utm_medium=vendor_program&amp;utm_content=button" aria-label="Available on Setapp">
+        <img src="/assets/setapp-badge.svg" alt="Available on Setapp" width="235" height="94" loading="lazy">
+      </a></div>
+      <br>
+      <a class="cta" href="/tickernotch/TickerNotch-v1.10.4.dmg">Direct download <span class="sub">free &middot; v1.10.4</span></a>
+    </div>
+    <video autoplay muted loop playsinline preload="none" width="900" height="422" style="aspect-ratio: 900 / 422; height: auto;" aria-label="Fullscreen candlestick chart with indicators">
+      <source data-src="/tickernotch/demo-charts.mp4" type="video/mp4">
+    </video>
+  </section>
+
+  <section class="wrap features">
+    <h2 class="sr-only">Features</h2>
+    <div class="feat"><h3>Live tickers</h3><p>BTC, ETH, SPX, NDX, oil, gas, NVDA, gold, VIX. Live where the source is live, badged "Delayed" where it isn't.</p></div>
+    <div class="feat"><h3>Weather slots</h3><p>Any city: temperature, high and low, feels like, rain chance, rain amount, UV or wind. In °C or °F.</p></div>
+    <div class="feat"><h3>Social counters</h3><p>Live subscriber and follower counts from YouTube, GitHub, Twitch, Bluesky and Mastodon.</p></div>
+    <div class="feat"><h3>System metrics</h3><p>Two rows for your own machine: CPU load with memory used, and network download with upload. Sampled locally, so nothing leaves your Mac.</p></div>
+    <div class="feat"><h3>News, one side or both</h3><p>Your RSS channels as a marquee, with breaking items flagged. Run news on both sides with different channels on each.</p></div>
+    <div class="feat"><h3>Menu bar pins</h3><p>Pin any slot to the menu bar as its own live item. Click it for the detail behind the number.</p></div>
+    <div class="feat"><h3>Candlestick charts</h3><p>Click to expand: 1m / 5m / 15m / 1h candles for everything on your watchlist.</p></div>
+    <div class="feat"><h3>One search box</h3><p>Type a symbol, a city or a handle. Stocks, indices, ETFs, futures, coins, weather and social all go in the same box.</p></div>
+    <div class="feat"><h3>Private by design</h3><p>No accounts. Market data is fetched by the app itself on your own Mac, and crash logs stay local. It sends one small daily usage report under a random install ID, never your watchlist or feeds, and one switch turns it off and deletes the ID. <a href="/tickernotch/privacy/">Privacy notice</a>.</p></div>
+  </section>
+
+  <section class="wrap demos post-features">
+    <div class="cta-stack">
+      <div class="badge-row"><a class="cta-mas" href="https://apps.apple.com/us/app/tickernotch-live-market/id6776753039?mt=12">
+        <img src="/assets/mac-app-store-badge.svg" alt="Download on the Mac App Store" width="414" height="106" loading="lazy">
+      </a>
+      <a class="cta-setapp" href="https://go.setapp.com/stp1592?refAppID=1987&amp;utm_medium=vendor_program&amp;utm_content=button" aria-label="Available on Setapp">
+        <img src="/assets/setapp-badge.svg" alt="Available on Setapp" width="235" height="94" loading="lazy">
+      </a></div>
+      <br>
+      <a class="cta" href="/tickernotch/TickerNotch-v1.10.4.dmg">Direct download <span class="sub">free &middot; v1.10.4</span></a>
+    </div>
+  </section>
+
+  <section class="wrap install" id="install">
+    <h2>Install and guide</h2>
+
+    <h3>Download and open</h3>
+    <p>Quickest path: <a href="https://apps.apple.com/us/app/tickernotch-live-market/id6776753039?mt=12">get it on the Mac App Store</a>. One click, and updates arrive through the store. In the EU, where the store listing isn't available, or if you prefer a direct copy: <a href="/tickernotch/TickerNotch-v1.10.4.dmg">download the DMG</a> and drag <code>TickerNotch.app</code> to your <code>/Applications</code> folder. It's signed and notarised by Apple, so it opens on the first try. No right-click, no Gatekeeper warning. Homebrew users can run <code>brew install --cask bitvibelabs/tap/tickernotch</code> instead. You need macOS 14 Sonoma or later. It looks best on a MacBook with the hardware notch. If your Mac doesn't have one, or you're on an external display, turn on simulated-notch mode in Settings.</p>
+
+    <h3>First run</h3>
+    <p>Launch TickerNotch and your tickers and news show up in the notch right away. It lives in the menu bar with no Dock icon and no window to manage. You get the full version free for 7 days. After that the free version keeps running, no card needed.</p>
+
+    <h3>Fill your strip</h3>
+    <p>Open Settings, then Strip. One search box takes everything: type a symbol for a stock, index, ETF, future or coin, a city for weather, or a handle for a social counter. Results are grouped so you pick what you meant. The notch mark next to each slot decides what shows on the strip, and the pin next to it puts that slot in your menu bar. Drag to reorder. Anything you change takes effect right away, no restart.</p>
+
+    <h3>Weather and social counters</h3>
+    <p>A weather slot tracks one measure for one place: temperature now, today's high and low, feels like, chance of rain, rain so far, UV or wind. Add the same city twice for two measures. Units are yours: °C or °F, km/h or mph, mm or inches. A social slot shows a live count from YouTube, GitHub, Twitch, Bluesky or Mastodon, refreshed every 15 minutes, and dims itself when a reading gets old rather than pretending it's current.</p>
+
+    <h3>Your Mac's own numbers</h3>
+    <p>Two rows come with the app rather than being searched for: CPU load with memory used, and network download with upload. They start hidden so nobody's strip changes uninvited, and the notch mark turns them on like any other slot. Both are read on your own machine. There is no temperature or fan speed, on purpose: those need private Apple interfaces, and this app uses none.</p>
+
+    <h3>News on one side or both</h3>
+    <p>News scrolls on one flank and your strip on the other by default. In Settings, then News, you can turn the strip side into a second news lane with its own channels, so finance runs on the left and anything you like on the right. A strip with no tickers at all is fine too, which makes TickerNotch a pure news, weather and social bar for people who don't follow markets.</p>
+
+    <h3>Menu bar pins</h3>
+    <p>Any slot can also live in the menu bar. Click the pin next to it in Settings, then Strip, and it becomes its own menu bar item with the live value: the price and today's move for a ticker, the reading for weather, the count for a social handle. Click a pinned item and a panel opens with the detail behind it, a mini chart with the day's high and low, every reading for a weather place, or the count with the time it last updated. Free includes one pin, Pro pins as many as you like. macOS hides menu bar items when the bar runs out of room, which happens sooner beside the notch.</p>
+
+    <h3>Read the strip</h3>
+    <p>Each ticker is badged <code>Live</code> where the data source is live and <code>Delayed</code> where it isn't. The grid sizes itself to the notch, so fewer tickers means bigger text. The daily percentage resets at midnight in your own timezone, wherever you are.</p>
+
+    <h3>Holdings and P&amp;L <span class="pro">Pro</span></h3>
+    <p>Tell TickerNotch what you hold: a quantity and an entry price per ticker, long or short. The notch then shows the dollar profit or loss on that position instead of the daily percent. The expanded panel keeps the daily move and adds your average cost and current value.</p>
+
+    <h3>Charts <span class="pro">Pro</span></h3>
+    <p>Click a ticker's chart in the expanded panel and a full candlestick chart opens in its own window, near the bottom of the screen so it stays clear of the notch. Resize it, move it, leave it open. You can have several open at once, one per ticker. Indicators include moving averages, Bollinger Bands, RSI, MACD, Supertrend and Volume Profile. Timeframes run from 1 minute to 1 day.</p>
+
+    <h3>Alerts</h3>
+    <p>In Settings, then Alerts, set an alert on a ticker. There are two kinds. A % move alert fires when the price moves at least the percent you pick, measured either over a rolling window or from the daily open. A price alert fires when the price crosses a level you set, rising above it or falling below it. Either way you get a Mac notification, and clicking it opens that ticker's chart. An alert fires once per move rather than repeating while the price sits past your threshold. TickerNotch has to be running for an alert to fire. Free covers one alert. Pro is unlimited.</p>
+
+    <h3>Free vs Pro</h3>
+    <p>Free, forever: one ticker, one weather slot, one social counter, one news channel, one alert and one menu bar pin. Pro shows everything at once and adds holdings P&amp;L, the chart windows, the second news lane, unlimited alerts and unlimited pins.</p>
+
+    <h3>Troubleshooting</h3>
+    <ul>
+      <li>No notch on your Mac, or you're on an external display: turn on simulated-notch mode in Settings.</li>
+      <li>A ticker stuck on <code>Delayed</code>: that source is delayed, the app is fine.</li>
+      <li>An alert never fires: check that TickerNotch is running, that you allowed notifications when it asked, and that the move is big enough inside the window you set.</li>
+    </ul>
+
+    <h3>Help and support</h3>
+    <p>The full user guide goes through every part of the app: the four slot types, holdings, the news lanes, layout and calibration, alerts, and the chart indicators. Read that first.</p>
+    <p><a class="cta-secondary cta-guide" href="https://bitvibelabs.com/tickernotch/help/">Read the full user guide</a></p>
+    <p>Anything it doesn't answer, email <a href="/cdn-cgi/l/email-protection#5a292f2a2a35282e1a38332e2c33383f363b382974393537"><span class="__cf_email__" data-cfemail="1c6f696c6c736e685c7e75686a757e79707d7e6f327f7371">[email&#160;protected]</span></a>. Find a real bug and report it and you get at least a month of Pro free. Bigger finds earn more.</p>
+
+    <p class="fineprint">TickerNotch shows market data for information only. It isn't financial advice, and prices can be delayed or differ from official sources.</p>
+  </section>
+
+  <footer>
+    <p>Bug bounty: report a significant bug to <a href="/cdn-cgi/l/email-protection#a8dbddd8d8c7dadce8cac1dcdec1cacdc4c9cadb86cbc7c5"><span class="__cf_email__" data-cfemail="02717772726d707642606b76746b60676e6360712c616d6f">[email&#160;protected]</span></a> and get at least one month of Pro free. Bigger finds earn more.</p>
+    <p>TickerNotch is independent software by BitVibe Labs. © 2026 — all rights reserved.</p>
+    <p><a href="https://bitvibelabs.com/">Part of BitVibe Labs</a> &middot; <a href="https://bitvibelabs.com/tickernotch/help/">help &amp; user guide</a> &middot; <a href="https://bitvibelabs.com/tickernotch/privacy/">privacy</a> &middot; <a href="https://bitvibelabs.com/tickernotch/terms/">terms</a> &middot; <a href="/tickernotch/ios/">iPhone app</a> &middot; <a href="/tickernotch/press/">press kit</a> &middot; <a href="/cdn-cgi/l/email-protection#0d7e787d7d627f794d6f64797b646f68616c6f7e236e6260">support</a></p>
+  </footer>
+  <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="/assets/wordmark-3d.js" defer></script>
+  <script>
+    /* Videos carry data-src and attach their source only when they near the
+       viewport, so the 1.9 MB of autoplay clips no longer downloads up front
+       (preload="none" does not stop autoplay from fetching). A video inside a
+       display:none parent (the desktop-only notch strip on narrow screens)
+       never intersects, so it is never fetched there. */
+    (function () {
+      var vids = document.querySelectorAll('video');
+      function attach(v) {
+        var s = v.querySelectorAll('source[data-src]');
+        if (!s.length) return;
+        for (var i = 0; i < s.length; i++) { s[i].src = s[i].getAttribute('data-src'); s[i].removeAttribute('data-src'); }
+        v.load();
+        if (v.autoplay) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      }
+      if (!('IntersectionObserver' in window)) { vids.forEach(attach); return; }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); attach(e.target); } });
+      }, { rootMargin: '300px 0px' });
+      vids.forEach(function (v) { io.observe(v); });
+    })();
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a695b7ea1af5fa49',t:'MTc5NzE3Mjc2OA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a695b7ea1af5fa49',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

@@ -1,0 +1,696 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN"
+  "http://www.w3.org/TR/html4/loose.dtd">
+<html><head>
+<title>Mscgen: A Message Sequence Chart Renderer</title>
+<meta http-equiv="Content-Type" content="text/html;charset=utf-8">
+<meta name=viewport content="width=device-width, initial-scale=1">
+<style TYPE="text/css" MEDIA=screen>
+<!--
+  body  { background: white; color: black }
+  h2    { color: red }
+  div.fragment {
+    width: 98%;
+    border: 1px solid #CCCCCC;
+    background-color: #f5f5f5;
+    padding-left: 4px;
+    margin: 4px;
+  }
+  .fragment {
+       font-family: Fixed, monospace;
+       font-size: 90%;
+  }
+  pre.fragment {
+       font-family: monospace
+    border: 1px solid #CCCCCC;
+    background-color: #f5f5f5;
+    margin-top: 4px;
+    margin-bottom: 4px;
+    margin-left: 2px;
+    margin-right: 8px;
+    padding-left: 6px;
+    padding-right: 6px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+-->
+</style>
+</head>
+<body>
+<center><h1>Mscgen</h1></center>
+<hr>
+<h2>What is it?</h2>
+<p>
+<b>Mscgen</b> is a small program that parses Message Sequence Chart
+descriptions and produces PNG, SVG, EPS or server side image maps (ismaps)
+as the output.  Message Sequence Charts (MSCs) are a way of representing entities
+and interactions over some time period and are often used in combination
+with SDL.  MSCs are popular in Telecoms to specify how protocols operate
+although MSCs need not be complicated to create or use.  Mscgen aims to
+provide a simple text language that is clear to create, edit and
+understand, which can also be transformed into common image formats for
+display or printing.
+</p><p>
+This program and the language it parses have been inspired by
+<a href="http://www.graphviz.org/">Graphviz Dot</a>,
+which provides a really good way to document State Transition Diagrams,
+data structures and directed graphs.  Unlike Graphviz, this program does no
+clever layout operations or spline routing as this is not needed for MSCs,
+and so was much simpler to implement. <a href="http://www.doxygen.org">Doxygen</a>
+(version 1.5.2 onwards) also allows MSCs to be embedded directly in the same way
+that dot diagrams can be added to documentation, making it easy to improve
+Doxygen generated documentation through the use of message sequence charts.
+</p>
+<h2>Examples</h2>
+<p>
+The following are examples of the raw input code and output
+that is generated, in this case as a PNG.
+</p>
+<center>
+<table cellspacing=0 cellpadding=4>
+<tr>
+  <td>
+
+<div class="fragment"><pre class="fragment">
+# MSC for some fictional process
+msc {
+  hscale = "2";
+
+  a,b,c;
+
+  a->b [ label = "ab()" ] ;
+  b->c [ label = "bc(TRUE)"];
+  c=>c [ label = "process(1)" ];
+  c=>c [ label = "process(2)" ];
+  ...;
+  c=>c [ label = "process(n)" ];
+  c=>c [ label = "process(END)" ];
+  a<<=c [ label = "callback()"];
+  ---  [ label = "If more to run", ID="*" ];
+  a->a [ label = "next()"];
+  a->c [ label = "ac1()\nac2()"];
+  b<-c [ label = "cb(TRUE)"];
+  b->b [ label = "stalled(...)"];
+  a<-b [ label = "ab() = FALSE"];
+}
+</pre></div>
+  </td>
+  <td>
+    <center><a href="img/example0.msc"><img src="img/example0.png" border="0" alt="Example rendered MSC"></a></center>
+  </td>
+</tr>
+
+<tr>
+  <td>
+<div class="fragment"><pre class="fragment">
+# Fictional client-server protocol
+msc {
+ arcgradient = 8;
+
+ a [label="Client"],b [label="Server"];
+
+ a=>b [label="data1"];
+ a-xb [label="data2"];
+ a=>b [label="data3"];
+ a<=b [label="ack1, nack2"];
+ a=>b [label="data2", arcskip="1"];
+ |||;
+ a<=b [label="ack3"];
+ |||;
+}
+</pre></div>
+  </td>
+  <td>
+    <center><a href="img/example1.msc"><img src="img/example1.png" border="0" alt="Example rendered MSC"></a></center>
+  </td>
+</tr>
+
+</table>
+</center>
+
+<h2>Description of Mscgen Language</h2>
+<p>
+The general format for a message sequence chart is given by the following
+annotated example.  It should be noted that whitespace and newlines are
+ignored by the input parser.
+</p>
+<table border=1>
+ <tr>
+  <th>Input fragment</th>
+  <th>Meaning</th>
+ </tr>
+ <tr>
+  <td><pre class="fragment"># MSC for some fictional process</pre></td>
+  <td>Comment.  Lines starting with <code>#</code> or <code>//</code> are
+      ignored, as a C-style comments wrapped in <code>/*</code> and <code>*/</code></td>
+ </tr>
+ <tr>
+  <td><pre class="fragment">msc {</pre></td>
+  <td>Starts the MSC</td>
+ </tr>
+ <tr>
+   <td><pre class="fragment"> width = "800";</pre></td>
+   <td>Output control options, in this case, set the output image width to 800 pixels.
+       Note that the <code>hscale</code> option could be used to specify a scale factor
+       for the width instead of an absolute, if preferred.</td>
+ </tr>
+ <tr>
+  <td><pre class="fragment">  a, b, "c";</pre></td>
+  <td>Lists the entities that will be used in the message sequence chart,
+      in the order in which they should appear left to right and horizontally
+      across the page.  Note that each entity name can or may not be quoted,
+      unless the name is to include a space, in which case double quotes are
+      required.</td>
+ </tr>
+ <tr>
+  <td><pre class="fragment">  a-&gt;b</pre></td>
+  <td>Indicates that some message is passed from a to b. Both of the named
+      entities, in this case <code>a</code> and <code>b</code> must have been
+      declared at the start of the message sequence chart.  Again, if an
+      entity name contains spaces, double quotes should be used.</td>
+ </tr>
+ <tr>
+  <td><pre class="fragment">  a&lt;-c [label="return"];</pre></td>
+  <td>Indicates that some message is passed from c to a.  In this case some
+      attributes are also supplied in square brackets.  The <code>label</code>
+      attribute supplies text that is written above the message arc.</td>
+ </tr>
+ <tr>
+  <td><pre class="fragment">}</pre></td>
+  <td>This shows the end of the Message Sequence Chart</td>
+ </tr>
+</table>
+<p>
+The syntax is very simple.  The important part to notice is that the first
+lines give the message sequence chart options and entities, with each of the
+following lines describing a message arc.  The following table shows each of
+the possible message arc types, including the so-called 'special' arcs that do
+not show a relation between entities but instead describe something
+horizontally on the chart.
+</p>
+<table border=1>
+ <tr>
+    <th>Graphic</th>
+    <th>Source Representation</th>
+    <th>Meaning</th>
+  </tr>
+  <tr>
+    <td><center><img src="img/msc-sig.png" alt="Rendered message arc"></center></td>
+    <td><center>-&gt; or &lt;-</center></td>
+    <td><center>Message</center></td>
+  </tr>
+  <tr>
+    <td><center><img src="img/msc-func.png" alt="Rendered function call arc"></center></td>
+    <td><center>=&gt; or &lt;=</center></td>
+    <td><center>Method or function call</center></td>
+  </tr>
+  <tr>
+    <td><center><img src="img/msc-retval.png" alt="Rendered return value arc"></center></td>
+    <td><center>&gt;&gt; or &lt;&lt;</center></td>
+    <td><center>Method or function return value</center></td>
+  </tr>
+  <tr>
+    <td><center><img src="img/msc-callback.png" alt="Rendered callback arc"></center></td>
+    <td><center>=&gt;&gt; or &lt;&lt;=</center></td>
+    <td><center>Callback</center></td>
+  </tr>
+  <tr>
+    <td><center><img src="img/msc-emph.png" alt="Rendered double message arc"></center></td>
+    <td><center>:&gt; or &lt;:</center></td>
+    <td><center>Emphasised Message</center></td>
+  </tr>
+  <tr>
+    <td><center><img src="img/msc-lost.png" alt="Rendered lost message arc"></center></td>
+    <td><center>-x or x-</center></td>
+    <td><center>Lost Message</center></td>
+  </tr>
+  <tr>
+    <td><center><img src="img/msc-time.png" alt="Rendered discontinuinity"></center></td>
+    <td><center>...</center></td>
+    <td><center>Indicates that some signals may be deliberately omitted
+                from the msc, or that some large period of time may have passed.</center></td>
+  </tr>
+  <tr>
+    <td><center><img src="img/msc-state.png" alt="Rendered block divider"></center></td>
+    <td><center>---</center></td>
+    <td><center>Used to add comment to a block of signals or indicate some
+                action or state has occurred.</center></td>
+  </tr>
+  <tr>
+    <td><center><img src="img/msc-spacer.png" alt="Rendered spacer"></center></td>
+    <td><center>|||</center></td>
+    <td><center>Used to add extra space between rows.</center></td>
+  </tr>
+  <tr>
+    <td><center><img src="img/msc-broadcast.png" alt="Rendered broadcast arc"></center></td>
+    <td><center>-&gt;* or *&lt;-</center></td>
+    <td><center>Broadcast arcs, where the arc is extended to all but the source
+                entity.  Any arc label is centred across the whole chart.</center></td>
+  </tr>
+  <tr>
+    <td><center><img src="img/msc-box.png" alt="Rendered state box"></center></td>
+    <td><center>box</center></td>
+    <td><center>Box arcs, where the arc is replaced with a box between the selected
+                entities.  Any arc label is centred in the box and word
+                wrapped if needed.</center></td>
+  </tr>
+  <tr>
+    <td><center><img src="img/msc-rbox.png" alt="Rendered rounded box"></center></td>
+    <td><center>rbox</center></td>
+    <td><center>Rounded box arcs, where the arc is replaced with a box between the
+                selected entities.  Any arc label is centred in the box and word
+                wrapped if needed.</center></td>
+  </tr>
+  <tr>
+    <td><center><img src="img/msc-abox.png" alt="Rendered angular box"></center></td>
+    <td><center>abox</center></td>
+    <td><center>Angular box arcs, where the arc is replaced with a box between the
+                selected entities.  Any arc label is centred in the box and word
+                wrapped if needed.</center></td>
+  </tr>
+  <tr>
+    <td><center><img src="img/msc-note.png" alt="Rendered note box"></center></td>
+    <td><center>note</center></td>
+    <td><center>Note box arcs, where the arc is replaced with a box between the
+                selected entities.  Any arc label is centred in the box and word
+                wrapped if needed.</center></td>
+  </tr>
+</table>
+<p>
+The box types allow state and condition boxes to be added.  In the source
+these are still represented as a relation between entities, but in this case
+the box is made to span from the source to the destination entitiy.
+</p>
+
+<center>
+<table cellspacing=0 cellpadding=4>
+<tr>
+  <td>
+
+<div class="fragment"><pre class="fragment">
+# Example MSC using boxes
+
+msc {
+
+   # The entities
+   A, B, C, D;
+
+   # Small gap before the boxes
+   |||;
+
+   # Next four on same line due to ','
+   A box A [label="box"],
+   B rbox B [label="rbox"],
+   C abox C [label="abox"],
+   D note D [label="note"];
+
+   # Example of the boxes with filled backgrounds
+   A abox B [label="abox", textbgcolour="#ff7f7f"];
+   B rbox C [label="rbox", textbgcolour="#7fff7f"];
+   C note D [label="note", textbgcolour="#7f7fff"];
+}
+</pre></div>
+  </td>
+  <td>
+    <center><a href="img/msc1.msc"><img src="img/msc1.png" border="0" alt="Example rendered MSC"></a></center>
+  </td>
+</tr>
+</table>
+</center>
+
+<p>
+In addition to the arc types, a small number of attributes can be given to
+each message arc or entity.  These attributes are placed in square brackets
+as a coma separated immediately after the entity name or message arc to which
+the attribute is to be attached:
+</p>
+<div class="fragment"><pre class="fragment">
+   a->b [label="A to B", textcolour="red", linecolour="#ffb011"];
+</pre></div>
+<p>
+The following table describes all of the possible attributes and their meaning,
+noting that each of the attributes can be specified for the special '...' and
+'---' arc types, as well as any other arc or entity.
+</p>
+<table border=1>
+ <tr>
+  <th>Source Attribute</th>
+  <th>Meaning</th>
+ </tr>
+ <tr>
+  <td>label</td>
+  <td>A label to place on the message arc, or label to use for an entity.
+      This is reproduced literally above the message arc or in place of the
+      entity name.  When used as a message arc label this may also contain
+      parameters or required text.  If a <code>\n</code> is encountered, it
+      will be interpreted as a newline, placing text below the arc as well
+      as above it in the normal position, or expanding entity tiles onto more
+      lines.</td>
+ </tr>
+ <tr>
+  <td>URL</td>
+  <td>When generating the image, colour the label in blue.  If generating an
+      image map, create an entry for the label to the specified URL.  If the
+      message sequence chart is to be embedded in Doxygen documentation, the
+      URL maybe specified as <code>\ref xxx</code> where <code>xxx</code> is
+      the name of some documented element; in this case a link to the element
+      will automatically be made.</td>
+ </tr>
+ <tr>
+  <td>ID</td>
+  <td>Adds a superscript identifier to the label.  Typically this maybe a
+      number such that specific elements can be identified and referred to
+      in surrounding descriptive text.</td>
+ </tr>
+ <tr>
+  <td>IDURL</td>
+  <td>Similar to the URL attribute, but links from the ID text rather than the
+      message label.  This has the same semantics as the URL attribute, but is
+      only of use if an arc also has an ID.</td>
+ </tr>
+ <tr>
+  <td>arcskip</td>
+  <td>This offsets the vertical position at which an arc reaches its destination
+      entity.</td>
+ </tr>
+ <tr>
+  <td>linecolour, linecolor</td>
+  <td>For arcs or entities, set the line to the specified colour.</td>
+ </tr>
+ <tr>
+   <td>textcolour, textcolor</td>
+   <td>For arcs or entities, set label text to the specified colour.</td>
+ </tr>
+ <tr>
+   <td>textbgcolour, textbgcolor</td>
+   <td>For arcs or entities, set a colour for the text background block.
+   	Sets the fill colour for 'box', 'abox', 'rbox' and 'note' shapes.</td>
+ </tr>
+ <tr>
+  <td>arclinecolour, arclinecolor</td>
+  <td>Only meaningful on a entity, this sets the default line colour for all
+      arcs that originating from that entity.  This can be overridden by
+      linecolour attributes on specific arcs as desired.</td>
+ </tr>
+ <tr>
+  <td>arctextcolour, arctextcolor</td>
+  <td>Only meaningful on a entity, this sets the default text colour for all
+      arcs that originating from that entity.  This can be overridden by
+      textcolour attributes on specific arcs as desired.</td>
+ </tr>
+ <tr>
+   <td>arctextbgcolour, arctextbgcolor</td>
+   <td>Only meaningful on a entity, this sets the default colour for the text
+       background for all arc oriniationg from that entity.  This can be
+       overridden by textbgcolour attributes on specific arcs as desired.
+   </td>
+ </tr>
+</table>
+<p>
+Colours can be specified either as RGB colour codes using a # prefix as per
+HTML markup, or can use one of some predefined colour names as given in the
+following examples.
+</p>
+<table align="center">
+  <tr>
+
+  <td>
+    <center><a href="img/example2.msc"><img src="img/example2.png" border="0" alt="Example rendered MSC"></a></center>
+  </td>
+
+  <td>
+    <table border=1>
+      <tr>
+        <th>Name</th>
+        <th>Code</th>
+        <th>Block</th>
+      </tr>
+      <tr><td>white   </td><td class="fragment">#ffffff</td><td bgcolor="#ffffff"></td></tr>
+      <tr><td>silver  </td><td class="fragment">#c0c0c0</td><td bgcolor="#C0C0C0"></td></tr>
+      <tr><td>gray    </td><td class="fragment">#808080</td><td bgcolor="#808080"></td></tr>
+      <tr><td>black   </td><td class="fragment">#000000</td><td bgcolor="#000000"></td></tr>
+      <tr><td>maroon  </td><td class="fragment">#800000</td><td bgcolor="#800000"></td></tr>
+      <tr><td>red     </td><td class="fragment">#ff0000</td><td bgcolor="#ff0000"></td></tr>
+      <tr><td>orange  </td><td class="fragment">#ffb000</td><td bgcolor="#ffb000"></td></tr>
+      <tr><td>yellow  </td><td class="fragment">#ffff00</td><td bgcolor="#ffff00"></td></tr>
+      <tr><td>olive   </td><td class="fragment">#808000</td><td bgcolor="#808000"></td></tr>
+      <tr><td>green/lime</td><td class="fragment">#00ff00</td><td bgcolor="#00ff00"></td></tr>
+      <tr><td>aqua    </td><td class="fragment">#00ffff</td><td bgcolor="#00FFFF"></td></tr>
+      <tr><td>teal    </td><td class="fragment">#008080</td><td bgcolor="#008080"></td></tr>
+      <tr><td>blue    </td><td class="fragment">#0000ff</td><td bgcolor="#0000ff"></td></tr>
+      <tr><td>navy    </td><td class="fragment">#000080</td><td bgcolor="#000080"></td></tr>
+      <tr><td>indigo  </td><td class="fragment">#440088</td><td bgcolor="#440088"></td></tr>
+      <tr><td>purple  </td><td class="fragment">#800080</td><td bgcolor="#800080"></td></tr>
+      <tr><td>violet  </td><td class="fragment">#d02090</td><td bgcolor="#d02090"></td></tr>
+      <tr><td>fuchsia </td><td class="fragment">#ff00ff</td><td bgcolor="#FF00FF"></td></tr>
+    </table>
+  </td></tr>
+</table>
+
+<p>
+Finally options can be added to the input file to control various aspects of
+the generated image.  At present only a few options are supported and must be
+given at the top of the input file as in the following example.  The allowable
+options are described in the table.
+</p>
+
+<div class="fragment"><pre class="fragment">
+msc {
+   # Options section
+   hscale="1.5", arcgradient="5";
+
+   # Entities
+   A, B;
+
+   # Arcs
+   A -> B;
+}
+</pre></div>
+
+<table border=1>
+ <tr>
+  <th>Option</th>
+  <th>Meaning</th>
+ </tr>
+ <tr>
+   <td>hscale</td>
+   <td>Scale the image width by this factor, which must be a non-zero value.
+       Normally the output width is 600 pixels for a PNG, but can be scaled to
+       any value by specifying fractional multipliers.  For example, specifying
+       a value of 1.5 would set the width to 600 x 1.5 = 900 pixels.
+   </td>
+ </tr>
+ <tr>
+   <td>width</td>
+   <td>Set the image width to this values, which must be non-zero and is given
+       in pixels.  This can be used instead of the hscale option, in cases where
+       the explicit image width is preferred to a scale factor.
+   </td>
+ </tr>
+ <tr>
+   <td>arcgradient</td>
+   <td>This causes message arcs to slope down the page rather than running
+       horizontally.  The value given is the number of pixels below the
+       start of the message arc that the end of the arc should meet the target
+       entity.
+   </td>
+ </tr>
+ <tr>
+   <td>wordwraparcs</td>
+   <td>If set to 'true', 'on' or '1', this will cause long lines of text on
+       arrow arcs to be automatically word wrapped.  By default word wrapping
+       is only enabled for 'box', 'abox', 'rbox'  and 'note' style arcs.
+   </td>
+  </tr>
+</table>
+<p>
+The grammar for the mscgen language can be seen <a href="grammar.txt">here</a>.
+
+<h2>The Software</h2>
+<p><b>Mscgen</b> is licenced under the <a href="COPYING.txt">GPLv2</a>.  This
+covers use of the program sources but places no restriction on the usage of the
+tool itself or the diagrams it produces.  Mscgen is written in ANSI-C, and uses
+the <a href="http://www.libgd.org/">GD graphics library</a> for PNG output.
+</p>
+<p>
+Mscgen can be built under Linux, Cygwin, and as a native Win32 application
+through Cygwin with the wonderful <tt>-mno-cygwin</tt> compile option.  Since
+version 0.17 it uses autoconf/automake, so should be reasonably automatic in
+building provided that the dependent packages (gcc, flex, bison, libgd-devel)
+are avaialble.  Others have previously reported success building the sources
+SunOS 5.8, Solaris 10, FreeBSD as well as Mac OS X.
+</p>
+<h2>Downloads</h2>
+<p>
+The current version is 0.20 (<a href="ChangeLog">changelog</a>).
+The latest version of the software can be downloaded from the following links:
+</p>
+<table border=1>
+  <tr>
+    <th>Image</th>
+    <th>MD5</th>
+    <th>Description</th>
+  </tr>
+  <tr>
+    <td><a href="software/mscgen_0.20.exe">mscgen_0.20.exe</a></td>
+    <td><tt>a04b258bb459f894ed8ec2c7896fa346</tt></td>
+    <td>Windows installer (369KB)</td>
+  </tr>
+  <tr>
+    <td><a href="software/mscgen-w32-0.20.zip">mscgen-w32-0.20.zip</a></td>
+    <td><a href="software/mscgen-w32-0.20.zip.md5"><tt>3af8a07455d6fb98d758001ec4c02cd4</tt></a></td>
+    <td>Windows binary (398KB)</td>
+  </tr>
+  <tr>
+    <td><a href="software/mscgen-0.20.tar.gz">mscgen-0.20.tar.gz</a></td>
+    <td><a href="software/mscgen-0.20.tar.gz.md5"><tt>b1b4266ed2b1e7c6df1dff3d2530a0b0</tt></a></td>
+    <td>Linux dynamic binary (46KB)</td>
+  </tr>
+  <tr>
+    <td><a href="software/mscgen-static-0.20.tar.gz">mscgen-static-0.20.tar.gz</a></td>
+    <td><a href="software/mscgen-static-0.20.tar.gz.md5"><tt>49381a5897a7992a1b8c0fd7cbc2f9f7</tt></a></td>
+    <td>Linux static linked binary (437KB)</td>
+  </tr>
+  <tr>
+    <td><a href="software/mscgen-src-0.20.tar.gz">mscgen-src-0.20.tar.gz</a></td>
+    <td><a href="software/mscgen-src-0.20.tar.gz.md5"><tt>65c90fb5150d7176b65b793f0faa7377</tt></a></td>
+    <td>Source package (201KB)</td>
+  </tr>
+</table>
+<h3>RPMs and Yum</h3>
+<p>
+RPMs built for various Fedora versions and EPEL are available at <a href="yum/">http://www.mcternan.me.uk/mscgen/yum/</a>.
+You can either install these RPMs directly, or you can install a repository for getting mscgen and future updates:
+</p>
+<div class="fragment"><pre class="fragment">
+# On Fedora
+$ sudo wget -O /etc/yum.repos.d/mscgen.repo http://www.mcternan.co.uk/mscgen/yum/fedora/mscgen.repo
+
+# On EPEL i.e. RedHat Enterprise Linux, CentOS, Scientific Linux etc..
+$ sudo wget -O /etc/yum.repos.d/mscgen.repo http://www.mcternan.co.uk/mscgen/yum/epel/mscgen.repo
+
+# Then install mscgen from the repository
+$ sudo yum install mscgen
+</pre></div>
+
+<p>
+Fedora RPMs are signed with my <a href="http://www.mcternan.me.uk/mscgen/yum/mmcternan.asc">public key</a>,
+and <code>yum</code> should prompt you to import this key once the repo is installed.  Because
+of differences in signing for EPEL and Fedora, the EPEL packages are not currently signed.
+</p>
+
+<h3>Development Sources</h3>
+<p>
+The development sources are also available on <a href="http://code.google.com/p/mscgen/">Google Code</a>,
+and can be <a href="http://code.google.com/p/mscgen/source/browse/#svn/trunk">browsed</a> online
+or retrieved using anonymous <a href="http://code.google.com/p/mscgen/source/checkout">SVN access</a>.
+</p>
+<p>New releases are announced via a Google Groups announcement <a href="http://groups.google.com/group/mscgen-announce">mailing list</a>.
+This carries only release announcements and you can subscribe through the following
+form:
+<form action="http://groups.google.com/group/mscgen-announce/boxsubscribe">
+<table border=0 style="background-color: #fff; padding: 5px;" cellspacing=0>
+  <tr><td style="padding-left: 5px">
+  <b>Subscribe to mscgen-announce</b>
+  </td></tr>
+
+  <tr><td style="padding-left: 5px;">
+  Email: <input type=text name=email>
+  <input type=submit name="sub" value="Subscribe">
+  </td></tr>
+</table>
+</form>
+
+<h2>Bugs</h2>
+<p>
+Bugs, patches, and suggestions can either be emailed directly to
+<a href="mailto:projects@mcternan.uk">me</a>, or entered into the
+Google Code <a href="http://code.google.com/p/mscgen/issues/entry">issue tracker</a>.
+Since this is hobby project it can take a long time for me to respond, but I try
+to review every patch and respond to all emails.
+</p>
+
+<h2>Doxygen Integration</h2>
+<p>
+Initially I made custom modifications to
+<a href="http://www.stack.nl/~dimitri/doxygen/">Doxygen</a> such that it could
+call other tools in response to a new command keyword.  In response to this
+Doxygen version 1.5.2 (released 4-4-2007) was enhanced by Dimitri to support the
+<code>\msc</code> and <code>\endmsc</code> commands.  This means that the
+following markup can be used to add MSCs to Doxygen documentation:
+</p>
+<div class="fragment"><pre class="fragment">
+/** Request a fandango on core.
+ * Sending this signal to the Iberian dance task will cause it to create a
+ * wild pointer which is then used to corrupt the malloc arena leading to
+ * mysterious failures later on in the program execution.
+ *
+ *\msc
+ *  T,"Iberian Dance Task";
+ *
+ *  T-&gt;"Iberian Dance Task" [label="IbFandangoReq", URL="\ref IbFandangoReq"];
+ *  T&lt;&lt;"Iberian Dance Task" [label="IbFandangoCnf", URL="\ref IbFandangoCnf", ID="1"];
+ *\endmsc
+ *
+ * &lt;OL&gt;
+ * &lt;LI&gt;In some cases, the system may have failed before this signal is sent
+ *     or received, in which case the confirm maybe lost.
+ * &lt;/OL&gt;
+ */
+typedef struct IbFandangoReqTag
+{
+  TaskId reqTaskId;
+}
+IbFandangoReq;
+</pre></div>
+<p>
+The output from this sample can be seen
+<a href="doxexample/html/ibt_8c.html">here</a>.  Another example of using this
+command is also given in the
+<a href="http://www.stack.nl/~dimitri/doxygen/commands.html#cmdmsc">Doxygen manual</a>.
+</p>
+
+<h2>Contributions</h2>
+<h3>Install Packages</h3>
+<p>
+Some kind people have packaged Mscgen for a couple of Linux distributions and environments:
+</p>
+<ul>
+<li>Cygwin: <a href="http://cygwin.com/cgi-bin2/package-grep.cgi?grep=mscgen">Cygwin packages</a>,
+            installed using the <a href="http://cygwin.com/setup.exe">Cygwin setup.exe</a>.</li>
+<li>Ubuntu: <a href="http://packages.ubuntu.com/search?keywords=mscgen&amp;searchon=names&amp;section=all">Deb packages</a>
+            which can be installed using <code>apt</code>.</li>
+<li>Debian: <a href="http://packages.debian.org/search?keywords=mscgen">Mscgen packages on packages.debian.org</a>.</li>
+<li>OpenSuse: <a href="http://software.opensuse.org/search?q=mscgen">Package page in openSUSE Build Service</a>.</li>
+<li>Gentoo: <a href="http://bugs.gentoo.org/show_bug.cgi?id=173570">ebuild</a>.</li>
+<li>FreeBSD: <a href="http://www.freshports.org/graphics/mscgen/">Mscgen port at FreshPorts.org</a>.</li>
+</ul>
+<h3>Integration with other Tools</h3>
+
+<ul>
+<li><a href="http://www.methods.co.nz/asciidoc/">AsciiDoc</a><br>
+Henrik Maier has kindly developed a filter for Mscgen at <a href="http://code.google.com/p/asciidoc-mscgen-filter/">http://code.google.com/p/asciidoc-mscgen-filter/</a>.</li>
+<li><a href="http://www.stack.nl/~dimitri/doxygen/">Doxygen</a><br>
+Supported by the \msc and \endmsc tags since Doxygen version 1.5.2.</li>
+<li><a href="http://sphinx.pocoo.org/">Sphinx</a> (Python documentation generator)<br>
+Leandro Lucarella has contributed an extension for Sphinx to allow MSCs to
+be included in Python documentation.  This package can be found at
+<a href="http://pypi.python.org/pypi/sphinxcontrib-mscgen">http://pypi.python.org/pypi/sphinxcontrib-mscgen</a>.</li>
+<li><a href="http://github.com/unjello/msctexen">Msctexen</a> (LaTeX Integration)<br>
+Andrzej Lichnerowicz has produced a package to allow inlining of mscgen MSCs within LaTeX documents.  The project is open source and hosted at <a href="http://github.com/unjello/msctexen">github</a>.
+<li>Org-Mode (an Emacs Mode for Notes, Project Planning, and Authoring).<br>
+This <a href="http://orgmode.org/worg/org-contrib/babel/index.html">Babel</a> package includes support for Mscgen graphs, see
+<a href="http://orgmode.org/worg/org-contrib/babel/languages/ob-doc-mscgen.php">their documentation</a> for details.</li>
+<li><a href="http://pkgsrc.se/graphics/mscgen">Pkgsrc</a><br>
+Jan Danielsson has kindly added Mscgen to pkgsrc.</li>
+<li><a href="http://twiki.org/cgi-bin/view/Plugins/MessageSequenceChartPlugin">TWiki</a><br>
+Antti Haapakangas has created a plugin for TWiki to allow embedding of MSCs.</li>
+<li><a href="https://www.atlassian.com/software/jira">JIRA</a></br>
+<a href="https://www.addteq.com/">Addteq</a> kindly produced a plugin for JIRA which is available at the <a href="https://marketplace.atlassian.com/plugins/com.addteq.jira.plugin.mscgen.JIRA-Mscgen">Atlassian marketplace</a>.</li>
+</ul>
+
+<hr>
+<center><font size="-1">
+This page is maintained by
+<a href="mailto:webmaster@mcternan.uk">Michael McTernan</a>
+</font></center>
+</body></html>

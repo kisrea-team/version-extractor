@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta name="description" content="Cipherdyne System and Network Security" />
+<meta name="keywords" content="SPA, fwknop, fwsnort, psad, gpgdir" />
+<meta name="Generator" content="Cipherdyne Blog Generator" />
+<meta name="robots" content="all" />
+
+<title>fwknop: Single Packet Authorization > Port Knocking</title>
+
+<link rel="stylesheet" href="/styles/cdmain.css" type="text/css" media="all" />
+<link rel="shortcut icon" href="/images/favicon.ico" />
+<link rel="alternate" type="application/atom+xml" title="Atom 1.0" href="/atom.xml" />
+<link rel="alternate" type="application/rss+xml" title="RSS 2.0" href="/rss.xml" />
+</head>
+
+<body>
+
+<!-- begin_top_nav_bar -->
+<div id="top">
+<div class="inner">
+<div id="topleft">
+<h1><a href="http://www.cipherdyne.org/">cipherdyne.org</a></h1>
+<p>Michael Rash, Security Researcher</p>
+</div>
+
+<br class="clear" />
+<div id="mainmenu">
+<ul>
+<li class="page_item page-item=10"><a href="/">Home</a></li>
+<li class="page_item page-item=11"><a href="/blog/" title="Blog">Blog</a></li>
+<li class="page_item current_page_item"><a href="/about.html" title="Cipherdyne Software Projects">Software</a></li>
+<li class="page_item page-item=13"><a href="/author.html" title="Author: Michael Rash">Author</a></li>
+<li class="page_item page-item=14"><a href="/contact.html" title="Contact Information">Contact</a></li>
+</ul>
+</div>
+<br class="clear" />
+</div>
+</div>
+<!-- end_top_nav_bar -->
+
+<div id="wrap">
+<div class="inner">
+<!-- begin_content -->
+<div id="content">
+
+<h2>fwknop: Single Packet Authorization > Port Knocking</h2>
+
+<strong>fwknop</strong> stands for the "FireWall KNock OPerator", and implements an
+authorization scheme called
+<a href="/fwknop/docs/SPA.html"><b>Single Packet Authorization (SPA)</b></a>. This method
+of authorization is based around a default-drop packet filter (fwknop supports
+<a href="http://www.netfilter.org">iptables</a> and firewalld on Linux, ipfw on FreeBSD and Mac OS X,
+and PF on OpenBSD) and <a href="http://www.tcpdump.org">libpcap</a>.  SPA is essentially
+next generation port knocking (more on this below).  The design decisions that guide the
+development of fwknop can be found in the blog post
+<a href="/blog/2012/09/single-packet-authorization-the-fwknop-approach.html">"Single Packet Authorization: The fwknop Approach"</a>.
+
+<br/><br/>
+<ul>
+    <li><a href="/fwknop/download/" title="Download fwknop">Download</a> &nbsp;&nbsp; | &nbsp;&nbsp; latest release: <b>2.6.11</b></li>
+    <li><a href="/fwknop/docs/fwknop-tutorial.html" title="fwknop Tutorial">Tutorial</a></li>
+    <li><a href="/fwknop/docs/" title="fwknop Documentation">Documentation</a></li>
+    <li><a href="/fwknop/docs/features.html" title="fwknop Feature List">Features</a></li>
+    <li><a href="https://github.com/mrash/fwknop" title="fwknop Source Code">Source Code</a>
+    (<a href="https://github.com/mrash/fwknop" title="fwknop Source Code - github">github</a>)</li>
+    <li><a href="/fwknop/lcov-results" title="fwknop code coverage">Code Coverage</a> (for the 2.6.10 release)</li>
+    <li><a href="http://lists.sourceforge.net/lists/listinfo/fwknop-discuss" title="fwknop Mailing List">Mailing List</a></li>
+</ul>
+
+You can clone the fwknop git repository as follows from github:
+<pre>
+$ git clone https://www.github.com/mrash/fwknop fwknop.git
+Cloning into 'fwknop.git'...
+remote: Counting objects: 5275, done.
+remote: Compressing objects: 100% (1603/1603), done.
+remote: Total 5275 (delta 3672), reused 5155 (delta 3552)
+Receiving objects: 100% (5275/5275), 2.07 MiB | 3.96 MiB/s, done.
+Resolving deltas: 100% (3672/3672), done.
+</pre>
+
+SPA requires only a single encrypted packet in order to communicate various
+pieces of information including desired access through a firewall policy and/or
+complete commands to execute on the target system. By using a firewall to maintain
+a "default drop" stance, the main application of fwknop is to protect services
+such as <a href="http://www.openssh.org">OpenSSH</a> with an additional layer of
+security in order to make the exploitation of vulnerabilities (both 0-day and
+unpatched code) much more difficult.  <b>With fwknop deployed, anyone using nmap to
+look for SSHD can't even tell that it is listening - it makes no difference if they
+want to run a password cracker against SSHD or even if they have a 0-day exploit</b>.
+The authorization server passively sniffs SPA packets via libcap and hence there is no
+"server" to which to connect in the traditional sense.  Access to a protected service
+is only granted after an authenticated, properly decrypted, and non-replayed packet
+is monitored from an fwknop client (see the following network diagram; the SSH
+session can only take place after the SPA packet is sniffed):
+<br/><br/>
+
+<div style="text-align:center;width:100%">
+<img src="/images/fwknop_tutorial_network_diagram.png" width="700" height="300" title="Network diagram to illustrate fwknop deployment" alt="Network diagram to illustrate the deployment of fwknop within an iptables firewall" />
+</div>
+
+<a name="spa-advantages-over-port-knocking"></a><b>Single Packet Authorization</b> retains the benefits of
+<a href="http://www.portknocking.org">Port Knocking</a> (i.e. service protection behind
+a default-drop packet filter), but has the advantages listed below over over Port Knocking.
+For a complete treatment of all fwknop design goals, see the
+<a href="/fwknop/docs/fwknop-tutorial.html#design">fwknop tutorial</a>.
+<br/><br/>
+<strong>
+<ul>
+<li>SPA can utilize asymmetric ciphers for encryption
+<li>SPA is authenticated with an HMAC in the encrypt-then-authenticate model
+<li>SPA packets are non-replayable
+<li>SPA cannot be broken by trivial sequence busting attacks
+<li>SPA only sends a single packet over the network
+<li>SPA is much faster
+</ul>
+</strong>
+<br/>
+More information Single Packet Authorization and port knocking can be found here:
+<br/><br/>
+<ul>
+<li>
+<a href="http://www.ciphertext.info/papers/thesis-degraaf.pdf">
+Enhancing Firewalls: Conveying User and Application Identification to Network Firewalls</a>
+This is a Master's Thesis completed in May, 2007 by <b>Rennie deGraaf</b> at the
+The University of Calgary.  See his <a href="http://www.ciphertext.info">website</a>
+for more information.<br/><br/>
+</li>
+<li>
+<a href="http://www.securitygeneration.com/wp-content/uploads/2010/05/An-Analysis-of-Port-Knocking-and-Single-Packet-Authorization-Sebastien-Jeanquier.pdf">
+An Analysis of Port Knocking and Single Packet Authorization</a>.  This is a
+Master's Thesis complete in September, 2006 by <b>Sebastien Jeanquier</b> at the
+<a href="http://www.rhul.ac.uk/">Royal Holloway College, University of London</a>
+about the concepts of port knocking and Single Packet Authorization.  See his
+<a href="http://www.securitygeneration.com">website</a> for more information.<br/><br/>
+</li>
+<li><a href="/fwknop/docs/SPA.html">Single Packet Authorization with fwknop</a>.
+This paper was published in the February, 2006 issue of
+<a href="http://www.usenix.org/publications/login/">USENIX ;login: Magazine</a>.</li>
+</ul>
+<br/>
+<strong>fwknop</strong> started out as a Port Knocking implementation in 2004, and at
+that time it was the first tool to combine traditional encrypted port
+knocking with passive OS fingerprinting.  This made it possible to do things like
+only allow, say, Linux-2.4/2.6 systems to connect to your SSH daemon.  However, if you
+are still using the port knocking mode in fwknop, I strongly recommend that you switch
+to the Single Packet Authorization mode.<br/>
+<br/>
+<h2 class="title">fwknop on Slashdot</h2>
+<br/>
+<strong>fwknop</strong> has made Slashdot twice here:
+<a href="http://it.slashdot.org/it/04/08/01/0436204.shtml">Combining Port Knocking With OS Fingerprinting</a>,
+and here: <a href="http://it.slashdot.org/article.pl?sid=05/05/30/1128209&amp;tid=172&amp;tid=106">
+Going Beyond Port Knocking; Single Packet Access</a>.
+<br class="clear" />
+<br class="clear" />
+</div>
+
+<!-- begin_nav_bar -->
+<div id="sidebar">
+<div class="left">
+
+<h2>Software</h2>
+<ul>
+<li class="page_item page-item-21"><a href="/fwknop/" title="Single Packet Authorization for iptables, pf, and ipfw">fwknop</a>
+<ul><li class="page_item page-item-30"><a href="/fwknop/download/" title="Download fwknop">&raquo; download</a></li>
+<li class="page_item page-item-31"><a href="/fwknop/docs/" title="fwknop Documentation">&raquo; documentation</a></li></ul>
+</li>
+<li class="page_item page-item-21"><a href="/afl-cov/" title="Code coverage results for the AFL fuzzer">afl-cov</a></li>
+<li class="page_item page-item-20"><a href="/psad/" title="Intrusion detection for iptables">psad</a></li>
+<li class="page_item page-item-22"><a href="/fwsnort/" title="Translate Snort rules into iptables rules">fwsnort</a></li>
+<li class="page_item page-item-23"><a href="/gpgdir/" title="Recursive directory encryption with GnuPG">gpgdir</a></li>
+<li class="page_item page-item-24"><a href="/modules/IPTables-Parse.html" title="CPAN perl module for parsing iptables/ip6tables policies">IPTables::Parse</a></li>
+<li class="page_item page-item-25"><a href="/modules/IPTables-ChainMgr.html" title="CPAN perl module for manipulating iptables/ip6tables policies">IPTables::ChainMgr</a></li>
+</ul>
+
+<table class="sidebar">
+<tr><td class="mediatd">
+<a href="https://twitter.com/michaelrash"><img class="mediaimg" src="/images/twitter_button.png" title="@michaelrash" alt="@michaelrash" /></a>
+<a href="https://www.google.com/+MichaelRash"><img class="mediaimg" src="/images/googleplus_button.png" title="Google+" alt="Google+" /></a>
+<a href="/atom.xml"><img class="mediaimg" src="/images/rss_feed.png" title="Atom feed" alt="Atom feed" /></a>
+<a href="https://www.linkedin.com/pub/michael-rash/0/81/209"><img class="mediaimg_ln" src="/images/linkedin_button.png" title="LinkedIn" alt="LinkedIn" /></a>
+</td></tr>
+</table>
+
+<h2>Linux Firewalls Book</h2>
+<a href="/LinuxFirewalls" title="Linux Firewalls: Attack Detection and Response with iptables, psad, and fwsnort"><img class="sidebar" src="/images/LF_cover.jpg" title="Linux Firewalls: Attack Detection and Response with iptables, psad, and fwsnort" alt="Linux Firewalls: Attack Detection and Response with iptables, psad, and fwsnort" /></a>
+
+
+<a class="twitter-timeline" href="https://twitter.com/michaelrash?ref_src=twsrc%5Etfw">Tweets by michaelrash</a> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+<br/>
+<script type="text/javascript"><!--
+google_ad_client = "pub-7291737708601431";
+/* 160x600, created 2/14/08 */
+google_ad_slot = "0888750018";
+google_ad_width = 160;
+google_ad_height = 600;
+//-->
+</script>
+<script type="text/javascript"
+src="http://pagead2.googlesyndication.com/pagead/show_ads.js">
+</script><br/>
+
+<h2>Recent Blog Posts</h2>
+<ul>
+<li class="page_item page-item-1"><a href="/blog/2024/02/software-release-fwknop-2.6.11.html">Software Release: fwknop-2.6.11</a></li>
+<li class="page_item page-item-1"><a href="/blog/2018/10/wireguard-macos-and-linux-virtual-machines.html">Wireguard, macOS, and Linux Virtual Machines</a></li>
+<li class="page_item page-item-1"><a href="/blog/2018/08/software-release-fwknop-2.6.10.html">Software Release: fwknop-2.6.10</a></li>
+<li class="page_item page-item-1"><a href="/blog/2018/07/software-release-psad-2.4.6-and-fwsnort-1.6.8.html">Software Release: psad-2.4.6 and fwsnort-1.6.8</a></li>
+<li class="page_item page-item-1"><a href="/blog/2016/06/software-release-fwknop-2.6.9.html">Software Release: fwknop-2.6.9</a></li>
+<li class="page_item page-item-1"><a href="/blog/2015/12/single-packet-authorization-and-third-party-devices.html">Single Packet Authorization and Third Party Devices</a></li>
+<li class="page_item page-item-1"><a href="/blog/2015/08/software-release-fwknop-2.6.7.html">Software Release: fwknop-2.6.7</a></li>
+<li class="page_item page-item-1"><a href="/blog/2015/06/android-fwknop2-client-and-openwrt.html">Android Fwknop2 Client and OpenWRT</a></li>
+<li class="page_item page-item-1"><a href="/blog/archives.html"><b>Archives...</b></a></li>
+</ul>
+
+<h2>Categories</h2>
+<ul>
+<li class="page_item page-item-1"><a href="/blog/categories/port-knocking-and-spa.html">Port Knocking and SPA (49)</a></li>
+<li class="page_item page-item-1"><a href="/blog/categories/intrusion-detection-and-iptables.html">IDS and iptables (25)</a></li>
+<li class="page_item page-item-1"><a href="/blog/categories/network-security.html">Network Security (3)</a></li>
+<li class="page_item page-item-1"><a href="/blog/categories/publications.html">Publications (20)</a></li>
+<li class="page_item page-item-1"><a href="/blog/categories/programming.html">Programming (10)</a></li>
+<li class="page_item page-item-1"><a href="/blog/categories/dns.html">DNS (3)</a></li>
+<li class="page_item page-item-1"><a href="/blog/categories/git.html">git (3)</a></li>
+<li class="page_item page-item-1"><a href="/blog/categories/system-administration.html">System Administration (4)</a></li>
+<li class="page_item page-item-1"><a href="/blog/categories/conference-talks.html">Conference Talks (22)</a></li>
+<li class="page_item page-item-1"><a href="/blog/categories/software-releases.html">Software Releases (130)</a></li>
+<li class="page_item page-item-1"><a href="/blog/categories/in-the-news.html">In The News (27)</a></li>
+<li class="page_item page-item-1"><a href="/blog/categories/trac.html">Trac (4)</a></li>
+<li class="page_item page-item-1"><a href="/blog/archives.html"><b>More...</b></a></li>
+</ul>
+
+</div>
+</div>
+<!-- end_nav_bar -->
+
+<br class="clear" />
+</div>
+</div>
+
+<!-- begin_footer -->
+<div id="footer">
+<div class="inner">
+<p><span class="credits">
+<a href="/Cipherdyne_Terms_of_Use.doc">Terms of Use</a><br/>
+Copyright &copy; 2001-2012 <a href="/author.html">Michael Rash</a>.<br/>
+Design by <a href="http://andreasviklund.com/">Andreas Viklund</a>.</span></p>
+</div>
+</div>
+<!-- end_footer -->
+
+<script src="http://www.google-analytics.com/urchin.js" type="text/javascript">
+</script>
+<script type="text/javascript">
+_uacct = "UA-574582-1";
+urchinTracker();
+</script>
+</body>
+</html>

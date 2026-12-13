@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html>
+<head>
+   <meta http-equiv="content-type" content="text/html; charset=UTF-8"/>
+   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+   <title>SoPlex</title>
+   <!-- load css styles. https://scipopt.org is replaced at deploy time by
+        export-www.sh; for a local preview, point it at where scip's bootstrap/
+        is served (e.g. sed it to https://scipopt.org). -->
+   <link rel="stylesheet" type="text/css" href="https://scipopt.org/bootstrap/css/bootstrap.min.css">
+   <link rel="stylesheet" type="text/css" href="https://scipopt.org/bootstrap/css/custom.css">
+   <link rel="stylesheet" type="text/css" href="https://scipopt.org/bootstrap/css/custom-soplex.css">
+   <!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+   <script type="text/javascript" src="https://scipopt.org/bootstrap/js/jquery.js"></script>
+   <!-- Include all compiled plugins (below), or include individual files as needed -->
+   <script type="text/javascript" src="https://scipopt.org/bootstrap/js/custom.js"></script>
+   <script type="text/javascript" src="https://scipopt.org/bootstrap/js/bootstrap.min.js"></script>
+</head>
+<body>
+   <header class="navbar navbar-inverse navbar-fixed-top bs-docs-nav" role="banner">
+  <div class="container" id="scipopttopbar">
+     <div class="navbar-header">
+        <button class="navbar-toggle" type="button" data-toggle="collapse" data-target=".bs-navbar-collapse"> <span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        </button> <a href="http://scipopt.org#scipoptsuite" class="navbar-brand">SCIP Optimization Suite</a>
+     </div>
+     <nav class="collapse navbar-collapse bs-navbar-collapse" role="navigation">
+        <ul class="nav navbar-nav">
+           <li> <a href="http://scipopt.org">SCIP</a></li>
+           <li class="active"> <a href="/index.php">SoPlex</a></li>
+           <li> <a href="http://zimpl.zib.de">ZIMPL</a></li>
+           <li> <a href="http://ug.zib.de">UG</a></li>
+           <li> <a href="http://gcg.or.rwth-aachen.de/">GCG</a></li>
+        </ul>
+        <ul class="nav navbar-nav navbar-right">
+            <li class="dropdown"> <a href="doc/html" class="dropdown-toggle" data-toggle="dropdown">Documentation <b class="caret"></b></a>
+               <ul class="dropdown-menu">
+                    <li><a href="/doc-8.1.0/html">SoPlex 8.1.0</a></li>
+                    <li><a href="/doc-7.1.6/html">SoPlex 7.1.6</a></li>
+                    <li><a href="/doc-6.0.3/html">SoPlex 6.0.3</a></li>
+                    <li><a href="/doc-5.0.2/html">SoPlex 5.0.2</a></li>
+                    <li><a href="/doc-4.0.2/html">SoPlex 4.0.2</a></li>
+                    <li><a href="/doc-3.1.0/html">SoPlex 3.1.0</a></li>
+                    <li><a href="/doc-3.0.1/html">SoPlex 3.0.1</a></li>
+                    <li><a href="/doc-2.2.1/html">SoPlex 2.2.1</a></li>
+               </ul>
+            </li>
+        </ul>
+     </nav>
+  </div>
+</header>
+   <!-- Homepage hero (static). banner.inc renders the base hero on every other
+        page; the homepage adds the lead text and call-to-action buttons. -->
+   <div class="bs-header hero" id="content">
+       <div class="container">
+           <div class="hero-inner" style="display: flex; align-items: center; justify-content: space-between">
+               <div class="hero-text">
+                   <h1>SoPlex</h1>
+                   <p class="hero-tagline">Sequential object-oriented simPlex</p>
+                   <p class="hero-lead">A high-performance implementation of the revised simplex method for solving linear programs, with support for exact rational and extended precision arithmetic.</p>
+                   <div class="hero-cta">
+                       <a class="btn btn-hero btn-hero-primary" href="index.php#download">Download</a>
+                       <a class="btn btn-hero" href="doc/html">Documentation</a>
+                       <a class="btn btn-hero" href="https://github.com/scipopt/soplex">GitHub</a>
+                   </div>
+               </div>
+               <a href="https://scipopt.org/" class="hero-logo" title="Scippy">
+                   <img src="https://scipopt.org/images/newscippy.png" alt="Scippy" height="130"/>
+               </a>
+           </div>
+       </div>
+   </div>
+   <div class="container bs-docs-container">
+      <div class="row">
+         <div class="col-md-3">
+            <div class="bs-sidebar hidden-print" role="complementary">
+   <ul class="nav bs-sidenav">
+      <li><a href="index.php#about" data-target="#about">About</a></li>
+      <li><a href="index.php#news" data-target="#news">News</a></li>
+      <li><a href="index.php#license" data-target="#license">License</a></li>
+      <li><a href="index.php#download" data-target="#download">Download</a></li>
+      <li><a href="index.php#platforms" data-target="#platforms">Platforms</a></li>
+      <li><a href="index.php#bugs" data-target="#bugs">Contact</a></li>
+      <li><a href="index.php#developers" data-target="#developers">Developers</a></li>
+      <li><a href="index.php#cooperation" data-target="#cooperation">Cooperation</a></li>
+      <li><a href="index.php#imprint" data-target="#imprint">Imprint and privacy statement</a></li>
+   </ul>
+</div>
+         </div>
+         <!-- end col-md-3 -->
+         <div class="col-md-9">
+            <div>
+               <h1 id="about">About</h1>
+               <p>
+        SoPlex is an optimization package for solving linear programming problems (LPs) based on an advanced implementation of the primal and dual revised simplex algorithm.  It provides special support for the exact solution of LPs with rational input data.  It can be used as a standalone solver reading MPS or LP format files via a command line interface as well as embedded into other programs via a C++ class library.  The main features of SoPlex are:
+</p>
+<ul>
+   <li>
+        presolving, scaling, exploitation of sparsity, hot-starting from any regular basis,
+   </li>
+   <li>
+        column- and row-oriented form of the simplex algorithm,
+   </li>
+   <li>
+        an object-oriented software design written in C++,
+   </li>
+   <li>
+        a compile-time option to use 80bit extended ("quad") precision for numerically difficult LPs,
+   </li>
+   <li>
+        an LP iterative refinement procedure to compute high-precision solution, and
+   </li>
+   <li>
+        routines for an exact rational LU factorization and continued fraction approximations in order to compute exact solutions.
+   </li>
+</ul>
+<p>
+        SoPlex has been used in numerous research and industry projects and is the standard LP solver linked to the mixed-integer nonlinear programming and constraint integer programming solver <a href="http://scipopt.org/">SCIP</a>.
+</p>
+            </div>
+            <div>
+               <h1 id="news">News</h1>
+               <table class="table table-hover table-condensed">
+   <tr>
+     <td class="mono">Sep/2026</td>
+     <td>Version 8.1.0 released as part of the SCIP Optimization Suite 10.1.0 <a href="doc-8.1.0/html/CHANGELOG.php">CHANGELOG</a>
+     </td>
+   </tr>
+   <tr>
+     <td class="mono">Jul/2026</td>
+     <td>Version 8.0.3 released as part of the SCIP Optimization Suite 10.0.3 <a href="doc-8.0.3/html/CHANGELOG.php">CHANGELOG</a>
+     </td>
+   </tr>
+   <tr>
+     <td class="mono">Apr/2026</td>
+     <td>Version 8.0.2 released as part of the SCIP Optimization Suite 10.0.2 <a href="doc-8.0.2/html/CHANGELOG.php">CHANGELOG</a>
+     </td>
+   </tr>
+   <tr>
+     <td class="mono">Feb/2026</td>
+     <td>Version 8.0.1 released as part of the SCIP Optimization Suite 10.0.1 <a href="doc-8.0.1/html/CHANGELOG.php">CHANGELOG</a>
+     </td>
+   </tr>
+   <tr>
+     <td class="mono">Nov/2025</td>
+     <td>Version 8.0.0 released as part of the SCIP Optimization Suite 10.0.0 <a href="doc-8.0.0/html/CHANGELOG.php">CHANGELOG</a>
+     </td>
+   </tr>
+   <tr>
+     <td class="mono">Oct/2025</td>
+     <td>Version 7.1.6 released as part of the SCIP Optimization Suite 9.2.4 <a href="doc-7.1.6/html/CHANGELOG.php">CHANGELOG</a>
+     </td>
+   </tr>
+   <tr>
+     <td class="mono">Jul/2025</td>
+     <td>Version 7.1.5 released as part of the SCIP Optimization Suite 9.2.3 <a href="doc-7.1.5/html/CHANGELOG.php">CHANGELOG</a>
+     </td>
+   </tr>
+   <tr>
+     <td class="mono">Apr/2025</td>
+     <td>Version 7.1.4 released as part of the SCIP Optimization Suite 9.2.2 <a href="doc-7.1.4/html/CHANGELOG.php">CHANGELOG</a>
+     </td>
+   </tr>
+   <tr>
+     <td class="mono">Jan/2025</td>
+     <td>Version 7.1.3 released as part of the SCIP Optimization Suite 9.2.1 <a href="doc-7.1.3/html/CHANGELOG.php">CHANGELOG</a>
+     </td>
+   </tr>
+   <tr>
+     <td class="mono">Nov/2024</td>
+     <td>Version 7.1.2 released as part of the SCIP Optimization Suite 9.2.0 <a href="doc-7.1.2/html/CHANGELOG.php">CHANGELOG</a>
+     </td>
+   </tr>
+   <tr>
+     <td class="mono">Sep/2024</td>
+     <td>Version 7.1.1 released as part of the SCIP Optimization Suite 9.1.1 <a href="doc-7.1.1/html/CHANGELOG.php">CHANGELOG</a>
+     </td>
+   </tr>
+   <tr>
+     <td class="mono">Jun/2024</td>
+     <td>Version 7.1.0 released as part of the SCIP Optimization Suite 9.1.0 <a href="doc-7.1.0/html/CHANGELOG.php">CHANGELOG</a>
+     </td>
+   </tr>
+   <tr>
+     <td class="mono">May/2024</td>
+     <td>Version 7.0.1 released as part of the SCIP Optimization Suite 9.0.1 <a href="doc-7.0.1/html/CHANGELOG.php">CHANGELOG</a>
+     </td>
+   </tr>
+   <tr>
+     <td class="mono">Feb/2024</td>
+     <td>Version 7.0.0 released as part of the SCIP Optimization Suite 9.0.0 <a href="doc-7.0.0/html/CHANGELOG.php">CHANGELOG</a>
+     </td>
+   </tr>
+    <tr>
+      <td class="mono">Aug/2023</td>
+      <td>Version 6.0.4 released as part of the SCIP Optimization Suite 8.0.4 <a href="doc-6.0.4/html/CHANGELOG.php">CHANGELOG</a>
+      </td>
+    </tr>
+    <tr>
+      <td class="mono">Dec/2022</td>
+      <td>Version 6.0.3 released as part of the SCIP Optimization Suite 8.0.3 <a href="doc-6.0.3/html/CHANGELOG.php">CHANGELOG</a>
+      </td>
+    </tr>
+   <tr>
+      <td class="mono">04/Nov/2022</td>
+      <td>SoPlex license update<br>
+         Starting with the next release SoPlex will be licensed under the <a href="http://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 License</a>.
+      </td>
+   </tr>
+    <tr>
+      <td class="mono">06/Oct/2022</td>
+      <td>Version 6.0.2 released as part of the SCIP Optimization Suite 8.0.2 <a href="doc-6.0.2/html/CHANGELOG.php">CHANGELOG</a>
+      </td>
+    </tr>
+    <tr>
+      <td class="mono">Jun/2022</td>
+      <td>Version 6.0.1 released as part of the SCIP Optimization Suite 8.0.1 <a href="doc-6.0.1/html/CHANGELOG.php">CHANGELOG</a>
+      </td>
+    </tr>
+    <tr>
+      <td class="mono">28/Jan/2022</td>
+      <td>Version 6.0.0 released as part of the SCIP Optimization Suite 8.0.0 <a href="doc-6.0.0/html/CHANGELOG.php">CHANGELOG</a>
+      </td>
+    </tr>
+    <tr>
+      <td class="mono">15/Dec/2021</td>
+      <td>Beta version 6.0.0 released
+      </td>
+    </tr>
+   <tr>
+      <td class="mono">26/May/2021</td>
+      <td>Public Mirrors on GitHub<br>
+         The two main development branches of
+         <a href="https://github.com/scipopt/scip">SCIP</a>,
+         <a href="https://github.com/scipopt/soplex">SoPlex</a>
+         and
+         <a href="https://github.com/scipopt/papilo">PaPILO</a>
+         are now publicly mirrored on GitHub.
+      </td>
+    </tr>
+    <tr>
+      <td class="mono">13/Jan/2021</td>
+      <td>Version 5.0.2 released. <a href="doc-5.0.2/html/CHANGELOG.php">CHANGELOG</a>
+      </td>
+    </tr>
+    <tr>
+      <td class="mono">19/Dec/2020</td>
+      <td>Version 5.0.2 beta released.
+      </td>
+    </tr>
+    <tr>
+      <td class="mono">23/Jun/2020</td>
+      <td>Version 5.0.1 released. <a href="doc-5.0.1/html/CHANGELOG.php">CHANGELOG</a>
+      </td>
+    </tr>
+    <tr>
+      <td class="mono">30/Mar/2020</td>
+      <td>Version 5.0.0 released. <a href="doc-5.0.0/html/CHANGELOG.php">CHANGELOG</a>
+      </td>
+    </tr>
+    <tr>
+      <td class="mono">10/Jul/2019</td>
+      <td>Version 4.0.2 released. <a href="doc-4.0.2/html/CHANGELOG.php">CHANGELOG</a>
+      </td>
+    </tr>
+    <tr>
+      <td class="mono">28/Jun/2019</td>
+      <td>Beta of Version 4.0.2 released.
+      </td>
+    </tr>
+    <tr>
+      <td class="mono">10/Jan/2019</td>
+      <td>Version 4.0.1 released. <a href="doc-4.0.1/html/CHANGELOG.php">CHANGELOG</a>
+      </td>
+    </tr>
+    <tr>
+      <td class="mono">02/Jul/2018</td>
+      <td>Version 4.0.0 released. <a href="doc-4.0.0/html/CHANGELOG.php">CHANGELOG</a>
+      </td>
+    </tr>
+    <tr>
+      <td class="mono">05/Feb/2018</td>
+      <td>Version 3.1.1 released. <a href="doc-3.1.1/html/CHANGELOG.php">CHANGELOG</a>
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">21/Dec/2017</td>
+      <td>Version 3.1.0 released. <a href="notes-310.txt">Release Notes</a>
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">01/Sep/2017</td>
+      <td>Version 3.0.1 released. <a href="notes-301.txt">Release Notes</a>
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">09/Mar/2017</td>
+      <td>Version 3.0.0 released. <a href="notes-300.txt">Release Notes</a>
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">29/Feb/2016</td>
+      <td>Version 2.2.1 released. <a href="notes-221.txt">Release Notes</a>
+      </td>
+   </tr>
+   <tr>
+      <td class="mono">01/Jul/2015</td>
+      <td>Version 2.2.0 released.  <a href="notes-220.txt">Release Notes</a></td>
+   </tr>
+   <tr>
+      <td class="mono">23/Mar/2015</td>
+      <td>Binaries for Windows available for download.</td>
+   </tr>
+   <tr>
+      <td class="mono">18/Dec/2014</td>
+      <td>Version 2.0.1 released.  <a href="notes-201.txt">Release Notes</a></td>
+   </tr>
+   <tr>
+      <td class="mono">07/Mar/2014</td>
+      <td>Binaries for Linux and Windows available for download.</td>
+   </tr>
+   <tr>
+      <td class="mono">27/Feb/2014</td>
+      <td>Version 2.0.0 released.  <a href="notes-200.txt">Release Notes</a></td>
+   </tr>
+</table>
+<p id="oldernews" class="reveal">older news...</p>
+<table style="display: block;" id="oldernews_ans" class="answer table table-hover table-condensed">
+   <tr>
+      <td class="mono">25/Feb/2014</td>
+      <td>Website relaunched.</td>
+   </tr>
+   <tr>
+      <td class="mono">16/Oct/2013</td>
+      <td>Version 1.7.2 released.  <a href="notes-172.txt">Release Notes</a></td>
+   </tr>
+   <tr>
+      <td class="mono">04/Jan/2013</td>
+      <td>Version 1.7.1 released.  <a href="notes-171.txt">Release Notes</a></td>
+   </tr>
+   <tr>
+      <td class="mono">31/Jul/2012</td>
+      <td>Version 1.7.0 released.  <a href="notes-170.txt">Release Notes</a></td>
+   </tr>
+   <tr>
+      <td class="mono">28/Oct/2011</td>
+      <td>Version 1.6.0 released.  <a href="notes-160.txt">Release Notes</a></td>
+   </tr>
+   <tr>
+      <td class="mono">30/Sep/2010</td>
+      <td>Version 1.5.0 released.  <a href="notes-150.txt">Release Notes</a></td>
+   </tr>
+   <tr>
+      <td class="mono">06/Aug/2010</td>
+      <td>Patch 1.4.2c available for <a href="index.php#download">download</a> providing an additional interface method to set a starting basis in the SoPlex class.</td>
+   </tr>
+   <tr>
+      <td class="mono">19/Jan/2010</td>
+      <td>Patch 1.4.2b available for <a href="index.php#download">download</a>. Please update if you encounter problems in combination with older compiler versions.</td>
+   </tr>
+   <tr>
+      <td class="mono">12/Jun/2009</td>
+      <td>Patch 1.4.2a available for <a href="index.php#download">download</a>. Please update.</td>
+   </tr>
+   <tr>
+      <td class="mono">11/Sep/2009</td>
+      <td>Version 1.4.2 released.  <a href="notes-142.txt">Release Notes</a></td>
+   </tr>
+   <tr>
+      <td class="mono">20/Feb/2009</td>
+      <td>Version 1.4.1 released.  <a href="notes-141.txt">Release Notes</a></td>
+   </tr>
+   <tr>
+      <td class="mono">30/Sep/2008</td>
+      <td>Version 1.4.0 released.  <a href="notes-140.txt">Release Notes</a></td>
+   </tr>
+   <tr>
+      <td class="mono">27/Aug/2007</td>
+      <td>Version 1.3.2 released.  <a href="notes-132.txt">Release Notes</a></td>
+   </tr>
+   <tr>
+      <td class="mono">21/Aug/2007</td>
+      <td>Website relaunched.</td>
+   </tr>
+   <tr>
+      <td class="mono">17/Nov/2006</td>
+      <td>Version 1.3.1 released. <a href="notes-131.txt">Release Notes</a></td>
+   </tr>
+   <tr>
+      <td class="mono">03/Feb/2006</td>
+      <td>Version 1.3.0 released. <a href="notes-130.txt">Release Notes</a></td>
+   </tr>
+   <tr>
+      <td class="mono">10/Apr/2002</td>
+      <td>Version 1.2.1 released. <a href="notes-121.txt">Release Notes</a></td>
+   </tr>
+   <tr>
+      <td class="mono">14/Jan/2002</td>
+      <td>Version 1.2.0 released. <a href="notes-120.txt">Release Notes</a></td>
+   </tr>
+</table>
+            </div>
+            <div>
+               <h1 id="license">License</h1>
+               <p>
+   Since November 4 2022, SoPlex is licensed under the <a href="http://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 License</a>.<br/>
+   Releases up to and including Version 6.0.2 remain under the <a href="academic.txt">ZIB Academic License</a> as indicated by the files contained in the releases.
+   The new license applies from Version 6.0.3 onwards.
+</p>
+<p>
+   Due to the inclusion of third-party code, and the possibility to link against various dependencies, a build of SoPlex can touch additional licenses.
+   See <a href="https://scipopt.org/index.php#license">here</a> for more details.
+</p>
+<p>
+   Any publication for which SoPlex is used must include an acknowledgement and a reference to one of the following articles, depending on the version used:
+</p>
+<p>
+    <b><a href="https://optimization-online.org/2024/02/the-scip-optimization-suite-9-0/">
+    The SCIP Optimization Suite 9.0</a></b><br>
+    <em>Suresh Bolusani, Mathieu Besançon, Ksenia Bestuzheva, Antonia Chmiela, João Dionísio, Tim Donkiewicz, Jasper van Doornmalen, Leon Eifler, Mohammed Ghannam, Ambros Gleixner, Christoph Graczyk, Katrin Halbig, Ivo Hedtke, Alexander Hoen, Christopher Hojny, Rolf van der Hulst, Dominik Kamp, Thorsten Koch, Kevin Kofler, Jurgen Lentz, Julian Manns, Gioni Mexi, Erik Mühmer, Marc E. Pfetsch, Franziska Schlösser, Felipe Serrano, Yuji Shinano, Mark Turner, Stefan Vigerske, Dieter Weninger, Lixing Xu</em><br>
+    Available at <a href="https://optimization-online.org/2024/02/the-scip-optimization-suite-9-0/">Optimization Online</a> and as <a href="https://nbn-resolving.org/urn:nbn:de:0297-zib-95528">ZIB-Report 24-02-29</a>, February 2024<br>
+    <a href="scipoptsuite90.bib">BibTeX</a>
+</p>
+
+<p id="oldreports" class="reveal">Click here for a list of previous release reports...</p>
+
+<div style="display: block;" id="oldreports_ans" class="answer">
+<p>
+    <b><a href="https://dl.acm.org/doi/abs/10.1145/3585516">
+    Enabling Research through the SCIP Optimization Suite 8.0</a></b><br>
+    <em>Ksenia Bestuzheva, Mathieu Besançon, Wei-Kun Chen, Antonia Chmiela, Tim Donkiewicz, Jasper van Doornmalen, Leon Eifler, Oliver Gaul, Gerald Gamrath, Ambros Gleixner, Leona Gottwald, Christoph Graczyk, Katrin Halbig, Alexander Hoen, Christopher Hojny, Rolf van der Hulst, Thorsten Koch, Marco Lübbecke, Stephen J. Maher, Frederic Matter, Erik Mühmer, Benjamin Müller, Marc E. Pfetsch, Daniel Rehfeldt, Steffan Schlein, Franziska Schlösser, Felipe Serrano, Yuji Shinano, Boro Sofranac, Mark Turner, Stefan Vigerske, Fabian Wegscheider, Philipp Wellner, Dieter Weninger, Jakob Witzig</em><br>
+    Available at <a href="https://dl.acm.org/doi/abs/10.1145/3585516">ACM Digital Library</a>, June 2023<br>
+    <a href="acm_3585516.bib">BibTeX</a>
+</p>
+<p>
+    <b><a href="http://www.optimization-online.org/DB_HTML/2021/12/8728.html">
+    The SCIP Optimization Suite 8.0</a></b><br>
+    <em>Ksenia Bestuzheva, Mathieu Besançon, Wei-Kun Chen, Antonia Chmiela, Tim Donkiewicz, Jasper van Doornmalen, Leon Eifler, Oliver Gaul, Gerald Gamrath, Ambros Gleixner, Leona Gottwald, Christoph Graczyk, Katrin Halbig, Alexander Hoen, Christopher Hojny, Rolf van der Hulst, Thorsten Koch, Marco Lübbecke, Stephen J. Maher, Frederic Matter, Erik Mühmer, Benjamin Müller, Marc E. Pfetsch, Daniel Rehfeldt, Steffan Schlein, Franziska Schlösser, Felipe Serrano, Yuji Shinano, Boro Sofranac, Mark Turner, Stefan Vigerske, Fabian Wegscheider, Philipp Wellner, Dieter Weninger, Jakob Witzig</em><br>
+    Available at <a href="http://www.optimization-online.org/DB_HTML/2021/12/8728.html">Optimization Online</a> and as <a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-85309">ZIB-Report 21-41</a>, December 2021<br>
+    <a href="scipoptsuite80.bib">BibTeX</a>
+</p>
+<p>
+    <b><a href="http://www.optimization-online.org/DB_HTML/2020/03/7705.html">
+    The SCIP Optimization Suite 7.0</a></b><br>
+    <em> Gerald Gamrath, Daniel Anderson, Ksenia Bestuzheva, Wei-Kun Chen, Leon Eifler, Maxim Gasse, Patrick Gemander, Ambros Gleixner, Leona Gottwald, Katrin Halbig, Gregor Hendel, Christopher Hojny, Thorsten Koch, Pierre Le Bodic, Stephen J. Maher, Frederic Matter, Matthias Miltenberger, Erik Mühmer, Benjamin Müller, Marc E. Pfetsch, Franziska Schlösser, Felipe Serrano, Shinano Yuji, Christine Tawfik, Stefan Vigerske, Fabian Wegscheider, Dieter Weninger, Jakob Witzig</em><br>
+    Available at <a href="http://www.optimization-online.org/DB_HTML/2020/03/7705.html">Optimization Online</a> and as <a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-78023">ZIB-Report 20-10</a>, March 2020<br>
+    <a href="https://opus4.kobv.de/opus4-zib/citationExport/index/download/output/bibtex/docId/7802">BibTeX</a>
+</p>
+<p>
+    <b><a href="http://www.optimization-online.org/DB_HTML/2018/07/6692.html">
+    The SCIP Optimization Suite 6.0</a></b><br>
+    <em>Ambros Gleixner, Michael Bastubbe, Leon Eifler, Tristan Gally, Gerald Gamrath, Robert Lion Gottwald, Gregor Hendel, Christopher Hojny, Thorsten Koch, Marco E. Lübbecke, Stephen J. Maher, Matthias Miltenberger, Benjamin Müller, Marc E. Pfetsch, Christian Puchert, Daniel Rehfeldt, Franziska Schlösser, Christoph Schubert, Felipe Serrano, Yuji Shinano, Jan Merlin Viernickel, Matthias Walter, Fabian Wegscheider, Jonas T. Witt, Jakob Witzig</em><br>
+    Available at <a href="http://www.optimization-online.org/DB_HTML/2018/07/6692.html">Optimization Online</a> and as <a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-69361">ZIB-Report 18-26</a>, July 2018<br>
+    <a href="https://opus4.kobv.de/opus4-zib/citationExport/index/download/output/bibtex/docId/6936">BibTeX</a>
+</p>
+<p>
+   <b><a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-66297">
+   The SCIP Optimization Suite 5.0</a></b><br>
+   <em>Ambros Gleixner, Leon Eifler, Tristan Gally, Gerald Gamrath, Patrick Gemander, Robert Lion Gottwald, Gregor Hendel, Christopher Hojny, Thorsten Koch, Matthias Miltenberger, Benjamin Müller, Marc E. Pfetsch, Christian Puchert, Daniel Rehfeldt, Franziska Schlösser, Felipe Serrano, Yuji Shinano, Jan Merlin Viernickel, Stefan Vigerske, Dieter Weninger, Jonas T. Witt, Jakob Witzig</em><br>
+   ZIB-Report 17-61, Zuse Institute Berlin, December 2017<br>
+   <a href="https://opus4.kobv.de/opus4-zib/citationExport/index/download/output/bibtex/docId/6629">Bibtex</a>
+</p>
+<p>
+   <b><a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-62170">
+   The SCIP Optimization Suite 4.0</a></b><br>
+   <em>Stephen J. Maher, Tobias Fischer, Tristan Gally, Gerald Gamrath, Ambros Gleixner, Robert Lion Gottwald, Gregor Hendel, Thorsten Koch, Marco E. Lübbecke, Matthias Miltenberger, Benjamin Müller, Marc E. Pfetsch, Christian Puchert, Daniel Rehfeldt, Sebastian Schenker, Robert Schwarz, Felipe Serrano, Yuji Shinano, Dieter Weninger, Jonas T. Witt, Jakob Witzig</em><br>
+   ZIB-Report 17-12, Zuse Institute Berlin, March 2017<br>
+   <a href="https://opus4.kobv.de/opus4-zib/citationExport/index/download/output/bibtex/docId/6217">Bibtex</a>
+</p>
+<p>
+   <b><a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-57675">
+   The SCIP Optimization Suite 3.2</a></b><br>
+   <em>Gerald Gamrath, Tobias Fischer, Tristan Gally, Ambros M. Gleixner, Gregor Hendel, Thorsten Koch, Stephen J. Maher, Matthias Miltenberger, Benjamin Müller, Marc E. Pfetsch, Christian Puchert, Daniel Rehfeldt, Sebastian Schenker, Robert Schwarz, Felipe Serrano, Yuji Shinano, Stefan Vigerske, Dieter Weninger, Michael Winkler, Jonas T. Witt, Jakob Witzig</em><br>
+   ZIB-Report 15-60, Zuse Institute Berlin, February 2016<br>
+   <a href="https://opus4.kobv.de/opus4-zib/citationExport/index/download/output/bibtex/docId/5767">Bibtex</a>
+</p>
+</div>
+<p>
+   If you use SoPlex as an exact rational LP solver, please cite the references
+</p>
+<p>
+   <b><a href="https://doi.org/10.1287/ijoc.2016.0692">
+   Iterative Refinement for Linear Programming</a></b><br>
+   <em>Ambros M. Gleixner, Daniel E. Steffy, Kati Wolter</em><br>
+   INFORMS Journal on Computing 28(3):449-464, 2016,<br>
+   preprint available as <a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-55118">ZIB-Report 15-15</a>
+</p>
+<p>
+   <b><a href=" https://doi.org/10.1007/s10107-019-01444-6">
+   Linear programming using limited-precision oracles</a></b><br>
+   <em>Ambros M. Gleixner, Daniel E. Steffy</em><br>
+   Math. Program. 183, 525–554, 2020,<br>
+   preprint available as <a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-75316">ZIB-Report 19-57</a>
+</p>
+<p>
+   <b> Combining Precision Boosting with LP Iterative Refinement for Exact Linear Optimization</b><br>
+   <em>Leon Eifler, Jules Nicolas-Thouvenin, Ambros M. Gleixner</em><br>
+   under review,
+   preprint available as <a href="http://nbn-resolving.de/urn:nbn:de:0297-zib-92573">ZIB-Report 23-26</a>
+</p>
+            </div>
+            <div>
+               <h1 id="download">Download</h1>
+                       <p>
+            The source code of soplex is available on <a href="https://github.com/scipopt/soplex">github</a>.
+            The <a href="https://github.com/scipopt/soplex/tags">releases</a> are also available as tarballs.
+            The files you can download there come <b>without warranty</b>.
+            Use at your own risk!
+        </p>
+        <p>
+            If you use <b>conda</b>, you can install soplex using the
+            <a href="https://github.com/conda-forge/scipoptsuite-feedstock">conda packages</a>.
+        </p>
+
+        <!-- Will be filled in by the jquery -->
+        <div id="output">
+        </div>
+
+
+
+<!-- Loads the ajax from a googleapi -->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.0/jquery.min.js"></script>
+<!-- Contains the data for scip files -->
+<script src="./soplexdata.js"></script>
+<!-- Contains the script for loading up all the dropdowns -->
+<script type="text/javascript" src="./soplex.js"></script>
+
+
+            </div>
+            <div>
+               <h1 id="platforms">Platforms</h1>
+               <p>
+   SoPlex is implemented in C++14.
+   A C interface is included with SoPlex.
+   A Rust interface is available at GitHub: <a href="https://github.com/scipopt/soplex-rs">https://github.com/scipopt/soplex-rs</a>.
+</p>
+<p>
+   More details can be found in the <a href="doc/html/">Doxygen documentation</a>.
+</p>
+<p>
+   SoPlex is also available on the <a href="http://www.neos-server.org/neos/solvers/index.html">NEOS Server</a>, where you can post your model in LP or MPS format to solve it.
+</p>
+            </div>
+            <div>
+               <h1 id="bugs">Contact</h1>
+               <p>
+   For questions about SoPlex or to report a bug, please write to the SoPlex mailing list <a href="mailto:soplex@zib.de" target="_top">soplex@zib.de</a> after subscribing to it at the <a href="http://listserv.zib.de/mailman/listinfo/soplex/">SoPlex mailing list page</a>.
+</p>
+            </div>
+            <div>
+               <h1 id="developers">Developers</h1>
+               <h3>Main developers</h3>
+<table class="table table-hover table-condensed">
+   <tr>
+      <td><a href="https://iol.zib.de/team/dominik-kamp.html">Dominik Kamp</a>
+      </td>
+   </tr>
+</table>
+
+<h3>Further and former developers</h3>
+<table class="table table-hover table-condensed">
+   <tr>
+      <td><a href="http://www.zib.de/members/eifler">Leon Eifler</a>
+      </td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/gleixner">Ambros Gleixner</a>
+      </td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/hiller">Benjamin Hiller</a>
+      </td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/koch">Thorsten Koch</a>
+      </td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/miltenberger">Matthias Miltenberger</a>
+      </td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>Sebastian Orlowski
+      </td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/rehfeldt">Daniel Rehfeldt</a>
+      </td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>Roland Wunderling
+      </td>
+      <td>original author</td>
+   </tr>
+</table>
+
+<h3 id="contributors" class="reveal">Contributors</h3>
+<div style="display: block;" id="contributors_ans" class="answer">
+<table class="table table-hover table-condensed">
+   <tr>
+      <td><a href="http://www.zib.de/members/achterberg">Tobias Achterberg</a>
+      </td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a href="http://www.zib.de/members/berthold">Timo Berthold</a>
+      </td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a href="http://www.mathematik.uni-kassel.de/~abley/Andreas_Bley/Prof._Dr._Andreas_Bley.html">Andreas Bley</a>
+      </td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>Dennis Elbrächter
+      </td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>Wei Huang
+      </td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>Eva Ramlow
+      </td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a href="http://www.oakland.edu/~steffy/">Dan Steffy</a>
+      </td>
+      <td></td>
+   </tr>
+   <tr>
+      <td><a href="http://www.mathematik.tu-darmstadt.de/~pfetsch/index.de.html">Marc Pfetsch</a>
+      </td>
+      <td></td>
+   </tr>
+   <tr>
+      <td>Andreas Tuchscherer
+      </td>
+      <td></td>
+   </tr>
+</table>
+</div>
+            </div>
+            <div>
+               <h1 id="cooperation">Cooperation</h1>
+               <p>
+SoPlex is developed in cooperation with
+</p>
+<div class="row">
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://forschungscampus-modal.de/"><img class="logo" src="https://scipopt.org/images/modal-logo.png" alt="MODAL"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www3.mathematik.tu-darmstadt.de/ags/optimierung/research/discrete-optimization.html"><img class="logo" src="https://scipopt.org/images/tud.jpg" alt="TU Darmstadt"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.or.rwth-aachen.de"><img class="logo" src="https://scipopt.org/images/rwthlogo.jpg" alt="RWTH Aachen"></a>
+   </div>
+</div>
+<div class="row">
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.f4.htw-berlin.de/"><img class="logo" src="https://scipopt.org/images/htw.jpg" alt="HTW Berlin"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.tue.nl/en/research/research-groups/mathematics/statistics-probability-and-operations-research/combinatorial-optimization-1/"><img class="logo" src="https://scipopt.org/images/TUe-logo-descriptor-line-scarlet-L.png" alt="TU Eindhoven"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.datascience.nat.fau.eu/research/groups/amio/"><img class="logo" src="https://scipopt.org/images/fau.svg" alt="Uni Erlangen"></a>
+   </div>
+</div>
+<div class="row">
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.utwente.nl/en/eemcs/mor/"><img class="logo" src="https://scipopt.org/images/uni-twente.png" alt="University of Twente"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://sigarra.up.pt/fcup/en/UNI_GERAL.UNIDADE_VIEW?pv_unidade=89"><img class="logo" src="https://scipopt.org/images/uni-porto.jpg" alt="University of Porto"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.gurobi.com"><img class="logo" src="https://scipopt.org/images/GurobiLogo_Black-1-1-1.svg" alt="Gurobi"></a>
+   </div>
+</div>
+<div class="row">
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.fico.com/en/products/fico-xpress-optimization"><img class="logo" src="https://scipopt.org/images/FICO_LG_COLOR1.jpg" alt="FICO"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.gams.com"><img class="logo" src="https://scipopt.org/images/gamslogo.png" alt="GAMS"></a>
+   </div>
+   <div class="col-sm-4 col-xs-6">
+            <a target="_blank" href="https://www.siemens.com/global/en/company/innovation/research-development/siemens-core-technologies.html"><img class="logo" src="https://scipopt.org/images/siemens.png" alt="Siemens"></a>
+   </div>
+</div>
+            </div>
+            <div>
+                <h1 id="imprint">Imprint and privacy statement</h1>
+                <p>
+&copy; 2026 by Zuse Institute Berlin (ZIB).
+For the imprint and privacy statement we refer to the <a href="http://www.zib.de/impressum">Imprint</a> of ZIB with the following additions and modifications:<br/>
+</p>
+
+<h4>Download form</h4>
+<p>
+The sharing and storage of this information is necessary due to the contract between ZIB and <a href="mailto:scip@i2damo.de" target="_top">I2DAMO GmbH</a>
+that allows I2DAMO GmbH to issue commercial SoPlex licenses.
+Furthermore the number of SoPlex downloads is tracked and used to generate statistics about the downloads and to generate the world map of download locations.
+The personal information is used to distinguish the number of downloads from the number of users per year, that might download more than one version or archive.
+In addition to the privacy statements of ZIB and I2DAMO GmbH we hereby declare that your name and affiliation recorded for the SoPlex download
+</p>
+<ul>
+  <li> is shared with I2DAMO GmbH in this context.  </li>
+  <li> is used for purposes of granting licenses and for statistics about software downloads.  </li>
+  <li> is processed and stored on our server for the duration of a year.  </li>
+</ul>
+            </div>
+         </div>
+         <!-- end col-md-9 -->
+      </div>
+      <!-- end row -->
+   </div>
+   <!-- end container -->
+   <footer class="bs-footer" role="contentinfo">
+      <div class="container">
+         <div class="row">
+            <div class="col-md-12">
+               &copy; 2026 by Zuse Institute Berlin (ZIB), <a href="http://www.zib.de/impressum">Imprint</a><br/>
+designed with <a href="http://getbootstrap.com">Bootstrap</a>
+            </div>
+         </div>
+      </div>
+   </footer>
+</body>
+</html>
+

@@ -1,0 +1,489 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html" charset="utf-8">
+    <title>Intel® Open Image Denoise</title>
+    <link rel="stylesheet" type="text/css" media="screen" href="stylesheet.css">
+    <style type="text/css">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+div.sourceCode { overflow-x: initial; }
+    </style>
+  </head>
+
+  <body>
+    <div id="header">
+      <div id="header-github">
+        <a id="forkme-banner" href="https://github.com/OpenImageDenoise/oidn">View on GitHub</a>
+      </div>
+      <div id="header-title">
+        Intel<sup>®</sup> Open Image Denoise
+      </div>
+
+      <div id="header-navbar">
+        <ul>
+          <li id="selected"><a href="index.html">Overview</a></li>
+	  <li><a href="documentation.html">Documentation</a></li>
+	  <li><a href="gallery.html">Gallery</a></li>
+	  <li><a href="downloads.html">Downloads</a></li>
+	  <li><a href="https://github.com/OpenImageDenoise/oidn/issues">Bugs/Issues</a></li>
+	  <li><a href="related_projects.html">Related Projects</a></li>
+	</ul>
+      </div>
+      <div id="header-spacing"></div>
+    </div>
+
+    <div id="content-wrap">
+      <div id="content">
+
+<div class="title">
+<h1>
+Intel<sup>®</sup> Open Image Denoise
+</h1>
+<h2>
+High-Performance Denoising Library for Ray Tracing
+</h2>
+</div>
+<div class="teaser-img">
+<div class="img-compare" style="padding-bottom: 41.875%; /* 536/1280 */" onmousemove="this.getElementsByTagName(&#39;div&#39;)[0].style.width=event.offsetX+&#39;px&#39;">
+<img src="images/cabins_2spp_oidn.jpg" style="box-shadow: 0px 0px 24px rgba(0,0,0,0.4);"><span>Denoised</span>
+<div>
+<img src="images/cabins_2spp_input.jpg"><span>Original</span>
+</div>
+</div>
+<!-- do not change formatting here! -->
+<p>
+<em>Evermotion <a href="https://evermotion.org/shop/show_product/15th-anniversary-collection/16094">15th Anniversary Collection</a> scene rendered with <a href="https://corona-renderer.com/">Chaos Corona</a> and denoised with Intel® Open Image Denoise using prefiltered albedo and normal buffers. Hover over the image (or tap on it) to move the slider between the original and denoised versions.</em>
+</p>
+</div>
+<h1 id="overview">Overview</h1>
+<p>Intel Open Image Denoise is an open source library of high-performance, high-quality denoising filters for images rendered with ray tracing. Intel Open Image Denoise is part of the <a href="https://software.intel.com/en-us/oneapi/render-kit">Intel® Rendering Toolkit</a> and is released under the permissive <a href="http://www.apache.org/licenses/LICENSE-2.0">Apache 2.0 license</a>. It has been recognized with a <a href="https://press.oscars.org/news/14-achievements-be-honored-scientific-and-technical-awardsr">Technical Achievement Award</a> by the Academy of Motion Picture Arts and Sciences in 2025 for its contribution to the motion picture industry.</p>
+<p>The purpose of Intel Open Image Denoise is to provide an open, high-quality, efficient, and easy-to-use denoising library that allows one to significantly reduce rendering times in ray tracing based rendering applications. It filters out the Monte Carlo noise inherent to stochastic ray tracing methods like path tracing, reducing the amount of necessary samples per pixel by even multiple orders of magnitude (depending on the desired closeness to the ground truth). A simple but flexible C/C++ API ensures that the library can be easily integrated into most existing or new rendering solutions.</p>
+<p>At the heart of the Intel Open Image Denoise library is a collection of efficient deep learning based denoising filters, which were trained to handle a wide range of samples per pixel (spp), from 1 spp to almost fully converged. Thus it is suitable for both preview and final-frame rendering. The filters can denoise images either using only the noisy color (<em>beauty</em>) buffer, or, to preserve as much detail as possible, can optionally utilize auxiliary feature buffers as well (e.g. albedo, normal). Such buffers are supported by most renderers as arbitrary output variables (AOVs) or can be usually implemented with little effort.</p>
+<p>Although the library ships with a set of pre-trained filter models, it is not mandatory to use these. To optimize a filter for a specific renderer, sample count, content type, scene, etc., it is possible to train the model using the included training toolkit and user-provided image datasets.</p>
+<p>Intel Open Image Denoise supports a wide variety of CPUs and GPUs from different vendors:</p>
+<ul>
+<li><p>Intel® 64 architecture compatible CPUs (with at least SSE4.1)</p></li>
+<li><p>ARM64 (AArch64) architecture CPUs (e.g. Apple silicon CPUs)</p></li>
+<li><p>Intel Xe, Xe2, and Xe3 architecture dedicated and integrated GPUs, including Intel® Arc™ B-Series Graphics, Intel® Arc™ A-Series Graphics, Intel® Arc™ Pro Series Graphics, Intel® Data Center GPU Flex Series, Intel® Data Center GPU Max Series, Intel® Iris® Xe Graphics, Intel® Core™ Ultra Processors with Intel® Arc™ Graphics, 11th-14th Gen Intel® Core™ processor graphics, and related Intel Pentium® and Celeron® processors (Xe-LP, Xe-LPG, Xe-LPG+, Xe-HPG, Xe-HPC, Xe2-LPG, Xe2-HPG, Xe3-LPG, and Xe3p-XPC microarchitectures)</p></li>
+<li><p>NVIDIA GPUs with Turing, Ampere, Ada Lovelace, Hopper, and Blackwell architectures</p></li>
+<li><p>AMD GPUs with RDNA 2, RDNA 3, RDNA 3.5, and RDNA 4 architectures</p></li>
+<li><p>Apple silicon GPUs (M1 and newer)</p></li>
+</ul>
+<p>It runs on most machines ranging from laptops to workstations and compute nodes in HPC systems. It is efficient enough to be suitable not only for offline rendering, but, depending on the hardware used, also for interactive or even real-time ray tracing.</p>
+<p>Intel Open Image Denoise exploits modern instruction sets like SSE4, AVX2, AVX-512, Intel® Advanced Matrix Extensions (Intel® AMX), and NEON on CPUs, Intel® Xe Matrix Extensions (Intel® XMX) on Intel GPUs, and various other AI acceleration capabilities on NVIDIA, AMD, and Apple GPUs.</p>
+<h2 id="system-requirements">System Requirements</h2>
+<p>You need an Intel® 64 (with SSE4.1) or ARM64 architecture compatible CPU to run Intel Open Image Denoise, and you need a 64-bit Windows, Linux, or macOS operating system as well.</p>
+<p>For Intel GPU support, please also install the latest Intel graphics drivers:</p>
+<ul>
+<li><p>Windows: <a href="https://www.intel.com/content/www/us/en/download-center/home.html">Intel® Graphics Driver</a> 31.0.101.4953 or newer</p></li>
+<li><p>Linux: <a href="https://dgpu-docs.intel.com/driver/overview/overview.html">Intel® software for General Purpose GPU capabilities</a> release 20230323 or newer</p></li>
+</ul>
+<p>Using older driver versions is <em>not</em> supported and Intel Open Image Denoise might run with only limited capabilities, have suboptimal performance or might be unstable. Also, Resizable BAR <em>must</em> be enabled in the BIOS for Intel dedicated GPUs if running on Linux, and strongly recommended if running on Windows.</p>
+<p>For NVIDIA GPU support, please also install the latest <a href="https://www.nvidia.com/en-us/geforce/drivers/">NVIDIA graphics drivers</a>:</p>
+<ul>
+<li><p>Windows: Version 528.33 or newer</p></li>
+<li><p>Linux: Version 525.60.13 or newer</p></li>
+</ul>
+<p>For AMD GPU support, please also install the latest <a href="https://www.amd.com/en/support">AMD graphics drivers</a>:</p>
+<ul>
+<li><p>Windows: AMD Software: Adrenalin Edition 25.30.02.01 or newer</p></li>
+<li><p>Linux: <a href="https://www.amd.com/en/support/download/linux-drivers.html">Radeon Software for Linux</a> version 25.30.1 or newer</p></li>
+</ul>
+<p>For Apple GPU support, macOS Ventura or newer is required.</p>
+<h2 id="support-and-contact">Support and Contact</h2>
+<p>Intel Open Image Denoise is under active development, and though we do our best to guarantee stable release versions a certain number of bugs, as-yet-missing features, inconsistencies, or any other issues are still possible. Should you find any such issues please report them immediately via the <a href="https://github.com/OpenImageDenoise/oidn/issues">Intel Open Image Denoise GitHub Issue Tracker</a> (or, if you should happen to have a fix for it, you can also send us a pull request); for missing features please contact us via email at <a href="mailto:openimagedenoise@googlegroups.com" class="email">openimagedenoise@googlegroups.com</a>.</p>
+<p>Join our <a href="https://groups.google.com/d/forum/openimagedenoise/">mailing list</a> to receive release announcements and major news regarding Intel Open Image Denoise.</p>
+<h2 id="citation">Citation</h2>
+<p>If you use Intel Open Image Denoise in a research publication, please cite the project using the following BibTeX entry:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bibtex"><code class="sourceCode bibtex"><span id="cb1-1"><a href="#cb1-1"></a><span class="va">@misc</span>{<span class="ot">OpenImageDenoise</span>,</span>
+<span id="cb1-2"><a href="#cb1-2"></a>  <span class="dt">author</span> = {Attila T. {<span class="ch">\&#39;</span>A}fra},</span>
+<span id="cb1-3"><a href="#cb1-3"></a>  <span class="dt">title</span>  = {{Intel<span class="ch">\textsuperscript</span>{<span class="ch">\textregistered</span>} Open Image Denoise}},</span>
+<span id="cb1-4"><a href="#cb1-4"></a>  <span class="dt">year</span>   = {2026},</span>
+<span id="cb1-5"><a href="#cb1-5"></a>  <span class="dt">note</span>   = {<span class="ch">\url</span>{https://www.openimagedenoise.org}}</span>
+<span id="cb1-6"><a href="#cb1-6"></a>}</span></code></pre></div>
+<h2 id="version-history">Version History</h2>
+<h3 class="unnumbered" id="changes-in-v2.5.1">Changes in v2.5.1:</h3>
+<ul>
+<li>Fixed integer overflows which could cause out-of-bounds reads or writes instead of an error if a very large byte offset was passed to <code>oidnReadBuffer</code>, <code>oidnWriteBuffer</code> or <code>oidnSetFilterImage</code>, or a very large pixel or row stride was passed to <code>oidnSetFilterImage</code> or <code>oidnSetSharedFilterImage</code></li>
+<li>Fixed <code>oidnSetSharedFilterImage</code> accepting a byte offset large enough to make the address of the image overflow instead of returning an error</li>
+<li>Fixed <code>oidnSetFilterImage</code> and <code>oidnSetSharedFilterImage</code> truncating the width and height of the image to 32 bits, which could silently denoise a much smaller image instead of returning an error</li>
+<li>Fixed a crash if a null array of command queues was passed to <code>oidnNewMetalDevice</code>, which now returns an error instead</li>
+<li>Fixed leaking the imported memory object on CUDA and HIP devices if <code>oidnNewSharedBufferFromFD</code> or <code>oidnNewSharedBufferFromWin32Handle</code> failed after the handle had already been imported</li>
+<li>Fixed <code>oidnReadBuffer</code> and <code>oidnWriteBuffer</code> failing with an out-of-memory error on Metal devices if the specified byte size was 0</li>
+<li>Fixed a signed integer overflow when denoising very large single-channel images, close to the maximum supported number of pixels</li>
+<li>Fixed out-of-bounds reads and crashes caused by insufficient validation of the weights blob set with <code>oidnSetSharedFilterData</code>, which could occur if the blob was corrupted or malicious</li>
+<li>Fixed a crash (division by zero) if the weights blob set with <code>oidnSetSharedFilterData</code> contained a tensor with a zero dimension</li>
+<li>Fixed changes to other filter parameters being discarded when setting an empty data parameter with <code>oidnSetSharedFilterData</code>, which could cause the filter to be executed with an outdated model, corrupting the output image or crashing</li>
+<li>Fixed crashes and incorrect output if committing a filter failed due to running out of memory, which could also break the other filters of the device. Executing such a filter now returns an error instead, and the filter can be recovered by committing it again</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v2.5.0">Changes in v2.5.0:</h3>
+<ul>
+<li>Significantly improved performance and reduced memory usage on Intel GPUs with XMX support and CPUs with AMX-FP16 support</li>
+<li>Added API for importing external semaphores from graphics APIs (e.g. Vulkan, Direct3D 12). Currently this is supported only by CUDA (Windows and Linux) and HIP (Windows only) devices. SYCL device support will be added in a future version</li>
+<li>Added the <code>OIDN_EXTERNAL_MEMORY_TYPE_FLAG_DEDICATED</code> flag which must be combined with the handle type flag when importing external memory with dedicated allocation</li>
+<li>Fixed corrupted output on Apple M5 Pro/Max GPUs using Metal</li>
+<li>Fixed a crash caused by over-releasing the MTLDevice, which could occur after creating and destroying multiple devices</li>
+<li>Fixed device detection failure or crash on Windows if some old Intel integrated GPU drivers are installed (fix requires building with oneAPI DPC++ Compiler 6.1.0)</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v2.4.1">Changes in v2.4.1:</h3>
+<ul>
+<li>Added AMD RDNA 3.5 GFX1152 GPU support</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v2.4.0">Changes in v2.4.0:</h3>
+<ul>
+<li>Added Intel AMX-FP16 support, dramatically improving performance on Intel Granite Rapids CPUs</li>
+<li>Added Intel BMG-G31, Wildcat Lake, Nova Lake, and Crescent Island GPU support</li>
+<li>Added AMD RDNA 3.5 GPU support, extended RDNA 2 support</li>
+<li>Fixed integer overflow and out-of-bounds write issues in image loaders (only affects the <code>oidnDenoise</code> example application)</li>
+<li>Added support for compilation with CUDA 13</li>
+<li>Added support for compilation with ROCm 7</li>
+<li>Removed support for NVIDIA Volta GPUs</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v2.3.3">Changes in v2.3.3:</h3>
+<ul>
+<li>Added NVIDIA Blackwell GPU support</li>
+<li>Added AMD RDNA4 GPU support</li>
+<li>Improved performance for AMD RDNA3 GPUs</li>
+<li>Added <code>OIDN_DEPENDENTLOADFLAG</code> CMake option for setting the <code>DEPENDENTLOADFLAG</code> linker flag on Windows</li>
+<li>Added <code>OIDN_LIBRARY_VERSIONED</code> CMake option for toggling versioning in the Open Image Denoise library files</li>
+<li>Known issue: performance regression for AMD RDNA2 GPUs</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v2.3.2">Changes in v2.3.2:</h3>
+<ul>
+<li>Improved performance for Intel Lunar Lake and Battlemage GPUs</li>
+<li>Added Intel Panther Lake GPU support</li>
+<li>Fixed compile error when building with OpenImageIO 3.x</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v2.3.1">Changes in v2.3.1:</h3>
+<ul>
+<li>Fixed corrupted output when in-place denoising high-resolution (&gt; 1080p) images where the input and output are stored in different shared buffer objects (created with <code>oidnNewSharedBuffer*</code>) that overlap in memory</li>
+<li>Fixed issues with cancellation through progress monitor callbacks:
+<ul>
+<li>Fixed cancellation requests not being fulfilled on CPU devices since <code>v2.3.0</code></li>
+<li>Fixed not calling the callback anymore after requesting cancellation, while the operation is still being executed</li>
+</ul></li>
+<li>Added support for creating shared buffers on Metal devices</li>
+<li>Enabled accessing system allocated memory for CUDA devices which support this feature (see <code>systemMemorySupported</code> device parameter)</li>
+<li>Added LUID support for HIP devices. Importing DX12 and Vulkan buffers is now functional when using recent AMD GPU drivers on Windows</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v2.3.0">Changes in v2.3.0:</h3>
+<ul>
+<li>Significantly improved image quality of the <code>RT</code> filter in <em>high</em> quality mode for HDR denoising with prefiltering, i.e., the following combinations of input features and parameters: - HDR color + albedo + normal + <code>cleanAux</code> - albedo - normal In these cases a much more complex filter is used, which results in lower performance than before (about 2x). To revert to the previous performance behavior, please switch to the <em>balanced</em> quality mode.</li>
+<li>Added <em>fast</em> quality mode (<code>OIDN_QUALITY_FAST</code>) for even higher performance (about 1.5-2x) interactive/real-time previews and lower default memory usage at the cost of somewhat lower image quality. Currently this is implemented for the <code>RT</code> filter except prefiltering (albedo, normal). In other cases denoising implicitly falls back to <em>balanced</em> mode.</li>
+<li>Added Intel Arrow Lake, Lunar Lake, and Battlemage GPU support</li>
+<li>Execute <code>Async</code> functions asynchronously on CPU devices as well</li>
+<li>Load/initialize device modules lazily (improves stability)</li>
+<li>Added <code>oidnIsCPUDeviceSupported</code>, <code>oidnIsSYCLDeviceSupported</code>, <code>oidnIsCUDADeviceSupported</code>, <code>oidnIsHIPDeviceSupported</code>, and <code>oidnIsMetalDeviceSupported</code> API functions for checking whether a physical device of a particular type is supported</li>
+<li>Release the CUDA primary context when destroying the device object if using the CUDA driver API</li>
+<li>Added <code>OIDN_LIBRARY_NAME</code> CMake option for setting the base name of the Open Image Denoise library files</li>
+<li>Fixed device creation error with <code>oidnNewDevice</code> when the default device of the specified type (e.g. CUDA) is not supported but there are other supported non-default devices of that type in the system</li>
+<li>Fixed CMake error when building with Metal support using non-Apple Clang</li>
+<li>Fixed iOS build errors</li>
+<li>Added support for building with ROCm 6.x</li>
+<li><code>oidnNewCUDADevice</code> and <code>oidnNewHIPDevice</code> no longer accept negative device IDs. If the goal is to use the current device, its actual ID needs to be passed.</li>
+<li>Upgraded to oneTBB 2021.12.0 in the official binaries</li>
+<li>Training:
+<ul>
+<li>Improved training performance on CUDA and MPS devices, added <code>--compile</code> option</li>
+<li>Added <code>--quality</code> option (<code>high</code>, <code>balanced</code>, <code>fast</code>) for selecting the size of the model to train, changed the default from <code>balanced</code> to <code>high</code></li>
+<li>Added new models to the <code>--model</code> option (<code>unet_small</code>, <code>unet_large</code>, <code>unet_xl</code>)</li>
+<li>Added support for training with prefiltered auxiliary features by passing <code>--aux_results</code> to <code>preprocess.py</code> and <code>train.py</code></li>
+<li>Added experimental support for depth (<code>z</code>)</li>
+</ul></li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v2.2.2">Changes in v2.2.2:</h3>
+<ul>
+<li>Fully fixed GPU memory leak when releasing SYCL, CUDA and HIP device objects</li>
+<li>Fixed CUDA context error in some cases when using the CUDA driver API</li>
+<li>Fixed crash on systems with an unsupported AMD Vega integrated GPU and old driver</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v2.2.1">Changes in v2.2.1:</h3>
+<ul>
+<li>Fixed memory leak when releasing SYCL, CUDA and HIP device objects</li>
+<li>Fixed memory leak when initializing Metal filters</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v2.2.0">Changes in v2.2.0:</h3>
+<ul>
+<li>Improved denoising quality (better fine detail reconstruction)</li>
+<li>Added Intel Meteor Lake GPU support (in Intel® Core™ Ultra Processors)</li>
+<li>Added Metal device for Apple silicon GPUs (requires macOS Ventura or newer)</li>
+<li>Added ARM64 (AArch64) CPU support on Windows and Linux (in addition to macOS)</li>
+<li>Improved CPU performance</li>
+<li>Significantly reduced overhead of committing filter changes</li>
+<li>Switched to the CUDA driver API by default, added the <code>OIDN_DEVICE_CUDA_API</code> CMake option for manually selecting between the driver and runtime APIs</li>
+<li>Fixed crash when releasing a buffer after releasing the device</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v2.1.0">Changes in v2.1.0:</h3>
+<ul>
+<li>Added support for denoising 1-channel (e.g. alpha) and 2-channel images</li>
+<li>Added support for arbitrary combinations of input image data types (e.g. <code>OIDN_FORMAT_FLOAT3</code> for <code>color</code> but <code>OIDN_FORMAT_HALF3</code> for <code>albedo</code>)</li>
+<li>Improved performance for most dedicated GPU architectures</li>
+<li>Re-added <code>OIDN_STATIC_LIB</code> CMake option which enables building as a static (CPU support only) or a hybrid static/shared (GPU support as well) library</li>
+<li>Added <code>release()</code> method to C++ API objects (<code>DeviceRef</code>, <code>BufferRef</code>, <code>FilterRef</code>)</li>
+<li>Fixed possible crash when releasing GPU devices, buffers or filters</li>
+<li>Fixed possible crash at process exit for some SYCL runtime versions</li>
+<li>Fixed image quality inconsistency on Intel integrated GPUs, but at the cost of some performance loss</li>
+<li>Fixed future Windows driver compatibility for Intel integrated GPUs</li>
+<li>Fixed rare output corruption on AMD RDNA2 GPUs</li>
+<li>Fixed device detection on Windows when the path to the library has non-ANSI characters</li>
+<li>Added support for Intel® oneAPI DPC++/C++ Compiler 2024.0 and compatible open source compiler versions</li>
+<li>Upgraded to oneTBB 2021.10.0 in the official binaries</li>
+<li>Improved detection of old oneTBB versions</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v2.0.1">Changes in v2.0.1:</h3>
+<ul>
+<li>Fixed performance issue for Intel integrated GPUs using recent Linux drivers</li>
+<li>Fixed crash on systems with both dedicated and integrated AMD GPUs</li>
+<li>Fixed importing <code>D3D12_RESOURCE</code>, <code>D3D11_RESOURCE</code>, <code>D3D11_RESOURCE_KMT</code>, <code>D3D11_TEXTURE</code> and <code>D3D11_TEXTURE_KMT</code> external memory types on CUDA and HIP devices</li>
+<li>Fixed the macOS deployment target of the official x86 binaries (lowered from 11.0 to 10.11)</li>
+<li>Minor improvements to verbose output</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v2.0.0">Changes in v2.0.0:</h3>
+<ul>
+<li>Added SYCL device for Intel Xe architecture GPUs (Xe-LP, Xe-HPG and Xe-HPC)</li>
+<li>Added CUDA device for NVIDIA Volta, Turing, Ampere, Ada Lovelace and Hopper architecture GPUs</li>
+<li>Added HIP device for AMD RDNA2 (Navi 21 only) and RDNA3 (Navi 3x) architecture GPUs</li>
+<li>Added new buffer API functions for specifying the storage type (host, device or managed), copying data to/from the host, and importing external buffers from graphics APIs (e.g. Vulkan, Direct3D 12)</li>
+<li>Removed the <code>oidnMapBuffer</code> and <code>oidnUnmapBuffer</code> functions</li>
+<li>Added support for asynchronous execution (e.g. <code>oidnExecuteFilterAsync</code>, <code>oidnSyncDevice</code> functions)</li>
+<li>Added physical device API for querying the supported devices in the system</li>
+<li>Added functions for creating a device from a physical device ID, UUID, LUID or PCI address (e.g. <code>oidnNewDeviceByID</code>)</li>
+<li>Added SYCL, CUDA and HIP interoperability API functions (e.g. <code>oidnNewSYCLDevice</code>, <code>oidnExecuteSYCLFilterAsync</code>)</li>
+<li>Added <code>type</code> device parameter for querying the device type</li>
+<li>Added <code>systemMemorySupported</code> and <code>managedMemorySupported</code> device parameters for querying memory allocations supported by the device</li>
+<li>Added <code>externalMemoryTypes</code> device parameter for querying the supported external memory handle types</li>
+<li>Added <code>quality</code> filter parameter for setting the filtering quality mode (<em>high</em> or <em>balanced</em> quality)</li>
+<li>Minor API changes with backward compatibility:
+<ul>
+<li>Added <code>oidn(Get|Set)(Device|Filter)(Bool|Int|Float)</code> functions and deprecated <code>oidn(Get|Set)(Device|Filter)(1b|1i|1f)</code> functions</li>
+<li>Added <code>oidnUnsetFilter(Image|Data)</code> functions and deprecated <code>oidnRemoveFilter(Image|Data)</code> functions</li>
+<li>Renamed <code>alignment</code> and <code>overlap</code> filter parameters to <code>tileAlignment</code> and <code>tileOverlap</code> but the old names remain supported</li>
+</ul></li>
+<li>Removed <code>OIDN_STATIC_LIB</code> and <code>OIDN_STATIC_RUNTIME</code> CMake options due to technical limitations</li>
+<li>Fixed over-conservative buffer bounds checking for images with custom strides</li>
+<li>Upgraded to oneTBB 2021.9.0 in the official binaries</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v1.4.3">Changes in v1.4.3:</h3>
+<ul>
+<li>Fixed hardcoded library paths in installed macOS binaries</li>
+<li>Disabled VTune profiling support of oneDNN kernels by default, can be enabled using CMake options if required (<code>DNNL_ENABLE_JIT_PROFILING</code> and <code>DNNL_ENABLE_ITT_TASKS</code>)</li>
+<li>Upgraded to oneTBB 2021.5.0 in the official binaries</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v1.4.2">Changes in v1.4.2:</h3>
+<ul>
+<li>Added support for 16-bit half-precision floating-point images</li>
+<li>Added <code>oidnGetBufferData</code> and <code>oidnGetBufferSize</code> functions</li>
+<li>Fixed performance issue on x86 hybrid architecture CPUs (e.g. Alder Lake)</li>
+<li>Fixed build error when using OpenImageIO 2.3 or later</li>
+<li>Upgraded to oneTBB 2021.4.0 in the official binaries</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v1.4.1">Changes in v1.4.1:</h3>
+<ul>
+<li>Fixed crash when in-place denoising images with certain unusual resolutions</li>
+<li>Fixed compile error when building for Apple Silicon using some unofficial builds of ISPC</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v1.4.0">Changes in v1.4.0:</h3>
+<ul>
+<li>Improved fine detail preservation</li>
+<li>Added the <code>cleanAux</code> filter parameter for further improving quality when the auxiliary feature (albedo, normal) images are noise-free</li>
+<li>Added support for denoising auxiliary feature images, which can be used together with the new <code>cleanAux</code> parameter for improving quality when the auxiliary images are noisy (recommended for final frame denoising)</li>
+<li>Normals are expected to be in the [-1, 1] range (but still do not have to be normalized)</li>
+<li>Added the <code>oidnUpdateFilterData</code> function which must be called when the contents of an opaque data parameter bound to a filter (e.g. <code>weights</code>) has been changed after committing the filter</li>
+<li>Added the <code>oidnRemoveFilterImage</code> and <code>oidnRemoveFilterData</code> functions for removing previously set image and opaque data parameters of filters</li>
+<li>Reduced the overhead of <code>oidnCommitFilter</code> to zero in some cases (e.g. when changing already set image buffers/pointers or the <code>inputScale</code> parameter)</li>
+<li>Reduced filter memory consumption by about 35%</li>
+<li>Reduced total memory consumption significantly when using multiple filters that belong to the same device</li>
+<li>Reduced the default maximum memory consumption to 3000 MB</li>
+<li>Added the <code>OIDN_FILTER_RT</code> and <code>OIDN_FILTER_RTLIGHTMAP</code> CMake options for excluding the trained filter weights from the build to significantly decrease its size</li>
+<li>Fixed detection of static TBB builds on Windows</li>
+<li>Fixed compile error when using future glibc versions</li>
+<li>Added <code>oidnBenchmark</code> option for setting custom resolutions</li>
+<li>Upgraded to oneTBB 2021.2.0 in the official binaries</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v1.3.0">Changes in v1.3.0:</h3>
+<ul>
+<li>Improved denoising quality
+<ul>
+<li>Improved sharpness of fine details / less blurriness</li>
+<li>Fewer noisy artifacts</li>
+</ul></li>
+<li>Slightly improved performance and lowered memory consumption</li>
+<li>Added directional (e.g. spherical harmonics) lightmap denoising to the <code>RTLightmap</code> filter</li>
+<li>Added <code>inputScale</code> filter parameter which generalizes the existing (and thus now deprecated) <code>hdrScale</code> parameter for non-HDR images</li>
+<li>Added native support for Apple Silicon and the BNNS library on macOS (currently requires rebuilding from source)</li>
+<li>Added <code>OIDN_NEURAL_RUNTIME</code> CMake option for setting the neural network runtime library</li>
+<li>Reduced the size of the library binary</li>
+<li>Fixed compile error on some older macOS versions</li>
+<li>Upgraded release builds to use oneTBB 2021.1.1</li>
+<li>Removed tbbmalloc dependency</li>
+<li>Appended the library version to the name of the directory containing the installed CMake files</li>
+<li>Training:
+<ul>
+<li>Faster training performance</li>
+<li>Added mixed precision training (enabled by default)</li>
+<li>Added efficient data-parallel training on multiple GPUs</li>
+<li>Enabled preprocessing datasets multiple times with possibly different options</li>
+<li>Minor bugfixes</li>
+</ul></li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v1.2.4">Changes in v1.2.4:</h3>
+<ul>
+<li>Added OIDN_API_NAMESPACE CMake option that allows to put all API functions inside a user-defined namespace</li>
+<li>Fixed bug when TBB_USE_GLIBCXX_VERSION is defined</li>
+<li>Fixed compile error when using an old compiler which does not support OpenMP SIMD</li>
+<li>Added compatibility with oneTBB 2021</li>
+<li>Export only necessary symbols on Linux and macOS</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v1.2.3">Changes in v1.2.3:</h3>
+<ul>
+<li>Fixed incorrect detection of AVX-512 on macOS (sometimes causing a crash)</li>
+<li>Fixed inconsistent performance and costly initialization for AVX-512</li>
+<li>Fixed JIT’ed AVX-512 kernels not showing up correctly in VTune</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v1.2.2">Changes in v1.2.2:</h3>
+<ul>
+<li>Fixed unhandled exception when canceling filter execution from the progress monitor callback function</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v1.2.1">Changes in v1.2.1:</h3>
+<ul>
+<li>Fixed tiling artifacts when in-place denoising (using one of the input images as the output) high-resolution (&gt; 1080p) images</li>
+<li>Fixed ghosting/color bleeding artifacts in black regions when using albedo/normal buffers</li>
+<li>Fixed error when building as a static library (<code>OIDN_STATIC_LIB</code> option)</li>
+<li>Fixed compile error for ISPC 1.13 and later</li>
+<li>Fixed minor TBB detection issues</li>
+<li>Fixed crash on pre-SSE4 CPUs when using some recent compilers (e.g. GCC 10)</li>
+<li>Link C/C++ runtime library dynamically on Windows too by default</li>
+<li>Renamed example apps (<code>oidnDenoise</code>, <code>oidnTest</code>)</li>
+<li>Added benchmark app (<code>oidnBenchmark</code>)</li>
+<li>Fixed random data augmentation seeding in training</li>
+<li>Fixed training warning with PyTorch 1.5 and later</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v1.2.0">Changes in v1.2.0:</h3>
+<ul>
+<li>Added neural network training code</li>
+<li>Added support for specifying user-trained models at runtime</li>
+<li>Slightly improved denoising quality (e.g. less ringing artifacts, less blurriness in some cases)</li>
+<li>Improved denoising speed by about 7-38% (mostly depending on the compiler)</li>
+<li>Added <code>OIDN_STATIC_RUNTIME</code> CMake option (for Windows only)</li>
+<li>Added support for OpenImageIO to the example apps (disabled by default)</li>
+<li>Added check for minimum supported TBB version</li>
+<li>Find debug versions of TBB</li>
+<li>Added testing</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v1.1.0">Changes in v1.1.0:</h3>
+<ul>
+<li>Added <code>RTLightmap</code> filter optimized for lightmaps</li>
+<li>Added <code>hdrScale</code> filter parameter for manually specifying the mapping of HDR color values to luminance levels</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v1.0.0">Changes in v1.0.0:</h3>
+<ul>
+<li>Improved denoising quality
+<ul>
+<li>More details preserved</li>
+<li>Less artifacts (e.g. noisy spots, color bleeding with albedo/normal)</li>
+</ul></li>
+<li>Added <code>maxMemoryMB</code> filter parameter for limiting the maximum memory consumption regardless of the image resolution, potentially at the cost of lower denoising speed. This is internally implemented by denoising the image in tiles</li>
+<li>Significantly reduced memory consumption (but slightly lower performance) for high resolutions (&gt; 2K) by default: limited to about 6 GB</li>
+<li>Added <code>alignment</code> and <code>overlap</code> filter parameters that can be queried for manual tiled denoising</li>
+<li>Added <code>verbose</code> device parameter for setting the verbosity of the console output, and disabled all console output by default</li>
+<li>Fixed crash for zero-sized images</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v0.9.0">Changes in v0.9.0:</h3>
+<ul>
+<li>Reduced memory consumption by about 38%</li>
+<li>Added support for progress monitor callback functions</li>
+<li>Enabled fully concurrent execution when using multiple devices</li>
+<li>Clamp LDR input and output colors to 1</li>
+<li>Fixed issue where some memory allocation errors were not reported</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v0.8.2">Changes in v0.8.2:</h3>
+<ul>
+<li>Fixed wrong HDR output when the input contains infinities/NaNs</li>
+<li>Fixed wrong output when multiple filters were executed concurrently on separate devices with AVX-512 support. Currently the filter executions are serialized as a temporary workaround, and a full fix will be included in a future release.</li>
+<li>Added <code>OIDN_STATIC_LIB</code> CMake option for building as a static library (requires CMake 3.13.0 or later)</li>
+<li>Fixed CMake error when adding the library with add_subdirectory() to a project</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v0.8.1">Changes in v0.8.1:</h3>
+<ul>
+<li>Fixed wrong path to TBB in the generated CMake configs</li>
+<li>Fixed wrong rpath in the binaries</li>
+<li>Fixed compile error on some macOS systems</li>
+<li>Fixed minor compile issues with Visual Studio</li>
+<li>Lowered the CPU requirement to SSE4.1</li>
+<li>Minor example update</li>
+</ul>
+<h3 class="unnumbered" id="changes-in-v0.8.0">Changes in v0.8.0:</h3>
+<ul>
+<li>Initial beta release</li>
+</ul>
+
+      </div>
+    </div>
+
+      <div id="footer">
+        © 2018–2026 Intel Corporation <a href="legal.html">Disclaimer and Legal Information</a>
+        <a href="https://www.intel.com/privacy">Privacy</a>
+      </div>
+  </body>
+</html>

@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#1E1E1E" />
+<!-- The <title> is for search, the h1 is for the reader. The title carries the head
+     terms ("capture system audio", "any DAW"); the h1 carries the positioning line.
+     Dropping the head terms here would weaken the site's strongest page. -->
+<title>AudioRoute — Capture system audio in any DAW, app, or WAV</title>
+<meta name="description" content="Any sound your Mac or PC plays, captured onto a DAW track, into any app as a real input device, or straight to a bit-perfect WAV. No aggregate device, no rerouting. 14-day free trial." />
+<meta name="robots" content="index, follow" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://audio-route.com/" />
+<meta property="og:title" content="Capture your audio, exactly where you need it" />
+<meta property="og:description" content="Any sound your Mac or PC plays, onto a DAW track, into any app as a real input device, or straight to a bit-perfect WAV. No aggregate device. 14-day free trial." />
+<meta property="og:image" content="https://audio-route.com/img/og-v2.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content="AudioRoute" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Capture your audio, exactly where you need it" />
+<meta name="twitter:description" content="System audio onto a DAW track, into any app, or straight to a WAV. macOS and Windows. No aggregate device." />
+<meta name="twitter:image" content="https://audio-route.com/img/og-v2.jpg" />
+<link rel="canonical" href="https://audio-route.com/" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<!-- Structured data. SoftwareApplication + VideoObject reflecting what is actually
+     on this page. No aggregateRating: the reviews are real but unrated, and
+     inventing star values is dishonest and a manual-action risk. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AudioRoute",
+  "description": "Capture your audio exactly where you need it. Any sound your Mac or PC plays, recorded onto a DAW track via a VST3/AU/AAX plugin, into any app through a real input device, or straight to a bit-perfect WAV. No aggregate device, no rerouting.",
+  "url": "https://audio-route.com/",
+  "applicationCategory": "MultimediaApplication",
+  "operatingSystem": "macOS 14.2+, Windows 10+",
+  "softwareVersion": "1.3.2",
+  "featureList": [
+    "Record chosen applications instead of the whole machine, using CoreAudio process taps on macOS and WASAPI process loopback on Windows",
+    "VST3, AU and AAX plug-in that delivers captured audio onto a track in the session",
+    "Virtual input device any application can select, including OBS, Zoom and a second DAW",
+    "Menu bar and system tray recorder with a global hotkey",
+    "Bit-perfect capture up to 192 kHz and 32-bit float, with no resampling",
+    "Parallel capture that leaves the output device, the interface and monitoring latency unchanged",
+    "No aggregate device, no virtual cable and no kernel extension"
+  ],
+  "screenshot": "https://audio-route.com/img/atmos/studio-ar.webp",
+  "publisher": { "@type": "Organization", "name": "Arvital Audio",
+    "logo": { "@type": "ImageObject", "url": "https://audio-route.com/icon-512.png" } },
+  "offers": { "@type": "Offer", "price": "39.00", "priceCurrency": "EUR",
+    "availability": "https://schema.org/InStock", "url": "https://audio-route.com/pricing" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "AudioRoute: system audio onto a DAW track",
+  "description": "AudioRoute Capture on an audio track in Ableton Live, recording a browser tab into the session live, then playing the take back. Then a mic on a second track in parallel, the menu bar app writing a WAV, and AudioRoute Input selected as a recording device in Audacity.",
+  "thumbnailUrl": "https://audio-route.com/video/demo-poster.webp",
+  "uploadDate": "2026-08-11T00:00:00+00:00",
+  "contentUrl": "https://audio-route.com/video/audioroute-demo-cc.mp4",
+  "duration": "PT1M2S",
+  "publisher": { "@type": "Organization", "name": "Arvital Audio",
+    "logo": { "@type": "ImageObject", "url": "https://audio-route.com/icon-512.png" } }
+}
+</script>
+<link rel="stylesheet" href="/css/ar-tokens.css?v=3" />
+<link rel="stylesheet" href="/css/ar-site.css?v=3" />
+<link rel="stylesheet" href="/css/v2.css?v=9" />
+<link rel="stylesheet" href="/css/deal.css?v=3" />
+<link rel="stylesheet" href="/css/send-link.css?v=1" />
+<!-- LCP is the hero switcher's first frame, not a screenshot: the old hero used
+     plugin-live-to-track.png and this preload was left pointing at it, so the browser
+     fetched an unused image at high priority and warned about it. -->
+<link rel="preload" as="image" href="/video/loop-path-daw-poster.webp?v=5" fetchpriority="high" />
+<!-- The hero atmosphere plate is a CSS background, so it is only discovered after the
+     stylesheet parses and otherwise fades in visibly after first paint. 23 KB, low
+     priority so it never competes with the poster above. -->
+<link rel="preload" as="image" href="/img/atmos/hero-tex.webp" fetchpriority="low" />
+</head>
+<body>
+
+<!-- ============================================================ 00 CHASSIS -->
+<div class="chassis">
+  <div class="chassis-in">
+    <a class="brand" href="/">
+      <svg width="20" height="20" viewBox="0 0 512 512" aria-hidden="true">
+        <rect x="130" y="181" width="68" height="150" rx="34" fill="#0A84FF"/>
+        <rect x="222" y="136" width="68" height="240" rx="34" fill="#0A84FF"/>
+        <rect x="314" y="166" width="68" height="180" rx="34" fill="#E0655C"/>
+      </svg>
+      <span class="wm">AudioRoute</span>
+    </a>
+
+    <!-- The first content on the page. It used to read FMT / RATE / DEPTH, which
+         tells a podcaster or video editor that this tool is not for them before the
+         headline gets a word in. Same instrument look, plain-language content, with
+         the specs surviving on the right for the people who came for them. -->
+    <div class="readout" aria-hidden="true">
+      <span>RECORDS <em class="v">Zoom · YouTube · Spotify · any app</em></span>
+      <span class="opt">INTO <em class="v">a DAW, any app, or a WAV</em></span>
+      <span class="opt spec">VST3 / AU / AAX · 44.1 → 192 kHz</span>
+      <span><i class="led g"></i><em class="v">MAC / WIN</em></span>
+    </div>
+
+    <nav>
+      <a href="#paths">Ways to capture</a>
+      <a href="/guides/">Guides</a>
+      <a href="#comparison">Comparison</a>
+      <a href="#proof">Reviews</a>
+      <!-- "Pricing", not "Buy". Almost nobody buys this on a first visit - the funnel says
+           activate-to-paid is ~19% and most buyers convert from an EXPIRED trial - so the
+           homepage's job is certainty, not checkout speed. A nav item that answers a
+           question ("what does it cost?") never surprises anyone, whereas a nav "Buy" that
+           opens a payment overlay with no price on screen reads as a misclick. The fast
+           path to checkout lives next to the price further down, where the context is. -->
+      <a class="buy" href="/pricing">Pricing</a>
+      <a class="btn btn-outline" href="/download">Download trial</a>
+    </nav>
+  </div>
+</div>
+
+<main class="rack">
+
+  <!-- Spec plate. The instrument-panel detail that used to crowd the sticky bar, moved
+       one row down and OUT of the sticky element: it costs nothing on scroll, nothing on
+       mobile, and with no nav competing for the row there is space for the whole string.
+       Reads as the plate under the rack's lid. -->
+  <div class="spec-rail" aria-hidden="true">
+    <span>INTO <b>a DAW, any app, or a WAV</b></span>
+    <span>FORMATS <b>VST3 &middot; AU &middot; AAX</b></span>
+    <span>RATE <b>44.1 &rarr; 192 kHz</b></span>
+    <span>DEPTH <b>16 / 24 / 32-bit float</b></span>
+    <span class="last">TAP <b>parallel &middot; output untouched</b></span>
+  </div>
+
+
+  <!-- ============================================================== 01 HERO -->
+  <section class="band pad hero">
+    <div>
+      <div class="hero-kicker">
+        <i class="led r pulse"></i>
+        <!-- The eyebrow carries the specific, recognisable thing and the h1 carries the
+             promise. "System audio capture" was a category label in the most valuable line
+             on the page: someone who searched for a way to record into their DAW saw
+             nothing of their own problem until the third line of the lede. Keeps the head
+             term and the platforms; 9 characters longer than the line it replaces, measured
+             clean at 390px (scrollWidth == clientWidth, nothing overflowing). -->
+        <span class="lab">System audio onto a DAW track<span class="opt"> · macOS &amp; Windows</span></span>
+      </div>
+
+      <h1>
+        <span class="l1">Capture your audio,</span>
+        <span class="l2">exactly where<br />you need it.</span>
+      </h1>
+
+      <!-- Problem first, because the pain is what makes the product make sense, but the
+           problem stated in DAW language. The old opening spent its first twenty words on
+           something true of every capture tool, so a DAW searcher read generalities; this
+           one puts the session in the first eight. "The plugin" carries the word rather
+           than the brand sentence, because a plugin on a track is the thing no competitor
+           has and the hosts are named in the works-with strip directly below. -->
+      <p class="lede">
+        Getting what your computer plays onto a track in your DAW normally means building a
+        virtual device, rerouting your output, and remembering to undo it afterwards.
+        <strong>AudioRoute skips all of that.</strong> Drop the plugin on a track, hit
+        record, and the audio lands in the session, in sync. Or into OBS, Zoom or Audacity
+        as a virtual input device. Or straight to a WAV. You pick which apps it hears, so the
+        rest stays out of the take. Your speakers, your interface and
+        your monitoring never change.
+      </p>
+
+      <div class="spec-strip">
+        <div>MACOS <b>14.2+</b></div>
+        <div>WINDOWS <b>10+</b></div>
+        <div><b>NO SETUP</b></div>
+        <div>WORKS IN <b>ANY APP</b></div>
+      </div>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/download">Download free trial</a>
+        <a class="btn btn-ghost" href="#paths">See all three ways</a>
+      </div>
+      <p class="cta-note">14 days · full version · no card · €39 one-time after that</p>
+      <!-- Phones and tablets only: web/js/send-link.js fills it with the "Email me
+           the link" form. Ad clicks land here on a phone, where the installer is
+           no use, so this is the action that leads to a download. -->
+      <div data-send-link></div>
+    </div>
+
+    <!-- The signature visual: the promise in the headline, provable in two clicks.
+         Three real captures, one per destination. Only the visible loop decodes. -->
+    <div class="switch">
+      <div class="switch-row" role="tablist" aria-label="Where the audio lands">
+        <button class="sw" role="tab" id="t-daw"    aria-selected="true"  data-k="daw">DAW TRACK</button>
+        <button class="sw" role="tab" id="t-device" aria-selected="false" data-k="device">ANY APP</button>
+        <button class="sw" role="tab" id="t-file"   aria-selected="false" data-k="file">WAV FILE</button>
+      </div>
+      <div class="switch-stage">
+        <video class="on" data-k="daw" muted loop playsinline autoplay preload="metadata"
+               poster="/video/loop-path-daw-poster.webp?v=5" aria-labelledby="t-daw">
+          <source src="/video/loop-path-daw.mp4?v=5" type="video/mp4" />
+          <source src="/video/loop-path-daw.webm?v=5" type="video/webm" />
+        </video>
+        <video data-k="device" muted loop playsinline preload="none"
+               poster="/video/loop-path-device-poster.webp" aria-labelledby="t-device">
+          <source src="/video/loop-path-device.mp4" type="video/mp4" />
+          <source src="/video/loop-path-device.webm" type="video/webm" />
+        </video>
+        <video data-k="file" muted loop playsinline preload="none"
+               poster="/video/loop-path-file-poster.webp" aria-labelledby="t-file">
+          <source src="/video/loop-path-file.mp4" type="video/mp4" />
+          <source src="/video/loop-path-file.webm" type="video/webm" />
+        </video>
+      </div>
+      <p class="switch-cap" id="switchCap">
+        Onto a track in your DAW &middot; VST3, AU or AAX, recorded in the session
+      </p>
+      <p class="switch-breadth">Ableton or Logic, and equally Zoom, OBS, Audacity or Premiere. Same install.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================= 02 PROOF -->
+  <div class="band">
+   <!-- Ratings first, before the press names. Four independent platforms all
+        at five stars is the strongest signal on the page, and it was the one
+        thing the site never showed: the scores existed on KVR, Gearspace,
+        Audiofanzine and AlternativeTo and a visitor had no way to know.
+        Counts are printed honestly. Five reviews is not five hundred, and a
+        bare row of stars with no number reads as decoration; the number is
+        what makes it credible. -->
+   <div class="proof-strip ratings-strip">
+    <span class="lab">Rated</span>
+    <div class="ratings">
+      <span class="stars" aria-hidden="true">★★★★★</span>
+      <span class="score">5.0</span>
+      <span class="src">across reviews on
+        <a href="https://www.kvraudio.com/product/audioroute-by-arvital-audio" rel="noopener">KVR</a>,
+        <a href="https://gearspace.com/gear/arvital-soft-arvital-soft-audioroute.70624/" rel="noopener">Gearspace</a>,
+        <a href="https://en.audiofanzine.com/misc-music-software/arvital-audio/audioroute/" rel="noopener">Audiofanzine</a> and
+        <a href="https://alternativeto.net/software/audio-route/about/#comments" rel="noopener">AlternativeTo</a>
+        &nbsp;&middot;&nbsp;
+        <a class="read" href="/testimonials">Read them &rarr;</a></span>
+    </div>
+   </div>
+   </div>
+   </div>
+   <div class="proof-strip row-2">
+    <span class="lab">Covered by</span>
+    <div class="press-list">
+      <a href="https://www.soundonsound.com/news/audioroute-arvital-audio" rel="noopener">Sound on Sound</a>
+      <a href="https://www.production-expert.com/production-expert-1/audioroute-capture-system-audio-directly-into-your-daw-with-no-aggregate-device-required" rel="noopener">Production Expert</a>
+      <a href="https://www.musicradar.com/music-tech/sample-youtube-spotify-or-any-other-app-with-a-single-keyboard-shortcut-this-time-saving-tool-captures-system-audio-with-minimum-hassle" rel="noopener">MusicRadar</a>
+      <a href="https://www.gearnews.com/audioroute-studio/" rel="noopener">gearnews</a>
+      <a href="https://www.radioworld.com/tech-and-gear/products/arvital-audio-offers-audioroute" rel="noopener">Radio World</a>
+      <a href="https://www.snrec.jp/entry/2026/08/31/145237" rel="noopener">Sound &amp; Recording</a>
+      <a href="https://www.kvraudio.com/product/audioroute-by-arvital-audio" rel="noopener">KVR Audio</a>
+      <a class="all" href="/press">All coverage &rarr;</a>
+      <!-- Zero-height flex-basis:100% item: forces the names onto their own line on
+           phones regardless of how much room is left beside the label. Phone-only. -->
+      <span class="brk" aria-hidden="true"></span>
+    </div>
+   </div>
+   <div class="proof-strip row-2">
+    <span class="lab">Works with</span>
+    <!-- Fixed 8-up grid, not free wrap: 16 items wrapped 15 + 1 and the orphan read
+         as a mistake rather than a list. -->
+    <div class="hosts g8">
+      <span>ABLETON LIVE</span><span>LOGIC PRO</span><span>PRO TOOLS</span><span>CUBASE</span>
+      <span>FL STUDIO</span><span>REAPER</span><span>BITWIG</span><span>STUDIO ONE</span>
+      <span>PREMIERE PRO</span><span>FINAL CUT</span><span>RESOLVE</span><span>DESCRIPT</span>
+      <span>OBS</span><span>AUDACITY</span><span>ZOOM</span><span>QUICKTIME</span>
+      <a class="more-hosts" href="/guides/">AND MORE &rarr;</a>
+    </div>
+   </div>
+   <div class="proof-strip row-2">
+    <span class="lab">Discussed on</span>
+    <div class="hosts talk">
+      <a href="https://gearspace.com/board/new-product-alert/1464626-sw-audioroute-capture-system-audio-any-daw-mac-win-vst3-au.html" rel="noopener">GEARSPACE</a>
+      <a href="https://vi-control.net/community/threads/a-simpler-workflow-for-capturing-browser-system-audio-directly-into-ableton-logic-and-other-daws.172507/" rel="noopener">VI-CONTROL</a>
+      <a href="https://www.kvraudio.com/forum/viewtopic.php?t=630214" rel="noopener">KVR FORUM</a>
+    </div>
+   </div>
+  </div>
+
+    <!-- Who uses it. Real cases from support and forum threads, written as
+         roles rather than names (attribution needs asking first). Moved ABOVE the three
+         paths on purpose: it is the page's only audience mirror, and four screens down
+         is too late for someone deciding whether a tool full of DAW names is for them. -->
+    <div class="cases">
+      <span class="lab">Who uses it</span>
+      <div class="case-grid">
+        <div><b>Podcasters</b><span>Your mic on one track, the guest's call on another, recorded in one pass. Pick just the call app and your notifications stay out of it.</span><a class="pathlink" href="#path-01">PATH 01 &rarr;</a></div>
+        <div><b>Producers sampling</b><span>Pull a phrase off a video straight onto a track. No export, no re-import.</span><a class="pathlink" href="#path-01">PATH 01 &rarr;</a></div>
+        <div><b>Tutorial makers</b><span>Narration and app audio kept separate, so you can fix one without touching the other, and nothing from the apps you did not tick. Also into Descript, OBS or QuickTime.</span><a class="pathlink" href="#path-01">PATH 01 &middot; 02 &rarr;</a></div>
+        <div><b>Streamers</b><span>Only the game and the music go out. Slack, Mail and Discord stay silent in the stream.</span><a class="pathlink" href="#source">SOURCE &middot; PATH 02 &rarr;</a></div>
+        <div><b>Broadcast and comms</b><span>System audio into playout or conferencing software that only sees input devices.</span><a class="pathlink" href="#path-02">PATH 02 &rarr;</a></div>
+        <div><b>Video creators</b><span>Reference audio off the web as a WAV, in the folder Premiere, Final Cut or Resolve already points at.</span><a class="pathlink" href="#path-03">PATH 03 &rarr;</a></div>
+      </div>
+    </div>
+
+
+  <!-- ================================================ 02c ATMOSPHERE BAND -->
+  <section class="band atmos-band">
+    <div class="atmos" aria-hidden="true"></div>
+    <div class="in">
+      <p class="line">Nothing in your studio gets rewired.</p>
+      <p class="sub">
+        The tap runs beside your output, not inside it. Your speakers, your interface and
+        your monitoring stay exactly as they were before you installed anything.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============================================================= 03 PATHS -->
+  <section class="band" id="paths">
+    <div class="pad" style="padding-bottom:var(--ar-s-5)">
+      <div class="sec-h">
+        <span class="n">01</span>
+        <h2>One install. Three places to land.</h2>
+        <span class="sub">PATH 01 · 02 · 03</span>
+      </div>
+      <p class="lede">
+        The paths are not three products. They are the same capture engine, delivered
+        wherever the work happens: in the session, in another app, or in a file.
+      </p>
+    </div>
+
+    <div class="paths">
+      <!-- PATH 01 -->
+      <article class="path" id="path-01">
+        <div class="path-h"><span class="n">PATH 01</span><h3>Onto a DAW track</h3></div>
+        <p>
+          Drop <code>AudioRoute Capture</code> on a track in Ableton, Logic, Cubase, FL Studio,
+          Reaper or Pro Tools. The DAW sees the system output as an input and records it in the
+          session, in sync. Nothing to export, nothing to re-import.
+        </p>
+        <figure class="shot">
+          <div class="win film">
+            <video class="loop" autoplay muted loop playsinline preload="none"
+                   poster="/video/loop-path-daw-poster.webp?v=5" width="960" height="540"
+                   aria-label="AudioRoute Capture recording system audio onto an audio track in Ableton Live, the waveform drawing on the timeline as it records.">
+              <source src="/video/loop-path-daw.mp4?v=5" type="video/mp4" />
+              <source src="/video/loop-path-daw.webm?v=5" type="video/webm" />
+            </video>
+          </div>
+          <figcaption><i class="led r"></i> LIVE TO TRACK · IN THE SESSION</figcaption>
+        </figure>
+        <ul>
+          <li>VST3 and AU on macOS, VST3 on Windows, AAX for Pro Tools</li>
+          <li>Record in place, or stream live onto the track</li>
+          <li>Your mic stays free on a second track, recorded in parallel</li>
+        </ul>
+        <p class="go">Walkthrough for <a href="/guides/record-system-audio-in-logic-pro">Logic Pro &rarr;</a><span class="sep">&middot;</span><a href="/guides/record-system-audio-in-ableton-live">Ableton Live &rarr;</a></p>
+      </article>
+
+      <!-- PATH 02 -->
+      <article class="path" id="path-02">
+        <div class="path-h"><span class="n">PATH 02</span><h3>Into any app that records</h3></div>
+        <p>
+          <code>AudioRoute Input</code> registers as a real recording device, the same way an audio
+          interface does: effectively a virtual mic that carries your system audio.
+          Audacity, OBS, Zoom, QuickTime, GarageBand, Discord, Voice Memos: anything that can
+          record a microphone can now record system audio. Pick it from the list and hit record.
+          It carries whatever you picked in the Source list, so a Slack ping never lands in a
+          stream or a call recording.
+        </p>
+        <figure class="shot">
+          <div class="win film">
+            <video class="loop" autoplay muted loop playsinline preload="none"
+                   poster="/video/loop-path-device-poster.webp" width="960" height="540"
+                   aria-label="Audacity's recording-device menu with AudioRoute Input selected, then Audacity recording system audio as a waveform.">
+              <source src="/video/loop-path-device.mp4" type="video/mp4" />
+              <source src="/video/loop-path-device.webm" type="video/webm" />
+            </video>
+          </div>
+          <figcaption><i class="led g"></i> AUDACITY · DEVICE: AUDIOROUTE INPUT</figcaption>
+        </figure>
+        <ul>
+          <li>A real driver on both platforms: Core Audio HAL on macOS, a signed kernel driver on Windows</li>
+          <li>Up to 192 kHz, 32-bit float, feedback protection built in</li>
+          <li>Ships on macOS and Windows, the same device on both</li>
+        </ul>
+        <p class="go">Set it up on <a href="/guides/record-system-audio-on-mac">macOS &rarr;</a><span class="sep">&middot;</span><a href="/guides/record-system-audio-on-windows">Windows &rarr;</a></p>
+      </article>
+
+      <!-- PATH 03 -->
+      <article class="path" id="path-03">
+        <div class="path-h"><span class="n">PATH 03</span><h3>Straight to a file</h3></div>
+        <p>
+          One click in the menu bar or the system tray, or one keyboard shortcut. You get a clean WAV at the source's
+          own sample rate, written while you keep working. No DAW, no session, no export step.
+        </p>
+        <figure class="shot">
+          <div class="win film">
+            <video class="loop" autoplay muted loop playsinline preload="none"
+                   poster="/video/loop-path-file-poster.webp" width="960" height="540"
+                   aria-label="The AudioRoute menu bar panel recording system audio straight to a file, the timer and file size counting up.">
+              <source src="/video/loop-path-file.mp4" type="video/mp4" />
+              <source src="/video/loop-path-file.webm" type="video/webm" />
+            </video>
+          </div>
+          <figcaption><i class="led r"></i> MENU BAR · RECORD TO FILE · 44100 Hz</figcaption>
+        </figure>
+        <ul>
+          <li>Bit-perfect by default: no resampler anywhere in the path</li>
+          <li>Auto rate follows your output device, 44.1 to 192 kHz</li>
+          <li>Drops finished takes into the folder you choose</li>
+        </ul>
+        <p class="go"><a href="/guides/bit-perfect-capture">How bit-perfect works →</a></p>
+      </article>
+    </div>
+
+    <!-- ===================================================== 02 THE SOURCE -->
+    <!-- Sits AFTER the three paths on purpose. The paths are destinations; this is
+         the source, and it feeds all three, so "and you choose what feeds them"
+         only makes sense once the reader knows what "them" is. It was missing
+         entirely until 2026-09-28: the page was organised around where audio lands
+         and had no slot for what goes in, so the biggest feature of 1.2.1 had no
+         copy anywhere on the site while the driver was already honouring it. -->
+    <div class="pad" id="source" style="border-top:var(--ar-border)">
+      <div class="sec-h">
+        <span class="n">02</span>
+        <h2>And you choose what feeds them.</h2>
+        <span class="sub">SOURCE &middot; ALL THREE PATHS</span>
+      </div>
+      <p class="lede">
+        Tick the apps you want and AudioRoute records those only. A browser and a sampler
+        together, while Discord and everything else you have open stay silent in the take.
+      </p>
+
+      <div class="source-grid">
+        <figure class="shot">
+          <div class="win">
+            <img src="/screenshots/source-picker.png" width="1292" height="852" loading="lazy"
+                 alt="AudioRoute's Source list on the Chosen apps tab: Google Chrome and Audacity are ticked, each with its own level fader and Chrome pulled down to minus 15.4, while Discord and every other running app sit unticked below them and are left out of the recording." />
+          </div>
+          <figcaption><i class="led g"></i> SOURCE &middot; CHOSEN APPS &middot; EVERYTHING ELSE LEFT OUT</figcaption>
+        </figure>
+
+        <div class="source-copy">
+          <p>
+            Each app gets its own fader, so you balance a call against backing music
+            before you record, instead of finding out afterwards that one buried the other.
+          </p>
+          <ul>
+            <li><span>The same selection feeds all three paths: pick your browser and your DAW, and OBS, Zoom or Audacity hear exactly that through <code>AudioRoute Input</code></span></li>
+            <li><span>Faders attenuate only, so rebalancing can never clip the result</span></li>
+            <li><span>Bottom of travel is silence, so no separate mute can contradict the fader</span></li>
+            <li><span>Leave it on System audio and it captures everything, the way it always did</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- ==================================================== 02b IN THE ROOM -->
+  <figure class="band inroom">
+    <img src="/img/atmos/studio-ar.webp" width="2200" height="1228" loading="lazy"
+         alt="AudioRoute Capture open on a track in Ableton Live, shown on a studio monitor: the plug-in is streaming live to the track and a captured take is already on the timeline." />
+    <figcaption>
+      <span><i class="led r"></i> AUDIOROUTE CAPTURE · LIVE TO TRACK</span>
+      <span>ABLETON LIVE · 44.1 kHz · 32-BIT FLOAT</span>
+    </figcaption>
+  </figure>
+
+  <!-- =========================================================== 04 THE POV -->
+  <section class="band pad" id="comparison">
+    <div class="sec-h">
+      <span class="n">03</span>
+      <h2>Nothing to set up. Nothing to undo afterwards.</h2>
+      <span class="sub">WHY IT'S DIFFERENT</span>
+    </div>
+    <p class="lede" style="margin-bottom:var(--ar-s-5)">
+      The usual advice is to build a virtual output device and make it your output, then undo it when
+      you are done. Aggregate devices on a Mac, virtual cables on Windows, and the same chore on
+      both: every session, every setup change. AudioRoute taps the mix
+      the operating system is already playing, in parallel, so your output device never changes and
+      your monitoring latency stays exactly what it was.
+    </p>
+    <p class="lede" style="margin-bottom:var(--ar-s-5)">
+      And it does not have to be the whole mix. Tick the applications you want and only those are
+      recorded, so a notification, a browser tab waking up or the rest of your desktop never reaches
+      the take. Virtual cables cannot do this at all &mdash; they carry everything the machine plays,
+      because that is what a cable is.
+    </p>
+
+    <details class="m-fold" open>
+      <summary>Compare with the alternatives</summary>
+      <div class="cmp-wrap">
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th scope="col">&nbsp;</th>
+            <th scope="col" class="ours">AudioRoute</th>
+            <th scope="col">Virtual cable + aggregate device</th>
+            <th scope="col">Screen or app recorder</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Records onto a DAW track</th>
+            <td class="ours" data-col="AudioRoute"><span class="yes">Yes</span> · plugin in the session</td>
+            <td class="no" data-col="Virtual cable">No</td>
+            <td class="no" data-col="Screen recorder">No</td>
+          </tr>
+          <tr>
+            <th scope="row">Works as a system input device</th>
+            <td class="ours" data-col="AudioRoute"><span class="yes">Yes</span></td>
+            <td data-col="Virtual cable"><span class="yes">Yes</span></td>
+            <td class="no" data-col="Screen recorder">No</td>
+          </tr>
+          <tr>
+            <th scope="row">Your output routing</th>
+            <td class="ours" data-col="AudioRoute">Untouched</td>
+            <td data-col="Virtual cable">Rerouted through the aggregate</td>
+            <td data-col="Screen recorder">Untouched</td>
+          </tr>
+          <tr>
+            <th scope="row">Setup before a session</th>
+            <td class="ours" data-col="AudioRoute">None</td>
+            <td data-col="Virtual cable">Device setup, every time</td>
+            <td data-col="Screen recorder">Pick a window</td>
+          </tr>
+          <tr>
+            <th scope="row">Record only the apps you choose</th>
+            <td class="ours" data-col="AudioRoute"><span class="yes">Yes</span> · tick them in the picker</td>
+            <td class="no" data-col="Virtual cable">No · whole system</td>
+            <td data-col="Screen recorder">Only what that app plays</td>
+          </tr>
+          <tr>
+            <th scope="row">Mic and system audio on separate tracks</th>
+            <td class="ours" data-col="AudioRoute"><span class="yes">Yes</span> · one pass</td>
+            <td data-col="Virtual cable">Only if you build a multi-device setup</td>
+            <td class="no" data-col="Screen recorder">No</td>
+          </tr>
+          <tr>
+            <th scope="row">Bit-perfect WAV, no resampling</th>
+            <td class="ours" data-col="AudioRoute"><span class="yes">Yes</span></td>
+            <td data-col="Virtual cable">Depends on the chain</td>
+            <td class="no" data-col="Screen recorder">Re-encoded</td>
+          </tr>
+          <tr>
+            <th scope="row">Price</th>
+            <td class="ours" data-col="AudioRoute">€39 once, updates for life</td>
+            <td data-col="Virtual cable">Free driver, your time</td>
+            <td data-col="Screen recorder">Included with the OS</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="cta-note">
+      Longer side by side: <a href="/guides/audioroute-vs-blackhole">AudioRoute vs BlackHole</a> ·
+      <a href="/guides/loopback-alternative">vs Loopback</a> ·
+      <a href="/guides/system-audio-capture-tools-compared">all the tools compared</a>
+    </p>
+    </details>
+  </section>
+
+  <!-- ======================================================== 05 HOW IT WORKS -->
+  <section class="band">
+    <div class="pad" style="padding-bottom:0">
+      <div class="sec-h">
+        <span class="n">04</span>
+        <h2>What actually happens to the signal.</h2>
+        <span class="sub">ARCHITECTURE</span>
+      </div>
+    </div>
+    <div class="pad" style="padding-top:var(--ar-s-6);padding-bottom:0">
+    <!-- Sources → the tap → destinations. Deliberately still: a frozen instrument
+           panel reads as real, while flowing dots and bouncing meters read as an
+           infographic of a product rather than the product. -->
+    <div class="matrix">
+      <svg viewBox="0 0 640 300" role="img"
+           aria-label="Signal flow diagram: a Chrome tab, a Zoom call, Spotify and any app feed into AudioRoute, which delivers the audio to a DAW track, to any app as an input device, or to a WAV file.">
+        <defs>
+          <linearGradient id="lvl" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%"   stop-color="#4CAF50"/>
+            <stop offset="78%"  stop-color="#4CAF50"/>
+            <stop offset="100%" stop-color="#E8A33D"/>
+          </linearGradient>
+        </defs>
+
+        <text class="n-s" x="4"   y="40">SOURCES</text>
+        <text class="n-s" x="452" y="40">DESTINATIONS</text>
+
+        <!-- cords: source → core -->
+        <g>
+          <path class="cord-base on" d="M144,78  C197,78  197,181 250,181"/>
+          <path class="cord-base on" d="M144,128 C197,128 197,181 250,181"/>
+          <path class="cord-base" d="M144,178 C197,178 197,181 250,181"/>
+          <path class="cord-base" d="M144,228 C197,228 197,181 250,181"/>
+        </g>
+
+        <!-- cords: core → destination -->
+        <g>
+          <path class="cord-base" d="M390,181 C421,181 421,109 452,109"/>
+          <path class="cord-base" d="M390,181 H452"/>
+          <path class="cord-base" d="M390,181 C421,181 421,253 452,253"/>
+        </g>
+
+        <!-- source nodes -->
+        <g>
+          <rect class="n-box" x="4" y="62"  width="140" height="32" rx="2"/>
+          <text class="n-t"  x="16" y="82">BROWSER TAB</text>
+          <rect class="n-box" x="4" y="112" width="140" height="32" rx="2"/>
+          <text class="n-t"  x="16" y="132">ZOOM CALL</text>
+          <rect class="n-box idle" x="4" y="162" width="140" height="32" rx="2"/>
+          <text class="n-t idle" x="16" y="182">SPOTIFY</text>
+          <rect class="n-box idle" x="4" y="212" width="140" height="32" rx="2"/>
+          <text class="n-t idle" x="16" y="232">ANY APP</text>
+
+          <circle class="src-led" data-src="0" cx="132" cy="78"  r="2.5" fill="#0A84FF"/>
+          <circle class="src-led" data-src="1" cx="132" cy="128" r="2.5" fill="#0A84FF"/>
+          <circle class="src-led idle" data-src="2" cx="132" cy="178" r="2.5" fill="#3A3A3A"/>
+          <circle class="src-led idle" data-src="3" cx="132" cy="228" r="2.5" fill="#3A3A3A"/>
+        </g>
+
+        <!-- patch points: the cords are plugged in, not floating -->
+        <g class="jacks">
+          <circle cx="144" cy="78"  r="3"/><circle cx="144" cy="128" r="3"/>
+          <circle cx="144" cy="178" r="3"/><circle cx="144" cy="228" r="3"/>
+          <circle cx="452" cy="109" r="3"/><circle cx="452" cy="181" r="3"/>
+          <circle cx="452" cy="253" r="3"/>
+          <circle cx="250" cy="181" r="4.5"/><circle cx="390" cy="181" r="4.5"/>
+        </g>
+
+        <!-- core -->
+        <g>
+          <rect class="n-core" x="250" y="96" width="140" height="180" rx="2"/>
+          <rect x="301" y="124" width="8" height="26" rx="4" fill="#0A84FF"/>
+          <rect x="316" y="110" width="8" height="40" rx="4" fill="#0A84FF"/>
+          <rect x="331" y="118" width="8" height="32" rx="4" fill="#E0655C"/>
+          <text class="n-t" x="320" y="174" text-anchor="middle" style="fill:var(--ar-text)">AUDIOROUTE</text>
+
+          <!-- Meters. Driven by script with real meter ballistics: instant attack,
+               ~20 dB/s release, 1.2 s peak hold. Static when reduced-motion is on. -->
+          <text class="n-s" x="258" y="192">L</text>
+          <rect x="266" y="186" width="108" height="6" fill="#121212" stroke="#3A3A3A" stroke-width="1"/>
+          <rect class="mfill" x="267" y="187" width="72.8" height="4" fill="url(#lvl)"/>
+          <rect class="mpeak" x="345.0" y="186.5" width="1.5" height="5"/>
+
+          <text class="n-s" x="258" y="204">R</text>
+          <rect x="266" y="198" width="108" height="6" fill="#121212" stroke="#3A3A3A" stroke-width="1"/>
+          <rect class="mfill" x="267" y="199" width="72.3" height="4" fill="url(#lvl)"/>
+          <rect class="mpeak" x="343.1" y="198.5" width="1.5" height="5"/>
+
+          <text class="n-s" x="320" y="224" text-anchor="middle">48 kHz · 32-BIT FLOAT</text>
+          <text class="n-s tab" x="320" y="240" text-anchor="middle">L −11.3  R −11.5 dB</text>
+
+          <circle cx="290" cy="256" r="4" fill="#E0655C"/>
+          <text class="n-s tab" x="302" y="259" style="fill:var(--ar-record)">REC 01:38</text>
+        </g>
+
+        <!-- destination nodes (click through to the matching path) -->
+        <a class="dest" href="#path-01" aria-label="Onto a DAW track">
+          <rect class="n-box" x="452" y="82" width="184" height="54" rx="2"/>
+          <text class="n-t" x="466" y="106">DAW TRACK</text>
+          <text class="n-s" x="466" y="122">VST3 · AU · AAX · IN SESSION</text>
+        </a>
+        <a class="dest" href="#path-02" aria-label="Into any app as an input device">
+          <rect class="n-box" x="452" y="154" width="184" height="54" rx="2"/>
+          <text class="n-t" x="466" y="178">ANY APP</text>
+          <text class="n-s" x="466" y="194">AUDIOROUTE INPUT DEVICE</text>
+        </a>
+        <a class="dest" href="#path-03" aria-label="Straight to a WAV file">
+          <rect class="n-box" x="452" y="226" width="184" height="54" rx="2"/>
+          <text class="n-t" x="466" y="250">WAV FILE</text>
+          <text class="n-s" x="466" y="266">BIT-PERFECT · UP TO 192 kHz</text>
+        </a>
+      </svg>
+
+      <!-- Phone-only replacement for the diagram: the SVG needs 560px before its labels
+           become unreadable, so below that it is hidden and the same signal path is told
+           vertically instead. Not a caption for the diagram - a substitute for it. -->
+      <div class="flow-mini" aria-hidden="true">
+        <span class="lab">Sources</span>
+        <p>Browser tab · Zoom call · Spotify · any app</p>
+        <span class="arw">↓</span>
+        <span class="core">AudioRoute · taps the mix in parallel</span>
+        <span class="arw">↓</span>
+        <span class="lab">Destinations</span>
+      </div>
+
+      <ul class="dest-list" aria-hidden="true">
+        <li><b>DAW TRACK</b><span>VST3 · AU · AAX · in session</span></li>
+        <li><b>ANY APP</b><span>AudioRoute Input device</span></li>
+        <li><b>WAV FILE</b><span>bit-perfect · up to 192 kHz</span></li>
+      </ul>
+
+      <div class="matrix-foot">
+        <span><i class="led g" style="width:6px;height:6px"></i> DAEMON ONLINE</span>
+        <span>TAP: PARALLEL</span>
+        <span>OUTPUT ROUTING: UNCHANGED</span>
+        <span>LATENCY ADDED: 0.0 ms</span>
+        <span style="margin-left:auto;color:var(--ar-line-2)">SIGNAL PATH</span>
+      </div>
+    </div>
+    </div>
+    <details class="m-fold" open>
+      <summary>Technical detail</summary>
+      <div class="duo">
+      <div>
+        <div class="chain">
+          <span class="node">SYSTEM MIX</span><span class="arw">→</span>
+          <span class="node">PROCESS TAP</span><span class="arw">→</span>
+          <span class="node core">AUDIOROUTE</span><span class="arw">→</span>
+          <span class="node">LOCK-FREE RING</span><span class="arw">→</span>
+          <span class="node">TRACK · APP · WAV</span>
+        </div>
+        <p class="dim" style="font-size:14.5px">
+          A daemon reads the mix the OS already produced and hands it over a lock-free ring buffer to
+          whichever destination you picked. <strong>Nothing is resampled, converted or processed on the
+          way</strong> unless you explicitly ask for it: no resampler, no DSP, no format conversion.
+          Between the system mix and your file there is a
+          <span class="mono" style="color:var(--ar-text)">memcpy</span>, and nothing else.
+        </p>
+        <p class="cta-note" style="margin-bottom:var(--ar-s-5)"><a href="/architecture">Read the full architecture →</a></p>
+
+        <span class="lab">Specifications</span>
+        <div class="spec-grid">
+          <div><span>PLUGIN FORMATS</span><b>VST3 · AU · AAX</b></div>
+          <div><span>SAMPLE RATES</span><b>44.1 / 48 / 96 / 192 kHz</b></div>
+          <div><span>BIT DEPTH</span><b>16 · 24 · 32-bit float</b></div>
+          <div><span>CHANNELS</span><b>Stereo pair from any device</b></div>
+          <div><span>OUTPUT FILE</span><b>WAV, written live</b></div>
+          <div><span>PLATFORMS</span><b>macOS 14.2+ · Windows 10+</b></div>
+        </div>
+      </div>
+      <div>
+        <ul class="facts">
+          <li><span class="k">Monitoring</span><span class="v">The tap runs in parallel, not in your output path. <strong>Live monitoring keeps the latency it had before you installed anything.</strong></span></li>
+          <li><span class="k">Quality</span><span class="v">44.1 / 48 / 96 / 192 kHz · 16 / 24-bit · 32-bit float. <strong>Auto</strong> follows your output device, so the file matches the source, and the file header will tell you so.</span></li>
+          <li><span class="k">Isolation</span><span class="v">Your interface and mic stay available as normal DAW inputs. Arm one track for system audio, one for the mic, record once.</span></li>
+          <li><span class="k">Privacy</span><span class="v">Capture happens locally and works offline. No account needed to record, no audio leaves the machine.</span></li>
+          <li><span class="k">Footprint</span><span class="v">Native on Apple Silicon and Intel, and on Windows x64 and ARM64. Idle costs nothing and it stays out of the system audio path.</span></li>
+        </ul>
+      </div>
+    </div>
+    </details>
+  </section>
+
+
+  <!-- ============================================================= 06 DEMO -->
+  <div class="band demo-band">
+    <div class="sec-h" style="margin-bottom:var(--ar-s-4)">
+      <span class="n">04b</span>
+      <h3 style="font-size:16px">Watch it happen, in a real session.</h3>
+      <span class="sub">SCREEN RECORDING · NO EDITS</span>
+    </div>
+    <figure class="shot">
+      <div class="win film">
+        <video controls playsinline preload="none"
+               poster="/video/demo-poster.webp" width="1920" height="1080">
+          <source src="/video/audioroute-demo-cc.mp4" type="video/mp4" />
+          <source src="/video/audioroute-demo-cc.webm" type="video/webm" />
+          Your browser doesn't support embedded video.
+          <a href="/video/audioroute-demo-cc.mp4">Download the demo</a>.
+        </video>
+      </div>
+      <figcaption><i class="led r"></i> 58 SECONDS · SOUND ON · ABLETON LIVE, MENU BAR, AUDACITY</figcaption>
+    </figure>
+  </div>
+
+  <!-- ========================================================= 07 BREATHER -->
+  <div class="band breather">
+    <div class="in">
+      <p class="statement">Signal in. Signal out. Nothing in between.</p>
+      <span class="lab">DAEMON → LOCK-FREE RING → DESTINATION · NO RESAMPLER · NO DSP</span>
+    </div>
+  </div>
+
+  <!-- =========================================================== 08 REVIEWS -->
+  <section class="band" id="proof">
+    <div class="pad" style="padding-bottom:var(--ar-s-5)">
+      <div class="sec-h">
+        <span class="n">05</span>
+        <h2>What people using it say.</h2>
+        <span class="sub">NAMED · BY DAW</span>
+      </div>
+      <p class="cta-note" style="margin-top:0">
+        <a href="/testimonials">More reviews &rarr;</a> &nbsp;&middot;&nbsp;
+        <a href="/reviews">Read or leave a review &rarr;</a>
+      </p>
+    </div>
+    <div class="reviews">
+      <blockquote>
+        <q>AudioRoute is the best web sampler available with simple and easy to understand UI. The small digital footprint and integration makes it feel like it is a part of your computers stock toolkit.</q>
+        <footer><b>Verified user</b> &middot; 5 stars &middot; <a href="https://alternativeto.net/software/audio-route/about/#comments" rel="nofollow noopener" target="_blank">AlternativeTo</a></footer>
+      </blockquote>
+      <blockquote>
+        <q>Along comes AudioRoute as a remedy! Simple to use, works great, looks great and makes recording system audio a breeze.</q>
+        <footer><b>Andy</b> &middot; Developer, Living Memory Software &middot; <a href="https://www.kvraudio.com/product/audioroute-by-arvital-audio/reviews/11508" rel="nofollow noopener" target="_blank">KVR</a></footer>
+      </blockquote>
+      <blockquote>
+        <q>Really clean and logical design and a workflow I liked instantly. The best solution for me.</q>
+        <footer><b>Peter Lemberg</b> · Logic Pro user</footer>
+      </blockquote>
+      <blockquote>
+        <q>This will be my default app for audio capture going forward, and I have tried them all.</q>
+        <footer><b>Andy Pink</b> · Composer &amp; sound designer · <a href="https://vi-control.net/community/threads/a-simpler-workflow-for-capturing-browser-system-audio-directly-into-ableton-logic-and-other-daws.172507/post-5876487" rel="nofollow noopener" target="_blank">VI-Control</a></footer>
+      </blockquote>
+      <blockquote>
+        <q>The attention to detail is amazing, and the improvements have already made this the most comprehensive app I know of for this purpose.</q>
+        <footer><b>Henrik Hjortnaes</b> · <a href="https://gearspace.com/board/showpost.php?p=17839816&amp;postcount=116" rel="nofollow noopener" target="_blank">Gearspace</a></footer>
+      </blockquote>
+      <blockquote>
+        <q>Much easier than setting up BlackHole for quickly getting system audio into the DAW.</q>
+        <footer><b>Geoffrey Woytt</b> · Ableton user</footer>
+      </blockquote>
+      <blockquote>
+        <q>I've previously captured system audio using Windows audio drivers in Reaper but it was a hassle. The workflow for AudioRoute is straightforward and quick to set up.</q>
+        <footer><b>Shaun</b> · Reaper user · <a href="https://gearspace.com/board/member.php?u=473945" rel="nofollow noopener" target="_blank">Gearspace</a></footer>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- ============================================================= 07 PRICE -->
+  <section class="band price" id="price">
+    <div>
+      <div class="sec-h" style="margin-bottom:var(--ar-s-6)">
+        <span class="n">06</span>
+        <h2>One price. One install. Yours.</h2>
+      </div>
+      <p class="deal-pill" id="homeDeal" hidden></p>
+      <div class="tag">
+        <span class="cur">€</span>
+        <span class="amt">39</span>
+        <span class="was" hidden></span>
+        <span class="per" id="homePer">one-time<br />+ tax</span>
+      </div>
+      <!-- Filled by /js/local-price.js with this visitor's tax and total, the same
+           figures Paddle's first checkout screen leads with. -->
+      <p class="tag-tax" id="homeTax" hidden></p>
+      <ul class="deal" aria-label="What the licence includes">
+        <li><span class="big">4</span><span class="txt"><b>computers, one licence</b><span class="each">&euro;9.75 per computer <small>before tax</small></span></span></li>
+        <li><i class="led g" aria-hidden="true"></i><span class="big">14</span><span class="txt"><b>day money&#8209;back guarantee</b><span>Full refund, no questions</span></span></li>
+      </ul>
+      <p class="dim" style="font-size:14.5px">
+        Pay once and keep it. Updates are free for life and there is no subscription. Tax is set
+        by your country and collected by Paddle.
+      </p>
+      <div class="cta-row" style="margin-top:var(--ar-s-5)">
+        <a class="btn btn-primary" href="/download">Download free trial</a>
+        <!-- Straight to checkout: the price, what is included and the terms are all
+             directly above this button, so the overlay is not a surprise here. -->
+          <a class="btn" href="/buy">Buy now</a>
+      </div>
+      <p class="cta-note">14-day trial, full version, no card.</p>
+      <!-- Ratings repeat here on purpose. They work hardest at the moment of
+           decision, and this spot had no social proof at all. -->
+      <p class="cta-rating">
+        <span class="stars" aria-hidden="true">★★★★★</span>
+        <a href="/testimonials">5.0 across reviews on KVR, Gearspace, Audiofanzine and AlternativeTo</a>
+      </p>
+    </div>
+    <div>
+      <span class="lab">Included</span>
+      <ul class="incl">
+        <li>Menu bar app with one-click and shortcut capture</li>
+        <li>AudioRoute Capture plugin: VST3, AU, AAX</li>
+        <li>AudioRoute Input virtual device, macOS and Windows</li>
+        <li>Bit-perfect WAV up to 192 kHz, 32-bit float</li>
+        <li>Feedback protection and an optional floating recorder overlay</li>
+        <li>Background updates, free for life</li>
+        <li>Use it on up to 4 computers you own, Mac or PC</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- =============================================================== 08 FAQ -->
+  <section class="band pad">
+    <div class="sec-h">
+      <span class="n">07</span>
+      <h2>The questions people actually ask.</h2>
+    </div>
+
+    <details class="q">
+      <summary>How is this different from BlackHole, Loopback or VB-Cable?</summary>
+      <div class="a"><p>Four things. You get a virtual input device <em>and</em> a DAW plugin from one install, where most tools give you one or the other. You pay once. AudioRoute does not reroute your output, on either platform, so your monitoring keeps working: no Audio MIDI Setup on a Mac, no virtual cable on Windows, and no ritual to repeat every time your rig changes. And you can record chosen applications instead of the whole machine, which a cable cannot do by its nature.</p></div>
+    </details>
+
+    <details class="q">
+      <summary>Can I not do this with what I already have?</summary>
+      <div class="a"><p>Some setups get part of the way. On Windows, some applications can record the system mix by switching their own audio device into a loopback mode. That works inside that one application, on that one platform, and it repoints your entire audio device while you use it, so your interface and your monitoring change along with it. It also connects outputs back to inputs, which is easy to get wrong and loud when you do.</p>
+      <p>macOS has no built-in equivalent today. The next major release adds system audio to screen recordings, which gives you a video file, not a track in your session and not an input device that Zoom or OBS can select.</p>
+      <p>AudioRoute is about where the audio lands. One install puts it on a track in any DAW, exposes it as a recording device any application can choose, or writes a WAV on a keystroke, on macOS and Windows alike. And it taps the signal in parallel, so your output device, your interface and your monitoring latency are exactly what they were before you installed it.</p></div>
+    </details>
+    <details class="q">
+      <summary>What does the trial include?</summary>
+      <div class="a"><p>Everything: the menu bar app on macOS or the tray app on Windows, the VST3 / AU / AAX plugin, the virtual input device, every format. After 14 days you need a licence to keep recording. No card to start.</p></div>
+    </details>
+    <details class="q">
+      <summary>Which platforms are supported?</summary>
+      <div class="a"><p>macOS 14.2 or newer on Apple Silicon and Intel, and Windows 10 or newer, 64-bit. Everything ships on both: the plugin, the tray app, and the <span class="mono">AudioRoute Input</span> virtual device, which landed on Windows in version 1.0.</p></div>
+    </details>
+    <details class="q">
+      <summary>Will it change my audio output or add latency to monitoring?</summary>
+      <div class="a"><p>No. The tap sits in parallel with the mix the OS is already playing, so your output device, your interface and your monitoring latency stay as they were. That is the difference from tools that insert themselves into the output path.</p></div>
+    </details>
+    <details class="q">
+      <summary>Can I record one application instead of everything?</summary>
+      <div class="a"><p>Yes. Open the Source picker and tick the applications you want; only those are captured. The list shows what is making sound right now, and what is running but silent, so you can pick an app before the call starts rather than hunting for it once everyone is talking.</p>
+      <p>This is the part a virtual cable cannot do. A cable carries whatever the machine sends into it, so a notification, a browser tab or a second app is in your recording whether you wanted it or not. AudioRoute is built on each system&rsquo;s own per-process capture &mdash; CoreAudio process taps on macOS, WASAPI process loopback on Windows &mdash; so the apps you did not tick were never part of the capture in the first place.</p>
+      <p>The selection is shared: set it in the plug-in and the menu-bar recorder and the &ldquo;AudioRoute Input&rdquo; device follow it too.</p></div>
+    </details>
+
+    <details class="q">
+      <summary>Can I record my mic and system audio separately?</summary>
+      <div class="a"><p>Yes, in one pass. Arm one track with the AudioRoute plugin for system audio and another with your mic, then hit record once. Two clean tracks you can edit independently, which is the usual setup for podcasts and tutorials.</p></div>
+    </details>
+    <details class="q">
+      <summary>How do I remove it?</summary>
+      <div class="a"><p>
+        Open Settings and choose Uninstall, which removes the app, the background helper and the
+        audio device together. On macOS you can also run
+        <span class="mono">sudo /usr/local/bin/audioroute-uninstall.sh</span> in Terminal. Use one of
+        those rather than dragging the app to the Trash: that would leave the audio device installed
+        without the app that feeds it, which produces silent recordings.
+      </p></div>
+    </details>
+    <details class="q">
+      <summary>Is my licence tied to one machine?</summary>
+      <div class="a"><p>No. It is tied to your account rather than to a machine, and you can activate it on up to 4 computers you own. Refunds within 14 days, no questions, at <a href="mailto:support@audio-route.com">support@audio-route.com</a>.</p></div>
+    </details>
+  </section>
+
+  <!-- ============================================================ 09 CLOSER -->
+  <section class="band closer">
+    <div class="atmos" aria-hidden="true"></div>
+    <div class="in pad" style="padding-top:var(--ar-s-8);padding-bottom:var(--ar-s-8)">
+      <div class="hero-kicker"><i class="led r pulse"></i><span class="lab">Ready when you are</span></div>
+      <h2>Install it, open your DAW,<br />hit record.</h2>
+      <p class="lede" style="margin-top:var(--ar-s-4)">
+        One signed installer. Nothing to wire up afterwards.
+      </p>
+      <div class="cta-row" style="margin-top:var(--ar-s-5)">
+        <a class="btn btn-primary" href="/download">Download free trial</a>
+        <a class="btn btn-ghost" href="mailto:support@audio-route.com">Ask a question</a>
+      </div>
+      <p class="cta-note">macOS 14.2+ · Windows 10+ · notarized .pkg and signed .exe</p>
+    </div>
+  </section>
+
+  <!-- ============================================================ 10 FOOTER -->
+  <footer class="site band">
+    <div>
+      <a class="brand" href="/" style="margin-bottom:var(--ar-s-3)">
+        <svg width="18" height="18" viewBox="0 0 512 512" aria-hidden="true">
+          <rect x="130" y="181" width="68" height="150" rx="34" fill="#0A84FF"/>
+          <rect x="222" y="136" width="68" height="240" rx="34" fill="#0A84FF"/>
+          <rect x="314" y="166" width="68" height="180" rx="34" fill="#E0655C"/>
+        </svg>
+        <span class="wm" style="font-size:16px">AudioRoute</span>
+      </a>
+      <p class="dim" style="font-size:13px;max-width:34ch">
+        Capture your audio, exactly where you need it. Built by Arvital Audio.
+      </p>
+    </div>
+    <div>
+      <h4>Product</h4>
+      <ul>
+        <li><a href="/download">Download</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/architecture">Architecture</a></li>
+        <li><a href="/testimonials">Reviews</a></li>
+        <li><a href="/release-notes">Release notes</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Guides</h4>
+      <ul>
+        <li><a href="/guides/record-system-audio-in-logic-pro">Logic Pro</a></li>
+        <li><a href="/guides/record-system-audio-in-ableton-live">Ableton Live</a></li>
+        <li><a href="/guides/record-system-audio-in-pro-tools">Pro Tools</a></li>
+        <li><a href="/guides/">All guides</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <ul>
+        <li><a href="/about">About</a></li>
+        <li><a href="/press">Press &amp; media kit</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+        <li><a href="mailto:support@audio-route.com">Support</a></li>
+        <li><a href="/refer">Refer a friend</a></li>
+        <li><a href="/affiliates">Affiliates</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Community</h4>
+      <ul>
+        <li><a href="https://www.youtube.com/@audioroute" rel="noopener">Video walkthroughs</a></li>
+        <li><a href="/reviews">Leave a review</a></li>
+        <li><a href="https://gearspace.com/board/new-product-alert/1464626-sw-audioroute-capture-system-audio-any-daw-mac-win-vst3-au.html" rel="noopener">Gearspace thread</a></li>
+        <li><a href="https://vi-control.net/community/threads/a-simpler-workflow-for-capturing-browser-system-audio-directly-into-ableton-logic-and-other-daws.172507/" rel="noopener">VI-Control thread</a></li>
+      </ul>
+    </div>
+  </footer>
+  <div class="legal band" style="border-bottom:0">
+    © ARVITAL AUDIO · A TRADING NAME OF ARVITAL SOFT D.O.O. · SUPPORT@AUDIO-ROUTE.COM
+  </div>
+</main>
+
+<script>
+/* Hero destination switcher. Only the visible loop plays: three videos decoding at
+   once is a laptop-fan hero, and the two hidden ones carry no information. Reduced
+   motion keeps the posters and pauses everything. */
+(function () {
+  var caps = {
+    daw:    'Onto a track in your DAW \u00b7 VST3, AU or AAX, recorded in the session',
+    device: 'Into any app that takes an input \u00b7 AudioRoute Input appears like hardware',
+    file:   'Straight to a WAV file \u00b7 44.1 to 192 kHz, from the menu bar or tray'
+  };
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var tabs  = [].slice.call(document.querySelectorAll('.sw'));
+  var vids  = [].slice.call(document.querySelectorAll('.switch-stage video'));
+  var cap   = document.getElementById('switchCap');
+  if (!tabs.length) return;
+  if (still) vids.forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
+
+  function show(k) {
+    tabs.forEach(function (t) { t.setAttribute('aria-selected', String(t.dataset.k === k)); });
+    vids.forEach(function (v) {
+      var on = v.dataset.k === k;
+      v.classList.toggle('on', on);
+      if (!on) { v.pause(); return; }
+      if (still) return;
+      if (v.preload === 'none') v.preload = 'metadata';
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+    });
+    cap.textContent = caps[k];
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { show(t.dataset.k); });
+    t.addEventListener('keydown', function (e) {
+      var i = tabs.indexOf(t), n = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : -1;
+      if (n < 0 || n >= tabs.length) return;
+      e.preventDefault(); tabs[n].focus(); show(tabs[n].dataset.k);
+    });
+  });
+})();
+</script>
+
+<script>
+/* Path-card loops: respect reduced motion without leaving an empty card. Strip
+   autoplay and pause, so the poster frame stays on screen as a still image. */
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.querySelectorAll('video.loop').forEach(function (v) {
+    v.removeAttribute('autoplay'); v.removeAttribute('loop'); v.pause();
+  });
+}
+
+/* Mobile folds. The blocks ship OPEN so that desktop, and any phone without JS, get
+   the full page; this only takes the depth away on small screens, where it is the
+   difference between a scannable page and fifteen screens of scrolling. Once someone
+   opens one by hand we stop touching it, otherwise rotating the phone would slam it
+   shut under them. */
+(function () {
+  var narrow = matchMedia('(max-width: 560px)');
+  var folds = document.querySelectorAll('details.m-fold');
+  folds.forEach(function (d) {
+    d.addEventListener('toggle', function () { d.dataset.touched = '1'; });
+  });
+  function sync() {
+    folds.forEach(function (d) {
+      if (d.dataset.touched) return;
+      d.open = !narrow.matches;
+    });
+  }
+  sync();
+  narrow.addEventListener('change', sync);
+})();
+</script>
+
+<!-- Error reporting. This page is about to become the homepage - the highest-traffic page
+     on the site and the one every campaign lands on - and it was the only entry point with no
+     way to tell us it had broken. ar-monitor is one fetch, try/catch-wrapped throughout, rate
+     capped per page load, and already runs on the four money pages. -->
+<script src="/js/ar-monitor.js?v=2"></script>
+<script src="/js/attr.js"></script>
+<script src="/js/send-link.js?v=2"></script>
+<script src="/js/local-price.js?v=6"></script>
+<script src="/js/promo-bar.js?v=2" defer></script>
+</body>
+</html>

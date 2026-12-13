@@ -1,0 +1,215 @@
+<!doctype html>
+<html>
+<head>
+	<meta charset="utf-8"/>
+	<title>libraries | suckless.org software that sucks less</title>
+	<link rel="stylesheet" type="text/css" href="//suckless.org/pub/style.css"/>
+</head>
+
+<div id="header">
+	<a href="//suckless.org/"><img src="//suckless.org/logo.svg" alt=""/></a>&nbsp;
+	<a id="headerLink" href="//suckless.org/">suckless.org</a>
+	<span class="hidden"> - </span>
+	<span id="headerSubtitle">libraries</span>
+</div>
+<hr class="hidden"/>
+<div id="menu">
+	<a href="//suckless.org/">home</a>
+	<a href="//dwm.suckless.org/">dwm</a>
+	<a href="//st.suckless.org/">st</a>
+	<a href="//core.suckless.org/">core</a>
+	<a href="//surf.suckless.org/">surf</a>
+	<a href="//tools.suckless.org/">tools</a>
+	<a href="//libs.suckless.org/"><b>libs</b></a>
+	<a href="//ev.suckless.org/">e.V.</a>
+	<span class="right">
+		<a href="//dl.suckless.org">download</a>
+		<a href="//git.suckless.org">source</a>
+	</span>
+</div>
+<hr class="hidden"/>
+<div id="content">
+<div id="nav">
+	<ul>
+	<li><a href="/">about</a></li>
+	<li><a href="//libs.suckless.org/deprecated/">deprecated/</a></li>
+	<li><a href="//libs.suckless.org/libgrapheme/"><b>libgrapheme/</b></a>
+		<ul>
+		<li><a href="//libs.suckless.org/libgrapheme/man/">man/</a></li>
+		</ul>
+	</li>
+	<li><a href="//libs.suckless.org/libzahl/">libzahl/</a></li>
+	</ul>
+</div>
+<hr class="hidden"/>
+<div id="main">
+
+<p><img src="libgrapheme.svg" alt="libgrapheme" /></p>
+<p>libgrapheme is an extremely simple freestanding C99 library providing
+utilities for properly handling strings according to the latest
+Unicode standard 17.0.0. It offers fully Unicode compliant</p>
+<ul>
+<li><strong>grapheme cluster</strong> (i.e. user-perceived character) <strong>segmentation</strong></li>
+<li><strong>word segmentation</strong></li>
+<li><strong>sentence segmentation</strong></li>
+<li>detection of permissible <strong>line break opportunities</strong></li>
+<li><strong>case detection</strong> (lower-, upper- and title-case)</li>
+<li><strong>case conversion</strong> (to lower-, upper- and title-case)</li>
+</ul>
+<p>on UTF-8 strings and codepoint arrays, which both can also be
+null-terminated.</p>
+<p>The necessary lookup-tables are automatically generated from the Unicode
+standard data (contained in the tarball) and heavily compressed. Over
+10,000 automatically generated conformance tests and over 150 unit tests
+ensure conformance and correctness.</p>
+<p>There is no complicated build-system involved and it's all done using
+one POSIX-compliant Makefile. All you need is a C99 compiler, given
+the lookup-table-generators and compressors that are only run at
+build-time are also written in C99.
+The resulting library is freestanding and thus not even dependent on a
+standard library to be present at runtime, making it a suitable choice
+for bare metal applications.</p>
+<p>It is also way smaller and much faster than the other established Unicode
+string libraries (ICU, GNU's libunistring, libutf8proc).</p>
+<h2>Development</h2>
+<p>You can <a href="//git.suckless.org/libgrapheme">browse</a> the source code
+repository or get a copy with the following command:</p>
+<pre><code>git clone https://git.suckless.org/libgrapheme
+</code></pre>
+<h2>Download</h2>
+<p>libgrapheme follows the <a href="https://semver.org/">semantic versioning</a> scheme.</p>
+<ul>
+<li><a href="//dl.suckless.org/libgrapheme/libgrapheme-3.0.0.tar.gz">libgrapheme-3.0.0</a> (2025-12-24)</li>
+<li><a href="//dl.suckless.org/libgrapheme/libgrapheme-2.0.2.tar.gz">libgrapheme-2.0.2</a> (2022-11-02)</li>
+<li><a href="//dl.suckless.org/libgrapheme/libgrapheme-1.0.0.tar.gz">libgrapheme-1.0.0</a> (2021-12-22)</li>
+</ul>
+<h2>Getting Started</h2>
+<p>Automatically configuring and installing libgrapheme via</p>
+<pre><code>./configure
+make install
+</code></pre>
+<p>will install the header grapheme.h and both the static library
+libgrapheme.a and the dynamic library libgrapheme.so (with symlinks) in
+the respective folders. The conformance and unit tests can be run with</p>
+<pre><code>make test
+</code></pre>
+<p>and comparative benchmarks against libutf8proc (which is the only Unicode
+library compliant enough to be comparable to) can be run with</p>
+<pre><code>make benchmark
+</code></pre>
+<p>You can access the manual <a href="man/">here</a> or via libgrapheme(7) by typing</p>
+<pre><code>man libgrapheme
+</code></pre>
+<p>and looking at the referred pages, e.g.
+<a href="man/grapheme_next_character_break_utf8.3/">grapheme_next_character_break_utf8(3)</a>.
+Each page contains code-examples and an extensive description. To give
+one example that is also given in the manuals, the following code
+separates a given string 'Tëst 👨‍👩‍👦 🇺🇸 नी நி!'
+into its user-perceived characters:</p>
+<pre><code>#include &lt;grapheme.h&gt;
+#include &lt;stdint.h&gt;
+#include &lt;stdio.h&gt;
+
+int
+main(void)
+{
+	/* UTF-8 encoded input */
+	char *s = "T\xC3\xABst \xF0\x9F\x91\xA8\xE2\x80\x8D\xF0"
+	          "\x9F\x91\xA9\xE2\x80\x8D\xF0\x9F\x91\xA6 \xF0"
+	          "\x9F\x87\xBA\xF0\x9F\x87\xB8 \xE0\xA4\xA8\xE0"
+	          "\xA5\x80 \xE0\xAE\xA8\xE0\xAE\xBF!";
+	size_t ret, len, off;
+
+	printf("Input: \"%s\"\n", s);
+
+	/* print each grapheme cluster with byte-length */
+	printf("grapheme clusters in NUL-delimited input:\n");
+	for (off = 0; s[off] != '\0'; off += ret) {
+		ret = grapheme_next_character_break_utf8(s + off, SIZE_MAX);
+		printf("%2zu bytes | %.*s\n", ret, (int)ret, s + off);
+	}
+	printf("\n");
+
+	/* do the same, but this time string is length-delimited */
+	len = 17;
+	printf("grapheme clusters in input delimited to %zu bytes:\n", len);
+	for (off = 0; off &lt; len; off += ret) {
+		ret = grapheme_next_character_break_utf8(s + off, len - off);
+		printf("%2zu bytes | %.*s\n", ret, (int)ret, s + off);
+	}
+
+	return 0;
+}
+</code></pre>
+<p>This code can be compiled with</p>
+<pre><code>cc (-static) -o example example.c -lgrapheme
+</code></pre>
+<p>and the output is</p>
+<pre><code>Input: "Tëst 👨‍👩‍👦 🇺🇸 नी நி!"
+grapheme clusters in NUL-delimited input:
+ 1 bytes | T
+ 2 bytes | ë
+ 1 bytes | s
+ 1 bytes | t
+ 1 bytes |  
+18 bytes | 👨‍👩‍👦
+ 1 bytes |  
+ 8 bytes | 🇺🇸
+ 1 bytes |  
+ 6 bytes | नी
+ 1 bytes |  
+ 6 bytes | நி
+ 1 bytes | !
+
+grapheme clusters in input delimited to 17 bytes:
+ 1 bytes | T
+ 2 bytes | ë
+ 1 bytes | s
+ 1 bytes | t
+ 1 bytes |  
+11 bytes | 👨‍👩
+</code></pre>
+<h2>Motivation</h2>
+<p>The goal of this project is to be a suckless and statically linkable
+alternative to the existing bloated, complicated, overscoped and/or
+incorrect solutions for Unicode string handling (ICU, GNU's
+libunistring, libutf8proc, etc.), motivating more hackers to properly
+handle Unicode strings in their projects and allowing this even in
+embedded applications.</p>
+<p>The problem can be easily seen when looking at the sizes of the respective
+libraries: The ICU library (libicudata.a, libicui18n.a, libicuio.a,
+libicutest.a, libicutu.a, libicuuc.a) is around 38MB and libunistring
+(libunistring.a) is around 2MB. Both take many minutes to compile even on
+a good computer, and ICU depends on Python, among others. On the other hand,
+libgrapheme (libgrapheme.a) only weighs in at around 400K and is compiled
+(including Unicode data parsing and compression) in under a second,
+requiring nothing but a C99 compiler and POSIX make(1).</p>
+<p>Some libraries, like libutf8proc, are incorrect by basing their API on
+assumptions that haven't been true for years (e.g. offering stateless
+grapheme cluster segmentation even though the underlying algorithm is
+not stateless). As an additional factor, libutf8proc's UTF-8-decoder
+is unsafe, as it allows overlong encodings that can be easily used for
+exploits. While libunistring has expanded their API offering e.g.
+u8_grapheme_next() and u8_grapheme_prev() that are standard conformant,
+its API still contains not-explicitly deprecated functions assuming
+an older data model, for instance uc_is_grapheme_break().</p>
+<p>While ICU and libunistring offer a lot of functions and the weight mostly
+comes from locale-data provided by the Unicode standard, which is applied
+implementation-specifically (!) for some things, the same standard always
+defines a sane 'default' behaviour as an alternative in such cases that
+is satisfying in 99% of the cases and which you can rely on.</p>
+<p>For some languages, for instance, it is necessary to have a dictionary
+on hand to always accurately determine when a word begins and ends. The
+defaults provided by the standard, though, already do a great job
+respecting the language's boundaries in the general case and are not too
+taxing in terms of performance.</p>
+<h2>Author</h2>
+<ul>
+<li>Laslo Hunhold (dev@frign.de)</li>
+</ul>
+<p>Please contact me if you have information that could be added to this page.</p>
+</div>
+
+</div>
+
+</html>

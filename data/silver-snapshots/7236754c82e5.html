@@ -1,0 +1,1877 @@
+<!--
+  ---------------------------------------------------------------
+  docmd : the zero-config documentation engine.
+  @website https://docmd.io
+  [docmd-source] - Please do not remove this header.
+  ---------------------------------------------------------------
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="generator" content="docmd v0.5.x">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>/**
+ * --------------------------------------------------------------------
+ * docmd : the zero-config documentation engine.
+ *
+ * @package     @docmd/core (and ecosystem)
+ * @website     https://docmd.io
+ * @repository  https://github.com/docmd-io/docmd
+ * @license     MIT
+ * @copyright   Copyright (c) 2025-present docmd.io
+ *
+ * [docmd-source] - Please do not remove this header.
+ * --------------------------------------------------------------------
+ */
+
+(function () {
+  try {
+    // 1. Determine Theme
+    var localValue = localStorage.getItem('docmd-theme');
+    var configValue = window.DOCMD_DEFAULT_MODE || 'light';
+    var theme = localValue ? localValue : configValue;
+
+    if (theme === 'system') {
+      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    // 2. Apply to Root
+    document.documentElement.setAttribute('data-theme', theme);
+
+    // 3. Highlight.js Toggle Strategy
+    var lightLink = document.getElementById('hljs-light');
+    var darkLink = document.getElementById('hljs-dark');
+
+    if (lightLink && darkLink) {
+      if (theme === 'dark') {
+        lightLink.disabled = true;
+        darkLink.disabled = false;
+      } else {
+        lightLink.disabled = false;
+        darkLink.disabled = true;
+      }
+    }
+
+    document.documentElement.style.visibility = "visible";
+  } catch (e) {
+    document.documentElement.style.visibility = "visible";
+    console.error('Theme init failed', e);
+  }
+})();</script>
+    <style>
+      html {
+        visibility: hidden;
+      }
+    </style>
+    
+    <script>
+      var root = "../";
+      if (root && !root.endsWith('/')) root += '/';
+      if (root === '') root = './';
+      window.DOCMD_ROOT = root;
+
+      var siteRoot = "../";
+      if (siteRoot && !siteRoot.endsWith('/')) siteRoot += '/';
+      if (siteRoot === '') siteRoot = './';
+      window.DOCMD_SITE_ROOT = siteRoot;
+
+      window.DOCMD_APPEARANCE = "system";
+      window.DOCMD_VERSION_ROOT = "/";
+      window.DOCMD_BASE = "/";
+      window.DOCMD_LOCALE = "";
+      window.DOCMD_DEFAULT_LOCALE = "";
+    </script>
+    <title>
+      OnlyKey SSH/GPG agent : OnlyKey Docs
+    </title>
+    
+    <link rel="stylesheet" href="../assets/css/docmd-main.css?v=mxkq5401">
+    
+    <link rel="stylesheet" href="../assets/css/docmd-git.css?v=mxkq5401">
+    
+    <link rel="stylesheet" href="../assets/css/docmd-highlight-light.css?v=mxkq5401" id="hljs-light" >
+    <link rel="stylesheet" href="../assets/css/docmd-highlight-dark.css?v=mxkq5401" id="hljs-dark" disabled>
+    
+    
+<meta name="description" content="Use OnlyKey as a hardware SSH and GnuPG agent on Linux, macOS and Windows - SSH logins, Git signing, GPG signing and decryption, pass. onlykey-agent 1.1.18.">
+<link rel="canonical" href="https://docs.onlykey.io/onlykey-agent/">
+<meta property="og:title" content="OnlyKey SSH/GPG agent - OnlyKey Docs">
+<meta property="og:description" content="Use OnlyKey as a hardware SSH and GnuPG agent on Linux, macOS and Windows - SSH logins, Git signing, GPG signing and decryption, pass. onlykey-agent 1.1.18.">
+<meta property="og:url" content="https://docs.onlykey.io/onlykey-agent/">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OnlyKey SSH/GPG agent - OnlyKey Docs">
+<meta name="twitter:description" content="Use OnlyKey as a hardware SSH and GnuPG agent on Linux, macOS and Windows - SSH logins, Git signing, GPG signing and decryption, pass. onlykey-agent 1.1.18.">
+<meta name="keywords" content="OnlyKey, onlykey-agent, onlykey-gpg, SSH, GPG, GnuPG, Git signing, pass, derived keys">
+
+
+
+
+<link rel="stylesheet" href="../assets/css/docmd-git.css?v=mxkq5401" >
+
+    
+    <script>/**
+ * --------------------------------------------------------------------
+ * docmd : the zero-config documentation engine.
+ *
+ * @package     @docmd/core (and ecosystem)
+ * @website     https://docmd.io
+ * @repository  https://github.com/docmd-io/docmd
+ * @license     MIT
+ * @copyright   Copyright (c) 2025-present docmd.io
+ *
+ * [docmd-source] - Please do not remove this header.
+ * --------------------------------------------------------------------
+ */
+
+(function () {
+  try {
+    // 1. Determine Theme
+    var localValue = localStorage.getItem('docmd-theme');
+    var configValue = window.DOCMD_DEFAULT_MODE || 'light';
+    var theme = localValue ? localValue : configValue;
+
+    if (theme === 'system') {
+      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+
+    // 2. Apply to Root
+    document.documentElement.setAttribute('data-theme', theme);
+
+    // 3. Highlight.js Toggle Strategy
+    var lightLink = document.getElementById('hljs-light');
+    var darkLink = document.getElementById('hljs-dark');
+
+    if (lightLink && darkLink) {
+      if (theme === 'dark') {
+        lightLink.disabled = true;
+        darkLink.disabled = false;
+      } else {
+        lightLink.disabled = false;
+        darkLink.disabled = true;
+      }
+    }
+
+    document.documentElement.style.visibility = "visible";
+  } catch (e) {
+    document.documentElement.style.visibility = "visible";
+    console.error('Theme init failed', e);
+  }
+})();</script>
+  </head>
+  <body
+    class="sidebar-collapsible"
+    data-default-collapsed="false"
+    data-copy-code-enabled="false" data-spa-enabled="true" data-source-file="docs/onlykey-agent.md">
+
+    <a href="#main-content" class="skip-link">skipToContent</a>
+
+    
+    
+      <aside class="sidebar">
+        <div class="sidebar-header">
+          
+            <h1><a href="../">
+                OnlyKey Docs
+              </a></h1>
+          
+          <span class="mobile-view sidebar-menu-button float-right">
+            
+<svg class="lucide-icon icon-menu " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-menu"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M4 5h16" />
+  <path d="M4 12h16" />
+  <path d="M4 19h16" />
+</svg>
+
+          </span>
+        </div>
+        <div class="sidebar-top-group">
+          
+          
+          
+        </div>
+        
+
+<nav class="sidebar-nav" aria-label="mainNavigation">
+  <ul>
+    
+      <li class="collapsible nav-group"  aria-expanded="false" >
+      
+        <span class="nav-label nav-group">
+          
+          <span class="nav-item-title">
+            General Information
+          </span>
+          
+            <span class="collapse-icon-wrapper">
+<svg class="lucide-icon icon-chevron-right collapse-icon" width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-chevron-right"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m9 18 6-6-6-6" />
+</svg>
+</span>
+          
+        </span>
+        
+
+        
+          <ul class="submenu">
+            
+      <li class="" >
+      
+        <a href="../" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Get Started
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../faq/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            FAQs
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../security/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            About Security
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../compatibility/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Version Compatibility
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+          </ul>
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../usersguide/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            OnlyKey User&#039;s Guide
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../duousersguide/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            OnlyKey DUO User&#039;s Guide
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../features/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Features
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="active-parent collapsible expanded nav-group"  aria-expanded="true" >
+      
+        <span class="nav-label nav-group">
+          
+          <span class="nav-item-title">
+            Apps and Software
+          </span>
+          
+            <span class="collapse-icon-wrapper">
+<svg class="lucide-icon icon-chevron-right collapse-icon" width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-chevron-right"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m9 18 6-6-6-6" />
+</svg>
+</span>
+          
+        </span>
+        
+
+        
+          <ul class="submenu">
+            
+      <li class="" >
+      
+        <a href="../app/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Desktop App
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../webcrypt/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            WebCrypt (Web App)
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="active" >
+      
+        <a href="../onlykey-agent/" class="active "
+          >
+          
+          <span class="nav-item-title">
+            SSH/GPG Agent (onlykey-agent)
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../command-line/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Command-Line Utility (onlykey-cli)
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../firmware/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Firmware
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+          </ul>
+        
+      </li>
+    
+      <li class="collapsible nav-group"  aria-expanded="false" >
+      
+        <span class="nav-label nav-group">
+          
+          <span class="nav-item-title">
+            Post-Quantum
+          </span>
+          
+            <span class="collapse-icon-wrapper">
+<svg class="lucide-icon icon-chevron-right collapse-icon" width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-chevron-right"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m9 18 6-6-6-6" />
+</svg>
+</span>
+          
+        </span>
+        
+
+        
+          <ul class="submenu">
+            
+      <li class="" >
+      
+        <a href="../pqc/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Post-Quantum Keys
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../age/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            age with OnlyKey
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../vault/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Post-Quantum Vault
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+          </ul>
+        
+      </li>
+    
+      <li class="collapsible nav-group"  aria-expanded="false" >
+      
+        <span class="nav-label nav-group">
+          
+          <span class="nav-item-title">
+            Knowledge Base
+          </span>
+          
+            <span class="collapse-icon-wrapper">
+<svg class="lucide-icon icon-chevron-right collapse-icon" width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-chevron-right"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m9 18 6-6-6-6" />
+</svg>
+</span>
+          
+        </span>
+        
+
+        
+          <ul class="submenu">
+            
+      <li class="" >
+      
+        <a href="../workswithonlykey/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Works with OnlyKey
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../upgradeguide/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Upgrade Guide
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../user-input-modes/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            User Input Modes and Webcrypt Access
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../activedirectory/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Windows Active Directory Guide
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../linux/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Linux - Using OnlyKey with Linux
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../mobile/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Mobile - Using OnlyKey with iOS and Android
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../importpgp/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            OpenPGP Keys - Import from Protonmail, Keybase, Mailvelope
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../virtualmachines/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Virtual Machines with OnlyKey
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../qubes/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Qubes OS with OnlyKey
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../full-disk-encryption/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Full-Disk Encryption with OnlyKey
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../openssh/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            OpenSSH With OnlyKey
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+      <li class="" >
+      
+        <a href="../wsl/" class=" "
+          >
+          
+          <span class="nav-item-title">
+            Windows Subsystem for Linux (WSL)
+            </span>
+          
+          
+        </a>
+        
+
+        
+      </li>
+    
+          </ul>
+        
+      </li>
+    
+  </ul>
+</nav>
+        <div class="sidebar-bottom-group mt-auto">
+          
+          
+          
+        </div>
+      </aside>
+      
+      <div class="main-content-wrapper">
+        
+        
+          <header class="page-header">
+            <div class="header-left">
+              
+                <button id="sidebar-toggle-button" class="sidebar-toggle-button"
+                  aria-label="toggleSidebar">
+                  
+<svg class="lucide-icon icon-panel-left-close " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-panel-left-close"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <rect width="18" height="18" x="3" y="3" rx="2" />
+  <path d="M9 3v18" />
+  <path d="m16 15-3-3 3-3" />
+</svg>
+
+                </button>
+              
+              <div class="header-titles-wrapper">
+                <span class="header-title">
+                  OnlyKey SSH/GPG agent
+                </span>
+              </div>
+            </div>
+            <div class="header-right">
+              
+                
+
+
+<div class="docmd-options-menu">
+    
+    <button class="docmd-search-trigger" aria-label="search">
+        
+<svg class="lucide-icon icon-search " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-search"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m21 21-4.34-4.34" />
+  <circle cx="11" cy="11" r="8" />
+</svg>
+
+        <span class="search-label">search</span>
+        <span class="search-keys"><kbd class="docmd-kbd">⌘</kbd><kbd class="docmd-kbd">K</kbd></span>
+    </button>
+    
+
+    
+
+    
+    <button class="theme-toggle-button" aria-label="toggleTheme">
+        
+<svg class="lucide-icon icon-sun icon-sun" width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-sun"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <circle cx="12" cy="12" r="4" />
+  <path d="M12 2v2" />
+  <path d="M12 20v2" />
+  <path d="m4.93 4.93 1.41 1.41" />
+  <path d="m17.66 17.66 1.41 1.41" />
+  <path d="M2 12h2" />
+  <path d="M20 12h2" />
+  <path d="m6.34 17.66-1.41 1.41" />
+  <path d="m19.07 4.93-1.41 1.41" />
+</svg>
+ 
+<svg class="lucide-icon icon-moon icon-moon" width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-moon"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401" />
+</svg>
+
+    </button>
+    
+
+    
+</div>
+
+              
+            </div>
+          </header>
+        
+        <div class="content-theme-cover">
+          <main class="content-area" id="main-content">
+            <div class="content-layout">
+              <div class="main-content">
+                
+                  <nav aria-label="breadcrumb" class="docmd-breadcrumbs">
+                    <ol>
+                      
+                      
+                        <li class="breadcrumb-item " >
+                          
+                            <span>Apps and Software</span>
+                          
+                          
+                            <span class="breadcrumb-separator">
+<svg class="lucide-icon icon-chevron-right " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-chevron-right"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m9 18 6-6-6-6" />
+</svg>
+</span>
+                          
+                        </li>
+                      
+                        <li class="breadcrumb-item active" aria-current=&quot;page&quot;>
+                          
+                            <span>SSH/GPG Agent (onlykey-agent)</span>
+                          
+                          
+                        </li>
+                      
+                    </ol>
+                  </nav>
+                
+                
+                <h1 id="onlykey-agent">onlykey-agent</h1>
+<p>onlykey-agent turns your OnlyKey into a hardware SSH agent and GnuPG agent. Your SSH and OpenPGP private keys stay on the OnlyKey: the computer sends each signing or decryption request to the OnlyKey, and you approve it on the device.</p>
+<ul>
+<li><strong>SSH:</strong> log in to servers, push to GitHub and GitLab, run <code>scp</code>, <code>rsync</code>, <code>sshfs</code> and <code>mosh</code>, and sign files and Git commits with SSH signatures.</li>
+<li><strong>GPG:</strong> sign Git commits, tags and releases, sign and decrypt email and files, and keep passwords in <a href="https://www.passwordstore.org/">pass</a> and gopass.</li>
+<li><strong>No key setup:</strong> by default every SSH and GPG identity gets its own key, derived on the OnlyKey from the identity’s name. Or use <a href="#stored-keys">your own keys</a>, loaded onto the OnlyKey.</li>
+</ul>
+<p>When onlykey-agent needs the OnlyKey, its light blinks: purple for a signature (such as an SSH login) and turquoise for a decryption. Tap a button to approve, or enter the <a href="#user-input-modes">challenge code</a> if you use challenge-code mode.</p>
+<div class="docmd-container callout callout-tip"><div class="callout-title">💡 Pro Tip</div><div class="callout-content">
+<p>Prefer a video? Watch the <a href="https://vimeo.com/374479136">onlykey-agent how-to</a>.</p>
+<iframe class="docmd-embed" src="https://player.vimeo.com/video/374479136" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div></div>
+<p>onlykey-agent is built on <a href="https://github.com/trustcrypto/lib-agent">lib-agent</a>, the OnlyKey fork of the <a href="https://github.com/romanz/trezor-agent">trezor-agent</a> project, and is installed as three commands:</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onlykey-agent</code></td>
+<td>SSH: prints public keys, runs <code>ssh</code> and other commands with the OnlyKey as their agent, or runs as a background agent</td>
+</tr>
+<tr>
+<td><code>onlykey-gpg</code></td>
+<td>GPG: <code>onlykey-gpg init</code> creates a GnuPG identity backed by the OnlyKey</td>
+</tr>
+<tr>
+<td><code>onlykey-gpg-agent</code></td>
+<td>The GnuPG agent. GnuPG starts it for you; you do not run it yourself</td>
+</tr>
+</tbody>
+</table>
+</div><p>For file encryption with <a href="https://age-encryption.org">age</a>, use <a href="/age/">age-plugin-onlykey</a>, which comes with python-onlykey. For SSH with FIDO2 <code>ed25519-sk</code> keys instead of an agent, see <a href="/openssh/">OpenSSH</a>.</p>
+<h2 id="whats-new" class="docmd-heading"><a href="#whats-new" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>What’s new</h2>
+<p>onlykey-agent <strong>1.1.18</strong> (with lib-agent 1.0.10 and python-onlykey 1.3.2) is the current release. It needs Python 3.10 or newer.</p>
+<ul>
+<li><strong>OnlyKey DUO challenge codes (1.1.18):</strong> in challenge-code mode the agent shows a code made of the DUO’s buttons 1-3. Earlier versions could show buttons the DUO does not have.</li>
+<li><strong>Derivation v2 (1.1.17, opt-in):</strong> <code>--skey derived-v2</code> and <code>--dkey derived-v2</code> give a new set of keys from a stronger, HKDF-SHA256 derivation. Needs firmware 3.1.0. <a href="#derived-v2">Your existing keys do not change</a>.</li>
+<li><strong>Windows (1.1.17):</strong> the SSH agent works with the OpenSSH that comes with Windows, and GPG works with Gpg4win. No WSL needed.</li>
+<li><strong>GnuPG 2.5 (1.1.17):</strong> decryption works with GnuPG 2.5 as well as 2.4.</li>
+<li><strong>Challenge code on screen (1.1.17):</strong> the code to enter is printed next to “Confirm on OnlyKey”.</li>
+<li><strong>Newly documented, SSH signatures:</strong> sign files and Git commits with <code>ssh-keygen -Y sign</code>. See <a href="#ssh-git-signing">Sign Git commits with SSH</a>.</li>
+</ul>
+<p>To upgrade, run <code>pip3 install --upgrade onlykey-agent</code> (or <code>pipx upgrade onlykey-agent</code>, or <code>brew upgrade onlykey-agent</code>). If GPG decryption or SSH fails on a DUO with firmware 3.1.0, also upgrade python-onlykey to 1.3.2.</p>
+<h2 id="installation" class="docmd-heading"><a href="#installation" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Install</h2>
+<p>You need Python 3.10 or newer, an OnlyKey or OnlyKey DUO, and on Linux the <a href="/linux/">OnlyKey udev rule</a>. Firmware 3.1.0 or later is needed only for <a href="#derived-v2">derivation v2</a>.</p>
+<div class="docmd-tabs">
+<div class="docmd-tabs-nav"><div class="docmd-tabs-nav-item active"><span>Windows</span></div><div class="docmd-tabs-nav-item "><span>macOS</span></div><div class="docmd-tabs-nav-item "><span>Linux / BSD</span></div></div><div class="docmd-tabs-content"><div class="docmd-tab-pane active"><p>Install <a href="https://www.python.org/downloads/windows/">Python</a> 3.10 or newer, then:</p>
+<pre class="hljs"><code><span class="hljs-punctuation">&gt;</span> pip install onlykey<span class="hljs-punctuation">-</span>agent
+</code></pre>
+<ul>
+<li><strong>SSH:</strong> the agent serves SSH on a Windows named pipe, which the OpenSSH client included with Windows uses. <code>onlykey-agent -c user@host</code> connects with Windows’ own <code>ssh.exe</code>. An <code>ssh</code> from Git Bash or MSYS cannot reach the agent.</li>
+<li><strong>GPG:</strong> install <a href="https://www.gpg4win.org">Gpg4win</a> (<code>winget install -e --id GnuPG.Gpg4win</code>). <code>onlykey-gpg init</code> sets up the GnuPG home directory with a <code>run-agent.cmd</code> launcher, and the agent uses GnuPG’s Windows socket.</li>
+</ul>
+<p>You can also use onlykey-agent inside <a href="/wsl/">Windows Subsystem for Linux</a>.</p>
+</div><div class="docmd-tab-pane "><p>With <a href="https://brew.sh/">Homebrew</a>:</p>
+<pre class="hljs"><code>$ <span class="hljs-keyword">brew</span> install onlykey<span class="hljs-punctuation">-</span>agent
+</code></pre>
+<p>Or with pip (Python 3.10 or newer):</p>
+<pre class="hljs"><code>$ pip3 install onlykey<span class="hljs-punctuation">-</span>agent
+</code></pre>
+<p>For GPG, install GnuPG too (<code>brew install gnupg</code>).</p>
+</div><div class="docmd-tab-pane "><p>Install the <a href="/linux/">OnlyKey udev rule</a> first, so you can use the OnlyKey without root.</p>
+<h4>Ubuntu / Debian</h4>
+<p>Since Debian 12 and Ubuntu 23.04 the system Python is marked externally-managed (<a href="https://peps.python.org/pep-0668/">PEP 668</a>), so <code>pip3 install</code> into the system Python is blocked. Use <strong>pipx</strong> (recommended) or a virtual environment.</p>
+<p><strong>pipx (recommended)</strong></p>
+<pre class="hljs"><code>$ <span class="hljs-keyword">sudo</span> <span class="hljs-keyword">apt</span> update
+$ <span class="hljs-keyword">sudo</span> <span class="hljs-keyword">apt</span> install pipx python3<span class="hljs-punctuation">-</span>tk libusb<span class="hljs-punctuation">-</span><span class="hljs-number">1.0</span><span class="hljs-punctuation">-</span><span class="hljs-number">0</span><span class="hljs-punctuation">-</span>dev libudev<span class="hljs-punctuation">-</span>dev
+$ pipx install <span class="hljs-punctuation">--</span>system<span class="hljs-punctuation">-</span>site<span class="hljs-punctuation">-</span>packages onlykey<span class="hljs-punctuation">-</span>agent
+$ pipx ensurepath
+</code></pre>
+<p><strong>Virtual environment</strong></p>
+<pre class="hljs"><code>$ <span class="hljs-keyword">sudo</span> <span class="hljs-keyword">apt</span> install python3<span class="hljs-punctuation">-</span>pip python3<span class="hljs-punctuation">-</span>venv python3<span class="hljs-punctuation">-</span>tk libusb<span class="hljs-punctuation">-</span><span class="hljs-number">1.0</span><span class="hljs-punctuation">-</span><span class="hljs-number">0</span><span class="hljs-punctuation">-</span>dev libudev<span class="hljs-punctuation">-</span>dev
+$ python3 <span class="hljs-punctuation">-</span>m venv <span class="hljs-punctuation">~/</span>onlykey<span class="hljs-punctuation">-</span>venv
+$ <span class="hljs-punctuation">~/</span>onlykey<span class="hljs-punctuation">-</span>venv<span class="hljs-punctuation">/</span>bin<span class="hljs-punctuation">/</span>pip3 install onlykey<span class="hljs-punctuation">-</span>agent
+</code></pre>
+<p>Then run <code>~/onlykey-venv/bin/onlykey-agent</code>, or <code>source ~/onlykey-venv/bin/activate</code> first and use <code>onlykey-agent</code>.</p>
+<h4>Fedora / RedHat</h4>
+<pre class="hljs"><code>$ <span class="hljs-keyword">sudo</span> dnf install python3<span class="hljs-punctuation">-</span>pip python3<span class="hljs-punctuation">-</span>devel python3<span class="hljs-punctuation">-</span>tkinter libusb1<span class="hljs-punctuation">-</span>devel systemd<span class="hljs-punctuation">-</span>devel gcc redhat<span class="hljs-punctuation">-</span>rpm<span class="hljs-punctuation">-</span>config
+$ pip3 install <span class="hljs-punctuation">--</span>user onlykey<span class="hljs-punctuation">-</span>agent
+</code></pre>
+<h4>OpenSUSE</h4>
+<pre class="hljs"><code>$ <span class="hljs-keyword">sudo</span> zypper install python3<span class="hljs-punctuation">-</span>pip python3<span class="hljs-punctuation">-</span>devel python3<span class="hljs-punctuation">-</span>tk libusb<span class="hljs-punctuation">-</span>1_0<span class="hljs-punctuation">-</span>devel libudev<span class="hljs-punctuation">-</span>devel
+$ pip3 install <span class="hljs-punctuation">--</span>user onlykey<span class="hljs-punctuation">-</span>agent
+</code></pre>
+</div></div></div><p>Check the install with:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent <span class="hljs-punctuation">--</span>version
+</code></pre>
+<h2 id="ssh" class="docmd-heading"><a href="#ssh" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>SSH</h2>
+<h3 id="ssh-agent-quickstart-guide" class="docmd-heading"><a href="#ssh-agent-quickstart-guide" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>SSH quickstart</h3>
+<p><strong>1. Get the public key.</strong> Plug in and unlock your OnlyKey, then run onlykey-agent with the user and host you log in to:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span>
+<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">-</span>ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJcNZQFm742<span class="hljs-punctuation">/</span>hIf6KvbaApQM1VzoW6L2BHANZ4KgiU0o <span class="hljs-punctuation">&lt;</span><span class="hljs-keyword">ssh</span><span class="hljs-punctuation">://</span>user@myserver.<span class="hljs-attr">com</span><span class="hljs-punctuation">|</span>ed25519<span class="hljs-punctuation">&gt;</span>
+</code></pre>
+<p><strong>2. Add it to the server.</strong> Append that whole line to <code>~/.ssh/authorized_keys</code> on the server, or save it to a file and copy it there:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">&gt;</span> myserver.<span class="hljs-keyword">pub</span>
+</code></pre>
+<p><strong>3. Log in.</strong></p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">-</span>c
+</code></pre>
+<p>Approve the login on the OnlyKey: tap any button, or enter the three-button code onlykey-agent prints if you use <a href="#user-input-modes">challenge-code mode</a>.</p>
+<p>Each identity gets its own key, so <code><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="bacfc9dfc8fad7c3c9dfc8ccdfc894d9d5d7">[email&#160;protected]</a></code> and <code><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="c9bcbaacbb89a6bda1acbbbaacbbbfacbbe7aaa6a4">[email&#160;protected]</a></code> have different public keys. Add each one to its server. The identity can include a port, as in <code><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="0277716770426f7b7167707467702c616d6f">[email&#160;protected]</a>:2222</code>; <code>-c</code> then connects to that port.</p>
+<h3 id="ssh-use" class="docmd-heading"><a href="#ssh-use" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Everyday SSH</h3>
+<p><strong>Connect to a server.</strong> <code>-c</code> runs <code>ssh</code> with the OnlyKey key for that identity. Anything after the identity goes to <code>ssh</code>:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">-</span>c
+$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">-</span>c <span class="hljs-punctuation">--</span> <span class="hljs-punctuation">-</span>L <span class="hljs-number">8080</span><span class="hljs-punctuation">:</span>localhost<span class="hljs-punctuation">:</span><span class="hljs-number">80</span>
+</code></pre>
+<p><strong>Connect with Mosh.</strong> <code>--mosh</code> runs <a href="https://mosh.org">mosh</a> instead of <code>ssh</code>:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">--</span>mosh
+</code></pre>
+<p><strong>Run one command with the agent.</strong> Put the command after <code>--</code>. Anything that uses SSH works: <code>scp</code>, <code>rsync</code>, <code>git</code>, <code>svn</code>, <code>sftp</code>, <code>sshfs</code>:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">--</span> <span class="hljs-keyword">scp</span> backup.<span class="hljs-keyword">tar</span>.<span class="hljs-attr">gz</span> user@myserver.<span class="hljs-attr">com</span><span class="hljs-punctuation">:/</span>srv<span class="hljs-punctuation">/</span>
+$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">--</span> <span class="hljs-keyword">rsync</span> <span class="hljs-punctuation">-</span>a <span class="hljs-punctuation">~/</span>site<span class="hljs-punctuation">/</span> user@myserver.<span class="hljs-attr">com</span><span class="hljs-punctuation">:/</span><span class="hljs-keyword">var</span><span class="hljs-punctuation">/</span>www<span class="hljs-punctuation">/</span>
+$ onlykey<span class="hljs-punctuation">-</span>agent <span class="hljs-keyword">git</span>@github.<span class="hljs-attr">com</span> <span class="hljs-punctuation">--</span> <span class="hljs-keyword">git</span> push
+</code></pre>
+<p>The agent runs while the command runs and stops when it ends.</p>
+<p><strong>Open a shell with the agent.</strong> <code>-s</code> starts your shell with <code>SSH_AUTH_SOCK</code> pointing to the agent, so plain <code>ssh</code>, <code>git</code>, <code>scp</code> and <code>ssh-add -L</code> use the OnlyKey until you leave the shell:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">-</span>s
+$ <span class="hljs-keyword">ssh</span> user@myserver.<span class="hljs-attr">com</span>
+$ exit
+</code></pre>
+<h3 id="ssh-git" class="docmd-heading"><a href="#ssh-git" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>GitHub, GitLab and other Git hosts</h3>
+<p><strong>1.</strong> Save the public key for the Git host and add it to your account (<a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account">GitHub</a>, <a href="https://docs.gitlab.com/user/ssh/#add-an-ssh-key-to-your-gitlab-account">GitLab</a>):</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent <span class="hljs-keyword">git</span>@github.<span class="hljs-attr">com</span> <span class="hljs-punctuation">&gt;</span> <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>onlykey<span class="hljs-punctuation">-</span>github.<span class="hljs-keyword">pub</span>
+</code></pre>
+<p><strong>2.</strong> Tell SSH to offer that key to the host. Add to <code>~/.ssh/config</code>:</p>
+<pre class="hljs"><code>Host github.<span class="hljs-attr">com</span>
+    IdentityFile <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>onlykey<span class="hljs-punctuation">-</span>github.<span class="hljs-keyword">pub</span>
+    IdentitiesOnly yes
+</code></pre>
+<p><strong>3.</strong> Use Git as usual under the agent, for one command or a whole shell:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>onlykey<span class="hljs-punctuation">-</span>github.<span class="hljs-keyword">pub</span> <span class="hljs-punctuation">--</span> <span class="hljs-keyword">git</span> push
+$ onlykey<span class="hljs-punctuation">-</span>agent <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>onlykey<span class="hljs-punctuation">-</span>github.<span class="hljs-keyword">pub</span> <span class="hljs-punctuation">-</span>s
+$ <span class="hljs-keyword">git</span> pull <span class="hljs-punctuation">&amp;&amp;</span> <span class="hljs-keyword">git</span> push
+</code></pre>
+<p>Giving the saved <code>.pub</code> file instead of an identity lets onlykey-agent start without reading the key from the OnlyKey first. The same works with Mercurial (<code>hg push</code>).</p>
+<h3 id="ssh-multiple-identities" class="docmd-heading"><a href="#ssh-multiple-identities" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Several identities at once</h3>
+<p>On Linux and macOS, onlykey-agent can serve several keys at the same time. Save the public keys you need into one file, one per line, and give the file’s full path instead of an identity:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent <span class="hljs-keyword">git</span>@github.<span class="hljs-attr">com</span> <span class="hljs-punctuation">&gt;</span> <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>onlykey.<span class="hljs-keyword">pub</span>
+$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">&gt;&gt;</span> <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>onlykey.<span class="hljs-keyword">pub</span>
+$ onlykey<span class="hljs-punctuation">-</span>agent user@backup.<span class="hljs-attr">example</span>.<span class="hljs-attr">com</span><span class="hljs-punctuation">:</span><span class="hljs-number">2222</span> <span class="hljs-punctuation">&gt;&gt;</span> <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>onlykey.<span class="hljs-keyword">pub</span>
+$ onlykey<span class="hljs-punctuation">-</span>agent <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>onlykey.<span class="hljs-keyword">pub</span> <span class="hljs-punctuation">-</span>s
+</code></pre>
+<p><code>ssh-add -L</code> in that shell lists all three keys, and <code>ssh</code> uses whichever one the server accepts. The path must start with <code>/</code> (<code>~</code> is expanded by your shell). The <code>-c</code> and <code>--mosh</code> options need a single identity.</p>
+<h3 id="ssh-background" class="docmd-heading"><a href="#ssh-background" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Run onlykey-agent in the background</h3>
+<p>To keep the agent running for all your terminals, give it a fixed socket path with <code>--sock-path</code> and run it with <code>--foreground</code>:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent <span class="hljs-punctuation">--</span>foreground <span class="hljs-punctuation">--</span>sock<span class="hljs-punctuation">-</span>path <span class="hljs-string">&quot;$XDG_RUNTIME_DIR/onlykey-agent.sock&quot;</span> <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>onlykey.<span class="hljs-keyword">pub</span> <span class="hljs-punctuation">&amp;</span>
+$ <span class="hljs-keyword">export</span> SSH_AUTH_SOCK<span class="hljs-punctuation">=</span><span class="hljs-string">&quot;$XDG_RUNTIME_DIR/onlykey-agent.sock&quot;</span>
+$ <span class="hljs-keyword">ssh</span> user@myserver.<span class="hljs-attr">com</span>
+</code></pre>
+<p>On macOS, use a path such as <code>~/.ssh/onlykey-agent.sock</code> instead of <code>$XDG_RUNTIME_DIR</code>.</p>
+<p>Or let onlykey-agent put itself in the background with <code>-d</code>. It prints the <code>SSH_AUTH_SOCK</code> setting for your shell to run:</p>
+<pre class="hljs"><code>$ eval <span class="hljs-string">&quot;$(onlykey-agent -d ~/.ssh/onlykey.pub)&quot;</span>
+$ <span class="hljs-keyword">ssh</span> user@myserver.<span class="hljs-attr">com</span>
+</code></pre>
+<p>The OnlyKey does not have to stay plugged in: the agent connects to it only when a request arrives, so plug it in and unlock it when you need to log in.</p>
+<h4 id="ssh-systemd" class="docmd-heading"><a href="#ssh-systemd" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>As a systemd user service (Linux)</h4>
+<p>Create <code>~/.config/systemd/user/onlykey-ssh-agent.service</code>:</p>
+<pre class="hljs"><code>[Unit]
+Description<span class="hljs-punctuation">=</span>onlykey<span class="hljs-punctuation">-</span>agent SSH agent
+
+[Service]
+Type<span class="hljs-punctuation">=</span>simple
+Restart<span class="hljs-punctuation">=</span>on<span class="hljs-punctuation">-</span>failure
+ExecStart<span class="hljs-punctuation">=%</span>h<span class="hljs-punctuation">/</span>.<span class="hljs-attr">local</span><span class="hljs-punctuation">/</span>bin<span class="hljs-punctuation">/</span>onlykey<span class="hljs-punctuation">-</span>agent <span class="hljs-punctuation">--</span>foreground <span class="hljs-punctuation">--</span>sock<span class="hljs-punctuation">-</span>path <span class="hljs-punctuation">%</span>t<span class="hljs-punctuation">/</span>onlykey<span class="hljs-punctuation">-</span>agent.<span class="hljs-attr">sock</span> <span class="hljs-punctuation">%</span>h<span class="hljs-punctuation">/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>onlykey.<span class="hljs-keyword">pub</span>
+
+[Install]
+WantedBy<span class="hljs-punctuation">=</span><span class="hljs-keyword">default</span>.<span class="hljs-attr">target</span>
+</code></pre>
+<p>Change the <code>ExecStart=</code> path if <code>onlykey-agent</code> is installed elsewhere (<code>which onlykey-agent</code>), and restart the service when you change <code>onlykey.pub</code>. Then start it, and point SSH at it in <code>~/.bashrc</code> or your shell’s startup file:</p>
+<pre class="hljs"><code>$ <span class="hljs-keyword">systemctl</span> <span class="hljs-punctuation">--</span>user daemon<span class="hljs-punctuation">-</span>reload
+$ <span class="hljs-keyword">systemctl</span> <span class="hljs-punctuation">--</span>user enable <span class="hljs-punctuation">--</span>now onlykey<span class="hljs-punctuation">-</span><span class="hljs-keyword">ssh</span><span class="hljs-punctuation">-</span>agent.<span class="hljs-attr">service</span>
+$ <span class="hljs-keyword">echo</span> <span class="hljs-string">&#039;export SSH_AUTH_SOCK=&quot;$XDG_RUNTIME_DIR/onlykey-agent.sock&quot;&#039;</span> <span class="hljs-punctuation">&gt;&gt;</span> <span class="hljs-punctuation">~/</span>.<span class="hljs-attr">bashrc</span>
+</code></pre>
+<h3 id="ssh-git-signing" class="docmd-heading"><a href="#ssh-git-signing" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Sign Git commits and files with SSH</h3>
+<p>Git and <code>ssh-keygen</code> can sign with SSH keys, so you can sign commits with your OnlyKey without setting up GPG. This works with Ed25519 and NIST P-256 keys.</p>
+<p><strong>1.</strong> Save the public key you will sign with (it can be the same one you use for GitHub). On GitHub, also add it as a <strong>Signing key</strong>:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent <span class="hljs-keyword">git</span>@github.<span class="hljs-attr">com</span> <span class="hljs-punctuation">&gt;</span> <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>onlykey<span class="hljs-punctuation">-</span>github.<span class="hljs-keyword">pub</span>
+</code></pre>
+<p><strong>2.</strong> Set up Git:</p>
+<pre class="hljs"><code>$ <span class="hljs-keyword">git</span> config <span class="hljs-punctuation">--</span>global gpg.<span class="hljs-attr">format</span> <span class="hljs-keyword">ssh</span>
+$ <span class="hljs-keyword">git</span> config <span class="hljs-punctuation">--</span>global user.<span class="hljs-attr">signingkey</span> <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>onlykey<span class="hljs-punctuation">-</span>github.<span class="hljs-keyword">pub</span>
+$ <span class="hljs-keyword">git</span> config <span class="hljs-punctuation">--</span>global commit.<span class="hljs-attr">gpgsign</span> <span class="hljs-keyword">true</span>
+</code></pre>
+<p><strong>3.</strong> Commit under the agent, and approve each signature on the OnlyKey:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>onlykey<span class="hljs-punctuation">-</span>github.<span class="hljs-keyword">pub</span> <span class="hljs-punctuation">--</span> <span class="hljs-keyword">git</span> commit <span class="hljs-punctuation">-</span>m <span class="hljs-string">&quot;Signed with OnlyKey&quot;</span>
+</code></pre>
+<p>To verify signatures locally, list the allowed keys in a file and point Git at it:</p>
+<pre class="hljs"><code>$ <span class="hljs-keyword">echo</span> <span class="hljs-string">&quot;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="81f8eef4c1e4f9e0ecf1ede4afe2eeec">[email&#160;protected]</a> $(cut -d&#039; &#039; -f1,2 ~/.ssh/onlykey-github.pub)&quot;</span> <span class="hljs-punctuation">&gt;&gt;</span> <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>allowed_signers
+$ <span class="hljs-keyword">git</span> config <span class="hljs-punctuation">--</span>global gpg.<span class="hljs-keyword">ssh</span>.<span class="hljs-attr">allowedSignersFile</span> <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>allowed_signers
+$ <span class="hljs-keyword">git</span> log <span class="hljs-punctuation">--</span>show<span class="hljs-punctuation">-</span>signature <span class="hljs-punctuation">-</span><span class="hljs-number">1</span>
+</code></pre>
+<p>Sign and verify any file the same way:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>onlykey<span class="hljs-punctuation">-</span>github.<span class="hljs-keyword">pub</span> <span class="hljs-punctuation">--</span> <span class="hljs-keyword">ssh</span><span class="hljs-punctuation">-</span>keygen <span class="hljs-punctuation">-</span>Y sign <span class="hljs-punctuation">-</span>f <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>onlykey<span class="hljs-punctuation">-</span>github.<span class="hljs-keyword">pub</span> <span class="hljs-punctuation">-</span>n file release.<span class="hljs-keyword">tar</span>.<span class="hljs-attr">gz</span>
+$ <span class="hljs-keyword">ssh</span><span class="hljs-punctuation">-</span>keygen <span class="hljs-punctuation">-</span>Y verify <span class="hljs-punctuation">-</span>f <span class="hljs-punctuation">~/</span>.<span class="hljs-keyword">ssh</span><span class="hljs-punctuation">/</span>allowed_signers <span class="hljs-punctuation">-</span>I you@example.<span class="hljs-attr">com</span> <span class="hljs-punctuation">-</span>n file <span class="hljs-punctuation">-</span>s release.<span class="hljs-keyword">tar</span>.<span class="hljs-attr">gz</span>.<span class="hljs-attr">sig</span> <span class="hljs-punctuation">&lt;</span> release.<span class="hljs-keyword">tar</span>.<span class="hljs-attr">gz</span>
+</code></pre>
+<h3 id="ssh-config-file" class="docmd-heading"><a href="#ssh-config-file" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Default options file</h3>
+<p>Options you use every time can go in <code>~/.ssh/agent.config</code>, one per line, using the long option names. For example, to use <a href="#derived-v2">derivation v2</a> and NIST P-256 keys by default:</p>
+<pre class="hljs"><code>skey <span class="hljs-punctuation">=</span> derived<span class="hljs-punctuation">-</span>v2
+ecdsa<span class="hljs-punctuation">-</span>curve<span class="hljs-punctuation">-</span>name <span class="hljs-punctuation">=</span> nist256p1
+</code></pre>
+<p>Options on the command line override the file.</p>
+<h2 id="gpg" class="docmd-heading"><a href="#gpg" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>GPG</h2>
+<h3 id="gpg-agent-quickstart-guide" class="docmd-heading"><a href="#gpg-agent-quickstart-guide" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>GPG quickstart</h3>
+<p>You need GnuPG 2.2 or later: <code>gnupg</code> on Linux and macOS, <a href="https://www.gpg4win.org">Gpg4win</a> on Windows.</p>
+<p><strong>1.</strong> Plug in and unlock your OnlyKey, then create an identity with your name and email address:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>gpg init <span class="hljs-string">&quot;Bob Smith &lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="93f1fcf1d3f6ebf2fee3fff6bdf0fcfe">[email&#160;protected]</a>&gt;&quot;</span>
+</code></pre>
+<p>Approve the requests on the OnlyKey. onlykey-gpg creates a GnuPG home directory, <code>~/.gnupg/onlykey</code>, with an Ed25519 signing key and a Curve25519 encryption subkey, both derived on the OnlyKey from your user ID.</p>
+<p><strong>2.</strong> Use that home directory. Add this line to <code>~/.bashrc</code> or your shell’s startup file, then open a new terminal or log in again:</p>
+<pre class="hljs"><code><span class="hljs-keyword">export</span> GNUPGHOME<span class="hljs-punctuation">=~/</span>.<span class="hljs-attr">gnupg</span><span class="hljs-punctuation">/</span>onlykey
+</code></pre>
+<p><strong>3.</strong> Use GnuPG as usual. GnuPG starts <code>onlykey-gpg-agent</code> by itself, and the OnlyKey blinks when a signature or decryption needs your approval:</p>
+<pre class="hljs"><code>$ gpg <span class="hljs-punctuation">--</span>list<span class="hljs-punctuation">-</span>keys
+$ <span class="hljs-keyword">echo</span> <span class="hljs-string">&quot;hello&quot;</span> <span class="hljs-punctuation">|</span> gpg <span class="hljs-punctuation">--</span>clearsign
+$ gpg <span class="hljs-punctuation">--</span>encrypt <span class="hljs-punctuation">-</span>r bob@example.<span class="hljs-attr">com</span> file.<span class="hljs-attr">txt</span>
+$ gpg <span class="hljs-punctuation">--</span>decrypt file.<span class="hljs-attr">txt</span>.<span class="hljs-attr">gpg</span>
+</code></pre>
+<p>To export your public key for others: <code>gpg --armor --export <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="ef8d808daf8a978e829f838ac18c8082">[email&#160;protected]</a> &gt; bob.asc</code>.</p>
+<p><code>~/.gnupg/onlykey</code> holds only OnlyKey-backed keys; you cannot keep ordinary GnuPG private keys in it. To go back to your regular keyring, <code>unset GNUPGHOME</code>.</p>
+<div class="docmd-container callout callout-info"><div class="callout-content">
+<p><strong>Rebuilding the same key later.</strong> A derived GPG key depends on the OnlyKey, the user ID, and the key creation time. onlykey-gpg uses time 0 (1970-01-01) by default, so <code>onlykey-gpg init</code> with the same user ID gives the same key again, even on another computer or on an OnlyKey restored from backup. If you pass <code>-t</code> with another time, keep it: you need it to rebuild the key.</p>
+</div></div>
+<p>If you change settings or the agent stops responding, stop it with <code>pkill -f onlykey-gpg-agent</code>; GnuPG starts it again the next time it needs it. (<code>gpgconf --kill gpg-agent</code> does not stop onlykey-gpg-agent.)</p>
+<h3 id="gpg-git" class="docmd-heading"><a href="#gpg-git" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Sign Git commits and tags with GPG</h3>
+<pre class="hljs"><code>$ <span class="hljs-keyword">git</span> config <span class="hljs-punctuation">--</span>global gpg.<span class="hljs-attr">program</span> gpg
+$ <span class="hljs-keyword">git</span> config <span class="hljs-punctuation">--</span>global user.<span class="hljs-attr">signingkey</span> bob@example.<span class="hljs-attr">com</span>
+$ <span class="hljs-keyword">git</span> config <span class="hljs-punctuation">--</span>global commit.<span class="hljs-attr">gpgsign</span> <span class="hljs-keyword">true</span>
+$ <span class="hljs-keyword">git</span> commit <span class="hljs-punctuation">-</span>m <span class="hljs-string">&quot;Signed with OnlyKey&quot;</span>
+$ <span class="hljs-keyword">git</span> tag <span class="hljs-punctuation">-</span>s v1.<span class="hljs-number">2.3</span> <span class="hljs-punctuation">-</span>m <span class="hljs-string">&quot;Release 1.2.3&quot;</span>
+$ <span class="hljs-keyword">git</span> log <span class="hljs-punctuation">--</span>show<span class="hljs-punctuation">-</span>signature <span class="hljs-punctuation">-</span><span class="hljs-number">1</span>
+</code></pre>
+<p>Your Git email (<code>git config user.email</code>) should match the email in your GPG identity. If Git reports <code>gpg failed to sign the data</code>, check that <code>GNUPGHOME</code> is set where Git runs, and that the OnlyKey is plugged in and unlocked. Add your public key to <a href="https://docs.github.com/en/authentication/managing-commit-signature-verification/adding-a-gpg-key-to-your-github-account">GitHub</a> or GitLab to show commits as verified.</p>
+<h3 id="gpg-pass" class="docmd-heading"><a href="#gpg-pass" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Passwords with pass and gopass</h3>
+<p><a href="https://www.passwordstore.org/">pass</a> and <a href="https://www.gopass.pw/">gopass</a> encrypt each password with GPG, so the OnlyKey must approve every decryption:</p>
+<pre class="hljs"><code>$ <span class="hljs-keyword">pass</span> init <span class="hljs-string">&quot;Bob Smith &lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="492b262b092c31282439252c672a2624">[email&#160;protected]</a>&gt;&quot;</span>
+$ <span class="hljs-keyword">pass</span> generate Social<span class="hljs-punctuation">/</span>mastodon <span class="hljs-number">32</span>
+$ <span class="hljs-keyword">pass</span> <span class="hljs-punctuation">--</span>clip Social<span class="hljs-punctuation">/</span>mastodon
+Copied Social<span class="hljs-punctuation">/</span>mastodon to clipboard. Will clear <span class="hljs-keyword">in</span> <span class="hljs-number">45</span> seconds.
+</code></pre>
+<p><a href="https://qtpass.org/">QtPass</a> gives pass a desktop window.</p>
+<p>This example imports an existing OpenPGP public key (<code>-i</code>) and uses it with pass:</p>
+<p><img src="/assets/pass.gif" alt=""></p>
+<h3 id="gpg-email" class="docmd-heading"><a href="#gpg-email" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Email</h3>
+<p>Email clients that use GnuPG, such as Thunderbird with an external GnuPG key (<code>mail.openpgp.allow_external_gnupg</code>), Mutt, and Evolution, can sign and decrypt with your OnlyKey identity. Start the client with <code>GNUPGHOME</code> set to <code>~/.gnupg/onlykey</code>.</p>
+<h3 id="gpg-manage" class="docmd-heading"><a href="#gpg-manage" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Manage your GPG identity</h3>
+<p><strong>Add a user ID (another email address):</strong></p>
+<pre class="hljs"><code>$ gpg <span class="hljs-punctuation">--</span>edit<span class="hljs-punctuation">-</span>key bob@example.<span class="hljs-attr">com</span>
+gpg<span class="hljs-punctuation">&gt;</span> adduid
+gpg<span class="hljs-punctuation">&gt;</span> save
+</code></pre>
+<p><strong>Set an expiration date:</strong></p>
+<pre class="hljs"><code>$ gpg <span class="hljs-punctuation">--</span>edit<span class="hljs-punctuation">-</span>key bob@example.<span class="hljs-attr">com</span>
+gpg<span class="hljs-punctuation">&gt;</span> expire
+gpg<span class="hljs-punctuation">&gt;</span> save
+</code></pre>
+<p><strong>Add an OnlyKey subkey to an existing GnuPG key.</strong> To keep your existing key (made without onlykey-gpg) and add an OnlyKey-backed subkey to it, use <code>--subkey</code> with the key’s user ID:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>gpg init <span class="hljs-string">&quot;Bob Smith &lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="385a575a785d40595548545d165b5755">[email&#160;protected]</a>&gt;&quot;</span> <span class="hljs-punctuation">--</span>subkey
+</code></pre>
+<p><strong>A second identity.</strong> Each GnuPG home directory holds one OnlyKey identity. Use <code>--homedir</code> for another, and set <code>GNUPGHOME</code> to the one you want:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>gpg init <span class="hljs-string">&quot;Bob Smith &lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="1d7f727f5d6a726f763378657c706d7178">[email&#160;protected]</a>&gt;&quot;</span> <span class="hljs-punctuation">--</span>homedir <span class="hljs-punctuation">~/</span>.<span class="hljs-attr">gnupg</span><span class="hljs-punctuation">/</span>onlykey<span class="hljs-punctuation">-</span>work
+</code></pre>
+<p><strong>Start over.</strong> Remove the directory and run init again. With the same user ID and time you get the same key:</p>
+<pre class="hljs"><code>$ <span class="hljs-keyword">rm</span> <span class="hljs-punctuation">-</span>rf <span class="hljs-punctuation">~/</span>.<span class="hljs-attr">gnupg</span><span class="hljs-punctuation">/</span>onlykey
+$ onlykey<span class="hljs-punctuation">-</span>gpg init <span class="hljs-string">&quot;Bob Smith &lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="7614191436130e171b061a135815191b">[email&#160;protected]</a>&gt;&quot;</span>
+</code></pre>
+<p><strong>Back up.</strong> You cannot export a derived private key: it exists only inside the OnlyKey while it is used. Back up your OnlyKey instead; an OnlyKey restored from that backup derives the same keys. To have a key you can export, use a <a href="#stored-keys">stored key</a> and back it up before loading it.</p>
+<h3 id="gpg-systemd" class="docmd-heading"><a href="#gpg-systemd" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Run the GPG agent with systemd (optional)</h3>
+<p>GnuPG starts <code>onlykey-gpg-agent</code> when it needs it, so most people do not need this. To manage the agent as a systemd user service instead, create <code>~/.config/systemd/user/onlykey-gpg-agent.service</code>:</p>
+<pre class="hljs"><code>[Unit]
+Description<span class="hljs-punctuation">=</span>onlykey<span class="hljs-punctuation">-</span>gpg<span class="hljs-punctuation">-</span>agent
+
+[Service]
+Type<span class="hljs-punctuation">=</span>simple
+Environment<span class="hljs-punctuation">=</span><span class="hljs-string">&quot;GNUPGHOME=%h/.gnupg/onlykey&quot;</span>
+Environment<span class="hljs-punctuation">=</span><span class="hljs-string">&quot;PATH=/bin:/usr/bin:/usr/local/bin:%h/.local/bin&quot;</span>
+ExecStart<span class="hljs-punctuation">=%</span>h<span class="hljs-punctuation">/</span>.<span class="hljs-attr">local</span><span class="hljs-punctuation">/</span>bin<span class="hljs-punctuation">/</span>onlykey<span class="hljs-punctuation">-</span>gpg<span class="hljs-punctuation">-</span>agent <span class="hljs-punctuation">-</span>vv
+
+[Install]
+WantedBy<span class="hljs-punctuation">=</span><span class="hljs-keyword">default</span>.<span class="hljs-attr">target</span>
+</code></pre>
+<p>Then run <code>pkill -f onlykey-gpg-agent</code> and <code>systemctl --user enable --now onlykey-gpg-agent.service</code>. Change the <code>ExecStart=</code> path if <code>onlykey-gpg-agent</code> is installed elsewhere.</p>
+<h2 id="keys" class="docmd-heading"><a href="#keys" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Keys</h2>
+<h3 id="derived-keys" class="docmd-heading"><a href="#derived-keys" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Derived keys</h3>
+<p>By default onlykey-agent does not store a key per server or per GPG identity. The OnlyKey derives a key from a secret it keeps and the identity’s name (<code>user@host</code> for SSH, the user ID for GPG). The same OnlyKey and the same name always give the same key, so there is nothing to back up beyond your OnlyKey backup, and you can have as many identities as you like.</p>
+<h3 id="derived-v2" class="docmd-heading"><a href="#derived-v2" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Derivation v2</h3>
+<p>Firmware 3.1.0 adds a second derivation, <strong>derived-v2</strong>, based on HKDF-SHA256. It gives <strong>different keys</strong> from the original derivation, so use it for new identities, or when you are ready to replace your public keys on servers and Git hosts. The original derivation stays the default, and GnuPG home directories you made earlier keep using it.</p>
+<p>SSH, print the v2 public key for an identity and connect with it:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">--</span>skey derived<span class="hljs-punctuation">-</span>v2
+$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">--</span>skey derived<span class="hljs-punctuation">-</span>v2 <span class="hljs-punctuation">-</span>c
+</code></pre>
+<p>GPG, create an identity that signs and decrypts with v2 keys:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>gpg init <span class="hljs-string">&quot;Bob Smith &lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="e6848984a6839e878b968a83c885898b">[email&#160;protected]</a>&gt;&quot;</span> <span class="hljs-punctuation">--</span>skey derived<span class="hljs-punctuation">-</span>v2 <span class="hljs-punctuation">--</span>dkey derived<span class="hljs-punctuation">-</span>v2
+</code></pre>
+<p><code>ECC32v2</code> is another name for <code>derived-v2</code>, and <code>ECC32</code> (the default) is the original derivation. To make v2 the default for SSH, put <code>skey = derived-v2</code> in the <a href="#ssh-config-file">options file</a>.</p>
+<h3 id="key-types" class="docmd-heading"><a href="#key-types" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Key types</h3>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Key type</th>
+<th>Option</th>
+<th>Derived keys</th>
+<th>Stored keys</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ed25519 (GPG encryption: Curve25519)</td>
+<td>default, or <code>-e ed25519</code></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>NIST P-256</td>
+<td><code>-e nist256p1</code></td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>RSA 2048 and 4096</td>
+<td><code>-e rsa</code></td>
+<td>No</td>
+<td>Yes, in RSA1-RSA4</td>
+</tr>
+</tbody>
+</table>
+</div><p>SSH with a NIST P-256 key:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">-</span>e nist256p1
+$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">-</span>e nist256p1 <span class="hljs-punctuation">-</span>c
+</code></pre>
+<p>GPG with NIST P-256 keys:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>gpg init <span class="hljs-string">&quot;Bob Smith &lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="e1838e83a18499808c918d84cf828e8c">[email&#160;protected]</a>&gt;&quot;</span> <span class="hljs-punctuation">-</span>e nist256p1
+</code></pre>
+<p>Changing the key type gives a different key, so use the same <code>-e</code> every time for an identity.</p>
+<h3 id="stored-keys" class="docmd-heading"><a href="#stored-keys" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Stored keys</h3>
+<p>Instead of derived keys, onlykey-agent can use keys you load onto the OnlyKey: up to 16 elliptic curve keys (ECC1-ECC16) and 4 RSA keys (RSA1-RSA4). Use a stored key when you already have a key you want to keep, such as an existing OpenPGP key, or when you need RSA. Stored keys are included in your OnlyKey backup.</p>
+<p>Load an OpenPGP key with the <a href="/importpgp/">OpenPGP key guide</a>, or an OpenSSH key as <a href="#load-existing-openssh-private-key-stored-keys">below</a>. With <strong>Slot</strong> set to <strong>Auto Load</strong> in the OnlyKey App, keys go to these slots:</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Slot</th>
+<th>Marked for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RSA OpenPGP decryption key</td>
+<td>RSA1</td>
+<td>Decryption</td>
+</tr>
+<tr>
+<td>RSA OpenPGP signing key, or RSA OpenSSH key</td>
+<td>RSA2</td>
+<td>Signing</td>
+</tr>
+<tr>
+<td>ECC OpenPGP decryption key (Curve25519 or NIST P-256)</td>
+<td>ECC1</td>
+<td>Decryption</td>
+</tr>
+<tr>
+<td>ECC OpenPGP signing key (Ed25519 or NIST P-256)</td>
+<td>ECC2</td>
+<td>Signing</td>
+</tr>
+</tbody>
+</table>
+</div><p>onlykey-agent signs only with a key marked for signing, and decrypts only with a key marked for decryption. OnlyKey App 6.0.0 marks keys only when <strong>Slot</strong> is <strong>Auto Load</strong>, so keep Auto Load for keys you use with onlykey-agent. (OnlyKey App 5.x had <strong>Signature key</strong> and <strong>Decryption key</strong> checkboxes; keys you marked with them stay marked.)</p>
+<p>Choose the stored key with <code>-sk</code> (<code>--skey</code>, signing) and <code>-dk</code> (<code>--dkey</code>, decryption):</p>
+<p><strong>SSH with a stored key:</strong></p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">-</span>sk ECC2
+$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">-</span>sk ECC2 <span class="hljs-punctuation">-</span>c
+$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">-</span>e rsa <span class="hljs-punctuation">-</span>sk RSA2 <span class="hljs-punctuation">-</span>c
+</code></pre>
+<p>Add <code>-e nist256p1</code> for a NIST P-256 key. With a stored key the public key is the same for every identity, so the identity only names the host to connect to.</p>
+<h4 id="gpg-agent-quickstart-guide-stored-keys" class="docmd-heading"><a href="#gpg-agent-quickstart-guide-stored-keys" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>GPG with a stored OpenPGP key</h4>
+<p><strong>1.</strong> <a href="/importpgp/#loading-keys">Load your OpenPGP key</a> with <strong>Auto Load</strong> and export its public key to a file, such as <code>publickey.asc</code>.</p>
+<p><strong>2.</strong> Create the GnuPG identity from the public key, with the slots of the signing and decryption keys:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>gpg init <span class="hljs-string">&quot;Bob Smith &lt;<a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="5e3c313c1e3b263f332e323b703d3133">[email&#160;protected]</a>&gt;&quot;</span> <span class="hljs-punctuation">-</span>sk ECC2 <span class="hljs-punctuation">-</span>dk ECC1 <span class="hljs-punctuation">-</span>i publickey.<span class="hljs-attr">asc</span>
+</code></pre>
+<p>For an RSA key, use <code>-sk RSA2 -dk RSA1</code>. For NIST P-256, add <code>-e nist256p1</code>. The user ID must match the one in the public key.</p>
+<p><strong>3.</strong> Set <code>GNUPGHOME=~/.gnupg/onlykey</code> as in the <a href="#gpg-agent-quickstart-guide">GPG quickstart</a>, and use GnuPG as usual.</p>
+<p>Keys loaded with an older app into other slots work the same way, for example <code>-sk ECC5 -dk ECC4</code>.</p>
+<h4 id="load-existing-openssh-private-key-stored-keys" class="docmd-heading"><a href="#load-existing-openssh-private-key-stored-keys" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Load an existing OpenSSH private key</h4>
+<p><strong>1.</strong> Put the OnlyKey into config mode and open the <strong>Keys</strong> tab of the OnlyKey App.</p>
+<p><strong>2.</strong> Paste your OpenSSH private key (for example the contents of <code>~/.ssh/id_rsa</code>) into <strong>Key</strong>, enter its passphrase if it has one, leave <strong>Slot</strong> on <strong>Auto Load</strong>, and select <strong>Save to OnlyKey</strong>.</p>
+<p><strong>3.</strong> Print the public key and connect:</p>
+<pre class="hljs"><code>$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">-</span>e rsa <span class="hljs-punctuation">-</span>sk RSA2
+$ onlykey<span class="hljs-punctuation">-</span>agent user@myserver.<span class="hljs-attr">com</span> <span class="hljs-punctuation">-</span>e rsa <span class="hljs-punctuation">-</span>sk RSA2 <span class="hljs-punctuation">-</span>c
+</code></pre>
+<div class="docmd-container callout callout-info"><div class="callout-content">
+<p><strong>ECC OpenSSH keys and OnlyKey App 6.0.0.</strong> App 6.0.0 loads an Ed25519 or ECDSA OpenSSH key into ECC1 marked for decryption, not signing, so onlykey-agent cannot log in with it. Until an app update fixes this, use an RSA OpenSSH key, an OpenPGP key (Auto Load puts its signing key in ECC2), or onlykey-agent’s <a href="#ssh-agent-quickstart-guide">derived keys</a>.</p>
+</div></div>
+<h3 id="pqc" class="docmd-heading"><a href="#pqc" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Post-quantum keys</h3>
+<p>onlykey-agent’s SSH and GPG commands use classic keys: derived keys, and stored keys in RSA1-RSA4 and ECC1-ECC16. They do not use the composite post-quantum OpenPGP keys in PQC1-PQC4; use those with the <a href="/pqc/#use-composite">web app or onlykey-cli</a>. For post-quantum file encryption, use <a href="/age/">age with OnlyKey</a>.</p>
+<ul>
+<li><strong>GPG:</strong> GnuPG cannot read composite keys. They are OpenPGP v6 keys (<a href="https://www.rfc-editor.org/rfc/rfc9980">RFC 9980</a>), and GnuPG 2.4 and 2.5 do not read v6 keys. GnuPG’s own post-quantum encryption follows LibrePGP, a different format, and has no post-quantum signatures. If you point <code>--skey</code> or <code>--dkey</code> at a PQC slot, onlykey-gpg stops with an error, because the OnlyKey does not give out a composite key’s public key.</li>
+<li><strong>SSH:</strong> OpenSSH has no post-quantum key type for logging in. The connection itself is already protected: OpenSSH 10.0 and newer use post-quantum key exchange (<code>mlkem768x25519-sha256</code>) by default, whichever key you log in with, including the keys on your OnlyKey. Only the login signature is classic.</li>
+</ul>
+<h4 id="pqc-module" class="docmd-heading"><a href="#pqc-module" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>For developers: the composite PQC module</h4>
+<p>lib-agent 1.0.9 and later include <code>libagent.device.onlykey_pqc</code>, a Python module that performs complete RFC 9980 operations with a composite key on the OnlyKey. The OnlyKey does each half: the Ed25519 and ML-DSA-65 signatures, and the X25519 and ML-KEM-768 decapsulations. The module does the OpenPGP part on the computer. It joins the two signatures, and combines the two shared secrets with the RFC 9980 key combiner and an AES key unwrap to recover a message’s session key. onlykey-agent itself does not call it.</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Returns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>composite_sign(ok, slot, digest)</code></td>
+<td>The 3373-byte composite signature of <code>digest</code>, the hash of the OpenPGP signature you are building: Ed25519 (64 bytes), then ML-DSA-65 (3309 bytes)</td>
+</tr>
+<tr>
+<td><code>composite_decrypt(ok, slot, ecc_ct, mlkem_ct, ecc_pub, mlkem_pub, wrapped_key)</code></td>
+<td>The session key from an ML-KEM-768+X25519 PKESK packet. <code>ecc_ct</code>, <code>mlkem_ct</code> and <code>wrapped_key</code> are the packet’s fields; <code>ecc_pub</code> and <code>mlkem_pub</code> are the X25519 and ML-KEM-768 public keys of your encryption subkey</td>
+</tr>
+</tbody>
+</table>
+</div><p><code>ok</code> is an open <code>onlykey.client.OnlyKey</code>, and <code>slot</code> is 1-4 for PQC1-PQC4. Each call asks you to confirm on the OnlyKey twice, once for each half, as set by the <strong>stored keys</strong> <a href="/user-input-modes/">user input mode</a>.</p>
+<pre class="hljs"><code><span class="hljs-keyword">from</span> onlykey.<span class="hljs-attr">client</span> <span class="hljs-keyword">import</span> OnlyKey
+<span class="hljs-keyword">from</span> libagent.<span class="hljs-attr">device</span> <span class="hljs-keyword">import</span> onlykey_pqc
+
+ok <span class="hljs-punctuation">=</span> <span class="hljs-title function_">OnlyKey</span>()
+signature <span class="hljs-punctuation">=</span> onlykey_pqc.<span class="hljs-title function_">composite_sign</span>(ok, <span class="hljs-number">1</span>, digest)  <span class="hljs-comment"># the key in PQC1</span>
+ok.<span class="hljs-title function_">close</span>()
+</code></pre>
+<p>The module’s source says it is untested against hardware. We tested it on the OnlyKey firmware 3.1.0 emulator with keys made by <a href="/pqc/#create-composite">make-pqc-key.js</a> and by rsop. rPGP (rsop 0.12) verified the signatures from <code>composite_sign</code>. <code>composite_decrypt</code> recovered the session keys of messages that rsop encrypted, with both v3 and v6 PKESK packets.</p>
+<h2 id="user-input-modes" class="docmd-heading"><a href="#user-input-modes" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Approving requests: user input modes</h2>
+<p>Each signature and decryption waits for you on the OnlyKey. Two <a href="/user-input-modes/">user input modes</a> decide how you approve onlykey-agent’s requests:</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Setting in the OnlyKey App</th>
+<th>onlykey-cli</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SSH/GPG derived keys</strong></td>
+<td><code>derivedkeymode</code></td>
+<td><a href="#derived-keys">Derived keys</a>, original and v2</td>
+</tr>
+<tr>
+<td><strong>Stored keys</strong></td>
+<td><code>storedkeymode</code></td>
+<td><a href="#stored-keys">Stored keys</a> in RSA1-RSA4 and ECC1-ECC16</td>
+</tr>
+</tbody>
+</table>
+</div><p>Each can be <strong>Button press</strong> (tap any button, the default) or <strong>Challenge code</strong> (press the three buttons onlykey-agent prints). Change them in config mode, in the OnlyKey App under <strong>Preferences › User Input Modes</strong>, or with onlykey-cli, for example <code>onlykey-cli derivedkeymode 1</code> for button press.</p>
+<h3 id="setting-derived-key-user-input-mode" class="docmd-heading"><a href="#setting-derived-key-user-input-mode" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Setting derived key user input mode</h3>
+<p>The <strong>SSH/GPG derived keys</strong> setting applies to every derived SSH and GPG key. With challenge code, onlykey-agent prints the code with its “Confirm on OnlyKey” message. For SSH the message appears in your terminal. GnuPG starts the agent in the background, where the message cannot be shown, so use <strong>Button press</strong> for keys you use with GPG.</p>
+<h3 id="setting-stored-key-user-input-mode" class="docmd-heading"><a href="#setting-stored-key-user-input-mode" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Setting stored key user input mode</h3>
+<p>The <strong>Stored keys</strong> setting applies to keys in RSA1-RSA4 and ECC1-ECC16 (and PQC1-PQC4, which onlykey-agent does not use). The challenge code is shown the same way as for derived keys.</p>
+<h2 id="reference" class="docmd-heading"><a href="#reference" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Command reference</h2>
+<p><strong><code>onlykey-agent [options] IDENTITY [-- COMMAND ...]</code></strong></p>
+<p><code>IDENTITY</code> is <code>[user@]host[:port]</code>, or the full path of a file of public keys saved from onlykey-agent. With no mode option, onlykey-agent prints the public key.</p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-c</code>, <code>--connect</code></td>
+<td>Connect to the identity’s host with <code>ssh</code></td>
+</tr>
+<tr>
+<td><code>--mosh</code></td>
+<td>Connect with <code>mosh</code></td>
+</tr>
+<tr>
+<td><code>-s</code>, <code>--shell</code></td>
+<td>Start your shell with the agent</td>
+</tr>
+<tr>
+<td><code>-- COMMAND</code></td>
+<td>Run a command with the agent</td>
+</tr>
+<tr>
+<td><code>-f</code>, <code>--foreground</code></td>
+<td>Run as an agent until stopped (needs <code>--sock-path</code>)</td>
+</tr>
+<tr>
+<td><code>-d</code>, <code>--daemonize</code></td>
+<td>Run as an agent in the background and print the <code>SSH_AUTH_SOCK</code> line (Linux and macOS)</td>
+</tr>
+<tr>
+<td><code>--sock-path PATH</code></td>
+<td>Agent socket path (on Windows, a named pipe such as <code>\\.\pipe\onlykey-agent</code>)</td>
+</tr>
+<tr>
+<td><code>-e</code>, <code>--ecdsa-curve-name</code></td>
+<td><code>ed25519</code> (default), <code>nist256p1</code> or <code>rsa</code></td>
+</tr>
+<tr>
+<td><code>-sk</code>, <code>--skey</code></td>
+<td>Signing key: <code>ECC32</code> (derived, default), <code>derived-v2</code>, <code>ECC1</code>-<code>ECC16</code>, <code>RSA1</code>-<code>RSA4</code></td>
+</tr>
+<tr>
+<td><code>--timeout SECONDS</code></td>
+<td>How long to wait for an SSH client to connect</td>
+</tr>
+<tr>
+<td><code>--log-file PATH</code></td>
+<td>Write the agent’s log to a file</td>
+</tr>
+<tr>
+<td><code>-v</code>, <code>-vv</code></td>
+<td>More logging; <code>--debug</code> also logs SSH protocol messages</td>
+</tr>
+<tr>
+<td><code>--version</code></td>
+<td>Show the onlykey-agent, lib-agent and python-onlykey versions</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong><code>onlykey-gpg init [options] &quot;Name &lt;email&gt;&quot;</code></strong></p>
+<div class="table-wrapper"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-sk</code>, <code>--skey</code></td>
+<td>Signing key: <code>ECC32</code> (derived, default), <code>derived-v2</code>, <code>ECC1</code>-<code>ECC16</code>, <code>RSA1</code>-<code>RSA4</code></td>
+</tr>
+<tr>
+<td><code>-dk</code>, <code>--dkey</code></td>
+<td>Decryption key: same choices</td>
+</tr>
+<tr>
+<td><code>-e</code>, <code>--ecdsa-curve</code></td>
+<td><code>ed25519</code> (default) or <code>nist256p1</code></td>
+</tr>
+<tr>
+<td><code>-i</code>, <code>--import-pub FILE</code></td>
+<td>Use the public key of a <a href="#gpg-agent-quickstart-guide-stored-keys">stored OpenPGP key</a></td>
+</tr>
+<tr>
+<td><code>-t</code>, <code>--time</code></td>
+<td>Key creation time, in seconds since 1970 (default 0). A different time gives a different derived key</td>
+</tr>
+<tr>
+<td><code>-s</code>, <code>--subkey</code></td>
+<td>Add an OnlyKey subkey to an existing GnuPG key</td>
+</tr>
+<tr>
+<td><code>--homedir DIR</code></td>
+<td>GnuPG home directory to create (default <code>~/.gnupg/onlykey</code>)</td>
+</tr>
+<tr>
+<td><code>-v</code>, <code>-vv</code></td>
+<td>More logging</td>
+</tr>
+</tbody>
+</table>
+</div><h2 id="troubleshooting" class="docmd-heading"><a href="#troubleshooting" class="heading-anchor" aria-label="Permalink to this section"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-link2-icon lucide-link-2"><path d="M9 17H7A5 5 0 0 1 7 7h2m6 0h2a5 5 0 1 1 0 10h-2m-7-5h8"/></svg></a>Troubleshooting</h2>
+<p><strong>“Connection error” or the OnlyKey is not found.</strong> Unplug and replug the OnlyKey and unlock it with your PIN. On Linux, install the <a href="/linux/">udev rule</a>. Close the OnlyKey App and other apps that may be using the OnlyKey.</p>
+<p><strong>The OnlyKey blinks but nothing happens, or the request times out.</strong> You may be in challenge-code mode: enter the three buttons onlykey-agent printed, within 20 seconds. On an OnlyKey DUO, use onlykey-agent 1.1.18 or later. See <a href="#user-input-modes">user input modes</a>.</p>
+<p><strong>SSH ignores the OnlyKey key.</strong> If <code>~/.ssh/config</code> sets <code>IdentitiesOnly yes</code> for the host, SSH offers only the files listed there. Save the public key (<code>onlykey-agent user@host &gt; ~/.ssh/host.pub</code>) and add <code>IdentityFile ~/.ssh/host.pub</code> for that host. Also check that a server allows your key type and that the key in <code>authorized_keys</code> is the one for the same identity, key type and derivation.</p>
+<p><strong>“Too many authentication failures”.</strong> Your regular <code>ssh-agent</code> or other keys are offered first. Set <code>IdentitiesOnly yes</code> and <code>IdentityFile</code> as above.</p>
+<p><strong><code>gpg: signing failed</code> or <code>decryption failed: No secret key</code>.</strong> Check that <code>GNUPGHOME</code> points to <code>~/.gnupg/onlykey</code>, and restart the agent with <code>pkill -f onlykey-gpg-agent</code>. With a stored key, check that it was loaded with <strong>Auto Load</strong> so it is marked for signing or decryption.</p>
+<p><strong>Get a log.</strong> Run onlykey-agent with <code>-vv</code>. For GPG, the agent writes <code>gpg-agent.log</code> in your GnuPG home directory; for more detail, add <code>-vv</code> to the agent command in <code>run-agent.sh</code> (or <code>run-agent.cmd</code>) there, and remove it when you are done, because at that level the log records the session key of every message you decrypt. If you need help, open an issue at <a href="https://github.com/trustcrypto/onlykey-agent/issues">onlykey-agent</a> with the log, after removing anything private.</p>
+
+                
+              </div>
+              <div class="toc-sidebar">
+                
+
+
+  <div class="toc-container">
+    <h2 class="toc-title">onThisPage<span class="mobile-view toc-menu-button float-right">
+<svg class="lucide-icon icon-chevrons-down-up " width="1em" height="1em" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"
+  class="lucide lucide-chevrons-down-up"
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="m7 20 5-5 5 5" />
+  <path d="m7 4 5 5 5-5" />
+</svg>
+</span></h2>
+    <ul class="toc-list">
+      
+        <li class="toc-item toc-level-2">
+          <a href="#whats-new" class="toc-link">What’s new</a>
+        </li>
+      
+        <li class="toc-item toc-level-2">
+          <a href="#installation" class="toc-link">Install</a>
+        </li>
+      
+        <li class="toc-item toc-level-2">
+          <a href="#ssh" class="toc-link">SSH</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#ssh-agent-quickstart-guide" class="toc-link">SSH quickstart</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#ssh-use" class="toc-link">Everyday SSH</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#ssh-git" class="toc-link">GitHub, GitLab and other Git hosts</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#ssh-multiple-identities" class="toc-link">Several identities at once</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#ssh-background" class="toc-link">Run onlykey-agent in the background</a>
+        </li>
+      
+        <li class="toc-item toc-level-4">
+          <a href="#ssh-systemd" class="toc-link">As a systemd user service (Linux)</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#ssh-git-signing" class="toc-link">Sign Git commits and files with SSH</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#ssh-config-file" class="toc-link">Default options file</a>
+        </li>
+      
+        <li class="toc-item toc-level-2">
+          <a href="#gpg" class="toc-link">GPG</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#gpg-agent-quickstart-guide" class="toc-link">GPG quickstart</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#gpg-git" class="toc-link">Sign Git commits and tags with GPG</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#gpg-pass" class="toc-link">Passwords with pass and gopass</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#gpg-email" class="toc-link">Email</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#gpg-manage" class="toc-link">Manage your GPG identity</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#gpg-systemd" class="toc-link">Run the GPG agent with systemd (optional)</a>
+        </li>
+      
+        <li class="toc-item toc-level-2">
+          <a href="#keys" class="toc-link">Keys</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#derived-keys" class="toc-link">Derived keys</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#derived-v2" class="toc-link">Derivation v2</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#key-types" class="toc-link">Key types</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#stored-keys" class="toc-link">Stored keys</a>
+        </li>
+      
+        <li class="toc-item toc-level-4">
+          <a href="#gpg-agent-quickstart-guide-stored-keys" class="toc-link">GPG with a stored OpenPGP key</a>
+        </li>
+      
+        <li class="toc-item toc-level-4">
+          <a href="#load-existing-openssh-private-key-stored-keys" class="toc-link">Load an existing OpenSSH private key</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#pqc" class="toc-link">Post-quantum keys</a>
+        </li>
+      
+        <li class="toc-item toc-level-4">
+          <a href="#pqc-module" class="toc-link">For developers: the composite PQC module</a>
+        </li>
+      
+        <li class="toc-item toc-level-2">
+          <a href="#user-input-modes" class="toc-link">Approving requests: user input modes</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#setting-derived-key-user-input-mode" class="toc-link">Setting derived key user input mode</a>
+        </li>
+      
+        <li class="toc-item toc-level-3">
+          <a href="#setting-stored-key-user-input-mode" class="toc-link">Setting stored key user input mode</a>
+        </li>
+      
+        <li class="toc-item toc-level-2">
+          <a href="#reference" class="toc-link">Command reference</a>
+        </li>
+      
+        <li class="toc-item toc-level-2">
+          <a href="#troubleshooting" class="toc-link">Troubleshooting</a>
+        </li>
+      
+    </ul>
+  </div>
+
+              </div>
+            </div>
+            <div class="page-footer-actions">
+              
+              
+                <span class="git-last-updated" data-timestamp="1797092867000">
+                  <svg class="git-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                  <span class="git-label">Last updated:</span>
+                  <span class="git-time" data-timestamp="1797092867000"></span>
+                  
+                  <div class="git-commit-tooltip" role="tooltip">
+                    <div class="git-tooltip-title">Recent commits</div>
+                    <ul class="git-commit-list">
+                      
+                        <li class="git-commit-item">
+                          <div class="git-commit-avatar" title="onlykey">O</div>
+                          <div class="git-commit-details">
+                            <div class="git-commit-message" title="onlykey-agent page: fixes from testing on the emulator">onlykey-agent page: fixes from testin...</div>
+                            <div class="git-commit-meta">
+                              <span class="git-commit-author">onlykey</span>
+                              <span class="git-commit-date" data-timestamp="1797092867000"></span>
+                            </div>
+                          </div>
+                        </li>
+                      
+                        <li class="git-commit-item">
+                          <div class="git-commit-avatar" title="onlykey">O</div>
+                          <div class="git-commit-details">
+                            <div class="git-commit-message" title="Rewrite the onlykey-agent page for 1.1.18">Rewrite the onlykey-agent page for 1....</div>
+                            <div class="git-commit-meta">
+                              <span class="git-commit-author">onlykey</span>
+                              <span class="git-commit-date" data-timestamp="1797058873000"></span>
+                            </div>
+                          </div>
+                        </li>
+                      
+                        <li class="git-commit-item">
+                          <div class="git-commit-avatar" title="onlykey">O</div>
+                          <div class="git-commit-details">
+                            <div class="git-commit-message" title="Docs refresh: python-onlykey 1.3.2, onlykey-agent 1.1.18, Linux Flatpak, stale pages and links">Docs refresh: python-onlykey 1.3.2, o...</div>
+                            <div class="git-commit-meta">
+                              <span class="git-commit-author">onlykey</span>
+                              <span class="git-commit-date" data-timestamp="1797015421000"></span>
+                            </div>
+                          </div>
+                        </li>
+                      
+                        <li class="git-commit-item">
+                          <div class="git-commit-avatar" title="onlykey">O</div>
+                          <div class="git-commit-details">
+                            <div class="git-commit-message" title="Docs for firmware 3.1.0, App 6.0.0, python-onlykey 1.3.1, onlykey-agent 1.1.17 and web app 4.0">Docs for firmware 3.1.0, App 6.0.0, p...</div>
+                            <div class="git-commit-meta">
+                              <span class="git-commit-author">onlykey</span>
+                              <span class="git-commit-date" data-timestamp="1795661910000"></span>
+                            </div>
+                          </div>
+                        </li>
+                      
+                        <li class="git-commit-item">
+                          <div class="git-commit-avatar" title="T">T</div>
+                          <div class="git-commit-details">
+                            <div class="git-commit-message" title="Linux install: use pipx/venv for Debian 12+/Ubuntu (PEP 668 externally-managed)">Linux install: use pipx/venv for Debi...</div>
+                            <div class="git-commit-meta">
+                              <span class="git-commit-author">T</span>
+                              <span class="git-commit-date" data-timestamp="1781008644000"></span>
+                            </div>
+                          </div>
+                        </li>
+                      
+                        <li class="git-commit-item">
+                          <div class="git-commit-avatar" title="T">T</div>
+                          <div class="git-commit-details">
+                            <div class="git-commit-message" title="Restore video embeds (to be fixed in Vimeo, not removed from docs)">Restore video embeds (to be fixed in ...</div>
+                            <div class="git-commit-meta">
+                              <span class="git-commit-author">T</span>
+                              <span class="git-commit-date" data-timestamp="1780865509000"></span>
+                            </div>
+                          </div>
+                        </li>
+                      
+                    </ul>
+                  </div>
+                  
+                </span>
+              
+              <span class="git-spacer"></span>
+              
+            </div>
+          </main>
+          
+
+
+<footer class="page-footer">
+  <div class="footer-content">
+    <div class="user-footer"></div>
+    
+      <div class="branding-footer">
+        builtWith <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.79 0l2.96 2.66"></path><path d="m18 15-2-2"></path><path d="m15 18-2-2"></path></svg> <a href="https://docmd.io" target="_blank" rel="noopener">docmd.</a>
+      </div>
+    
+  </div>
+</footer>
+
+        </div>
+      </div>
+      
+      <script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="../assets/js/docmd-main.js?v=mxkq5401"></script>
+      
+      <script src="../assets/js/docmd-git.js?v=mxkq5401"></script>
+      <script src="../assets/js/docmd-image-lightbox.js?v=mxkq5401" ></script>
+<script src="https://cdn.jsdelivr.net/npm/minisearch@7.2.0/dist/umd/index.min.js" ></script>
+<script src="../assets/js/docmd-search.js?v=mxkq5401" ></script>
+<script src="../assets/js/init-mermaid.js?v=mxkq5401" type="module"></script>
+<script src="../assets/js/docmd-git.js?v=mxkq5401" type="module"></script>
+
+  <!-- Search Modal (Injected by @docmd/plugin-search) -->
+  <div id="docmd-search-modal" class="docmd-search-modal" style="display: none;"
+       data-search-placeholder="Search documentation..."
+       data-search-no-results="No results found."
+       data-search-error="Failed to load search index."
+       data-search-initial="Type to start searching..."
+       data-search-navigate="to navigate"
+       data-search-escape="to close">
+      <div class="docmd-search-box">
+          <div class="docmd-search-header">
+              <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon icon-search"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+              <input type="text" id="docmd-search-input" placeholder="Search documentation..." autocomplete="off" spellcheck="false">
+              <button onclick="window.closeDocmdSearch()" class="docmd-search-close" aria-label="Close search">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon icon-x"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+              </button>
+          </div>
+          <div id="docmd-search-results" class="docmd-search-results"></div>
+          <div class="docmd-search-footer">
+              <span><kbd class="docmd-kbd">↑</kbd> <kbd class="docmd-kbd">↓</kbd> to navigate</span>
+              <span><kbd class="docmd-kbd">ESC</kbd> to close</span>
+          </div>
+      </div>
+  </div>
+
+    <script>
+      (function() {
+        var searchDebounceTimer;
+
+        document.addEventListener('click', function(e) {
+          var link = e.target.closest('a');
+          if (!link || !window.gtag) return;
+          
+          var url = link.href;
+          var hostname = window.location.hostname;
+          var isExternal = link.hostname && link.hostname !== hostname;
+          var isDownload = link.hasAttribute('download') || url.match(/\.(pdf|zip|tar|gz|exe|pkg)$/i);
+          
+          if (isExternal) {
+            gtag('event', 'click_external', { 'url': url, 'link_text': link.innerText.trim() });
+          } else if (isDownload) {
+            gtag('event', 'download', { 'file_name': url.split('/').pop(), 'url': url });
+          }
+
+          // TOC tracking
+          if (link.classList.contains('toc-link')) {
+            gtag('event', 'toc_click', { 'target_id': link.getAttribute('href'), 'title': link.innerText.trim() });
+          }
+
+          // Permalink tracking
+          if (link.classList.contains('heading-anchor')) {
+            gtag('event', 'permalink_click', { 'url': url });
+          }
+        });
+
+        
+        // Search Keyword Tracking
+        document.addEventListener('input', function(e) {
+          if (e.target.id === 'docmd-search-input' && window.gtag) {
+            var query = e.target.value.trim();
+            if (query.length < 3) return;
+            
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(function() {
+              gtag('event', 'search', { 'search_term': query });
+            }, 1000);
+          }
+        });
+        
+      })();
+    </script>
+
+<script>window.__git_config={"repo":null,"branch":"main","editLink":false,"lastUpdated":true,"commitHistory":true,"maxCommits":6};window.__git_i18n={"lastUpdated":"Last updated","recentCommits":"Recent commits","viewCommitHistory":"View commit history","editOnGitHub":"Edit on GitHub","editOnGitLab":"Edit on GitLab","editOnBitbucket":"Edit on Bitbucket","editThisPage":"Edit this page","justNow":"just now","minutesAgo":"{n}m ago","hoursAgo":"{n}h ago","daysAgo":"{n}d ago"}</script>
+      
+  </body>
+</html>

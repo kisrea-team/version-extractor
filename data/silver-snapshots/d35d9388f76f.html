@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>makeself - Make self-extractable archives on Unix | Makeself</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="makeself - Make self-extractable archives on Unix" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="A self-extracting archiving tool for Unix systems, in 100% shell script." />
+<meta property="og:description" content="A self-extracting archiving tool for Unix systems, in 100% shell script." />
+<link rel="canonical" href="https://makeself.io/" />
+<meta property="og:url" content="https://makeself.io/" />
+<meta property="og:site_name" content="Makeself" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="makeself - Make self-extractable archives on Unix" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","description":"A self-extracting archiving tool for Unix systems, in 100% shell script.","headline":"makeself - Make self-extractable archives on Unix","name":"Makeself","url":"https://makeself.io/"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel="preload" href="https://fonts.googleapis.com/css?family=Open+Sans:400,700&display=swap" as="style" type="text/css" crossorigin>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#157878">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="stylesheet" href="/assets/css/style.css?v=3b725d8828788e184db5b916116904923f4e4972">
+    <!-- start custom head snippets, customize with your own _includes/head-custom.html file -->
+
+<!-- Setup Google Analytics or GTM -->
+
+
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-W2GH7BM');
+  </script>
+
+
+
+<!-- You can set your favicon here -->
+<!-- link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" -->
+
+<!-- end custom head snippets -->
+
+  </head>
+  <body>
+    
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W2GH7BM" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    
+    <a id="skip-to-content" href="#content">Skip to the content.</a>
+
+    <header class="page-header" role="banner">
+      <h1 class="project-name">makeself - Make self-extractable archives on Unix</h1>
+      <h2 class="project-tagline">A self-extracting archiving tool for Unix systems, in 100% shell script.</h2>
+      
+        <a href="https://github.com/megastep/makeself" class="btn">View on GitHub</a>
+      
+      
+        <a href="https://github.com/megastep/makeself/releases" class="btn">Downloads</a>
+      
+    </header>
+
+    <main id="content" class="main-content" role="main">
+      <h1 id="makeself---make-self-extractable-archives-on-unix">makeself - Make self-extractable archives on Unix</h1>
+
+<p><a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html"><img src="https://img.shields.io/badge/License-GPL%20v2-blue.svg" alt="License: GPL v2" /></a>
+<img src="https://github.com/megastep/makeself/workflows/CI/badge.svg" alt="Build Status" /></p>
+
+<p><a href="http://makeself.io/">makeself.sh</a> is a small shell script that generates a self-extractable
+compressed tar archive from a directory. The resulting file appears as a shell script
+(many of those have a <strong>.run</strong> suffix), and can be launched as is. The archive
+will then uncompress itself to a temporary directory and an optional arbitrary
+command will be executed (for example an installation script). This is pretty
+similar to archives generated with WinZip Self-Extractor in the Windows world.
+Makeself archives also include checksums for integrity self-validation (CRC
+and/or MD5/SHA256 checksums).</p>
+
+<p>The makeself.sh script itself is used only to create the archives from a
+directory of files. The resultant archive is actually a compressed (using
+gzip, bzip2, or compress) TAR archive, with a small shell script stub at the
+beginning. This small stub performs all the steps of extracting the files,
+running the embedded command, and removing the temporary files when done.
+All the user has to do to install the software contained in such an
+archive is to “run” the archive, i.e <strong>sh nice-software.run</strong>. I recommend
+using the “.run” (which was introduced by some Makeself archives released by
+Loki Software) or “.sh” suffix for such archives not to confuse the users,
+so that they will know they are actually shell scripts (with quite a lot of binary data
+attached to them though!).</p>
+
+<p>I am trying to keep the code of this script as portable as possible, i.e it is
+not relying on any bash-specific features and only calls commands that are
+installed on any functioning UNIX-compatible system. This script as well as
+the archives it generates should run on any Unix flavor, with any compatible
+Bourne shell, provided of course that the compression programs are available.</p>
+
+<p>Makeself has been rewritten and tested on the following platforms :</p>
+
+<ul>
+  <li>Linux (all distributions)</li>
+  <li>Sun Solaris (8 and above)</li>
+  <li>HP-UX (tested on 11.0 and 11i on HPPA RISC)</li>
+  <li>SCO OpenUnix and OpenServer</li>
+  <li>IBM AIX</li>
+  <li>macOS (Darwin)</li>
+  <li>SGI IRIX 6.5</li>
+  <li>FreeBSD</li>
+  <li>OpenBSD</li>
+  <li>NetBSD</li>
+  <li>UnicOS / Cray</li>
+  <li>Windows (Cygwin, WSL)</li>
+</ul>
+
+<p>If you successfully run Makeself and/or archives created with it on another
+system, then please <a href="mailto:megastep@megastep.org">let me know</a>!</p>
+
+<p>Examples of publicly available archives made using makeself are :</p>
+
+<ul>
+  <li>Game patches and installers for <a href="http://www.idsoftware.com/">Id Software</a> games like Quake 3 for Linux or Return To Castle Wolfenstein ;</li>
+  <li>All game patches released by <a href="http://www.lokigames.com/products/myth2/updates.php3">Loki Software</a> for the Linux version of popular games ;</li>
+  <li>The <a href="http://www.nvidia.com/">nVidia drivers</a> for Linux</li>
+  <li>The installer for the Linux version of <a href="http://earth.google.com/">Google Earth</a></li>
+  <li>The <a href="http://www.virtualbox.org/">VirtualBox</a> installers for Linux</li>
+  <li>The <a href="http://makeself.io/">Makeself</a> distribution itself ;-)</li>
+  <li>and countless others…</li>
+</ul>
+
+<p><strong>Important note for Apache users:</strong> By default, most Web servers will think that Makeself archives are regular text files and thus they may show up as text in a Web browser. The correct way to prevent this is to add a MIME type for this file format, like so (in httpd.conf) :</p>
+
+<p><code class="language-plaintext highlighter-rouge">AddType application/x-makeself .run</code></p>
+
+<p><strong>Important note for certain GNU/Linux distributions:</strong> Archives created with Makeself prior to v2.1.2 were using an old syntax for the <em>head</em> and <em>tail</em> Unix commands that is being progressively obsoleted in their GNU forms. Therefore you may have problems uncompressing some of these archives. A workaround for this is to set the environment variable $_POSIX2_VERSION to enable the old syntax, i.e. :</p>
+
+<p><code class="language-plaintext highlighter-rouge">export _POSIX2_VERSION=199209</code></p>
+
+<h2 id="usage">Usage</h2>
+
+<p>The syntax of makeself is the following:</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>makeself.sh <span class="o">[</span>args] archive_dir file_name label startup_script <span class="o">[</span>script_args]
+</code></pre></div></div>
+
+<ul>
+  <li>
+    <p><em>args</em> are optional options for Makeself. The available ones are :</p>
+
+    <ul>
+      <li><strong><code class="language-plaintext highlighter-rouge">--version</code></strong> : Prints the version number on stdout, then exits immediately</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--gzip</code></strong> : Use gzip for compression (the default on platforms on which gzip is commonly available, like Linux)</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--bzip2</code></strong> : Use bzip2 instead of gzip for better compression. The bzip2 command must be available in the command path. It is recommended that the archive extension be set to something like ‘.bz2.run’, so that potential users know that they’ll need bzip2 to extract it.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--bzip3</code></strong> : Use bzip3 instead of gzip for better compression.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--pbzip2</code></strong> : Use pbzip2 instead of gzip for better and faster compression on machines having multiple CPUs. The pbzip2 command must be available in the command path. It is recommended that the archive extension be set to something like ‘.bz2.run’, so that potential users know that they’ll need bzip2 to extract it.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--xz</code></strong> : Use xz instead of gzip for better compression. The xz command must be available in the command path. It is recommended that the archive extension be set to something like ‘.xz.run’ for the archive, so that potential users know that they’ll need xz to extract it.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--lzo</code></strong> : Use lzop instead of gzip for better compression. The lzop command must be available in the command path. It is recommended that the archive extension be set to something like <code class="language-plaintext highlighter-rouge">.lzo.run</code> for the archive, so that potential users know that they’ll need lzop to extract it.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--lz4</code></strong> : Use lz4 instead of gzip for better compression. The lz4 command must be available in the command path. It is recommended that the archive extension be set to something like ‘.lz4.run’ for the archive, so that potential users know that they’ll need lz4 to extract it.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--zstd</code></strong> : Use zstd instead of gzip for better compression. The zstd command must be available in the command path. It is recommended that the archive extension be set to something like ‘.zstd.run’ for the archive, so that potential users know that they’ll need zstd to extract it.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--pigz</code></strong> : Use pigz for compression.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--base64</code></strong> : Base64-encode the final compressed archive (base64 command required). This is applied after compression and can be combined with any compressor.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--gpg-encrypt</code></strong> : Encrypt the archive using <code class="language-plaintext highlighter-rouge">gpg -ac -z $COMPRESS_LEVEL</code>. This is applied after compression. Assumes that potential users have <code class="language-plaintext highlighter-rouge">gpg</code> installed.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--ssl-encrypt</code></strong> : Encrypt the archive using <code class="language-plaintext highlighter-rouge">openssl aes-256-cbc -a -salt</code>. This is applied after compression. Assumes that the potential users have the OpenSSL tools installed.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--compress</code></strong> : Use the UNIX <code class="language-plaintext highlighter-rouge">compress</code> command to compress the data. This should be the default on all platforms that don’t have gzip available.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--nocomp</code></strong> : Do not use any compression for the archive, which will then be an uncompressed TAR.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--complevel</code></strong> : Specify the compression level for gzip, bzip2, pbzip2, zstd, xz, lzo or lz4. (defaults to 9)</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--comp-extra</code></strong> : Append more options to the compressor’s command line.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--threads</code></strong> : Specify the number of threads to be used by compressors that support parallelization. Omit to use compressor’s default. Most useful (and required) for opting into xz’s threading, usually with <code class="language-plaintext highlighter-rouge">--threads=0</code> for all available cores. pbzip2 and pigz are parallel by default, and setting this value allows limiting the number of threads they use.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--notemp</code></strong> : The generated archive will not extract the files to a temporary directory, but in a new directory created in the current directory. This is better to distribute software packages that may extract and compile by themselves (i.e. launch the compilation through the embedded script).</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--current</code></strong> : Files will be extracted to the current directory, instead of in a subdirectory. This option implies <code class="language-plaintext highlighter-rouge">--notemp</code> above.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--follow</code></strong> : Follow the symbolic links inside of the archive directory, i.e. store the files that are being pointed to instead of the links themselves.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--append</code></strong> <em>(new in 2.1.x)</em>: Append data to an existing archive, instead of creating a new one. In this mode, the settings from the original archive are reused (compression type, label, embedded script), and thus don’t need to be specified again on the command line.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--header</code></strong> : Makeself uses a separate file to store the header stub, called <code class="language-plaintext highlighter-rouge">makeself-header.sh</code>. By default, it is assumed that it is stored in the same location as makeself.sh. This option can be used to specify its actual location if it is stored someplace else.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--preextract</code></strong> : Specify a pre-extraction script. The script is executed with the same environment and initial <code class="language-plaintext highlighter-rouge">script_args</code> as <code class="language-plaintext highlighter-rouge">startup_script</code>.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--cleanup</code></strong> : Specify a script that is run when execution is interrupted or finishes successfully. The script is executed with the same environment and initial <code class="language-plaintext highlighter-rouge">script_args</code> as <code class="language-plaintext highlighter-rouge">startup_script</code>.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--copy</code></strong> : Upon extraction, the archive will first extract itself to a temporary directory. The main application of this is to allow self-contained installers stored in a Makeself archive on a CD, when the installer program will later need to unmount the CD and allow a new one to be inserted. This prevents “Filesystem busy” errors for installers that span multiple CDs.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--nox11</code></strong> : Disable the automatic spawning of a new terminal in X11.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--nowait</code></strong> : When executed from a new X11 terminal, disable the user prompt at the end of the script execution.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--nomd5</code></strong> and <strong><code class="language-plaintext highlighter-rouge">--nocrc</code></strong> : Disable the creation of a MD5 / CRC checksum for the archive. This speeds up the extraction process if integrity checking is not necessary.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--sha256</code></strong> : Adds a SHA256 checksum for the archive. This is in addition to the MD5 / CRC checksums unless <code class="language-plaintext highlighter-rouge">--nomd5</code> is also used.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--lsm</code> <em>file</em></strong> : Provide a Linux Software Map (LSM) file to makeself, that will be embedded in the generated archive. LSM files are describing a software package in a way that is easily parseable. The LSM entry can then be later retrieved using the <code class="language-plaintext highlighter-rouge">--lsm</code> argument to the archive.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--tar-format opt</code></strong> : Specify the tar archive format (default is ustar); you may use any value accepted by your tar command (such as posix, v7, etc).</li>
+      <li>
+        <p><strong><code class="language-plaintext highlighter-rouge">--tar-extra opt</code></strong> : Append more options to the tar command line.</p>
+
+        <p>For instance, in order to exclude the <code class="language-plaintext highlighter-rouge">.git</code> directory from the packaged archive directory using the GNU <code class="language-plaintext highlighter-rouge">tar</code>, one can use <code class="language-plaintext highlighter-rouge">makeself.sh --tar-extra "--exclude=.git" ...</code></p>
+      </li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--target dir</code></strong> : Specify the directory where the archive will be extracted.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--keep-umask</code></strong> : Keep the umask set to shell default, rather than overriding when executing the self-extracting archive.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--packaging-date date</code></strong> : Use provided string as the packaging date instead of the current date.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--license</code> <em>file</em></strong> : Append a license file.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--nooverwrite</code></strong> : Do not extract the archive if the specified target directory already exists.</li>
+      <li><strong><code class="language-plaintext highlighter-rouge">--help-header</code> <em>file</em></strong> : Add a header to the archive’s <code class="language-plaintext highlighter-rouge">--help</code> output.</li>
+    </ul>
+  </li>
+  <li><code class="language-plaintext highlighter-rouge">archive_dir</code> is the name of the directory that contains the files to be archived</li>
+  <li><code class="language-plaintext highlighter-rouge">file_name</code> is the name of the archive to be created</li>
+  <li><code class="language-plaintext highlighter-rouge">label</code> is an arbitrary text string describing the package. It will be displayed while extracting the files.</li>
+  <li><code class="language-plaintext highlighter-rouge">startup_script</code> is the command to be executed <em>from within</em> the directory of extracted files. Thus, if you wish to execute a program contained in this directory, you must prefix your command with <code class="language-plaintext highlighter-rouge">./</code>. For example, <code class="language-plaintext highlighter-rouge">./program</code> will be fine. The <code class="language-plaintext highlighter-rouge">script_args</code> are additional arguments for this command.
+Note that <code class="language-plaintext highlighter-rouge">startup_script</code> and its arguments are not strictly required for archives that don’t extract in a temporary directory (i.e. when using <code class="language-plaintext highlighter-rouge">--notemp</code>).</li>
+</ul>
+
+<p>Here is an example, assuming the user has a package image stored in a <strong>/home/joe/mysoft</strong>, and he wants to generate a self-extracting package named
+<strong>mysoft.sh</strong>, which will launch the “setup” script initially stored in /home/joe/mysoft :</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>makeself.sh /home/joe/mysoft mysoft.sh <span class="s2">"Joe's Nice Software Package"</span> ./setup
+</code></pre></div></div>
+
+<p>Here is also how I created the <a href="https://github.com/megastep/makeself/releases/download/release-2.7.1/makeself-2.7.1.run">makeself.run</a> archive which contains the Makeself distribution :</p>
+
+<p><code class="language-plaintext highlighter-rouge">makeself.sh --notemp makeself makeself.run "Makeself by Stephane Peter" echo "Makeself has extracted itself"</code></p>
+
+<p>Archives generated with Makeself can be passed the following arguments:</p>
+
+<ul>
+  <li><strong><code class="language-plaintext highlighter-rouge">--keep</code></strong> : Prevent the files to be extracted in a temporary directory that will be removed after the embedded script’s execution. The files will then be extracted in the current working directory and will stay here until you remove them.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">--verbose</code></strong> : Will prompt the user before executing the embedded command</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">--target dir</code></strong> : Allows to extract the archive in an arbitrary place.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">--nox11</code></strong> : Do not spawn a X11 terminal.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">--confirm</code></strong> : Prompt the user for confirmation before running the embedded command.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">--info</code></strong> : Print out general information about the archive (does not extract).</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">--lsm</code></strong> : Print out the LSM entry, if it is present.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">--list</code></strong> : List the files in the archive.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">--check</code></strong> : Check the archive for integrity using the embedded checksums. Does not extract the archive.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">--nochown</code></strong> : By default, a <code class="language-plaintext highlighter-rouge">chown -R</code> command is run on the target directory after extraction, so that all files belong to the current user. This is mostly needed if you are running as root, as tar will then try to recreate the initial user ownerships. You may disable this behavior with this flag.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">--tar</code></strong> : Run the tar command on the contents of the archive, using the following arguments as parameter for the command.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">--noexec</code></strong> : Do not run the embedded script after extraction.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">--noexec-cleanup</code></strong> : Do not run the embedded cleanup script.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">--nodiskspace</code></strong> : Do not check for available disk space before attempting to extract.</li>
+  <li><strong><code class="language-plaintext highlighter-rouge">--cleanup-args</code></strong> : Specify arguments to be passed to the cleanup script. Wrap value in quotes to specify multiple arguments.</li>
+</ul>
+
+<p>Any subsequent arguments to the archive will be passed as additional arguments to the embedded command. You must explicitly use the <code class="language-plaintext highlighter-rouge">--</code> special command-line construct before any such options to make sure that Makeself will not try to interpret them.</p>
+
+<h2 id="startup-script">Startup Script</h2>
+
+<p>The startup script must be a regular Shell script.</p>
+
+<p>Within the startup script, you can use the <code class="language-plaintext highlighter-rouge">$USER_PWD</code> variable to get the path of the folder from which the self-extracting script is executed. This is especially useful to access files that are located in the same folder as the script, as shown in the example below.</p>
+
+<div class="language-sh highlighter-rouge"><div class="highlight"><pre class="highlight"><code>my-self-extracting-script.sh <span class="nt">--fooBarFileParameter</span> foo.bar
+</code></pre></div></div>
+
+<h2 id="building-and-testing">Building and Testing</h2>
+
+<p>Clone the git repo and execute <code class="language-plaintext highlighter-rouge">git submodule update --init --recursive</code> to obtain all submodules.</p>
+
+<ul>
+  <li>To make a release: <code class="language-plaintext highlighter-rouge">make</code></li>
+  <li>To run all tests:  <code class="language-plaintext highlighter-rouge">make test</code></li>
+</ul>
+
+<h2 id="maven-usage">Maven Usage</h2>
+
+<p>Makeself is now supported by the following maven plugin <a href="https://github.com/hazendaz/makeself-maven-plugin">makeself-maven-plugin</a>.  Please refer to project for usage and report any bugs in regards to maven plugin on that project.</p>
+
+<h2 id="license">License</h2>
+
+<p>Makeself itself is covered by the <a href="http://www.gnu.org/copyleft/gpl.html">GNU General Public License</a> (GPL) version 2 and above. Archives generated by Makeself don’t have to be placed under this license (although I encourage it ;-)), since the archive itself is merely data for Makeself.</p>
+
+<h2 id="contributing">Contributing</h2>
+
+<p>I will gladly consider merging your pull requests on the <a href="https://github.com/megastep/makeself">GitHub</a> repository. However, please keep the following in mind:</p>
+
+<ul>
+  <li>One of the main purposes of Makeself is portability. Do not submit patches that will break supported platforms. The more platform-agnostic, the better.</li>
+  <li>Please explain clearly what the purpose of the patch is, and how you achieved it.</li>
+</ul>
+
+<h2 id="download">Download</h2>
+
+<p>Get the latest official distribution <a href="https://github.com/megastep/makeself/releases/download/release-2.7.1/makeself-2.7.1.run">on Github here</a> (version 2.7.1).</p>
+
+<p>The latest development version can be grabbed from <a href="https://github.com/megastep/makeself">GitHub</a>. Feel free to submit any patches there through the fork and pull request process.</p>
+
+<h2 id="changelog">Changelog</h2>
+
+<p>The full release history has moved to <a href="https://makeself.io/changes"><code class="language-plaintext highlighter-rouge">CHANGELOG.md</code></a>.</p>
+
+<h2 id="links">Links</h2>
+
+<ul>
+  <li>Check out the <a href="https://github.com/megastep/loki_setup/">“Loki Setup”</a> installer, used to install many Linux games and other applications, and of which I am the co-author. Since the demise of Loki, I am now the official maintainer of the project, and it is now being hosted here on GitHub.</li>
+  <li>Bjarni R. Einarsson also wrote the <strong>setup.sh</strong> installer script, inspired by Makeself. <a href="http://bre.klaki.net/programs/setup.sh/">Check it out !</a></li>
+</ul>
+
+<h2 id="contact">Contact</h2>
+
+<p>This script was written by <a href="https://stephanepeter.com/">Stéphane Peter</a> (megastep at megastep.org). Any enhancements and suggestions are welcome.</p>
+
+<p>Contributions were included from John C. Quillan, Bjarni R. Einarsson,
+Francois Petitjean, Ryan C. Gordon, and many contributors on GitHub. If you think I forgot
+your name, don’t hesitate to contact me.</p>
+
+<p>This project is now hosted on GitHub. Feel free to submit patches and bug reports on the <a href="https://github.com/megastep/makeself">project page</a>.</p>
+
+<hr />
+
+<p><a href="mailto:megastep@megastep.org">Stephane Peter</a></p>
+
+
+
+      <footer class="site-footer">
+        
+          <span class="site-footer-owner"><a href="https://github.com/megastep/makeself">makeself</a> is maintained by <a href="https://github.com/megastep">megastep</a>.</span>
+        
+        <span class="site-footer-credits">This page was generated by <a href="https://pages.github.com">GitHub Pages</a>.</span>
+      </footer>
+    </main>
+  </body>
+</html>

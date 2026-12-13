@@ -1,0 +1,457 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+  <title>Discount &ndash; a C implementation of the Markdown markup language</title>
+  <meta name="Author" content="Jessica L. Parsons (orc@pell.portland.or.us)" />
+  <meta name="GENERATOR" content="markdown+theme 3.0.1.3 TAB=8 DEBUG GHC=INPUT" />
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+
+  <style type="text/css">
+ @import url(/~orc/pages.css);
+ @import url(/floater.css);
+ 
+  </style>
+<style type="text/css">
+table { border: 1px solid grey; }
+td { border-top: 1px solid black; }
+td+td { border-left: 1px solid grey; }
+th+th { border-left: 1px solid grey; }
+div.tincup {
+width: 30%;
+margin: 0 8px 0 8px;
+padding: 6px;
+border: 1px solid grey;
+background-color: #BBD2FF;
+font-size: 75%;
+float: right;
+clear: right;
+}
+</style>
+
+</head>
+<body>
+
+<div id="contents">
+ <div id="floatbody">
+
+
+<a name="Discount"></a>
+<h1>Discount</h1>
+
+<div class="tincup"><p>Discount is free software released under the terms of a
+<a href="COPYRIGHT.html">BSD-style</a> license.</p>
+
+<p>If you find it useful, please consider
+making a contribution to help support onward development.</p>
+
+<p><a href="https://www.paypal.com/donate/?hosted_button_id=E9G5WQXEFNA8U">donate?</a>
+</form></p></div>
+
+<a name="download"></a>
+<h2>download</h2>
+
+<dl>
+<dt><strong>current</strong></dt>
+<dd><a href="discount-3.0.2.0.tar.bz2">Discount 3.0.2.0</a>, released 28-Aug-2026</dd>
+<dt>version 2</dt>
+<dd><a href="discount-2.2.7e.tar.bz2">Discount 2.2.7e</a>, released 18-Jan-2026</dd>
+</dl>
+
+<a name="description"></a>
+<h2>description</h2>
+
+<p>This is my implementation of <a href="http://daringfireball.net">John Gruber</a>&rsquo;s <a href="http://daringfireball.net/projects/markdown">Markdown</a> text to html
+language.   There&rsquo;s not much here that differentiates it from any of
+the existing Markdown implementations except that it&rsquo;s written in
+C instead of one of the vast flock of scripting languages that are
+fighting it out for the Perl crown.</p>
+
+<p><strong>Markdown</strong> provides a library that gives you formatting functions
+suitable for marking down entire documents or lines of text, a
+<a href="program.html">command-line program</a> that you can use to mark down documents interactively
+or from a script, and a tiny (3 programs so far) <a href="samples.html">suite of example
+programs</a> that show how to fully utilize the markdown library.</p>
+
+<p>My markdown also does, by default, various <a href="http://daringfireball.net/projects/smartypants/">smartypants</a>-style
+substitutions.</p>
+
+<p>The API is not too horrifically unsimple, and is described on the
+<a href="api.html">API</a> page.</p>
+
+<p>I have tried to keep all of the versions of discount available on the
+<a href="downloads.html">downloads</a> page.</p>
+
+<a name="Language-bindings"></a>
+<h3><span id="bindings">Language bindings</span></h3>
+
+<p>I have an experimental C++ binding that
+lives on <a href="https://www.github.com">Github</a> in
+<a href="https://gist.github.com/Orc/97b5711dd8c8a3b371928db756eba6e5" title="a 'gist', whatever that is">mkdio.h++</a>.   It implements a couple of RAII objects;
+<code>MKIOT</code> &ndash; can&rsquo;t call the class <code>MMIOT</code> because it clashes with the C
+<code>MMIOT</code> it wraps &ndash; for <a href="http://daringfireball.net/projects/markdown">standard markdown</a> (plus my extensions,
+of course) and <code>GFIOT</code> for github-flavo(u)red markdown.     Alas, it
+is undocumented, but the <code>mkdio.h++</code> header file is pretty simple and
+a trivial program that uses it is included in the <code>mkdio.h++</code> sccs tree.</p>
+
+<a name="Smartypants-substitutions"></a>
+<h3><span id="smartypants">Smartypants substitutions</span></h3>
+
+<ol>
+<li>`` <code>text</code> &lsquo;&rsquo; is translated to &ldquo;text&rdquo;.</li>
+<li><code>"double-quoted text"</code> becomes &ldquo;double-quoted text&rdquo;</li>
+<li><code>'single-quoted text'</code> becomes &lsquo;single-quoted text&rsquo;</li>
+<li><code>don't</code> is  &ldquo;don&rsquo;t.&rdquo; as well as anything-else&rsquo;t.
+(But <code>foo'tbar</code> is just foo'tbar.)</li>
+<li>And <code>it's</code> is &ldquo;it&rsquo;s,&rdquo; as well as anything-else&rsquo;s
+(except not foo'sbar and the like.)</li>
+<li><code>(tm)</code> becomes &trade;</li>
+<li><code>(r)</code> becomes &reg;</li>
+<li><code>(c)</code> becomes &copy;</li>
+<li><code>1/4th</code> ? &frac14;th.   Ditto for <code>1/4</code> (&frac14;), <code>1/2</code> (&frac12;),
+<code>3/4ths</code> (&frac34;ths), and <code>3/4</code> (&frac34;).</li>
+<li><code>...</code> becomes &hellip;</li>
+<li><code>. . .</code> also becomes &hellip;</li>
+<li><code>---</code> becomes &mdash;</li>
+<li><code>--</code> becomes &ndash;</li>
+<li><span id="superscript"><code>A^B</code></span> becomes A<sup>B</sup>.   Complex superscripts can
+be enclosed in <code>()</code>s, so <code>A^(B+2)</code> becomes A<sup>B+2</sup>.</li>
+</ol>
+
+
+<a name="Language-extensions"></a>
+<h3>Language extensions</h3>
+
+<p>My <a href="http://daringfireball.net/projects/markdown">markdown</a> was written so I could replace the fairly gross homemade
+text to html prettifier that I wrote for <a href="/~orc/Code/annotations">annotations</a>, so I&rsquo;ve extended
+it in a few ways;  I&rsquo;ve put support for paragraph centering in
+so that I don&rsquo;t have to hand enter the <code>&lt;center&gt;</code> and <code>&lt;/center&gt;</code> tags
+(nowadays I generate a <a href="http://www.w3.org/Style/CSS/" title="See this page?  This is how NOT to do styles">css</a>-styled <code>&lt;p&gt;</code> block, because that&rsquo;s xhtml
+compatible instead of the now-depreciated <code>&lt;center&gt;</code> block element.)
+I&rsquo;ve added support for specifying image sizes, and I&rsquo;ve written a
+not-earthshatteringly-horrible markup extension for definition lists.</p>
+
+<dl>
+<dt>Paragraph centering</dt>
+<dd> To center a paragraph, frame it with <code>-&gt;</code> and <code>&lt;-</code>.
+
+<blockquote><pre><code>-&gt;this is a test&lt;-
+</code></pre>
+
+<p>produces</p>
+
+<div style="text-align:center;">this is a test</div></blockquote></dd>
+<dt>Specifying image sizes</dt>
+<dd> An image size is defined by adding an additional
+ <code>=</code><em>width</em><code>x</code><em>height</em> field to the image tag:
+
+<blockquote><pre><code> ![dust mite](http://dust.mite =150x150)
+</code></pre>
+
+<p>produces
+<img src="http://dust.mite" height="150" width="150" alt="dust mite" /></p></blockquote></dd>
+<dt><span id="dl">Definition lists</span></dt>
+<dd> To mark up a definition list, left-justify the label and
+ frame it with <code>=</code> characters, then put the body of the list
+ item on the next line, indented 4 spaces.
+
+<blockquote><pre><code>=hey!=
+    This is a definition list
+</code></pre>
+
+<p>produces</p>
+
+<p><code>
+&lt;dt&gt;hey!&lt;/dt&gt;
+&lt;dd&gt;This is a definition list&lt;/dd&gt;
+</code></p></blockquote>
+
+<p> A definition list label is just a regular line of markdown code,
+ so you can put links and images into it.</p>
+
+<p> In <a href="older.html#1.2.3">discount 1.2.3</a>, the definition list syntax has been
+ extended so that you can define sequential <code>&lt;dt&gt;</code> blocks by doing</p>
+
+<pre><code> =tag1=
+ =tag2=
+     data.
+</code></pre>
+
+<p> which generates</p>
+
+<pre><code> &lt;dt&gt;tag1&lt;/dt&gt;
+ &lt;dt&gt;tag2&lt;/dt&gt;
+ &lt;dd&gt;data.&lt;/dd&gt;
+</code></pre>
+
+<p> (If you want a definition list with a trailing empty tag, give it a body
+ that&rsquo;s just a html comment, like:</p>
+
+<blockquote><pre><code>=placeholder!=
+    &lt;!-- this space intentionally left blank --&gt;
+</code></pre>
+
+<p>produces</p>
+
+<p><code>
+&lt;dt&gt;placeholder!&lt;/dt&gt;
+&lt;dd&gt;&lt;!-- this space intentionally left blank --&gt;&lt;/dd&gt;
+</code></p></blockquote>
+
+<p> In <a href="#v2.0.4">discount 2.0.4</a> I extended the definition list
+ syntax to allow <a href="http://michelf.com/projects/php-markdown/extra/">php markdown extra</a>
+ <a href="http://michelf.com/projects/php-markdown/extra/#def-list">definition lists</a>
+ which means that source like</p>
+
+<pre><code> tag1
+ : data
+</code></pre>
+
+<p> now generates</p>
+
+<pre><code> &lt;dt&gt;tag1&lt;/dt&gt;
+ &lt;dd&gt;data&lt;/dd&gt;
+</code></pre></dd>
+<dt><span id="alphalist">alpha lists</span></dt>
+<dd><p> Ordered lists with alphabetic labels (enabled by <code>--enable-alpha-list</code>
+ during configuration) are supported in the same way that numeric ordered
+ lists are:</p>
+
+<pre><code> a. first item
+ b. second item
+</code></pre>
+
+<p> generates</p>
+
+<ol type="a">
+<li> first item</li>
+<li> second item</li>
+</ol>
+</dd>
+<dt><span id="pseudo">New pseudo-protocols for [] links</span></dt>
+<dd><p> I wanted to be able to apply styles inline without having
+ to manually enter the <code>&lt;span class="</code><em>xxx</em><code>"&gt;</code>&hellip;<code>&lt;/span&gt;</code>
+ html.   So I redid the <code>[][]</code> code to support some new
+ &ldquo;protocols&rdquo; within my markdown:</p>
+
+<dl>
+<dt> <code>abbr:</code><em>description</em></dt>
+<dd>The label will be wrapped by <code>&lt;abbr title="</code><em>description</em><code>"&gt;</code>&hellip;<code>&lt;/abbr&gt;</code></dd>
+<dt> <code>class:</code><em>name</em></dt>
+<dd>The label will be wrapped by <code>&lt;span class="</code><em>name</em><code>"&gt;</code>&hellip;<code>&lt;/span&gt;</code></dd>
+<dt> <code>id:</code><em>name</em></dt>
+<dd>The label will be wrapped by <code>&lt;a id="</code><em>name</em><code>"&gt;</code>&hellip;<code>&lt;/a&gt;</code></dd>
+<dt> <code>raw:</code><em>text</em></dt>
+<dd><p><em>Text</em> will be written verbatim to the output.   The protocol
+ was inspired by a short thread on the markdown mailing list
+ about someone wanting to embed LaTeX inside <code>&lt;!-- --&gt;</code> and
+ finding, to their distress, that markdown mangled it.</p>
+
+<p> Passing text through in comments seems to be a path to unreadable
+ madness, so I didn&rsquo;t want to do that.   This is, to my mind, a
+ better solution.</p></dd>
+</dl></dd>
+<dt><span id="styleblock">Style blocks</span></dt>
+<dd> accept <code>&lt;style&gt;</code>&hellip;<code>&lt;/style&gt;</code> blocks and set them aside for printing
+ via <code>mkd_style()</code>.</dd>
+<dt><span id="classblock">Class blocks</span></dt>
+<dd> A blockquote with a first line of <code>&gt; %class%</code> will become
+ <code>&lt;div class="</code><em>class</em><code>"&gt;</code> instead of a <code>&lt;blockquote&gt;</code>.</dd>
+<dt><span id="tables">Tables</span></dt>
+<dd><p> <a href="http://michelf.com/projects/php-markdown/extra/">PHP Markdown Extra</a>-style tables are supported;</p>
+
+<pre><code>      aaa | bbbb
+     -----|------
+     hello|sailor
+</code></pre>
+
+<p> becomes the following table:</p>
+
+<table>
+<thead>
+<tr>
+<th>aaa </th>
+<th> bbbb</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hello</td>
+<td>sailor</td>
+</tr>
+</tbody>
+</table>
+
+
+<p> And much of the rest of the current table syntax (alignment, handling
+ of orphan columns) follows the <a href="http://michelf.com/projects/php-markdown/extra/">PHP Markdown Extra</a> spec.</p></dd>
+<dt><span id="headers">Document Headers</span></dt>
+<dd><p> <a href="http://johnmacfarlane.net/pandoc/">Pandoc</a>-style document headers are supported; if the first three
+ lines in the document begin with a <code>%</code> character, they are taken
+ to be a document header in the form of</p>
+
+<pre><code> % Document title
+ % Document author
+ % Document date
+</code></pre>
+
+<p> and can be retrieved by the <span id="document_header">library functions</span>
+ <code>mkd_doc_title()</code>, <code>mkd_doc_author()</code>, and <code>mkd_doc_date()</code>.</p>
+
+<p> Note that I implement Pandoc document headers as they were documented
+ in 2008;  any Pandoc changes since then will not be reflected in my
+ implementation.</p></dd>
+<dt><span id="fencedcodeblocks">Fenced code blocks</span></dt>
+<dd><p> If called with the <code>MKD_FENCEDCODE</code> option, <a href="http://johnmacfarlane.net/pandoc/">Pandoc</a>-style
+ fenced code blocks are supported;  blocks of code wrapped in <code>~~~</code>
+ lines are treated as code just as if it was indented the traditional
+ 4 spaces.   Github-flavored-markdown fenced code blocks (blocks wrapped
+ in backtick lines) are also supported.</p>
+
+<p> Both of these formats support the github-flavored-markdown class
+ extension where you can put a word at the end of the opening backtick
+ line and have the block given that class.</p></dd>
+<dt><span id="latex">Embedded LaTeX (mathjax)</span></dt>
+<dd><p> If called with the <code>MKD_LATEX</code> option, text wrapped in <code>$$</code>&hellip;<code>$$</code>,
+ <code>\[</code>&hellip;<code>\]</code>, and <code>\(</code>&hellip;<code>\)</code> is passed unchanged (except for encoding <code>&lt;</code>,
+ <code>&gt;</code>, and <code>&amp;</code>) to the output for processing by a LaTeX renderer.</p>
+
+<p> This collides with how Markdown escapes &lsquo;[&rsquo;, &lsquo;]&rsquo;, &lsquo;(&rsquo;, and &lsquo;)&rsquo; &ndash; if discount is called with <code>MKD_LATEX</code>, <code>\(</code> and <code>\[</code> will only map to <code>(</code> and <code>[</code> if corresponding <code>\)</code> or <code>\]</code>s are <strong>not</strong> found in the same paragraph.</p></dd>
+<dt><span id="checkbox">Github checkbox list items</span></dt>
+<dd> If configured with the <code>--github-checkbox</code> flag, discount will understand
+ <a href="https://github.github.com/gfm/#task-list-items-extension-">github-style checkboxes</a>
+ and generate checkboxes using either html entities (<code>--github-checkbox</code>
+ w/o an argument) or <code>&lt;input&gt;</code> elements (<code>--github-checkbox=input</code>)</dd>
+</dl>
+
+<a name="How-standard-is-it-3f-"></a>
+<h3>How standard is it?</h3>
+
+<p>When I run the <a href="http://six.pairlist.net/pipermail/markdown-discuss/2006-June/000079.html">standard test suite (version 1.0.3)</a> from
+daringfireball, <code>MarkdownTest.pl</code> reports:</p>
+
+<blockquote><pre><code>$ MARKDOWN_FLAGS=0x20004 ./MarkdownTest.pl --tidy --script=/usr/local/bin/markdown
+Amps and angle encoding ... OK
+Auto links ... OK
+Backslash escapes ... OK
+Blockquotes with code blocks ... OK
+Code Blocks ... OK
+Code Spans ... OK
+Hard-wrapped paragraphs with list-like lines ... OK
+Horizontal rules ... OK
+Inline HTML (Advanced) ... OK
+Inline HTML (Simple) ... OK
+Inline HTML comments ... OK
+Links, inline style ... OK
+Links, reference style ... OK
+Links, shortcut references ... OK
+Literal quotes in titles ... OK
+Markdown Documentation - Basics ... OK
+Markdown Documentation - Syntax ... OK
+Nested blockquotes ... OK
+Ordered and unordered lists ... OK
+Strong and em together ... OK
+Tabs ... OK
+Tidyness ... OK
+
+
+22 passed; 0 failed.
+</code></pre></blockquote>
+
+<p>When I run the <a href="http://six.pairlist.net/pipermail/markdown-discuss/2004-December/000909.html">old standard test suite</a> from daringfireball,
+<code>MarkdownTest.pl</code> reports:</p>
+
+<blockquote><pre><code>$ MARKDOWN_FLAGS=0x22004 ./MarkdownTest.pl --tidy --script=/usr/local/bin/markdown
+Amps and angle encoding ... OK
+Auto links ... OK
+Backslash escapes ... OK
+Blockquotes with code blocks ... OK
+Hard-wrapped paragraphs with list-like lines ... OK
+Horizontal rules ... OK
+Inline HTML (Advanced) ... OK
+Inline HTML (Simple) ... OK
+Inline HTML comments ... OK
+Links, inline style ... OK
+Links, reference style ... OK
+Literal quotes in titles ... OK
+Markdown Documentation - Basics ... OK
+Markdown Documentation - Syntax ... OK
+Nested blockquotes ... OK
+Ordered and unordered lists ... OK
+Strong and em together ... OK
+Tabs ... OK
+Tidyness ... OK
+
+
+19 passed; 0 failed.
+</code></pre></blockquote>
+
+<p>Most of the &ldquo;how to get standards compliant&rdquo; changes that went in
+were cleaning up corner cases and blatant misreading of the spec,
+but there were two places where I had to do a horrible hack to
+get compliant:</p>
+
+<ol>
+<li>To pass the <strong>Hard-wrapped paragraphs with list-like lines</strong> test,
+I had to modify <code>mkd_compile()</code> so that it would have top-level
+paragraphs absorb adjacent list items, but I had to retain the
+old (and, IMO, <em>correct</em>) behavior of a new list forcing a block
+break within indented (quoted, inside lists) blocks..</li>
+<li>To pass the <strong>Markdown Documentation - Syntax</strong> test in MarkdownTest 1.0,
+I had to change the behavior of code blocks from &ldquo;preserve
+trailing whitespace&rdquo; to &ldquo;preserve trailing whitespace <em>unless</em>
+it&rsquo;s the first line in the block.&rdquo;   From version 1.3.3 on,
+this is no longer the default, but the flag <code>MKD_1_COMPAT</code>
+(0x2000) turns it on again for testing purposes.</li>
+</ol>
+
+
+<a name="Does-this-markdown-treat-tabs-as-4-spaces-3f-"></a>
+<h3>Does this markdown treat tabs as 4 spaces?</h3>
+
+<p>By default, yes, it does.  The habit of compensating for broken
+editors that give no way to indent except for tabbing by setting
+tabstops to 4 is so intertwined with this language that treating
+tabs properly would be the moral equivalent of dropping nuclear
+devices into the testsuite.</p>
+
+<p>But if you use a proper tabstop (8 characters), you can configure
+markdown with <strong><code>--with-tabstop</code></strong> and it will expand tabs to 8
+spaces.   If you&rsquo;ve configured your markdown like this (<code>markdown -V</code>
+will report <strong><code>TAB=</code></strong>8) and you need to mark up text from other
+sources, you can set the input flag <strong><code>MKD_TABSTOP</code></strong> to revert those
+documents back to the icky standard 4-space tab.</p>
+
+<a name="Trivia"></a>
+<h2>Trivia</h2>
+
+<ol>
+<li>This document is <a href="index.text">generated from markdown source</a>.</li>
+<li>I&rsquo;ve got a public mirror of my sccs repository on <a href="http://github.com/Orc/discount">github</a>.</li>
+</ol>
+
+
+<!--2. I'm tracking markdown's [code bloat](bloat.gif).   Grab some
+   popcorn, sit down, and enjoy watching a tiny tarball grow
+   to gargantuan size.-->
+
+
+
+
+ </div>
+
+ <div id="floatfooter">
+  <div style="border-top: 1px solid grey;" class="signature">
+   <ul>
+    <li id="home"><a href="/~orc/">home</a></li>
+    <li id="sitemap"><a href="/~orc/sitemap.html">sitemap</a></li>
+    <li id="colophon"><a href="/~orc/ingredients.html">colophon</a></li>
+    <li class="right"><a href="index.text">/~orc/Code/discount/index.text</a><br />
+		      Fri Aug 28 20:51:37 2026
+</li>
+   </ul>
+  </div>
+ </div>
+</div>
+
+</body>
+</html>

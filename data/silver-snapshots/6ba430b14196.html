@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en-GB-oxendict">
+<head>
+<title>Tarsnap - The scrypt key derivation function and encryption utility</title>
+<link rel="stylesheet" type="text/css" title="Default style" href="tarsnap.min.css">
+<link rel="canonical" href="https://www.tarsnap.com/scrypt.html">
+<link rel="icon" href="images/favicon-64.png" sizes="64x64" type="image/png">
+<link rel="icon" href="images/favicon-128.png" sizes="128x128" type="image/png">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="description" content="The scrypt key derivation function and encryption utility">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!--[if lt IE 9]>
+  <script src="html5shiv.min.js"></script>
+<![endif]-->
+</head>
+<body>
+<header>
+<h1><a href="https://www.tarsnap.com/"><img src="images/header.png" alt="Tarsnap - Online backups for the truly paranoid"></a></h1>
+<a href="#nav" style="display: none">Navigation menu</a>
+</header>
+<div class="nonbanner">
+<main>
+<div class="onecol">
+  <section>
+    <h3 class="doc">The scrypt key derivation function</h3>
+    <div class="boxcontents">
+      <p>
+	The <code>scrypt</code> key derivation function was originally developed
+	for use in the
+	<a href="index.html">Tarsnap online
+	  backup system</a>
+	and is designed to be far more secure against
+	hardware brute-force attacks than alternative functions such as
+	<a href="https://en.wikipedia.org/wiki/PBKDF2">PBKDF2</a>
+	or
+	<a href="https://www.openbsd.org/papers/bcrypt-paper.ps">bcrypt</a>.
+      </p>
+      <p>
+	We estimate that on modern (2009) hardware, if 5 seconds are spent
+	computing a derived key, the cost of a hardware brute-force attack
+	against <code>scrypt</code> is roughly 4000 times greater than the cost
+	of a similar attack against bcrypt (to find the same password), and
+	20000 times greater than a similar attack against PBKDF2.
+      </p>
+      <p>
+	Details of the <code>scrypt</code> key derivation function are given in:
+      </p>
+      <ul><li>
+	The Internet Engineering Task Force (IETF)
+	<a href="https://tools.ietf.org/html/rfc7914">
+	  RFC 7914: The scrypt Password-Based Key Derivation Function</a>.
+      </li><li>
+	The original conference paper:
+	Colin Percival,
+	<a href="scrypt/scrypt.pdf"><i>Stronger Key Derivation via Sequential
+	  Memory-Hard Functions</i></a>,
+	presented at
+	<a href="https://www.bsdcan.org/2009/">BSDCan'09</a>,
+	May 09.
+	<a href="scrypt/scrypt-slides.pdf">Conference presentation slides</a>.
+      </li></ul>
+      <p>
+	Some additional articles may be of interest:
+      </p>
+      <ul><li>
+	Filippo Valsorda presented a very well-written explanation about how
+	<a href="https://blog.filippo.io/the-scrypt-parameters/">
+	  the scrypt parameters</a>
+	impact the memory usage and CPU time of
+	the algorithm.
+      </li><li>
+	J. Alwen, B. Chen, K.  Pietrzak, L.  Reyzin, S. Tessaro,
+	<a href="https://eprint.iacr.org/2016/989"><code>Scrypt</code> is Maximally
+	  Memory-Hard</a>,
+	Cryptology ePrint Archive: Report 2016/989.
+      </li></ul>
+    </div>
+  </section>
+
+  <section>
+    <h3 class="doc">The scrypt encryption utility</h3>
+    <div class="boxcontents">
+      <p>
+	A simple password-based encryption utility is available as a
+	demonstration of the <code>scrypt</code> key derivation function.  On
+	modern hardware and with default parameters, the cost of cracking the
+	password on a file encrypted by <code>scrypt enc</code> is approximately
+	100 billion times more than the cost of cracking the same password on
+	a file encrypted by <code>openssl enc</code>; this means that a
+	five-character password using <code>scrypt</code> is stronger than a
+	ten-character password using <code>openssl</code>.
+      </p>
+      <p>
+	The <code>scrypt</code> utility can be invoked as <code>scrypt enc infile
+	[outfile]</code> to encrypt data (if <code>outfile</code> is not
+	specified, the encrypted data is written to the standard output), or
+	as <code>scrypt dec infile [outfile]</code> to decrypt data (if
+	<code>outfile</code> is not specified, the decrypted data is written to
+	the standard output).  <code>scrypt</code> also supports three
+	command-line options:
+      </p>
+      <ul><li>
+	<code>-t maxtime</code> will instruct <code>scrypt</code> to spend at most
+	<code>maxtime</code> seconds computing the derived encryption key from
+	the password; for encryption, this value will determine how secure
+	the encrypted data is, while for decryption this value is used as an
+	upper limit (if <code>scrypt</code> detects that it would take too long
+	to decrypt the data, it will exit with an error message).
+      </li><li>
+	<code>-m maxmemfrac</code> instructs <code>scrypt</code> to use at most the
+	specified fraction of the available RAM for computing the derived
+	encryption key.  For encryption, increasing this value might increase
+	the security of the encrypted data, depending on the <code>maxtime</code>
+	value; for decryption, this value is used as an upper limit and may
+	cause <code>scrypt</code> to exit with an error.
+      </li><li>
+	<code>-M maxmem</code> instructs <code>scrypt</code> to use at most the
+	specified number of bytes of RAM when computing the derived
+	encryption key.
+      </li></ul>
+      <p>
+	If the encrypted data is corrupt, <code>scrypt dec</code> will exit with
+	a non-zero status.  However, <b><code>scrypt dec</code> may produce
+	output before it determines that the encrypted data was corrupt</b>,
+	so for applications which require data to be authenticated, you must
+	store the output of <code>scrypt dec</code> in a temporary location and
+	check <code>scrypt</code>'s exit code before using the decrypted data.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h3 class="doc">Using scrypt as a KDF</h3>
+    <div class="boxcontents">
+      <p>
+	To use scrypt as a
+	<a href="https://en.wikipedia.org/wiki/Key_derivation_function">
+	  key derivation function</a>
+	(KDF) with <code>libscrypt-kdf</code>,
+	  include <code>scrypt-kdf.h</code> and use:
+      </p>
+      <pre>
+/**
+ * scrypt_kdf(passwd, passwdlen, salt, saltlen, N, r, p, buf, buflen):
+ * Compute scrypt(passwd[0 .. passwdlen - 1], salt[0 .. saltlen - 1], N, r,
+ * p, buflen) and write the result into buf.  The parameters r, p, and buflen
+ * must satisfy 0 &lt; r * p &lt; 2^30 and buflen &lt;= (2^32 - 1) * 32.  The parameter
+ * N must be a power of 2 greater than 1.
+ *
+ * Return 0 on success; or -1 on error.
+ */
+int crypto_scrypt(const uint8_t *, size_t, const uint8_t *, size_t, uint64_t,
+    uint32_t, uint32_t, uint8_t *, size_t);</pre>
+      <p>
+	If you would rather copy our source files directly
+	into your project, then take a look at the
+	<code>lib/crypto/crypto_scrypt.h</code>
+	header, which provides <code>crypto_scrypt()</code>.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h3>The scrypt project</h3>
+    <div class="boxcontents">
+      <p>
+	Development of scrypt takes place in the
+	<a href="https://github.com/Tarsnap/scrypt">scrypt</a>
+	git repository.
+      </p>
+
+      <h4>Mailing list</h4>
+      <p>
+	The <code>scrypt</code> key derivation function and the <code>scrypt</code>
+	encryption utility are discussed on the
+	<a href="lists.html">scrypt@tarsnap.com</a>
+	mailing list.
+      </p>
+
+      <h4>Official releases</h4>
+      <p>
+	The <code>scrypt</code> utility has been tested on FreeBSD, NetBSD,
+	OpenBSD, Linux (Slackware, CentOS, Gentoo, Ubuntu), Solaris, OS X,
+	Cygwin, and GNU Hurd.  To build <code>scrypt</code>, extract the tarball
+	and run <code>./configure &amp;&amp; make</code>.
+      </p>
+      <p>
+	Official scrypt releases are signed with
+	the
+	<a href="tarsnap-signing-key-2025.asc">Tarsnap 2025 code signing key</a>,
+	the
+	<a href="tarsnap-signing-key-2023.asc">Tarsnap 2023 code signing key</a>,
+	the
+	<a href="tarsnap-signing-key-2020.asc">Tarsnap 2020 code signing key</a>,
+	the
+	<a href="tarsnap-signing-key-2019.asc">Tarsnap 2019 code signing key</a>,
+	the
+	<a href="tarsnap-signing-key-2017.asc">Tarsnap 2017 code signing key</a>,
+	the
+	<a href="tarsnap-signing-key-2015.asc">Tarsnap 2015 code signing key</a>,
+	or the
+	<a href="tarsnap-signing-key-2009.asc">Tarsnap 2009 code signing key</a>.
+      </p>
+      <aside>
+	These cleartext signatures of the SHA256 output can be verified with:
+	<pre>gpg --decrypt scrypt-sigs-1.3.3.asc</pre>
+	You may then compare the displayed hash to the SHA256 hash of the
+	tarball.
+      </aside>
+      <p>
+	The following versions of scrypt are available:
+      </p>
+      <table class="normal"><tr>
+	<td>Version</td>
+	<td>Release date</td>
+	<td>GPG-signed SHA256 hash</td>
+      </tr><tr>
+	<td><a href="scrypt/scrypt-1.3.3.tgz">scrypt 1.3.3</a></td>
+	<td>2025-02-13</td>
+	<td><a href="scrypt/scrypt-sigs-1.3.3.asc">scrypt-sigs-1.3.3.asc</a></td>
+      </tr><tr>
+	<td><a href="scrypt/scrypt-1.3.2.tgz">scrypt 1.3.2</a></td>
+	<td>2023-10-01</td>
+	<td><a href="scrypt/scrypt-sigs-1.3.2.asc">scrypt-sigs-1.3.2.asc</a></td>
+      </tr><tr>
+	<td><a href="scrypt/scrypt-1.3.1.tgz">scrypt 1.3.1</a></td>
+	<td>2020-08-27</td>
+	<td><a href="scrypt/scrypt-sigs-1.3.1.asc">scrypt-sigs-1.3.1.asc</a></td>
+      </tr><tr>
+	<td><a href="scrypt/scrypt-1.3.0.tgz">scrypt 1.3.0</a></td>
+	<td>2019-09-12</td>
+	<td><a href="scrypt/scrypt-sigs-1.3.0.asc">scrypt-sigs-1.3.0.asc</a></td>
+      </tr><tr>
+	<td><a href="scrypt/scrypt-1.2.1.tgz">scrypt 1.2.1</a></td>
+	<td>2017-02-11</td>
+	<td><a href="scrypt/scrypt-sigs-1.2.1.asc">scrypt-sigs-1.2.1.asc</a></td>
+      </tr><tr>
+	<td><a href="scrypt/scrypt-1.2.0.tgz">scrypt 1.2.0</a></td>
+	<td>2015-07-30</td>
+	<td><a href="scrypt/scrypt-sigs-1.2.0.asc">scrypt-sigs-1.2.0.asc</a></td>
+      </tr><tr>
+	<td><a href="scrypt/scrypt-1.1.6.tgz">scrypt 1.1.6</a></td>
+	<td>2010-01-16</td>
+	<td><a href="scrypt/scrypt-sigs-1.1.6.asc">scrypt-sigs-1.1.6.asc</a></td>
+      </tr><tr>
+	<td><a href="scrypt/scrypt-1.1.5.tgz">scrypt 1.1.5</a></td>
+	<td>2009-11-06</td>
+	<td><a href="scrypt/scrypt-sigs-1.1.5.asc">scrypt-sigs-1.1.5.asc</a></td>
+      </tr><tr>
+	<td><a href="scrypt/scrypt-1.1.4.tgz">scrypt 1.1.4</a></td>
+	<td>2009-06-15</td>
+	<td><a href="scrypt/scrypt-sigs-1.1.4.asc">scrypt-sigs-1.1.4.asc</a></td>
+      </tr><tr>
+	<td><a href="scrypt/scrypt-1.1.3.tgz">scrypt 1.1.3</a></td>
+	<td>2009-05-25</td>
+	<td><a href="scrypt/scrypt-sigs-1.1.3.asc">scrypt-sigs-1.1.3.asc</a></td>
+      </tr><tr>
+	<td><a href="scrypt/scrypt-1.1.2.tgz">scrypt 1.1.2</a></td>
+	<td>2009-05-20</td>
+	<td><a href="scrypt/scrypt-sigs-1.1.2.asc">scrypt-sigs-1.1.2.asc</a></td>
+      </tr><tr>
+	<td><a href="scrypt/scrypt-1.1.1.tgz">scrypt 1.1.1</a></td>
+	<td>2009-05-16</td>
+	<td><a href="scrypt/scrypt-sigs-1.1.1.asc">scrypt-sigs-1.1.1.asc</a></td>
+      </tr><tr>
+	<td><a href="scrypt/scrypt-1.1.tgz">scrypt 1.1</a></td>
+	<td>2009-05-16</td>
+	<td><a href="scrypt/scrypt-sigs-1.1.asc">scrypt-sigs-1.1.asc</a></td>
+      </tr><tr>
+	<td><a href="scrypt/scrypt-1.0.tgz">scrypt 1.0</a></td>
+	<td>2009-05-08</td>
+	<td><a href="scrypt/scrypt-sigs-1.0.asc">scrypt-sigs-1.0.asc</a></td>
+      </tr></table>
+    </div>
+  </section>
+
+  <section>
+    <h3>Other scrypt software</h3>
+    <div class="boxcontents">
+      <div class="note">
+	<h4 class="attention">Warning</h4>
+	<div class="boxcontents">
+	  These lists are provided for informational purposes and inclusion in
+	  these lists do not constitute an endorsement by Tarsnap Backup Inc.
+	  Use at your own risk!
+	</div>
+      </div>
+
+      <h4>Use in other languages</h4>
+      <p>
+	Standard libraries:
+      </p>
+      <ul>
+	<li>
+	  <a href="https://docs.python.org/3/library/hashlib.html#hashlib.scrypt">
+	    python hashlib</a>:
+	  scrypt was added in python 3.6 (2016-12-23).
+	</li><li>
+	  <a href="https://nodejs.org/api/crypto.html#crypto_crypto_scrypt_password_salt_keylen_options_callback">
+	    nodejs crypto</a>:
+	  scrypt was added in nodejs v10.5.0 (2018-05-20).
+	</li>
+      </ul>
+      <p>
+	Extra modules:
+      </p>
+      <ul>
+	<li>
+	  <a href="https://godoc.org/golang.org/x/crypto/scrypt">
+	    Go scrypt package</a>:
+	  scrypt is part of the <code>x/crypto</code> packages for Go.
+	</li><li>
+	  <a href="https://github.com/holgern/py-scrypt">
+	    py-scrypt</a>:
+	  python scrypt bindings; supports Python 2 and 3,
+	  and is available in <code>pip</code>.
+	</li><li>
+	  <a href="https://hackage.haskell.org/package/scrypt-0.5.0">
+	    Haskell scrypt</a>:
+	  Haskell library providing scrypt bindings.
+	</li><li>
+	  <a href="https://github.com/pbhogan/scrypt">
+	    pbhogan's scrypt</a>:
+	  a Ruby gem for scrypt.
+	</li>
+      </ul>
+
+      <h4>Alternate implementations and uses of scrypt</h4>
+      <ul>
+	<li>
+	  <a href="https://github.com/floodyberry/scrypt-jane">
+	    scrypt-jane</a>:
+	  a flexible implementation of scrypt, allowing for
+	  new mixing and hash functions to be added easily.
+	</li><li>
+	  <a href="https://github.com/scintill/scrypt">
+	    scintill's scrypt</a>:
+	  scrypt KDF in Javascript.
+	</li><li>
+	  <a href="https://litecoin.org/">litecoin</a>
+	  uses a simplified
+	  version of scrypt.
+	</li>
+      </ul>
+    </div>
+  </section>
+</div>
+</main>
+<div class="leftmargin">
+<nav id="nav">
+<ul><li><a href="index.html">Tarsnap</a>
+</li><li><a href="design.html">Design</a>
+</li><li><a href="https://www.tarsnap.com/download.html">Download</a>
+</li><li><a href="documentation.html">Documentation</a>
+</li><li><a href="technical.html">Technical details</a>
+</li><li><a href="open-source.html">Open Source</a>
+<ul><li><a class="current" href="scrypt.html">scrypt</a></li>
+<li><a href="kivaloo.html">kivaloo</a>
+</li><li><a href="spiped.html">spiped</a></li>
+</ul></li><li><a href="support.html">Support</a>
+</li><li><a href="https://www.tarsnap.com/account.html">Accounts</a>
+</li></ul></nav>
+</div>
+</div>
+</body></html>

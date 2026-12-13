@@ -1,0 +1,1099 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Early theme detection to prevent flash of wrong theme.
+         Both attributes are set: data-theme is ours, data-bs-theme is what
+         Bootstrap 5.3 keys its own dark mode off, and the tokens feed both. -->
+    <script>
+        (function() {
+            var theme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
+    <!-- Cookie Consent by Osano -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cookieconsent@3/build/cookieconsent.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/cookieconsent@3/build/cookieconsent.min.js" data-cfasync="false"></script>
+    <script>
+    window.addEventListener("load", function() {
+        // The consent library comes from a third party CDN and is a popular
+        // target for blocking extensions. If it is missing we must still serve
+        // adverts, non-personalised, rather than silently serving none.
+        if (!window.cookieconsent) {
+            loadAds(false);
+            return;
+        }
+
+        // Detect theme for cookie consent colors
+        var isDarkMode = document.documentElement.getAttribute('data-theme') === 'dark';
+        var palette = isDarkMode ? {
+            // Dark mode: white popup to stand out
+            popup: { background: "#ffffff", text: "#1a1a1a" },
+            button: { background: "#326690", text: "#ffffff" }
+        } : {
+            // Light mode: dark popup to stand out
+            popup: { background: "#1d1d1d", text: "#ffffff" },
+            button: { background: "#326690", text: "#ffffff" }
+        };
+
+        window.cookieconsent.initialise({
+            palette: palette,
+            theme: "classic",
+            position: "bottom",
+            type: "opt-in",
+            content: {
+                message: "This website uses cookies to ensure you get the best experience and to help fund continued development.",
+                deny: "Decline",
+                allow: "Accept",
+                link: "Privacy Policy",
+                href: "/privacy_policy/"
+            },
+            revokable: true,
+            onInitialise: function(status) {
+                var allowed = status === cookieconsent.status.allow;
+                if (allowed) {
+                    loadAnalytics();
+                }
+                // Adverts load either way; only the personalisation depends on
+                // consent. Previously nothing loaded at all until a visitor
+                // pressed Accept, so everyone who ignored the banner saw two
+                // empty rails and earned nothing.
+                loadAds(allowed);
+            },
+            onStatusChange: function(status) {
+                if (status === cookieconsent.status.allow) {
+                    loadAnalytics();
+                    // Ads already on the page cannot be upgraded in place; the
+                    // next page view picks up personalisation.
+                    loadAds(true);
+                } else {
+                    // Disable analytics if declined
+                    window['ga-disable-G-MKBV3S878F'] = true;
+                    window.pgawebCookiesAllowed = false;
+                    loadAds(false);
+                }
+            }
+        });
+    });
+
+    // Track consent state globally
+    window.pgawebCookiesAllowed = false;
+
+    function loadAnalytics() {
+        // Only load GA once
+        if (window.pgawebAnalyticsLoaded) return;
+        window.pgawebAnalyticsLoaded = true;
+        window.pgawebCookiesAllowed = true;
+
+        // Load Google Analytics
+        var script = document.createElement('script');
+        script.async = true;
+        script.src = 'https://www.googletagmanager.com/gtag/js?id=G-MKBV3S878F';
+        document.head.appendChild(script);
+
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        window.gtag = gtag;
+        gtag('js', new Date());
+        gtag('config', 'G-MKBV3S878F');
+    }
+
+    var PGAWEB_AD_CLIENT = 'ca-pub-7509009547019933';
+
+    /*
+     * Load the AdSense units.
+     *
+     * personalised: true once the visitor has accepted cookies, false when they
+     * have declined or have not yet chosen. Without consent we ask AdSense for
+     * non-personalised adverts, which earn less than personalised ones but a
+     * great deal more than the nothing we served before.
+     */
+    function loadAds(personalised) {
+        // Only load ads once
+        if (window.pgawebAdsLoaded) return;
+
+        var adPlaceholders = document.querySelectorAll('.ad-placeholder');
+        if (!adPlaceholders.length) return;
+
+        window.pgawebAdsLoaded = true;
+
+        window.adsbygoogle = window.adsbygoogle || [];
+        if (!personalised) {
+            // Must be set before the first push().
+            window.adsbygoogle.requestNonPersonalizedAds = 1;
+        }
+
+        // The AdSense tag belongs on the page exactly once. It used to be
+        // appended inside the loop below, so a page with two rails loaded the
+        // whole library twice and re-initialised it over the filled slot.
+        var adScript = document.createElement('script');
+        adScript.async = true;
+        adScript.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' +
+            PGAWEB_AD_CLIENT;
+        adScript.crossOrigin = 'anonymous';
+        document.head.appendChild(adScript);
+
+        // Determine if we're on mobile (below Bootstrap lg breakpoint). The unit
+        // is fixed once rendered, so this is decided at render time and not
+        // revisited.
+        var isMobile = window.innerWidth < 992;
+
+        adPlaceholders.forEach(function(placeholder) {
+            // Only fill placeholders that are actually rendered. The rails are
+            // hidden below the lg breakpoint and the inline unit is hidden above
+            // it, so on any given page one of the three is display:none. Pushing
+            // an advert into a zero-size container asks AdSense for an
+            // impression it cannot fill.
+            if (!placeholder.getClientRects().length) return;
+
+            // Each rail carries its own slot, so that they can be separate
+            // AdSense units and be told apart in reporting.
+            var slot = placeholder.getAttribute(
+                isMobile ? 'data-ad-slot-mobile' : 'data-ad-slot-desktop');
+            if (!slot) return;
+
+            var ins = document.createElement('ins');
+            ins.className = 'adsbygoogle';
+            ins.setAttribute('data-ad-client', PGAWEB_AD_CLIENT);
+            ins.setAttribute('data-ad-slot', slot);
+
+            if (isMobile) {
+                // A fixed 320x100 large mobile banner rather than a responsive
+                // one, because the stylesheet reserves exactly that box and a
+                // known size means the advert arriving shifts nothing. The
+                // placeholder's own dimensions are deliberately left alone: this
+                // used to force it to 50px, which collapsed the 100px the css
+                // had reserved and moved the page under the reader.
+                ins.style.display = 'inline-block';
+                ins.style.width = '320px';
+                ins.style.height = '100px';
+            } else {
+                // Fixed sizes rather than responsive, for the same reason the
+                // mobile unit is fixed: the reserved box and the advert are then
+                // the same size and nothing shifts.
+                //
+                // Responsive was tried and does not work here. A responsive unit
+                // takes its width from the element it is pushed into, and this
+                // element is a flex item in a centring container with no width
+                // of its own, so it measured zero and AdSense never filled it.
+                //
+                // Take the width from the rail itself rather than repeating
+                // _ads.scss's breakpoint here. The two cannot then disagree, and
+                // the rail is the thing that actually has to hold the advert.
+                var railWidth = Math.round(placeholder.getBoundingClientRect().width);
+                ins.style.display = 'inline-block';
+                ins.style.width = (railWidth || 160) + 'px';
+                ins.style.height = '600px';
+            }
+
+            placeholder.appendChild(ins);
+
+            // Push the ad
+            window.adsbygoogle.push({});
+        });
+    }
+    </script>
+    <!-- End Cookie Consent -->
+
+    <!-- Template rendered: 13th December 2026 14:21:03 -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="pgAdmin - PostgreSQL Tools for Windows, Mac, Linux and the Web">
+    <link rel="icon" href="/static/COMPILED/assets/img/favicon.ico">
+
+    <title>pgAdmin - PostgreSQL Tools</title>
+
+    <!--
+        Inlined on purpose, and deliberately duplicated from _tokens.scss,
+        _shell.scss and _ads.scss.
+
+        The background stops a dark mode visitor getting a white flash before
+        the stylesheet arrives. The grid stops the page laying out full width and
+        then snapping into three columns: the critical css step keeps only the
+        rules that match base, index, action and ad.html concatenated, and
+        page.html, whose markup the shell and advert rules style, is not among
+        them. It therefore never selects them, and they are left to the
+        deferred stylesheet.
+
+        Keep this in step with those partials. It is a handful of rules, and the
+        alternative is layout shift on every page that has an advert rail.
+    -->
+    <style>
+        html[data-theme="dark"], html[data-theme="dark"] body {
+            background-color: #0d1117;
+            color: #e3e8ee;
+        }
+        .pga-shell {
+            display: grid;
+            grid-template-columns: 160px minmax(0, 1fr) 160px;
+            gap: 2rem;
+            max-width: 1720px;
+            margin-inline: auto;
+            padding: 2rem 1.25rem 3.5rem;
+        }
+        /* Explicit placement, so that a blocker hiding .ad-rail (EasyList
+           carries a generic rule for it) cannot let .pga-main auto place into
+           a rail track and render the page in a 160px column. See the longer
+           note in _shell.scss. Above lg only: the shell is one column below
+           it. */
+        @media (min-width: 992px) {
+            .pga-shell > .ad-rail:first-child { grid-column: 1; }
+            .pga-shell > .pga-main { grid-column: 2; }
+            .pga-shell > .ad-rail:last-child { grid-column: 3; }
+        }
+        .ad-placeholder { width: 160px; min-height: 600px; margin-inline: auto; }
+        /* Rails only: see the note in _ads.scss. The inline unit keeps its
+           reserved height so an arriving advert does not push the page. */
+        .ad-rail .ad-placeholder:empty { min-height: 0; }
+        .pga-inline-ad { display: none; }
+        /* Which home page hero screenshot shows. Duplicated from _hero.scss so
+           that a dark visitor does not see the light one first; see the note
+           there. */
+        .pga-hero-shot-dark { display: none; }
+        [data-bs-theme="dark"] .pga-hero-shot-light { display: none; }
+        [data-bs-theme="dark"] .pga-hero-shot-dark { display: block; }
+        /* The documentation's contents column, from _docs.scss, so that the
+           body does not lay out full width and then move across when the
+           deferred stylesheet arrives. */
+        @media (min-width: 1400px) {
+            .pga-docmain { width: 100%; max-width: calc(240px + 2.5rem + 52rem); justify-self: center; }
+            .pga-doclayout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 0 2.5rem; align-items: start; }
+            .pga-toc > summary { display: none; }
+        }
+        @media (max-width: 1399.98px) {
+            .pga-shell { gap: 1.5rem; }
+        }
+        @media (max-width: 991.98px) {
+            .pga-shell { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 1.5rem 1rem 2.5rem; }
+            .ad-rail { display: none; }
+            .pga-inline-ad { display: block; }
+            .ad-placeholder { width: 320px; min-height: 100px; }
+        }
+        /* The 320x100 unit cannot shrink, so below 360px it breaks out of the
+           shell's padding rather than overflowing the page. */
+        @media (max-width: 359.98px) {
+            .pga-inline-ad { margin-inline: -1rem; }
+        }
+    </style>
+
+    <link rel="stylesheet" href="/static/COMPILED/assets/css/main.css?65e39194" />
+
+    <script>
+        var cb = function () {
+            var l = document.createElement('link');
+            l.rel = 'stylesheet';
+            l.href = '/static/COMPILED/assets/css/main_uncritical.css?65e39194';
+            /*
+             * Appended to the head, so that it comes after main.css in document
+             * order and therefore wins ties in the cascade. This used to insert
+             * the link *before* the head element, which put the deferred
+             * stylesheet ahead of the critical one: any rule of equal
+             * specificity in it silently lost. That is how the dark theme
+             * tokens were being beaten by the light ones. The deferred file is
+             * now the complete stylesheet, so appending it here means the
+             * cascade resolves exactly as it would with that sheet alone.
+             */
+            document.head.appendChild(l);
+        };
+        var raf = requestAnimationFrame || mozRequestAnimationFrame ||
+            webkitRequestAnimationFrame || msRequestAnimationFrame;
+        if (raf) raf(cb);
+        else window.addEventListener('load', cb);
+    </script>
+</head>
+<body>
+
+<header class="pga-nav">
+    <div class="pga-nav-inner">
+        <a class="pga-brand" href="/" aria-label="pgAdmin">
+            <span class="pga-wordmark" aria-hidden="true"><!--
+  The pgAdmin wordmark as the application itself draws it, taken from the
+  base64 data URI in web/pgadmin/static/js/AppMenuBar.jsx in pgadmin4 and
+  re-grouped so that the badge, the "pg" and the word can be coloured
+  separately. The app only ever draws this on a dark bar; the light scheme
+  needs the badge and the word inverted, which a single class cannot do.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205 50" role="img">
+<title>pgAdmin</title>
+<path class="pga-mark-badge" d="M58.94,41.4a2.48,2.48,0,0,1-2.27-3.49L64,21.29V6a6,6,0,0,0-6-6H6A6,6,0,0,0,0,6V44a6,6,0,0,0,6,6H58a6,6,0,0,0,6-6V41.4Z"/>
+<path class="pga-mark-pg" d="M29.25,30.17a13.13,13.13,0,0,1-1.82-6.93,13,13,0,0,1,1.82-6.88,12.5,12.5,0,0,1,1.48-1.95,10.44,10.44,0,0,0-3.25-2.89,11.16,11.16,0,0,0-5.65-1.45q-4.48,0-6.72,2.64V10.44H7.51V40.36a1,1,0,0,0,1,1h6a1,1,0,0,0,1-1V31.19a8.47,8.47,0,0,0,6.34,2.4,11.26,11.26,0,0,0,5.65-1.45,10.53,10.53,0,0,0,2.06-1.56C29.44,30.44,29.34,30.31,29.25,30.17ZM23.6,25.8a4.52,4.52,0,0,1-3.45,1.44,4.48,4.48,0,0,1-3.44-1.44,5.6,5.6,0,0,1-1.35-4,5.59,5.59,0,0,1,1.35-4,4.46,4.46,0,0,1,3.44-1.45,4.49,4.49,0,0,1,3.45,1.45,5.63,5.63,0,0,1,1.34,4A5.64,5.64,0,0,1,23.6,25.8Z"/><path class="pga-mark-pg" d="M56.49,12.63V31.24q0,6.35-3.44,9.51t-9.92,3.17a25.42,25.42,0,0,1-6.3-.75,15,15,0,0,1-5-2.23l2.89-5.59a10.17,10.17,0,0,0,3.51,1.79,14.37,14.37,0,0,0,4.18.65A6.53,6.53,0,0,0,47,36.4a5.37,5.37,0,0,0,1.47-4.11v-.76c-1.54,1.8-3.79,2.69-6.76,2.69a11.7,11.7,0,0,1-5.59-1.36A10.37,10.37,0,0,1,32.09,29a10.89,10.89,0,0,1-1.51-5.77,10.86,10.86,0,0,1,1.51-5.74,10.42,10.42,0,0,1,4.07-3.86,11.71,11.71,0,0,1,5.59-1.37c3.25,0,5.63,1.06,7.14,3.15V12.63Zm-9.3,13.95a4.4,4.4,0,0,0,1.4-3.36,4.34,4.34,0,0,0-1.38-3.34,5.65,5.65,0,0,0-7.16,0,4.3,4.3,0,0,0-1.41,3.34,4.35,4.35,0,0,0,1.43,3.36,5.08,5.08,0,0,0,3.57,1.3A5,5,0,0,0,47.19,26.58Z"/>
+<path class="pga-mark-word" d="M83.43,32.89H71l-2,5.09a1,1,0,0,1-.93.62H61.73a1,1,0,0,1-.91-1.4L72.91,9.8a1,1,0,0,1,.92-.6h6.89a1,1,0,0,1,.91.6L93.77,37.2a1,1,0,0,1-.92,1.4H86.41a1,1,0,0,1-.93-.62ZM81,26.76l-3.78-9.41-3.78,9.41Z"/><path class="pga-mark-word" d="M120.44,8.44V37.6a1,1,0,0,1-1,1h-5.6a1,1,0,0,1-1-1V36.33Q110.62,39,106.16,39a11.29,11.29,0,0,1-5.67-1.45,10.54,10.54,0,0,1-4-4.14A12.62,12.62,0,0,1,95,27.18,12.53,12.53,0,0,1,96.44,21a10.35,10.35,0,0,1,4-4.09,11.48,11.48,0,0,1,5.67-1.43,8.24,8.24,0,0,1,6.3,2.35V8.44a1,1,0,0,1,1-1h6A1,1,0,0,1,120.44,8.44Zm-9.19,22.75a5.71,5.71,0,0,0,1.34-4,5.6,5.6,0,0,0-1.32-3.95,4.47,4.47,0,0,0-3.43-1.43,4.53,4.53,0,0,0-3.44,1.43,5.51,5.51,0,0,0-1.34,3.95,5.67,5.67,0,0,0,1.34,4,4.77,4.77,0,0,0,6.85,0Z"/><path class="pga-mark-word" d="M161,18c1.66,1.68,2.5,4.21,2.5,7.6v12a1,1,0,0,1-1,1h-6a1,1,0,0,1-1-1V26.88a5.67,5.67,0,0,0-.9-3.53,3.09,3.09,0,0,0-2.55-1.13,3.62,3.62,0,0,0-2.89,1.26,5.71,5.71,0,0,0-1.1,3.82V37.6a1,1,0,0,1-1,1h-6a1,1,0,0,1-1-1V26.88c0-3.11-1.14-4.66-3.44-4.66a3.7,3.7,0,0,0-2.94,1.26,5.71,5.71,0,0,0-1.09,3.82V37.6a1,1,0,0,1-1,1h-6a1,1,0,0,1-1-1V16.84a1,1,0,0,1,1-1h5.6a1,1,0,0,1,1,1v1.39a8,8,0,0,1,3-2.08,10.23,10.23,0,0,1,3.8-.69,10,10,0,0,1,4.29.88A7.28,7.28,0,0,1,146.42,19a8.85,8.85,0,0,1,3.41-2.65,10.93,10.93,0,0,1,4.49-.92A9,9,0,0,1,161,18Z"/><path class="pga-mark-word" d="M168.12,12.1a3.91,3.91,0,0,1-1.34-2.79A4.16,4.16,0,0,1,168,6.19a5,5,0,0,1,3.67-1.36A5.25,5.25,0,0,1,175.18,6a3.75,3.75,0,0,1,1.34,3,4.1,4.1,0,0,1-1.34,3.13,5.68,5.68,0,0,1-7.06,0Zm.54,3.74h6a1,1,0,0,1,1,1V37.6a1,1,0,0,1-1,1h-6a1,1,0,0,1-1-1V16.84A1,1,0,0,1,168.66,15.84Z"/><path class="pga-mark-word" d="M201.55,18q2.59,2.52,2.59,7.6v12a1,1,0,0,1-1,1h-6a1,1,0,0,1-1-1V26.88q0-4.66-3.74-4.66a4.3,4.3,0,0,0-3.3,1.34,5.83,5.83,0,0,0-1.24,4v10a1,1,0,0,1-1,1h-6a1,1,0,0,1-1-1V16.84a1,1,0,0,1,1-1h5.61a1,1,0,0,1,1,1v1.47a9.05,9.05,0,0,1,3.19-2.12,10.78,10.78,0,0,1,4-.73A9.34,9.34,0,0,1,201.55,18Z"/>
+</svg>
+</span>
+        </a>
+
+        <ul class="pga-nav-links">
+            <li>
+                <a href="/features/"
+                   >Features</a>
+            </li>
+            <li class="dropdown">
+                <a href="/docs/" class="dropdown-toggle"
+                   data-bs-toggle="dropdown" role="button" aria-expanded="false">Docs</a>
+                <div class="dropdown-menu">
+                    <a class="dropdown-item" href="/docs/">Documentation home</a>
+                    <div class="dropdown-divider"></div>
+                    
+                    
+                    <h6 class="dropdown-header">pgAdmin 4</h6>
+                    
+                    <a class="dropdown-item"
+                       href="/docs/pgadmin4/pgadmin-4-9.20/index.html">Version 9.20</a>
+                    
+                    <a class="dropdown-item"
+                       href="/docs/pgadmin4/9.19/index.html">Version 9.19</a>
+                    
+                    <a class="dropdown-item"
+                       href="/docs/pgadmin4/9.18/index.html">Version 9.18</a>
+                    
+                    <a class="dropdown-item"
+                       href="/docs/pgadmin4/development/index.html">Development</a>
+                    
+                    
+                </div>
+            </li>
+            <li>
+                <a href="/community/"
+                   >Community</a>
+            </li>
+            <li>
+                <a href="/development/"
+                   >Development</a>
+            </li>
+        </ul>
+
+        
+        <form class="pga-search" id="search_form" action="/search/" method="get">
+            <label for="search_q" class="visually-hidden">Search docs</label>
+            <i class="fas fa-search" aria-hidden="true"></i>
+            <input id="search_q" name="q" type="search"
+                   placeholder="Search docs">
+            
+        </form>
+
+        <div class="pga-nav-tools">
+            <button class="pga-nav-toggle" type="button" data-nav-toggle
+                    aria-label="Menu" aria-expanded="false">
+                <i class="fas fa-bars" aria-hidden="true"></i>
+            </button>
+
+            <button class="pga-icon-btn" id="theme-toggle" type="button"
+                    aria-label="Toggle dark mode" title="Toggle dark mode">
+                <i class="fas fa-moon" id="theme-icon" aria-hidden="true"></i>
+            </button>
+
+            <a class="pga-icon-btn" href="https://github.com/pgadmin-org/pgadmin4"
+               target="_blank" rel="noopener" aria-label="pgAdmin on GitHub" title="View on GitHub">
+                <i class="fab fa-github" aria-hidden="true"></i>
+            </a>
+
+            <a class="pga-btn pga-btn-primary pga-btn-sm" href="/download/">
+                <i class="fas fa-download" aria-hidden="true"></i>
+                <span class="pga-btn-label">Download</span>
+            </a>
+        </div>
+    </div>
+</header>
+
+
+
+
+<section class="pga-hero">
+    <div class="pga-hero-inner">
+        <div>
+            <span class="pga-eyebrow">pgadmin 4 &middot; v9.20</span>
+            <h1>The PostgreSQL management tool</h1>
+            <p class="pga-lead">Administration, development and monitoring for PostgreSQL.
+                Desktop or server mode, on Windows, macOS, Linux and in containers. Open
+                source, and maintained by the people who use it.</p>
+
+            <div class="pga-hero-actions">
+                <a class="pga-btn pga-btn-primary" href="/download/">
+                    <i class="fas fa-download" aria-hidden="true"></i> Download 9.20</a>
+                <a class="pga-btn" href="/docs/pgadmin4/latest/index.html">Documentation</a>
+                <a class="pga-btn" href="https://github.com/pgadmin-org/pgadmin4"
+                   target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> Source</a>
+            </div>
+
+            
+            <div class="pga-terminal" data-mode="download">
+                <div class="pga-terminal-bar">
+                    <span class="pga-terminal-lights" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="pga-terminal-title">Install pgAdmin</span>
+                </div>
+                <div class="pga-terminal-head">
+                    <div class="pga-terminal-tabs" role="tablist" aria-label="Installation method">
+                        <button role="tab" class="active" data-install="windows" aria-selected="true"><i class="fab fa-windows" aria-hidden="true"></i> Windows</button>
+                        <button role="tab" data-install="macos" aria-selected="false"><i class="fab fa-apple" aria-hidden="true"></i> macOS</button>
+                        <button role="tab" data-install="container" aria-selected="false"><i class="fab fa-docker" aria-hidden="true"></i> Container</button>
+                        <button role="tab" data-install="deb" aria-selected="false"><i class="fab fa-ubuntu" aria-hidden="true"></i> DEB</button>
+                        <button role="tab" data-install="rpm" aria-selected="false"><i class="fab fa-redhat" aria-hidden="true"></i> RPM</button>
+                        <button role="tab" data-install="pip" aria-selected="false"><i class="fab fa-python" aria-hidden="true"></i> pip</button>
+                    </div>
+                    <button class="pga-terminal-copy" type="button" data-copy>
+                        <i class="far fa-copy" aria-hidden="true"></i> copy</button>
+                </div>
+
+
+                <div class="pga-install-panel pga-install-get" data-install-panel="windows">
+                    <p>A signed installer for Windows, covering both desktop and server mode.
+                        Requires a 64-bit version of Windows.</p>
+                    <a class="pga-btn" href="/download/pgadmin-4-windows/">
+                        <i class="fas fa-download" aria-hidden="true"></i> Windows installers</a>
+                </div>
+
+
+                <div class="pga-install-panel pga-install-get" data-install-panel="macos" hidden>
+                    <p>A signed and notarised disk image for macOS, built as a universal
+                        binary for Apple silicon and Intel.</p>
+                    <a class="pga-btn" href="/download/pgadmin-4-macos/">
+                        <i class="fas fa-download" aria-hidden="true"></i> macOS disk images</a>
+                </div>
+
+<pre class="pga-install-panel" data-install-panel="container" hidden><span class="c"># Pull and run the container image</span>
+<span class="p">$</span> docker pull dpage/pgadmin4
+<span class="p">$</span> docker run -p <span class="s">80:80</span> \
+    -e <span class="s">'PGADMIN_DEFAULT_EMAIL=user@domain.com'</span> \
+    -e <span class="s">'PGADMIN_DEFAULT_PASSWORD=SuperSecret'</span> \
+    -d dpage/pgadmin4
+</pre>
+
+<pre class="pga-install-panel" data-install-panel="deb" hidden><span class="c"># Install the signing key and the repository</span>
+<span class="p">$</span> curl -fsS <span class="s">https://www.pgadmin.org/static/packages_pgadmin_org.pub</span> | sudo gpg --dearmor --yes -o /etc/apt/keyrings/packages-pgadmin-org.gpg
+<span class="p">$</span> sudo tee /etc/apt/sources.list.d/pgadmin4.sources &gt; /dev/null &lt;&lt;EOF
+<span class="s">Types: deb
+URIs: https://ftp.postgresql.org/pub/pgadmin/pgadmin4/apt/$(. /etc/os-release &amp;&amp; echo ${UBUNTU_CODENAME:-$VERSION_CODENAME})
+Suites: pgadmin4
+Components: main
+Signed-By: /etc/apt/keyrings/packages-pgadmin-org.gpg</span>
+EOF
+<span class="p">$</span> sudo rm -f /etc/apt/sources.list.d/pgadmin4.list  <span class="c"># left by older instructions</span>
+<span class="p">$</span> sudo apt update
+
+<span class="p">$</span> sudo apt install pgadmin4          <span class="c"># desktop and web</span>
+<span class="p">$</span> sudo apt install pgadmin4-desktop  <span class="c"># desktop only</span>
+<span class="p">$</span> sudo apt install pgadmin4-web      <span class="c"># web only</span>
+</pre>
+
+<pre class="pga-install-panel" data-install-panel="rpm" hidden><span class="c"># Set up the repository (Fedora)</span>
+<span class="p">$</span> sudo rpm -i <span class="s">https://ftp.postgresql.org/pub/pgadmin/pgadmin4/yum/pgadmin4-fedora-repo-2-1.noarch.rpm</span>
+
+<span class="c"># ...or AlmaLinux, Rocky, RHEL and CentOS</span>
+<span class="p">$</span> sudo rpm -i <span class="s">https://ftp.postgresql.org/pub/pgadmin/pgadmin4/yum/pgadmin4-redhat-repo-2-1.noarch.rpm</span>
+
+<span class="p">$</span> sudo yum install pgadmin4          <span class="c"># desktop and web</span>
+<span class="p">$</span> sudo yum install pgadmin4-desktop  <span class="c"># desktop only</span>
+<span class="p">$</span> sudo yum install pgadmin4-web      <span class="c"># web only</span>
+</pre>
+
+<pre class="pga-install-panel" data-install-panel="pip" hidden><span class="c"># Create the data and log directories</span>
+<span class="p">$</span> sudo mkdir /var/lib/pgadmin
+<span class="p">$</span> sudo mkdir /var/log/pgadmin
+<span class="p">$</span> sudo chown $USER /var/lib/pgadmin
+<span class="p">$</span> sudo chown $USER /var/log/pgadmin
+
+<span class="c"># Install and run in a virtual environment</span>
+<span class="p">$</span> python3 -m venv pgadmin4
+<span class="p">$</span> source pgadmin4/bin/activate
+<span class="p">(pgadmin4) $</span> pip install pgadmin4
+<span class="p">(pgadmin4) $</span> pgadmin4
+</pre>
+            </div>
+
+            <div class="pga-platforms">
+                <span class="pga-chip"><i class="fas fa-scale-balanced" aria-hidden="true"></i> PostgreSQL licence</span>
+                <span class="pga-chip"><i class="fas fa-rotate" aria-hidden="true"></i> Released roughly every six weeks</span>
+                <span class="pga-chip"><i class="fas fa-language" aria-hidden="true"></i> Translated by the community</span>
+            </div>
+        </div>
+
+        <div>
+            
+            <picture class="pga-hero-shot-light">
+                <source type="image/webp" srcset="/static/COMPILED/assets/img/screenshot-light.webp?65e39194">
+                <img class="pga-hero-shot" src="/static/COMPILED/assets/img/screenshot-light.png?65e39194"
+                     alt="pgAdmin 4 showing the properties of a table, over the server dashboard"
+                     width="1591" height="1068">
+            </picture>
+            <picture class="pga-hero-shot-dark">
+                <source type="image/webp" srcset="/static/COMPILED/assets/img/screenshot-dark.webp?65e39194">
+                <img class="pga-hero-shot" src="/static/COMPILED/assets/img/screenshot-dark.png?65e39194"
+                     alt="pgAdmin 4 showing the properties of a table, over the server dashboard"
+                     width="1591" height="1068" loading="lazy">
+            </picture>
+        </div>
+    </div>
+</section>
+
+
+<main class="pga-shell">
+
+    <aside class="ad-rail" aria-label="Advertisement">
+        <div class="pga-rail-inner">
+            
+<div class="ad-placeholder"
+     data-ad-slot-desktop="4641019325"
+     data-ad-slot-mobile="3787987132"
+     aria-hidden="true"></div>
+
+        </div>
+    </aside>
+
+    <div class="pga-main">
+        
+        <div class="pga-inline-ad">
+            
+<div class="ad-placeholder"
+     data-ad-slot-desktop="4641019325"
+     data-ad-slot-mobile="3787987132"
+     aria-hidden="true"></div>
+
+        </div>
+
+        
+
+<section class="pga-section">
+    <div class="pga-section-head">
+        <div>
+            <span class="pga-eyebrow">why pgadmin</span>
+            <h2>Everything PostgreSQL, in one place</h2>
+        </div>
+        <a class="pga-btn pga-btn-sm" href="/features/">All features
+            <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="pga-grid-3">
+        <article class="pga-card">
+            <i class="fas fa-laptop-code pga-card-icon" aria-hidden="true"></i>
+            <h3>Cross-platform</h3>
+            <p>Run it on Windows, macOS or Linux as a desktop application, or deploy it
+                as a web application reachable from any browser.</p>
+        </article>
+        <article class="pga-card">
+            <i class="fas fa-database pga-card-icon" aria-hidden="true"></i>
+            <h3>Complete object management</h3>
+            <p>Create, browse and maintain every PostgreSQL object through a graphical
+                interface that keeps the generated SQL in plain sight.</p>
+        </article>
+        <article class="pga-card">
+            <i class="fas fa-code pga-card-icon" aria-hidden="true"></i>
+            <h3>A serious query tool</h3>
+            <p>Syntax highlighting, auto-completion, query history and a graphical
+                EXPLAIN for working out where the time actually goes.</p>
+        </article>
+    </div>
+</section>
+
+
+<section class="pga-section">
+    <div class="pga-section-head">
+        <div>
+            <span class="pga-eyebrow">watch</span>
+            <h2>Latest videos</h2>
+        </div>
+        <a class="pga-btn pga-btn-sm" href="/videos/">All videos
+            <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="pga-grid-3">
+        
+        <article class="pga-media-card">
+            <div class="pga-thumb pga-thumb-video">
+                <iframe src="https://www.youtube-nocookie.com/embed/YFIqxHVW2Lk"
+                        title="Video: Deploy PostgreSQL from pgAdmin with pgEdge Starfleet" frameborder="0" loading="lazy"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+            <span class="pga-meta">Dec. 1, 2026 &middot; Paul Rothrock, pgEdge</span>
+            <h3>Deploy PostgreSQL from pgAdmin with pgEdge Starfleet</h3>
+        </article>
+        
+        <article class="pga-media-card">
+            <div class="pga-thumb pga-thumb-video">
+                <iframe src="https://www.youtube-nocookie.com/embed/OftuG2VaT0I"
+                        title="Video: How to use Restore Dialog in pgAdmin 4" frameborder="0" loading="lazy"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+            <span class="pga-meta">Oct. 23, 2023 &middot; Nikhil Mohite, EDB</span>
+            <h3>How to use Restore Dialog in pgAdmin 4</h3>
+        </article>
+        
+        <article class="pga-media-card">
+            <div class="pga-thumb pga-thumb-video">
+                <iframe src="https://www.youtube-nocookie.com/embed/ZaynFa9rGtY"
+                        title="Video: Authenticate pgAdmin 4 with Github" frameborder="0" loading="lazy"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+            </div>
+            <span class="pga-meta">Sept. 1, 2023 &middot; Yogesh Mahajan, EDB</span>
+            <h3>Authenticate pgAdmin 4 with Github</h3>
+        </article>
+        
+    </div>
+</section>
+
+
+
+<section class="pga-section">
+    <div class="pga-section-head">
+        <div>
+            <span class="pga-eyebrow">read</span>
+            <h2>From the blogs</h2>
+        </div>
+        <a class="pga-btn pga-btn-sm" href="/blogs/">All posts
+            <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <div class="pga-grid-3">
+        
+        <article class="pga-media-card">
+            <span class="pga-meta">Oct. 16, 2026 &middot; Dave Page</span>
+            <h3>pgbuild, and Knowing What Ships with pgAdmin</h3>
+            <p class="pga-card-text">My job at pgEdge allows me a significant amount of time to work on pgAdmin, a project I started nearly 30 years ago. The previous blog and this …</p>
+            <a class="pga-card-link" href="https://www.pgedge.com/blog/pgbuild-and-knowing-what-ships-with-pgadmin" target="_blank" rel="noopener">
+                Read the post <i class="fas fa-external-link-alt fa-xs" aria-hidden="true"></i></a>
+        </article>
+        
+        <article class="pga-media-card">
+            <span class="pga-meta">Oct. 16, 2026 &middot; Super Lede</span>
+            <h3>How to back up and restore a Supabase database with pgAdmin 4</h3>
+            <p class="pga-card-text">This guide is for people who already use pgAdmin to look after a Supabase project and want a backup file they can restore. You end up with one …</p>
+            <a class="pga-card-link" href="https://backupdrill.com/guides/pgadmin-supabase-backup" target="_blank" rel="noopener">
+                Read the post <i class="fas fa-external-link-alt fa-xs" aria-hidden="true"></i></a>
+        </article>
+        
+        <article class="pga-media-card">
+            <span class="pga-meta">Oct. 15, 2026 &middot; Dave Page</span>
+            <h3>Moving the pgAdmin Build Farm to GitHub Actions</h3>
+            <p class="pga-card-text">For most of the last decade, every copy of pgAdmin that anyone has ever downloaded was built by a Jenkins server, and for most of that time it …</p>
+            <a class="pga-card-link" href="https://www.pgedge.com/blog/moving-the-pgadmin-build-farm-to-github-actions" target="_blank" rel="noopener">
+                Read the post <i class="fas fa-external-link-alt fa-xs" aria-hidden="true"></i></a>
+        </article>
+        
+    </div>
+</section>
+
+
+
+<section class="pga-section">
+    <div class="pga-section-head">
+        <div>
+            <span class="pga-eyebrow">announcements</span>
+            <h2>Recent news</h2>
+        </div>
+        <a class="pga-btn pga-btn-sm" href="/news/">News archive
+            <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+    
+    <article class="pga-news-item">
+        <span class="pga-meta">Dec. 10, 2026</span>
+        <div>
+            <h3>pgAdmin 4 v9.20 Released</h3>
+            <div class="pga-news-body"><p>The pgAdmin Development Team is pleased to announce the release of pgAdmin 4 version 9.20. This release of pgAdmin 4 includes 129 bug fixes and new features, including fixes for 14 security vulnerabilities (CVE-2026-145782 through CVE-2026-145795). For more details, please see the <a href="https://www.pgadmin.org/docs/pgadmin4/pgadmin-4-9.20/release_notes.html">release notes</a>.</p>
+
+<p>pgAdmin is the leading open-source graphical management tool for PostgreSQL. For more information, please see <a href="https://www.pgadmin.org/">the website</a>.</p>
+
+<p>Notable changes in this release include:</p>
+
+<h2>Features:</h2>
+
+<ul>
+  <li>Add OAuth and Microsoft Entra ID authentication for database servers.</li>
+  <li>Set the role of OAuth2 users from an identity provider claim.</li>
+  <li>Add a Test Connection button to the server dialog.</li>
+  <li>Add support for the PostgreSQL 18 constraint options: NOT ENFORCED, PERIOD in foreign keys, WITHOUT OVERLAPS, and NOT NULL constraints as NOT VALID or NO INHERIT.</li>
+  <li>Add support for ANALYZE ONLY and VACUUM ONLY in the Maintenance dialog.</li>
+  <li>Add a Copy as Markdown option and an option to show bytea values as hex to the Query Tool results grid.</li>
+  <li>Sign in to pgEdge Starfleet with a pgEdge account in the deployment wizard, and import existing Starfleet databases and branches as servers.</li>
+  <li>Add PostgreSQL and EDB Advanced Server 19 to the binary path settings, and add a Ukrainian translation.</li>
+</ul>
+
+<h2>Security Fixes:</h2>
+
+<ul>
+  <li>Fix a username of "." or ".." being given a storage directory outside the per-user directories in server mode, which exposed every user's files or pgAdmin's data directory (CVE-2026-145782).</li>
+  <li>Fix Kerberos authentication treating an Authorization header of a scheme other than Negotiate as a successful login, without any Kerberos ticket (CVE-2026-145783).</li>
+  <li>Fix a user denied the Query Tool permission still being able to run SQL through the routes that run SQL on a session, the gap left by the fix for CVE-2026-17350 (CVE-2026-145784).</li>
+  <li>Fix the second authentication factor not being required on the PSQL, ERD and Schema Diff Socket.IO handlers and many HTTP routes in server mode, the gap left by the fix for CVE-2024-4215 (CVE-2026-145785).</li>
+  <li>Fix one user's storage directory being moved into another user's in server mode through the old-style directory migration (CVE-2026-145786).</li>
+  <li>Fix the LLM API key file accepting a file in another user's storage directory in server mode (CVE-2026-145787).</li>
+  <li>Fix a bypass of the open redirect check on the multi-factor authentication pages in server mode, the case the fix for CVE-2026-12049 did not cover (CVE-2026-145788).</li>
+  <li>Fix quadratic time in Query Tool autocomplete with unterminated dollar-quote tags, which could keep the server busy for seconds per request (CVE-2026-145789).</li>
+  <li>Fix a shared server's password exec command being run through the SSH tunnel of a user who does not own the server (CVE-2026-145790).</li>
+  <li>Fix a plain-format restore in server mode letting the restored file run shell commands as the pgAdmin service account, with psql releases that expand backquotes in <code>\unrestrict</code>. The PostgreSQL 13 utilities are removed from the container image (CVE-2026-145791).</li>
+  <li>Fix there being no limit on multi-factor authentication code attempts (CVE-2026-145792).</li>
+  <li>Fix the multi-factor authentication methods being changeable by a session that had passed only the password (CVE-2026-145793).</li>
+  <li>Fix a shared server disclosing its owner's secrets to its other users in server mode (CVE-2026-145794).</li>
+  <li>Fix OS command injection in the Import/Export Data tool when the server sets a multibyte client encoding (CVE-2026-145795).</li>
+</ul>
+
+<h2>Bugs/Housekeeping:</h2>
+
+<ul>
+  <li>Stop keeping copied text, including passwords, in the browser's localStorage.</li>
+  <li>Use a random key, created at each login, to encrypt the database passwords pgAdmin keeps for OAuth2 and Kerberos sessions.</li>
+  <li>Fix Restore, Maintenance, Import/Export Data and the materialized view refresh connecting as the owner's role instead of the user's own on a shared server.</li>
+  <li>Enforce the Manage Server permission on workspace ad hoc connections.</li>
+  <li>Verify the server certificate against the host name in utilities run over an SSH tunnel.</li>
+  <li>Fix numerous Schema Diff issues, including false differences for identical tables in differently named schemas, foreign keys that reference a different schema, changes to INITIALLY DEFERRED and dropped constraints, partitioned tables rebuilt on any difference, and the order of tables with foreign key dependencies.</li>
+  <li>Fix the Query Tool sometimes showing no rows when a connection was used by two threads at once.</li>
+  <li>Prompt for the password when a saved password cannot be decrypted, rather than failing to connect.</li>
+  <li>Update the third-party JavaScript and Python dependencies, including paramiko 5 with sshtunnel 0.5.1 or later. SSH tunnels can no longer use a DSA identity file.</li>
+</ul>
+
+<p>Builds for Windows and macOS are available now, along with a Python Wheel, Docker Container, RPM, DEB Package, and source code tarball from the <a href="https://www.pgadmin.org/download/">download area</a>.</p></div>
+        </div>
+    </article>
+    
+    <article class="pga-news-item">
+        <span class="pga-meta">Oct. 29, 2026</span>
+        <div>
+            <h3>pgAdmin 4 v9.19 Released</h3>
+            <div class="pga-news-body"><p>The pgAdmin Development Team is pleased to announce pgAdmin 4 version 9.19. This release of pgAdmin 4 includes 136 bug fixes and new features, including fixes for 15 security vulnerabilities (CVE-2026-116238 through CVE-2026-116252). For more details please see the <a href="https://www.pgadmin.org/docs/pgadmin4/9.19/release_notes_9_19.html">release notes</a>.</p>
+
+<p>pgAdmin is the leading open-source graphical management tool for PostgreSQL. For more information, please see the <a href="https://www.pgadmin.org/">website</a>.</p>
+
+<p>Notable changes in this release include:</p>
+
+<h2>Features:</h2>
+<ul>
+  <li>Add a Statistics node for creating and managing extended statistics.</li>
+  <li>Allow data to be edited through simple auto-updatable views in View/Edit Data.</li>
+  <li>Save Query Tool results as JSON or XML as well as CSV, with a selectable encoding, an optional byte order mark, and a 'copy with headers' option.</li>
+  <li>Add support for managing pg_timetable chains and tasks.</li>
+  <li>Replace free-text Password Exec Commands in server mode with an administrator-defined allowlist, <code>SERVER_PASSEXEC_COMMANDS</code>; the commands run without a shell and with a reduced environment. Configure <code>SERVER_PASSEXEC_COMMANDS</code> before the first start after upgrading.</li>
+  <li>Add pgEdge Starfleet to the Deploy Cloud Instance wizard, and allow the login page to be skipped when OAuth2 is the only authentication source.</li>
+</ul>
+
+<h2>Security Fixes:</h2>
+<ul>
+  <li>Fix OS command injection in the Import/Export Data tool, where a query-based export could smuggle a live <code>TO PROGRAM</code> clause past the <code>\copy</code> parenthesis guard through a backslash in a double-quoted identifier and run an arbitrary command on the pgAdmin host; an incomplete fix for CVE-2026-17566 (CVE-2026-116241).</li>
+  <li>Fix LDAP and Kerberos authentication logging a user in to a different account that shared their username, including the initial administrator (CVE-2026-116239).</li>
+  <li>Fix bypasses of the failed-login limit and of pgAdmin's own login, password-change and password-reset checks, through Flask-Security's own views and through username case and second-source handling (CVE-2026-116238).</li>
+  <li>Fix connection file paths and parameter keys escaping the user's storage directory, which let a user connect with another user's credentials or key (CVE-2026-116249).</li>
+  <li>Stop libpq falling back to the pgAdmin service account's own password file and client certificate in server mode (CVE-2026-116247).</li>
+  <li>Restrict connection services in server mode to an administrator-defined allowlist, <code>SERVER_MODE_ALLOWED_SERVICES</code> (CVE-2026-116245).</li>
+  <li>Stop libpq using the pgAdmin service account's Kerberos credentials in server mode (CVE-2026-116244).</li>
+  <li>Stop SSH tunnels using the pgAdmin service account's own SSH identity in server mode (CVE-2026-116242).</li>
+  <li>Fix the utility binary-path guard accepting a path under <code>SHARED_STORAGE</code>, which let a user have pgAdmin execute a file they placed there (CVE-2026-116243).</li>
+  <li>Stop server passwords being left in pgAdmin's own process environment, where another user's session or utility could inherit them (CVE-2026-116246).</li>
+  <li>Fix any user able to register a server being able to share it with every other user in server mode (CVE-2026-116248).</li>
+  <li>Fix the File Manager and the storage-path tools acting on a different path from the one that was checked (CVE-2026-116240).</li>
+  <li>Fix time-of-check to time-of-use symlink, hard-link and FIFO races in the File Manager, Import/Export Servers, Backup, Restore and Import/Export Data file paths (CVE-2026-116250).</li>
+  <li>Fix a user's other sessions surviving a password change or administrator reset (CVE-2026-116251).</li>
+  <li>Fix connection redirection in the materialized view refresh, where a crafted database name was expanded by libpq into a full connection string (CVE-2026-116252).</li>
+</ul>
+
+<h2>Bugs/Housekeeping:</h2>
+<ul>
+  <li>Fix numerous Schema Diff issues, including SERIAL/BIGSERIAL conversions, renamed function arguments, repeated column comments and identity options, and false differences caused by a dropped column in a referenced table.</li>
+  <li>Fix View/Edit Data not handling generated columns properly.</li>
+  <li>Fix the MAINTAIN privilege being silently dropped for views and materialised views on PostgreSQL 17 and later.</li>
+  <li>Fix Kerberos login failures returning a JSON 500 response, and first-time automatically created Kerberos logins being rejected.</li>
+  <li>Fix the Query Tool saving files that were loaded as latin-1 or another non-UTF-8 encoding back as UTF-8.</li>
+  <li>Fix the Linux packages shipping a stray copy of Python, which stopped the DEB package installing on Ubuntu 26.04.</li>
+</ul>
+
+<p>Builds for Windows and macOS are available now, along with a Python Wheel, Docker Container, RPM, DEB Package, and source code tarball from the <a href="https://www.pgadmin.org/download/">download area</a>.</p></div>
+        </div>
+    </article>
+    
+    <article class="pga-news-item">
+        <span class="pga-meta">Sept. 17, 2026</span>
+        <div>
+            <h3>pgAdmin 4 v9.18 Released</h3>
+            <div class="pga-news-body"><p>The pgAdmin Development Team is pleased to announce the release of pgAdmin 4 version 9.18. This release of pgAdmin 4 includes 29 bug fixes and new features, including fixes for four security vulnerabilities (CVE-2026-86861 through CVE-2026-86864). For more details, please see the <a href="https://www.pgadmin.org/docs/pgadmin4/9.18/release_notes_9_18.html">release notes</a>.</p>
+
+<p>pgAdmin is the leading open-source graphical management tool for PostgreSQL. For more information, please see <a href="https://www.pgadmin.org/">the website</a>.</p>
+
+<p>Notable changes in this release include:</p>
+
+<h2>Features:</h2>
+
+<ul>
+  <li>Collapse and restore the Object Explorer by re-clicking the current workspace icon, in the manner of the VS Code side bar, remembering the choice across refreshes. A keyboard shortcut, <code>Ctrl+Alt+B</code> by default, does the same thing and can be changed through the new <code>toggle_object_explorer</code> preference.</li>
+  <li>Harden the default Content-Security-Policy so inline scripts run under a per-request nonce rather than a blanket <code>'unsafe-inline'</code>, and drop <code>'unsafe-eval'</code>. <code>style-src</code> keeps <code>'unsafe-inline'</code>, because MUI and React inject runtime styles and inline <code>style</code> attributes that cannot carry a nonce, and development bundles have <code>'unsafe-eval'</code> re-added automatically when <code>DEBUG</code> is set.</li>
+</ul>
+
+<h2>Security Fixes:</h2>
+
+<ul>
+  <li>Fix an authentication bypass in Webserver authentication mode, where <code>get_user()</code> fell back to reading the configured <code>WEBSERVER_REMOTE_USER</code> name from the inbound request headers when it was absent from the WSGI environment. Because a header is written by whoever sends the request, any client that could reach pgAdmin could assert any identity, including an administrator's, without presenting a credential. A header-asserted identity is now opt-in, restricted to a configured list of trusted proxies with an optional shared secret, and refused for accounts whose authentication source is not <code>webserver</code> (CVE-2026-86863).</li>
+  <li>Fix argument and connection-string injection in the Backup tool, where the client-supplied database name was appended to the <code>pg_dump</code> argument vector as a bare positional value. Because <code>getopt_long</code> permutes arguments, a value beginning with a dash supplied further options such as <code>--file</code>, overriding the storage-confined output path; and because libpq expands a database name containing an equals sign into a full connection string, the same field could redirect the connection, and the password exported in <code>PGPASSWORD</code>, to a host of the caller's choosing. The database name is now passed through the <code>PGDATABASE</code> environment variable, which libpq never expands (CVE-2026-86864).</li>
+  <li>Fix connection-string injection in the Restore and Maintenance tools, where the client-supplied database name was passed straight to <code>--dbname</code> and could likewise redirect the connection, and the exported password, to a server of the caller's choosing (CVE-2026-86862).</li>
+  <li>Fix a time-of-check to time-of-use flaw in the File Manager's <code>save_file</code> endpoint, which backs saving from the Query Tool and ERD: the requested path was validated with <code>check_access_permission()</code> and then opened with a plain <code>open()</code>, so a symbolic link planted in between was followed, writing outside the user's storage directory. This is the write sink that CVE-2026-7819's hardening of the separate upload path did not cover (CVE-2026-86861).</li>
+  <li>Refuse HTTP redirects on LLM API requests, rather than following a <code>Location</code> header on to a destination the <code>ALLOWED_LLM_API_URLS</code> check was never applied to. This is hardening rather than a fix for an exploitable flaw, since returning the redirect at all requires control of a host already on the allowlist.</li>
+  <li>Reject an empty or null <code>Username</code> when importing a non-shared server, which previously imported cleanly and left a server that libpq would silently authenticate as the OS account running pgAdmin rather than reject outright.</li>
+</ul>
+
+<h2>Bugs/Housekeeping:</h2>
+
+<ul>
+  <li>Fix login being impossible against Flask-Security-Too 5.8.2, which corrected a long-standing inversion in <code>UserMixin.is_locked()</code> that pgAdmin's own <code>is_locked()</code> had been written against.</li>
+  <li>Fix inherited columns in the Table dialog being editable and deletable, and the Data type dropdown on the expanded Definition tab offering every type rather than honouring the allowed-type restriction applied inline.</li>
+  <li>Reinstate dependency ordering of the script Schema Diff generates, which had been lost since the React port left <code>dependLevel</code> unset.</li>
+  <li>Fix Schema Diff reporting false differences for SERIAL and BIGSERIAL columns, duplicating any column that also differs when recreating a foreign table, losing a foreign table column's collation, injecting whitespace into an applied function or procedure body, generating SQL that PostgreSQL rejects when a sequence's MINVALUE is raised above its current value, and reporting a comparison that fails part way through as a success.</li>
+  <li>Share concurrent identical GET requests behind <code>getNodeAjaxOptions()</code> so a wide table's Columns tab no longer fires one duplicate <code>get_types</code> request per column row.</li>
+  <li>Fix the argument grid on the Definition tab of a user-defined function or procedure refusing to delete, or add, a row in edit mode.</li>
+  <li>Omit the redundant <code>TABLESPACE pg_default</code> clause from generated index SQL, which was invalid on a partitioned table.</li>
+  <li>Fix a crash when a per-server Password Exec Command is used with a service-only (<code>pg_service.conf</code>) connection, which leaves host, port and username unset.</li>
+  <li>Accept <code>SharedUsername</code> when importing a shared server from a <code>servers.json</code> definition, instead of insisting on <code>Username</code> for every server.</li>
+  <li>Render the Validate binary path dialog as HTML, instead of showing the raw markup.</li>
+  <li>Remove a trailing quote from the Windows installer's <code>ProductVersion</code>, and fix the <code>existingSecret</code> path in the Helm deployment template.</li>
+  <li>Skip importing and initialising the Kerberos, LDAP, MFA, OAuth2 and Webserver authentication providers unless <code>SERVER_MODE</code> is set, leaving desktop mode with internal authentication alone.</li>
+  <li>Bump JavaScript and Python third-party dependencies, and update the message catalogs, including a fix for the Korean catalog that had not been recompiled since November 2025.</li>
+</ul>
+
+<p>Builds for Windows and macOS are available now, along with a Python Wheel, Docker Container, RPM, DEB Package, and source code tarball from the <a href="https://www.pgadmin.org/download/">download area</a>.</p></div>
+        </div>
+    </article>
+    
+</section>
+
+
+
+<div class="pga-version-strip">
+    <div>
+        <span class="pga-eyebrow">current release</span>
+        <strong>pgAdmin 4 v9.20</strong>
+    </div>
+    <a class="pga-btn pga-btn-primary" href="/download/">
+        <i class="fas fa-download" aria-hidden="true"></i> Download</a>
+</div>
+
+
+
+
+        <div class="pga-inline-ad">
+            
+<div class="ad-placeholder"
+     data-ad-slot-desktop="5411175511"
+     data-ad-slot-mobile="2474905464"
+     aria-hidden="true"></div>
+
+        </div>
+    </div>
+
+    <aside class="ad-rail" aria-label="Advertisement">
+        <div class="pga-rail-inner">
+            
+<div class="ad-placeholder"
+     data-ad-slot-desktop="5411175511"
+     data-ad-slot-mobile="2474905464"
+     aria-hidden="true"></div>
+
+        </div>
+    </aside>
+
+</main>
+
+
+<footer class="pga-footer">
+    <div class="pga-footer-inner">
+        <div>
+            <a class="pga-brand" href="/" aria-label="pgAdmin">
+                <span class="pga-wordmark" aria-hidden="true"><!--
+  The pgAdmin wordmark as the application itself draws it, taken from the
+  base64 data URI in web/pgadmin/static/js/AppMenuBar.jsx in pgadmin4 and
+  re-grouped so that the badge, the "pg" and the word can be coloured
+  separately. The app only ever draws this on a dark bar; the light scheme
+  needs the badge and the word inverted, which a single class cannot do.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 205 50" role="img">
+<title>pgAdmin</title>
+<path class="pga-mark-badge" d="M58.94,41.4a2.48,2.48,0,0,1-2.27-3.49L64,21.29V6a6,6,0,0,0-6-6H6A6,6,0,0,0,0,6V44a6,6,0,0,0,6,6H58a6,6,0,0,0,6-6V41.4Z"/>
+<path class="pga-mark-pg" d="M29.25,30.17a13.13,13.13,0,0,1-1.82-6.93,13,13,0,0,1,1.82-6.88,12.5,12.5,0,0,1,1.48-1.95,10.44,10.44,0,0,0-3.25-2.89,11.16,11.16,0,0,0-5.65-1.45q-4.48,0-6.72,2.64V10.44H7.51V40.36a1,1,0,0,0,1,1h6a1,1,0,0,0,1-1V31.19a8.47,8.47,0,0,0,6.34,2.4,11.26,11.26,0,0,0,5.65-1.45,10.53,10.53,0,0,0,2.06-1.56C29.44,30.44,29.34,30.31,29.25,30.17ZM23.6,25.8a4.52,4.52,0,0,1-3.45,1.44,4.48,4.48,0,0,1-3.44-1.44,5.6,5.6,0,0,1-1.35-4,5.59,5.59,0,0,1,1.35-4,4.46,4.46,0,0,1,3.44-1.45,4.49,4.49,0,0,1,3.45,1.45,5.63,5.63,0,0,1,1.34,4A5.64,5.64,0,0,1,23.6,25.8Z"/><path class="pga-mark-pg" d="M56.49,12.63V31.24q0,6.35-3.44,9.51t-9.92,3.17a25.42,25.42,0,0,1-6.3-.75,15,15,0,0,1-5-2.23l2.89-5.59a10.17,10.17,0,0,0,3.51,1.79,14.37,14.37,0,0,0,4.18.65A6.53,6.53,0,0,0,47,36.4a5.37,5.37,0,0,0,1.47-4.11v-.76c-1.54,1.8-3.79,2.69-6.76,2.69a11.7,11.7,0,0,1-5.59-1.36A10.37,10.37,0,0,1,32.09,29a10.89,10.89,0,0,1-1.51-5.77,10.86,10.86,0,0,1,1.51-5.74,10.42,10.42,0,0,1,4.07-3.86,11.71,11.71,0,0,1,5.59-1.37c3.25,0,5.63,1.06,7.14,3.15V12.63Zm-9.3,13.95a4.4,4.4,0,0,0,1.4-3.36,4.34,4.34,0,0,0-1.38-3.34,5.65,5.65,0,0,0-7.16,0,4.3,4.3,0,0,0-1.41,3.34,4.35,4.35,0,0,0,1.43,3.36,5.08,5.08,0,0,0,3.57,1.3A5,5,0,0,0,47.19,26.58Z"/>
+<path class="pga-mark-word" d="M83.43,32.89H71l-2,5.09a1,1,0,0,1-.93.62H61.73a1,1,0,0,1-.91-1.4L72.91,9.8a1,1,0,0,1,.92-.6h6.89a1,1,0,0,1,.91.6L93.77,37.2a1,1,0,0,1-.92,1.4H86.41a1,1,0,0,1-.93-.62ZM81,26.76l-3.78-9.41-3.78,9.41Z"/><path class="pga-mark-word" d="M120.44,8.44V37.6a1,1,0,0,1-1,1h-5.6a1,1,0,0,1-1-1V36.33Q110.62,39,106.16,39a11.29,11.29,0,0,1-5.67-1.45,10.54,10.54,0,0,1-4-4.14A12.62,12.62,0,0,1,95,27.18,12.53,12.53,0,0,1,96.44,21a10.35,10.35,0,0,1,4-4.09,11.48,11.48,0,0,1,5.67-1.43,8.24,8.24,0,0,1,6.3,2.35V8.44a1,1,0,0,1,1-1h6A1,1,0,0,1,120.44,8.44Zm-9.19,22.75a5.71,5.71,0,0,0,1.34-4,5.6,5.6,0,0,0-1.32-3.95,4.47,4.47,0,0,0-3.43-1.43,4.53,4.53,0,0,0-3.44,1.43,5.51,5.51,0,0,0-1.34,3.95,5.67,5.67,0,0,0,1.34,4,4.77,4.77,0,0,0,6.85,0Z"/><path class="pga-mark-word" d="M161,18c1.66,1.68,2.5,4.21,2.5,7.6v12a1,1,0,0,1-1,1h-6a1,1,0,0,1-1-1V26.88a5.67,5.67,0,0,0-.9-3.53,3.09,3.09,0,0,0-2.55-1.13,3.62,3.62,0,0,0-2.89,1.26,5.71,5.71,0,0,0-1.1,3.82V37.6a1,1,0,0,1-1,1h-6a1,1,0,0,1-1-1V26.88c0-3.11-1.14-4.66-3.44-4.66a3.7,3.7,0,0,0-2.94,1.26,5.71,5.71,0,0,0-1.09,3.82V37.6a1,1,0,0,1-1,1h-6a1,1,0,0,1-1-1V16.84a1,1,0,0,1,1-1h5.6a1,1,0,0,1,1,1v1.39a8,8,0,0,1,3-2.08,10.23,10.23,0,0,1,3.8-.69,10,10,0,0,1,4.29.88A7.28,7.28,0,0,1,146.42,19a8.85,8.85,0,0,1,3.41-2.65,10.93,10.93,0,0,1,4.49-.92A9,9,0,0,1,161,18Z"/><path class="pga-mark-word" d="M168.12,12.1a3.91,3.91,0,0,1-1.34-2.79A4.16,4.16,0,0,1,168,6.19a5,5,0,0,1,3.67-1.36A5.25,5.25,0,0,1,175.18,6a3.75,3.75,0,0,1,1.34,3,4.1,4.1,0,0,1-1.34,3.13,5.68,5.68,0,0,1-7.06,0Zm.54,3.74h6a1,1,0,0,1,1,1V37.6a1,1,0,0,1-1,1h-6a1,1,0,0,1-1-1V16.84A1,1,0,0,1,168.66,15.84Z"/><path class="pga-mark-word" d="M201.55,18q2.59,2.52,2.59,7.6v12a1,1,0,0,1-1,1h-6a1,1,0,0,1-1-1V26.88q0-4.66-3.74-4.66a4.3,4.3,0,0,0-3.3,1.34,5.83,5.83,0,0,0-1.24,4v10a1,1,0,0,1-1,1h-6a1,1,0,0,1-1-1V16.84a1,1,0,0,1,1-1h5.61a1,1,0,0,1,1,1v1.47a9.05,9.05,0,0,1,3.19-2.12,10.78,10.78,0,0,1,4-.73A9.34,9.34,0,0,1,201.55,18Z"/>
+</svg>
+</span>
+            </a>
+            <p class="pga-footer-blurb">The most popular and feature-rich open source
+                administration and development platform for PostgreSQL, the most advanced
+                open source database in the world.</p>
+        </div>
+        <div>
+            <h2>Product</h2>
+            <ul>
+                <li><a href="/features/">Features</a></li>
+                <li><a href="/features/#screenshots">Screenshots</a></li>
+                <li><a href="/download/">Download</a></li>
+                <li><a href="/docs/pgadmin4/latest/index.html">Documentation</a></li>
+            </ul>
+        </div>
+        <div>
+            <h2>Community</h2>
+            <ul>
+                <li><a href="/community/">Getting help</a></li>
+                <li><a href="/community/#list">Mailing list</a></li>
+                <li><a href="/community/#issues">Issue tracker</a></li>
+                <li><a href="/security/">Security advisories</a></li>
+                <li><a href="/news/">News archive</a></li>
+            </ul>
+        </div>
+        <div>
+            <h2>Development</h2>
+            <ul>
+                <li><a href="/development/#contributing">Contributing</a></li>
+                <li><a href="/development/#resources">Resources</a></li>
+                <li><a href="/development/#translations">Translations</a></li>
+                <li><a href="/development/team/">Team</a></li>
+                <li><a href="/styleguide/typography/">Style guide</a></li>
+            </ul>
+        </div>
+        <div>
+            <h2>About</h2>
+            <ul>
+                <li><a href="/faq/">FAQ</a></li>
+                <li><a href="/licence/">Licence</a></li>
+                <li><a href="/privacy_policy/">Privacy policy</a></li>
+                <li><a href="#" onclick="document.querySelector('.cc-revoke').click(); return false;">Cookie settings</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="pga-colophon">
+        <span>&copy; 2026 pgAdmin Development Team</span>
+        <span>Postgres, PostgreSQL and the Slonik logo are trademarks or registered
+            trademarks of the
+            <a href="https://www.postgres.ca">PostgreSQL Community Association of Canada</a>.</span>
+    </div>
+</footer>
+
+
+
+<script src="/static/COMPILED/webp.js?65e39194"></script>
+<script src="/static/COMPILED/main.js?65e39194"></script>
+
+<script>
+    /* Theme toggle. Sets both attributes: data-theme drives our tokens,
+       data-bs-theme drives Bootstrap's own components. */
+    (function() {
+        var toggle = document.getElementById('theme-toggle');
+        var html = document.documentElement;
+        if (!toggle) { return; }
+
+        function apply(theme) {
+            html.setAttribute('data-theme', theme);
+            html.setAttribute('data-bs-theme', theme);
+            /* Font Awesome's SVG+JS replaces the <i> with an <svg>, so the icon
+               has to be swapped by replacing the element rather than its class. */
+            var current = toggle.querySelector('i, svg');
+            if (current) {
+                var icon = document.createElement('i');
+                icon.id = 'theme-icon';
+                icon.setAttribute('aria-hidden', 'true');
+                icon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                current.replaceWith(icon);
+            }
+        }
+
+        apply(localStorage.getItem('theme') || 'light');
+
+        toggle.addEventListener('click', function() {
+            var next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('theme', next);
+            apply(next);
+        });
+    })();
+
+    /* Collapsed navigation below the lg breakpoint. */
+    (function() {
+        document.querySelectorAll('[data-nav-toggle]').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var inner = btn.closest('.pga-nav-inner');
+                if (!inner) { return; }
+                var open = inner.classList.toggle('open');
+                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            });
+        });
+    })();
+</script>
+
+
+<script>
+/* Install method tabs. */
+function selectInstall(box, name) {
+    var found = false;
+    box.querySelectorAll('.pga-terminal-tabs button').forEach(function (b) {
+        var match = b.getAttribute('data-install') === name;
+        if (match) { found = true; }
+        b.classList.toggle('active', match);
+        b.setAttribute('aria-selected', match ? 'true' : 'false');
+    });
+    if (!found) { return false; }
+
+    var active = null;
+    box.querySelectorAll('.pga-install-panel').forEach(function (p) {
+        p.hidden = p.getAttribute('data-install-panel') !== name;
+        if (!p.hidden) { active = p; }
+    });
+    /* Nothing to copy when the panel is an installer download. */
+    box.setAttribute('data-mode',
+                     active && active.tagName === 'PRE' ? 'commands' : 'download');
+    return true;
+}
+
+document.querySelectorAll('.pga-terminal-tabs button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        selectInstall(btn.closest('.pga-terminal'),
+                      btn.getAttribute('data-install'));
+    });
+});
+
+/*
+ * Open on the tab for the visitor's own platform, so the common case is the
+ * command they actually need rather than one they have to go looking for.
+ *
+ * userAgentData.platform is the modern, unspoofed source and is checked first;
+ * navigator.platform is deprecated but is all Firefox and Safari offer, and the
+ * user agent string is the last resort. Windows stays the markup default, so a
+ * browser that answers none of these is no worse off.
+ *
+ * Linux is deliberately not mapped to a package format. Nothing in the browser
+ * distinguishes a Debian derivative from a Red Hat one, and guessing wrong puts
+ * a Fedora user in front of an apt command; the container instructions work
+ * everywhere, so that is where an unrecognised Linux lands.
+ */
+(function () {
+    var box = document.querySelector('.pga-hero .pga-terminal');
+    if (!box) { return; }
+
+    var uaData = navigator.userAgentData;
+    var platform = (uaData && uaData.platform) || navigator.platform || '';
+    var ua = navigator.userAgent || '';
+    var haystack = (platform + ' ' + ua).toLowerCase();
+
+    var name = null;
+    if (haystack.indexOf('win') !== -1) {
+        name = 'windows';
+    } else if (haystack.indexOf('mac') !== -1 || haystack.indexOf('iphone') !== -1 ||
+               haystack.indexOf('ipad') !== -1) {
+        name = 'macos';
+    } else if (haystack.indexOf('linux') !== -1 || haystack.indexOf('android') !== -1 ||
+               haystack.indexOf('cros') !== -1) {
+        name = 'container';
+    }
+
+    if (name) { selectInstall(box, name); }
+})();
+
+/* Copy the commands from whichever panel is showing, without the prompt. */
+document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var pre = btn.closest('.pga-terminal')
+                     .querySelector('pre.pga-install-panel:not([hidden])');
+        if (!pre || !navigator.clipboard) { return; }
+        var text = pre.innerText.split('\n').map(function (line) {
+            return line.replace(/^(\(pgadmin4\) )?\$ /, '');
+        }).join('\n');
+        navigator.clipboard.writeText(text).then(function () {
+            var was = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check"></i> copied';
+            setTimeout(function () { btn.innerHTML = was; }, 1500);
+        });
+    });
+});
+</script>
+
+
+</body>
+</html>

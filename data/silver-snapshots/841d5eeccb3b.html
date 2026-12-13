@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="macOS alternative to Process Explorer, beyond Activity Monitor: CPU and memory history, finished process recall, menubar dashboard, and powerful filters.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://process-spy.app/">
+  <meta name="google-site-verification" content="1XvvIGrglkBaRl3ku0fY2t56RY8aw6JbGmdDkk_wHo8">
+  <meta name="google-site-verification" content="9VcrkAFOcw1BHWNEwWsaSML1pbtHThHmZkqoYrtlsLA">
+  <meta name="toolradar-verify" content="4bbe69a21c770b3f48386e1cb7d24ac00f06aa4f639146bbb266e6facb9b679c">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://process-spy.app/">
+  <meta property="og:site_name" content="ProcessSpy">
+  <meta property="og:title" content="ProcessSpy – The macOS Process Explorer & Advanced Monitor">
+  <meta property="og:description" content="The native alternative to Sysinternals Process Explorer for macOS. See what Activity Monitor hides: visualize process trees, inspect open files, view environment variables, and kill stubborn apps instantly.">
+  <meta property="og:image" content="https://process-spy.app/assets/og-image.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@rob3rth">
+  <meta name="twitter:title" content="ProcessSpy – The macOS Process Explorer & Advanced Monitor">
+  <meta name="twitter:description" content="The native alternative to Sysinternals Process Explorer for macOS. See what Activity Monitor hides: visualize process trees, inspect open files, view environment variables, and kill stubborn apps instantly.">
+  <meta name="twitter:image" content="https://process-spy.app/assets/og-image.png">
+
+  <title>ProcessSpy – The macOS Process Explorer &amp; Advanced Monitor</title>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "ProcessSpy",
+    "operatingSystem": "macOS",
+    "applicationCategory": "UtilitiesApplication",
+    "offers": {
+      "@type": "Offer",
+      "price": "34.99",
+      "priceCurrency": "USD",
+      "url": "https://process-spy.app/archive/ProcessSpy_1.15.2.dmg"
+    },
+    "publisher": {
+      "@type": "Person",
+      "name": "Robert Varga",
+      "url": "https://process-spy.app"
+    },
+    "description": "ProcessSpy is an advanced macOS process monitoring tool for developers, system administrators and power users.",
+    "softwareVersion": "1.15.2",
+    "downloadUrl": "https://process-spy.app/archive/ProcessSpy_1.15.2.dmg"
+  }
+  </script>
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is ProcessSpy safe to install on my Mac?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. ProcessSpy is Apple-notarized and distributed as a signed .app inside a .dmg. It's verified and safe to use on both Intel and Apple Silicon Macs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does ProcessSpy support older versions of macOS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ProcessSpy is designed for macOS 14 and newer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the license model?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The license is valid for one user on unlimited devices. It includes lifetime updates and new features."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is there a trial or free version available?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ProcessSpy offers a fully functional free version with core features. Certain advanced capabilities require a license purchase."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are there any limitations in the free version?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The tool is fully functional, except paid features. You can use it as long as you like. If you find it useful, consider purchasing a license to support development and unlock advanced features."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does ProcessSpy affect system performance?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "ProcessSpy is designed to be lightweight and efficient. It uses minimal CPU and memory, so it won't slow down your Mac during monitoring."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does ProcessSpy send any data to the internet?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. ProcessSpy runs entirely on your Mac. It does not collect, transmit, or store any process data remotely. Everything stays local."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it safe to buy through Gumroad?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Gumroad is a well-established platform used by thousands of independent developers and creators. Your payment is processed securely by Stripe — your card details never touch my servers. You'll get an order confirmation and license key by email immediately after purchase."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why don't you have your own checkout / payment page?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because I'm a solo developer and I'd rather spend my time improving the product than building payment infrastructure. Gumroad handles billing, VAT, receipts — reliably, for millions of transactions."
+          }
+        }
+      ]
+    }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    #app { font-family: Avenir, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  </style>
+</head>
+
+<body id="app">
+  <div class="relative container mx-auto bg-gray-50 max-w-7xl p-6 rounded-lg shadow-md">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-50 bg-gray-50/90 h-50 flex items-center p-4 border-b border-gray-300 backdrop-blur-sm">
+      <div class="flex items-center grow">
+        <img alt="ProcessSpy logo" src="assets/logo.png" class="-ml-2" style="width:80px; height:auto">
+        <span class="invisible sm:visible text-3xl font-extrabold text-blue-900 ml-3">ProcessSpy</span>
+      </div>
+      <div class="flex flex-col items-center text-center mt-4">
+        <a
+          onclick="storeDownload()"
+          href="/archive/ProcessSpy_1.15.2.dmg"
+          rel="nofollow"
+          class="bg-blue-900 hover:bg-yellow-500 text-white font-semibold text-lg sm:text-xl px-6 py-3 rounded-full shadow-md hover:shadow-lg transition-all duration-200 w-48 sm:w-64 text-center"
+        >
+          Download Now
+        </a>
+        <span class="text-xs mt-1 text-gray-500">v1.15.2, macOS 14+, Apple Silicon &amp; Intel</span>
+        <span class="text-xs text-gray-500">Apple-notarized .app in .dmg (~5MB)</span>
+      </div>
+    </header>
+
+    <!-- Hero -->
+    <div class="lg:flex mt-8 max-w-7xl">
+      <div class="lg:shrink-0 lg:w-1/3 p-6">
+        <h1 class="text-4xl sm:text-5xl xl:text-6xl font-extrabold text-blue-900 leading-[0.95]">
+          Monitor macOS Processes
+          <span class="text-yellow-500 bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent"> Like a Pro.</span>
+        </h1>
+        <p class="mt-5 text-gray-700 text-base sm:text-lg leading-relaxed">In-depth monitoring with advanced features:</p>
+        <ul class="mt-6 text-gray-600 list-disc list-inside space-y-2">
+          <li><b class="text-blue-900">Per-process CPU &amp; memory history</b></li>
+          <li><b class="text-blue-900">Finished process recall</b> — nothing disappears</li>
+          <li><b class="text-blue-900">CPU QoS breakdown</b> &amp; memory footprint</li>
+          <li><b class="text-blue-900">Real-time disk I/O</b> &amp; memory pressure rates</li>
+          <li><b class="text-blue-900">Point-and-click</b> process discovery</li>
+          <li><b class="text-blue-900">JavaScript filters</b> &amp; regex search</li>
+          <li><b class="text-blue-900">Aggregate totals</b> in hierarchy view</li>
+          <li><b class="text-blue-900">Menu bar</b> dashboard</li>
+        </ul>
+      </div>
+      <div class="mt-6 md:mt-0 lg:w-2/3 flex justify-center">
+        <img alt="In-depth macOS process monitoring" src="assets/main.png" class="rounded-2xl lg:mt-5 ml-4 max-w-full h-auto object-contain">
+      </div>
+    </div>
+
+    <div class="mt-14 md:mt-16 max-w-6xl mx-auto">
+      <div class="flex flex-col items-center justify-center gap-2 text-center mb-8 md:mb-10">
+        <span class="text-yellow-500 text-sm font-semibold uppercase tracking-[0.18em]">What people are saying</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8 items-stretch">
+        <blockquote class="bg-white rounded-3xl shadow-[0_12px_34px_rgba(15,23,42,0.08)] p-7 md:p-8 border border-gray-100 flex flex-col">
+          <p class="text-gray-700 italic text-[1.05rem] leading-8 flex-1">
+            “All the information in one clear and intuitive interface — brilliant work, thank you very much!”
+          </p>
+          <footer class="mt-6 text-sm font-semibold text-blue-900">
+            Daniel Jarusch <span class="text-gray-400 font-normal">— verified buyer</span>
+          </footer>
+        </blockquote>
+
+        <blockquote class="bg-white rounded-3xl shadow-[0_12px_34px_rgba(15,23,42,0.08)] p-7 md:p-8 border border-gray-100 flex flex-col">
+          <p class="text-gray-700 italic text-[1.05rem] leading-8 flex-1">
+            “I was looking for an equivalent to SysInternals ProcessExplorer for Windows. This is it — it has all the features.”
+          </p>
+          <footer class="mt-6 text-sm font-semibold text-blue-900">
+            Arie Stavchansky <span class="text-gray-400 font-normal">— verified buyer</span>
+          </footer>
+        </blockquote>
+
+        <blockquote class="bg-white rounded-3xl shadow-[0_12px_34px_rgba(15,23,42,0.08)] p-7 md:p-8 border border-gray-100 flex flex-col">
+          <p class="text-gray-700 italic text-[1.05rem] leading-8 flex-1">
+            “ProcessSpy is more than a prettier Activity Monitor. The depth here is genuinely impressive.”
+          </p>
+          <footer class="mt-6 text-sm font-semibold text-blue-900">
+            <a
+                    href="https://appaddict.app/post/processspy-after-a-year"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="hover:text-yellow-500 transition-colors duration-200 underline"
+            >
+              Lou Plummer
+            </a>
+            <span class="text-gray-400 font-normal">— App Addict review</span>
+          </footer>
+        </blockquote>
+      </div>
+    </div>
+
+
+    <!-- Designed for macOS -->
+    <div class="mt-24 px-4 text-center max-w-4xl mx-auto">
+      <h2 class="text-3xl font-extrabold text-blue-900 mb-4">Designed for macOS</h2>
+      <p class="text-lg text-gray-600">
+        ProcessSpy uses native APIs and UI elements to deliver a fast, responsive, and Mac-first experience. No bloated cross-platform layers — just smooth performance and tight system integration.
+      </p>
+      <p class="text-lg font-bold text-blue-900">ProcessSpy supports macOS 27 Golden Gate.</p>
+    </div>
+
+    <!-- More Powerful Features -->
+    <div class="mt-20">
+      <h2 class="text-4xl font-extrabold text-center text-blue-900 mb-12">More Powerful Features</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 px-4 md:px-0 max-w-7xl mx-auto">
+
+        <div class="bg-white rounded-2xl shadow-md p-6 hover:shadow-lg transition-all duration-200 flex flex-col">
+          <div class="overflow-hidden rounded-xl mb-4">
+            <img src="assets/menubar-light.png" alt="Menu bar dashboard showing real-time system health monitoring in ProcessSpy" class="w-full h-auto object-cover">
+          </div>
+          <h3 class="text-xl font-bold text-blue-900 mb-2">Powerful Monitoring, Zero Interruption</h3>
+          <p class="text-gray-600">
+            Get the full ProcessSpy experience without leaving your workflow. The menu bar dashboard delivers real-time system health tracking and advanced management tools in a compact drop-down. Enjoy main-window features on the fly, including powerful JavaScript filters and secondary process details—like developer signatures—displayed right beneath the app name for instant identification.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md p-6 hover:shadow-lg transition-all duration-200 flex flex-col">
+          <div class="overflow-hidden rounded-xl mb-4">
+            <img src="assets/inspect-process-resources.png" alt="Inspector pane in ProcessSpy showing process resources, signature and memory details" class="w-full h-auto object-cover">
+          </div>
+          <h3 class="text-xl font-bold text-blue-900 mb-2">Uncover Every Detail with the Inspector Pane</h3>
+          <p class="text-gray-600">
+            Stop guessing what your apps are doing under the hood. Our detailed inspection view reveals exactly how an application interacts with your system. Instantly verify if an app is running natively, check its digital signature, track its precise memory footprint, and monitor disk read/write speeds. It's the ultimate troubleshooting companion for developers and power users.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md p-6 hover:shadow-lg transition-all duration-200 flex flex-col">
+          <div class="overflow-hidden rounded-xl mb-4">
+            <img src="assets/history-recording.png" alt="ProcessSpy history recording showing CPU and memory usage timelines" class="w-full h-auto object-cover">
+          </div>
+          <h3 class="text-xl font-bold text-blue-900 mb-2">Track and Analyze Performance Over Time</h3>
+          <p class="text-gray-600">
+            Don't let transient performance spikes go unnoticed. ProcessSpy logs historical data for CPU, Memory, and Threads, mapping out aggregate values and application active states on detailed visual timelines. Easily pinpoint exactly when a resource spike occurred, view peak and average usage metrics, and export your findings directly to CSV for deeper analysis or reporting.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md p-6 hover:shadow-lg transition-all duration-200 flex flex-col">
+          <div class="overflow-hidden rounded-xl mb-4">
+            <img src="assets/advanced-tree-view.png" alt="Advanced tree view in ProcessSpy showing process hierarchies with aggregate CPU and memory totals" class="w-full h-auto object-cover">
+          </div>
+          <h3 class="text-xl font-bold text-blue-900 mb-2">Unravel Complex App Hierarchies</h3>
+          <p class="text-gray-600">
+            Modern macOS apps often spawn countless helpers and background tasks. ProcessSpy's Advanced Tree View makes sense of the chaos by intuitively grouping child processes and automatically linking related XPC services based on their responsible PID. Instantly gauge the true system impact of an app with rolled-up aggregate totals for CPU, Memory, and Threads—all while retaining the full power of real-time search and custom JavaScript filtering.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md p-6 hover:shadow-lg transition-all duration-200">
+          <img src="assets/remember_finished_processes.png" alt="ProcessSpy remembering finished processes with their command line arguments and metadata" class="rounded-lg mb-4 w-full h-auto">
+          <h3 class="text-xl font-bold text-blue-900 mb-2">Remember finished processes</h3>
+          <p class="text-gray-600">
+            ProcessSpy remembers finished processes, their command line arguments, environment variables, history, and other details for later review. The tool also shows how much time is left until it forgets the process completely.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-md p-6 hover:shadow-lg transition-all duration-200">
+          <img src="assets/regex_search.png" alt="Multi-property and regex search in ProcessSpy filtering processes by name and command line" class="rounded-lg mb-4 w-full h-auto">
+          <h3 class="text-xl font-bold text-blue-900 mb-2">Multi-property and regex search</h3>
+          <p class="text-gray-600">
+            Quick-search in ProcessSpy supports regular expressions and multiple properties at once. For example, you can search for processes with "java" in the name and "-Xmx" in the command line. See <a class="underline hover:text-yellow-500 transition-colors duration-200" href="https://docs.process-spy.app">docs</a> for more info.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Why I Built ProcessSpy -->
+    <div class="mt-24 max-w-5xl mx-auto px-4 text-center">
+      <h2 class="text-4xl font-extrabold text-blue-900 mb-6">Why I Built ProcessSpy</h2>
+      <p class="text-lg text-gray-700 leading-relaxed">
+        I was juggling several Java apps, each using a different JDK version — and I couldn't tell which process was which in Activity Monitor.
+        All I saw was "java". No version, no path, no details.
+        <br class="hidden sm:inline">
+        So I built <span class="font-semibold text-blue-900">ProcessSpy</span> — a developer-focused tool that shows full command-line info,
+        version details, environment variables, and more. I hope you will find it as useful as I do.
+        <br class="hidden sm:inline">
+        -Robert
+      </p>
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="mt-16 max-w-5xl mx-auto px-4">
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-blue-900 text-center mb-8">How ProcessSpy Compares</h2>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full table-auto border-collapse border border-gray-300 rounded-lg overflow-hidden shadow-sm">
+          <thead>
+          <tr class="bg-blue-900 text-white text-left">
+            <th class="p-4 font-semibold">Feature</th>
+            <th class="p-4 font-semibold">Activity Monitor</th>
+            <th class="p-4 font-semibold">ProcessSpy</th>
+          </tr>
+          </thead>
+          <tbody class="text-gray-700">
+
+          <!-- Resource insight -->
+          <tr class="bg-blue-50">
+            <td colspan="3" class="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-blue-900">Resource insight</td>
+          </tr>
+          <tr class="bg-gray-50 border-t border-gray-200">
+            <td class="p-4">CPU QoS breakdown</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+          <tr class="bg-gray-50 border-t border-gray-200">
+            <td class="p-4">Memory footprint with peak tracking</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+          <tr class="bg-gray-50 border-t border-gray-200">
+            <td class="p-4">Disk I/O and memory pressure per second</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+          <tr class="bg-gray-50 border-t border-gray-200">
+            <td class="p-4">Aggregate values in hierarchy mode</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅ CPU, Memory, Threads</td>
+          </tr>
+          <tr class="bg-gray-50 border-t border-gray-200">
+            <td class="p-4">Per-process mini CPU graph</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+
+          <!-- Process identification -->
+          <tr class="bg-blue-50 border-t-2 border-gray-300">
+            <td colspan="3" class="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-blue-900">Process identification</td>
+          </tr>
+          <tr class="bg-gray-50 border-t border-gray-200">
+            <td class="p-4">Distinguish between same-named processes</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅ Shows versions and paths</td>
+          </tr>
+          <tr class="bg-gray-50 border-t border-gray-200">
+            <td class="p-4">See full command-line &amp; path</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+          <tr class="bg-gray-50 border-t border-gray-200">
+            <td class="p-4">Start time and tagging new processes</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+          <tr class="bg-gray-50 border-t border-gray-200">
+            <td class="p-4">Timeline visualization</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+
+          <!-- Search & filtering -->
+          <tr class="bg-blue-50 border-t-2 border-gray-300">
+            <td colspan="3" class="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-blue-900">Search &amp; filtering</td>
+          </tr>
+          <tr class="bg-gray-50 border-t border-gray-200">
+            <td class="p-4">Multi-property and regex quick-search</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+          <tr class="bg-gray-50 border-t border-gray-200">
+            <td class="p-4">Advanced filters (JS-based)</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+
+          <!-- Workflow -->
+          <tr class="bg-blue-50 border-t-2 border-gray-300">
+            <td colspan="3" class="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-blue-900">Workflow</td>
+          </tr>
+          <tr class="bg-gray-50 border-t border-gray-200">
+            <td class="p-4">Menu bar dashboard</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+          <tr class="bg-gray-50 border-t border-gray-200">
+            <td class="p-4">Run Shortcuts on process events</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+
+          <!-- Paid: history & analysis -->
+          <tr class="bg-blue-50 border-t-2 border-gray-300">
+            <td colspan="3" class="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-blue-900">
+              History &amp; analysis
+              <span style="display:inline-flex;align-items:center;gap:3px;margin-left:8px;padding:2px 8px;background:#d97706;color:#fff;font-size:10px;font-weight:700;letter-spacing:0.06em;border-radius:9999px;text-transform:uppercase;vertical-align:middle;line-height:1.4;">
+            Paid
+          </span>
+            </td>
+          </tr>
+          <tr class="bg-white border-t border-gray-200">
+            <td class="p-4">CPU &amp; Memory History</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+          <tr class="bg-white border-t border-gray-200">
+            <td class="p-4">Remembers finished processes</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+          <tr class="bg-white border-t border-gray-200">
+            <td class="p-4">History Export to CSV</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+
+          <!-- Paid: deep inspection -->
+          <tr class="bg-blue-50 border-t-2 border-gray-300">
+            <td colspan="3" class="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-blue-900">
+              Deep inspection
+              <span style="display:inline-flex;align-items:center;gap:3px;margin-left:8px;padding:2px 8px;background:#d97706;color:#fff;font-size:10px;font-weight:700;letter-spacing:0.06em;border-radius:9999px;text-transform:uppercase;vertical-align:middle;line-height:1.4;">
+            Paid
+          </span>
+            </td>
+          </tr>
+          <tr class="bg-white border-t border-gray-200">
+            <td class="p-4">Environment variables</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+          <tr class="bg-white border-t border-gray-200">
+            <td class="p-4">Entitlements, Info.plist, Bundle ID</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+          <tr class="bg-white border-t border-gray-200">
+            <td class="p-4">Signature info</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+          <tr class="bg-white border-t border-gray-200">
+            <td class="p-4">Startup entry (daemon, agent …)</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+          <tr class="bg-white border-t border-gray-200">
+            <td class="p-4">Launched By (responsible PID)</td>
+            <td class="p-4">❌</td>
+            <td class="p-4">✅</td>
+          </tr>
+
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Pricing -->
+    <h3 class="text-lg font-semibold text-blue-900 mb-3 text-center mt-10">
+      A license to unlock paid features can be purchased on <a class="text-yellow-500" href="https://rob3rth.gumroad.com/l/yzukse">Gumroad</a> for $34.99 (lifetime updates, unlimited devices)
+    </h3>
+
+    <script type="text/javascript" src="https://developer.setapp.com/setapp-badge/index.js" async></script>
+
+    <div class="mt-4 text-center">
+      <p class="text-sm text-gray-600 mb-3">
+        Also available on Setapp ($14.99/year or $34.99 lifetime).
+      </p>
+      <div class="flex justify-center">
+        <setapp-badge appId="1944" vendorId="1575" theme="dark"></setapp-badge>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="mt-24 max-w-7xl mx-auto px-4">
+      <h2 class="text-4xl font-extrabold text-blue-900 text-center mb-12">Frequently Asked Questions</h2>
+
+      <div class="max-w-2xl mx-auto divide-y divide-gray-200">
+
+        <div class="faq-item">
+          <button onclick="toggleFaq(this)" aria-expanded="false"
+                  class="w-full flex items-center justify-between gap-4 py-5 text-left group">
+            <span class="text-base font-semibold text-blue-900 group-hover:text-blue-700 transition-colors">Is ProcessSpy safe to install on my Mac?</span>
+            <svg class="faq-icon flex-shrink-0 w-5 h-5 text-gray-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="faq-body hidden pb-5 text-gray-600">
+            ProcessSpy is Apple-notarized and distributed as a signed <code class="text-sm bg-gray-100 px-1 rounded">.app</code> inside a <code class="text-sm bg-gray-100 px-1 rounded">.dmg</code>. It's verified and safe to use on both Intel and Apple Silicon Macs.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button onclick="toggleFaq(this)" aria-expanded="false"
+                  class="w-full flex items-center justify-between gap-4 py-5 text-left group">
+            <span class="text-base font-semibold text-blue-900 group-hover:text-blue-700 transition-colors">Does ProcessSpy support older versions of macOS?</span>
+            <svg class="faq-icon flex-shrink-0 w-5 h-5 text-gray-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="faq-body hidden pb-5 text-gray-600">
+            ProcessSpy is designed for macOS 14 and newer.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button onclick="toggleFaq(this)" aria-expanded="false"
+                  class="w-full flex items-center justify-between gap-4 py-5 text-left group">
+            <span class="text-base font-semibold text-blue-900 group-hover:text-blue-700 transition-colors">What is the license model?</span>
+            <svg class="faq-icon flex-shrink-0 w-5 h-5 text-gray-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="faq-body hidden pb-5 text-gray-600">
+            The license is valid for one user on unlimited devices. It includes lifetime updates and new features.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button onclick="toggleFaq(this)" aria-expanded="false"
+                  class="w-full flex items-center justify-between gap-4 py-5 text-left group">
+            <span class="text-base font-semibold text-blue-900 group-hover:text-blue-700 transition-colors">Is there a trial or free version available?</span>
+            <svg class="faq-icon flex-shrink-0 w-5 h-5 text-gray-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="faq-body hidden pb-5 text-gray-600">
+            ProcessSpy offers a fully functional free version with core features. Certain advanced capabilities require a license purchase.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button onclick="toggleFaq(this)" aria-expanded="false"
+                  class="w-full flex items-center justify-between gap-4 py-5 text-left group">
+            <span class="text-base font-semibold text-blue-900 group-hover:text-blue-700 transition-colors">Are there any limitations in the free version?</span>
+            <svg class="faq-icon flex-shrink-0 w-5 h-5 text-gray-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="faq-body hidden pb-5 text-gray-600">
+            The tool is fully functional, except paid features. You can use it as long as you like. If you find it useful, consider purchasing a license to support development and unlock advanced features.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button onclick="toggleFaq(this)" aria-expanded="false"
+                  class="w-full flex items-center justify-between gap-4 py-5 text-left group">
+            <span class="text-base font-semibold text-blue-900 group-hover:text-blue-700 transition-colors">Does ProcessSpy affect system performance?</span>
+            <svg class="faq-icon flex-shrink-0 w-5 h-5 text-gray-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="faq-body hidden pb-5 text-gray-600">
+            ProcessSpy is designed to be lightweight and efficient. It uses minimal CPU and memory, so it won't slow down your Mac during monitoring.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button onclick="toggleFaq(this)" aria-expanded="false"
+                  class="w-full flex items-center justify-between gap-4 py-5 text-left group">
+            <span class="text-base font-semibold text-blue-900 group-hover:text-blue-700 transition-colors">Does ProcessSpy send any data to the internet?</span>
+            <svg class="faq-icon flex-shrink-0 w-5 h-5 text-gray-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="faq-body hidden pb-5 text-gray-600">
+            No. ProcessSpy runs entirely on your Mac. It does not collect, transmit, or store any process data remotely. Everything stays local.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button onclick="toggleFaq(this)" aria-expanded="false"
+                  class="w-full flex items-center justify-between gap-4 py-5 text-left group">
+            <span class="text-base font-semibold text-blue-900 group-hover:text-blue-700 transition-colors">Is it safe to buy through Gumroad?</span>
+            <svg class="faq-icon flex-shrink-0 w-5 h-5 text-gray-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="faq-body hidden pb-5 text-gray-600">
+            Yes. Gumroad is a well-established platform used by thousands of independent developers and creators. Your payment is processed securely by Stripe — your card details never touch my servers. You'll get an order confirmation and license key by email immediately after purchase.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button onclick="toggleFaq(this)" aria-expanded="false"
+                  class="w-full flex items-center justify-between gap-4 py-5 text-left group">
+            <span class="text-base font-semibold text-blue-900 group-hover:text-blue-700 transition-colors">Why don't you have your own checkout / payment page?</span>
+            <svg class="faq-icon flex-shrink-0 w-5 h-5 text-gray-400 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="faq-body hidden pb-5 text-gray-600">
+            Because I'm a solo developer and I'd rather spend my time improving the product than building payment infrastructure. Gumroad handles billing, VAT, receipts — reliably, for millions of transactions.
+          </div>
+        </div>
+
+      </div>
+
+      <script>
+        function toggleFaq(btn) {
+          const item = btn.closest('.faq-item');
+          const body = item.querySelector('.faq-body');
+          const icon = item.querySelector('.faq-icon');
+          const isOpen = !body.classList.contains('hidden');
+
+          // Close all
+          document.querySelectorAll('.faq-item').forEach(el => {
+            el.querySelector('.faq-body').classList.add('hidden');
+            el.querySelector('.faq-icon').classList.remove('rotate-180');
+            el.querySelector('button').setAttribute('aria-expanded', 'false');
+          });
+
+          // Open clicked if it was closed
+          if (!isOpen) {
+            body.classList.remove('hidden');
+            icon.classList.add('rotate-180');
+            btn.setAttribute('aria-expanded', 'true');
+          }
+        }
+      </script>
+    </div>
+
+    <!-- Download CTA with user count -->
+    <div class="mt-24 mb-16 px-4 text-center">
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-blue-900 leading-tight">
+        Trusted by <span id="downloads-count" class="bg-gradient-to-r from-yellow-400 to-yellow-600 bg-clip-text text-transparent">thousands of</span> users.
+      </h2>
+      <p class="mt-4 text-lg text-gray-600 max-w-2xl mx-auto">
+        Join developers, power users, and system administrators using ProcessSpy to monitor macOS processes with precision and clarity.
+      </p>
+      <div class="mt-8 flex flex-col sm:flex-row justify-center items-center gap-4">
+        <a
+          onclick="storeDownload()"
+          href="/archive/ProcessSpy_1.15.2.dmg"
+          class="bg-blue-900 hover:bg-yellow-500 text-white font-semibold text-lg sm:text-xl px-6 py-3 rounded-full shadow-md hover:shadow-lg transition-all duration-200 w-64 text-center"
+        >
+          Download Now
+        </a>
+        <span class="text-gray-500 text-sm sm:text-base">macOS 14+, Apple Silicon &amp; Intel</span>
+      </div>
+    </div>
+
+    <!-- Homebrew -->
+    <div class="flex flex-col items-center text-center mt-16 mb-24 px-4">
+      <h3 class="text-xl sm:text-2xl font-bold text-blue-900">Prefer the Terminal?</h3>
+      <p class="mt-2 text-gray-600 mb-4">Install ProcessSpy quickly via Homebrew:</p>
+      <div class="w-full max-w-md rounded-lg overflow-hidden" style="background:#272822;">
+        <pre class="p-4 text-sm text-left overflow-x-auto m-0"><code style="color:#f8f8f2; font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;">brew install --cask processspy</code></pre>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-20 mb-16 px-6 py-10 bg-gray-50 text-gray-600 text-center sm:text-left max-w-7xl mx-auto rounded-lg shadow-inner">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+
+        <!-- Brand -->
+        <div>
+          <a href="/" class="flex items-center justify-center sm:justify-start">
+            <img alt="ProcessSpy logo" src="assets/logo.png" class="-ml-2" style="width:56px; height:auto">
+            <span class="text-2xl font-extrabold text-blue-900 ml-2">ProcessSpy</span>
+          </a>
+          <p class="mt-3 text-sm font-normal">
+            A native macOS task manager for developers, sysadmins, and power users.
+          </p>
+          <a
+                  onclick="storeDownload()"
+                  href="/archive/ProcessSpy_1.15.2.dmg"
+                  rel="nofollow"
+                  class="inline-block mt-4 bg-blue-900 hover:bg-yellow-500 text-white font-semibold px-5 py-2 rounded-full shadow-md hover:shadow-lg transition-all duration-200"
+          >
+            Download
+          </a>
+          <div class="text-xs text-gray-500 mt-2">v1.15.2 · macOS 14+</div>
+        </div>
+
+        <!-- Product -->
+        <div>
+          <h3 class="text-sm font-bold uppercase tracking-wide text-blue-900 mb-3">Product</h3>
+          <ul class="space-y-2 text-sm sm:text-base font-normal">
+            <li><a href="/task-manager-for-mac" class="hover:text-yellow-500 transition-colors duration-200">Task Manager for Mac</a></li>
+            <li><a href="/activity-monitor-alternative" class="hover:text-yellow-500 transition-colors duration-200">Activity Monitor Alternative</a></li>
+            <li><a href="/process-explorer-for-mac" class="hover:text-yellow-500 transition-colors duration-200">Process Explorer for Mac</a></li>
+            <li><a href="/identify-process-with-mouse-click" class="hover:text-yellow-500 transition-colors duration-200">Identify Process with Mouse Click</a></li>
+            <li><a href="/10-things-activity-monitor-doesnt-show" class="hover:text-yellow-500 transition-colors duration-200">10 Things Activity Monitor Doesn't Show</a></li>
+          </ul>
+        </div>
+
+        <!-- Resources -->
+        <div>
+          <h3 class="text-sm font-bold uppercase tracking-wide text-blue-900 mb-3">Resources</h3>
+          <ul class="space-y-2 text-sm sm:text-base font-normal">
+            <li>
+              <a href="https://github.com/robert-v/ProcessSpy-public" target="_blank" rel="noopener" class="inline-flex items-center gap-2 hover:text-yellow-500 transition-colors duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.009-.868-.013-1.703-2.782.604-3.369-1.34-3.369-1.34-.454-1.154-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.268 2.75 1.026A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.026 2.747-1.026.546 1.377.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.741 0 .267.18.579.688.481C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/></svg>
+                GitHub
+              </a>
+            </li>
+            <li><a href="/changelog" rel="noopener" class="hover:text-yellow-500 transition-colors duration-200">Changelog</a></li>
+            <li><a href="/eula" rel="noopener" class="hover:text-yellow-500 transition-colors duration-200">EULA</a></li>
+            <li><a href="/privacy-policy" rel="noopener" class="hover:text-yellow-500 transition-colors duration-200">Privacy Policy</a></li>
+            <li>
+              <a href="mailto:hello@process-spy.app" class="text-yellow-500 hover:text-yellow-400 transition-colors duration-200">hello@process-spy.app</a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- More from us -->
+        <div>
+          <h3 class="text-sm font-bold uppercase tracking-wide text-blue-900 mb-3">More from us</h3>
+          <ul class="space-y-2 text-sm sm:text-base font-normal">
+            <li><a href="https://restretto.app" target="_blank" rel="noopener" class="hover:text-yellow-500 transition-colors duration-200">Restretto — minimal REST client for Mac</a></li>
+            <li><a href="https://github.com/robert-v/Essence-public" target="_blank" rel="noopener" class="hover:text-yellow-500 transition-colors duration-200">Essence — focused log viewer for Mac</a></li>
+            <li><a href="https://github.com/robert-v/Mutate-public" target="_blank" rel="noopener" class="hover:text-yellow-500 transition-colors duration-200">Mutate — inline text transformations for Mac</a></li>
+          </ul>
+        </div>
+
+      </div>
+
+      <!-- Bottom bar -->
+      <div class="mt-10 pt-6 border-t border-gray-300 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 text-sm font-normal">
+        <span>© 2026 ProcessSpy</span>
+        <span>
+          Created with <span class="text-red-500">❤️</span> by
+          <a href="https://twitter.com/rob3rth" target="_blank" rel="noopener" class="underline text-yellow-500 hover:text-yellow-400 font-semibold">@rob3rth</a>
+          in
+          <span class="text-xl align-middle" aria-label="European Union flag" role="img">🇪🇺</span>
+        </span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Vercel Analytics -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+
+  <script>
+    // Track downloads and update the counter display
+    fetch('https://backend.process-spy.app/api/downloads')
+      .then(res => res.json())
+      .then(data => {
+        if (data && data.message) {
+          document.getElementById('downloads-count').textContent = data.message.toLocaleString();
+        }
+      })
+      .catch(() => { /* keep fallback text */ });
+
+    function storeDownload() {
+      fetch('https://backend.process-spy.app/api/downloads', {
+        method: 'POST',
+        body: ''
+      }).catch(() => {});
+    }
+
+    // Strip query params from URL on load (keeps clean canonical URLs)
+    if (window.location.search) {
+      const url = new URL(window.location.href);
+      window.history.replaceState({}, '', url.origin + url.pathname + url.hash);
+    }
+  </script>
+
+</body>
+</html>

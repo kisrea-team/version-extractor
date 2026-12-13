@@ -1,0 +1,108 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html><title>OpenAL Soft - Software 3D Audio</title>
+<body><center><h1>OpenAL Soft</h1></center>
+<br/>
+<p>Contents:<br/>
+<ul>
+<li><a href="#overview">Overview</a></li>
+<li><a href="#features">Features</a></li>
+<li><a href="#release">Release</a></li>
+<li><a href="#download">Download</a></li>
+<li><a href="#installing">Installing</a></li>
+</ul>
+<br/>
+<hr/>
+<a name="overview"><h2>Overview</h2></a>
+<p>OpenAL Soft is an LGPL-licensed, cross-platform, software implementation of the <a href="https://openal.org/">OpenAL 3D audio API</a>.<br/>
+OpenAL provides capabilities for playing audio in a virtual 3D environment. Distance attenuation, doppler shift, and directional sound emitters are among the features handled by the API. More advanced effects, including air absorption, occlusion, and environmental reverb, are available through the EFX extension. It also facilitates streaming audio, multi-channel buffers, and audio capture.</p>
+
+<p>If you wish to report a bug or make a feature request, please check <a href="https://github.com/kcat/openal-soft/issues">issue tracker</a> on the GitHub repository.<br/>
+You can ask for help in IRC, #openal on irc.libera.chat (see <a href="https://libera.chat/">https://libera.chat/</a> and <a href="https://libera.chat/guides">https://libera.chat/guides</a> for more information on libera.chat and connecting to it).</p>
+
+<hr/>
+<a name="features"><h2>Features</h2></a>
+<p>This library is multi-platform, with support for Linux, Windows, Android, OS X, iOS, and more. Audio backends for PipeWire, PulseAudio, ALSA, WASAPI, OpenSL, CoreAudio, OSS, JACK, DirectSound, WinMM, Solaris, SoundIO, PortAudio, SDL2, SDL3, "Null" Output, and a .wav file writer are currently implemented. Loopback devices are also supported for playback to interface with other audio systems.</p>
+
+<p>OpenAL Soft supports many extensions, including but not limited to AL_EXT_MCFORMATS and AL_EXT_FLOAT32 for multi-channel and floating-point formats, AL_EXT_BFORMAT for B-Format (ambisonic) soundfield audio buffers, and ALC_EXT_EFX for environmental audio effects such as reverb, occlusion, and obstruction. It supports mono, stereo, 4-channel, 5.1, 7.1, HRTF, UHJ, and B-Format output.</p>
+
+<hr/>
+<a name="release"><h2>OpenAL Soft 1.25.2 is now available!</h2></a>
+The changes from 1.25.1 include:<br/>
+<ul>
+<li>Fixed the library version string for builds made without Git repo info.</li>
+<li>Fixed an STL hardening assertion in the reverb effect.</li>
+<li>Fixed a potential crash for builds made with older PipeWire headers.</li>
+<li>Fixed capturing mono from a stereo or greater WASAPI input device.</li>
+<li>Fixed building on macOS without std::format.</li>
+<li>Fixed height encoding for TSME output.</li>
+<li>Fixed the Super Stereo decoder's stereo separation with TSME output.</li>
+<li>Implemented 3D processing for the Distortion, Chorus, Flanger, Pitch Shifter, and Frequency Shifter effects.</li>
+<li>Improved handling duplicate device names from PipeWire.</li>
+<li>Added support for 7.1.4 output autodetection with CoreAudio.</li>
+<li>Added capture support to the SDL3 backend.</li>
+<li>Added support for device added and removed events to the SDL3 backend.</li>
+<li>Removed use of "protected" visibility for exported symbols, now using the normal "default" visibility.</li>
+<li>Actually changed the default Super Stereo width to 0.46.</li>
+</ul>
+The changes from 1.25.0 include:<br/>
+<ul>
+<li>Fixed the OpenSL and JACK backends.</li>
+<li>Fixed WASAPI and CoreAudio capture.</li>
+<li>Fixed building the OSS backend with OSS v4.</li>
+<li>Fixed a debug assertion with HRTF enabled.</li>
+<li>Fixed an STL hardening assertion in the polyphase resampler with certain resampling ratios.</li>
+<li>Added a new stereo-encoding option for Tetraphonic Surround Matrix Encoding.</li>
+</ul>
+The changes from 1.24.3 include:<br/>
+<ul>
+<li>Updated library codebase to C++20.</li>
+<li>Fixed alcIsExtensionPresent to do a case-insensitive compare.</li>
+<li>Fixed potential noise when switching reverbs.</li>
+<li>Fixed reverb panning with certain output modes.</li>
+<li>Fixed retrieving the alGetProcAddressDirect extension function.</li>
+<li>Fixed negative source offsets with a callback buffer.</li>
+<li>Fixed a memory issue that could occur in rare situations with looping sources.</li>
+<li>Fixed compiling for and running on older macOS versions.</li>
+<li>Fixed using unicode in environment variable values on Windows.</li>
+<li>Fixed memory alignment issues with 32-bit MinGW builds.</li>
+<li>Fixed a crash in sofa-info with SOFA files that have null strings.</li>
+<li>Updated alsoft-config to Qt6.</li>
+<li>Added build options for STL hardening.<br/>
+Performant checks meant for production are enabled by default.</li>
+<li>Added support for fourth-order ambisonics.</li>
+<li>Added support for CAF files to the Wave Writer backend.</li>
+<li>Added optional support for C++20 modules.<br/>
+These are intended to be copied into projects wishing to use them, since modules depend on being built with compatible compile flags as the sources they're imported into.</li>
+<li>Added a .note.dlopen section to ELF shared library builds to record dynamic dependencies for build maintainers.</li>
+<li>Converted the headers to XML files, which are used to generate the headers (and modules) with a script.<br/>
+Other scripts can be made to generate bindings for various other languages.</li>
+<li>Changed AL_PANNING_ENABLED_SOFT to allow being toggled on playing sources.</li>
+<li>Changed the default period size to 512 sample frames.</li>
+<li>Changed the default Super Stereo width to 0.46.</li>
+</ul>
+<hr/>
+<a name="download"><h2>Download</h2></a>
+<p>Building OpenAL Soft needs <a href="https://cmake.org/">CMake</a> version 3.13 or newer (older versions may possibly work as well, but are untested). Autotools is not supported. It should build on most compilers supporting C++20.</p>
+
+<p>The latest release is 1.25.2, and is available in source form.<br/>
+<a href="openal-releases/openal-soft-1.25.2.tar.bz2">openal-soft-1.25.2.tar.bz2</a><br/>
+Win32 and Win64 binaries are also provided.<br/>
+<a href="openal-binaries/openal-soft-1.25.2-bin.zip">openal-soft-1.25.2-bin.zip</a></p>
+
+<p>A more up-to-date Git repository is <a href="https://github.com/kcat/openal-soft">available at GitHub</a> and <a href="https://repo.or.cz/w/openal-soft.git">repo.or.cz</a>.<br/>
+Note that you will need to install <a href="https://git-scm.com/">Git</a> to download it.</p>
+
+<p>Older releases can be found <a href="./openal-releases/">here</a>, and older binaries can be found <a href="./openal-binaries/">here</a>.</p>
+
+<hr/>
+<a name="installing"><h2>Source Install</h2></a>
+<p>To install OpenAL Soft, first extract it. It will automatically extract itself into the openal-soft-1.25.2/ directory. Using your favorite shell, go into the build/ directory, and run:<br/>
+<tt>cmake ..</tt><br/>
+Alternatively, you can use any available CMake front-end, like cmake-gui, ccmake, or your preferred IDE's CMake project parser.</p>
+
+<p>Assuming configuration went well, you can then build it. The command<br/>
+<tt>cmake --build .</tt><br/>
+will instruct CMake to build the project with the toolchain chosen during configuration (often GNU Make or NMake, although others are possible).</p>
+
+</body>
+</html>

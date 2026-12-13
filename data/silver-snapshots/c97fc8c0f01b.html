@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Ears for macOS — retina studio</title>
+<style>
+  :root {
+    --paper: #f7f1e6;
+    --paper-2: #efe6d3;
+    --ink: #1c1b1a;
+    --ink-soft: #4a4641;
+    --coral: #e2674a;
+    --coral-deep: #b94a30;
+    --rose: #9c2f1c;
+    --rule: #1c1b1a14;
+    --shadow: 0 1px 0 #1c1b1a0a, 0 12px 28px -16px #1c1b1a33;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .serif { font-family: "New York", "Iowan Old Style", "Hoefler Text", Georgia, "Times New Roman", serif; }
+  a { color: var(--coral-deep); text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 28px; }
+
+  nav.top {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 22px 0;
+  }
+  .brand { display: grid; grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; font-weight: 600; letter-spacing: -0.01em; }
+  .brand a { color: inherit; text-decoration: none; }
+  .brand .dot {
+    width: 28px; height: 28px; border-radius: 9px;
+    background: radial-gradient(circle at 30% 30%, #fff 0 18%, var(--coral) 19% 60%, var(--coral-deep) 61%);
+    box-shadow: inset 0 0 0 1px #00000010;
+  }
+  .brand small { grid-column: 2; color: var(--ink-soft); font-weight: 400; line-height: 1.1; }
+  nav.top ul { display: flex; gap: 26px; list-style: none; padding: 0; margin: 0; }
+  nav.top ul a { color: var(--ink); font-weight: 500; }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--coral-deep); font-weight: 600; font-size: 13px;
+    letter-spacing: 0.12em; text-transform: uppercase;
+  }
+  .eyebrow::before {
+    content: ""; width: 22px; height: 1px; background: var(--coral-deep);
+  }
+  .eyebrow-label { display: inline; }
+  .case-sensitive { text-transform: none; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--ink); color: var(--paper);
+    padding: 13px 20px; border-radius: 999px; font-weight: 600;
+    box-shadow: var(--shadow);
+  }
+  .btn:hover { background: var(--coral-deep); text-decoration: none; }
+  .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px #1c1b1a30; }
+  .btn.ghost:hover { background: #1c1b1a08; color: var(--ink); }
+
+  .product-hero {
+    padding: 52px 0 40px;
+    display: grid;
+    grid-template-columns: 1fr minmax(320px, 470px);
+    gap: 44px;
+    align-items: center;
+  }
+  .hero-copy h1 {
+    font-size: clamp(46px, 6.6vw, 88px);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    margin: 18px 0;
+    font-weight: 600;
+  }
+  .hero-copy h1 em { font-style: italic; color: var(--coral-deep); }
+  .hero-copy .lede {
+    font-size: 22px;
+    max-width: 650px;
+    color: var(--ink-soft);
+    margin: 0 0 28px;
+  }
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .meta-row {
+    margin-top: 34px; display: flex; gap: 24px; flex-wrap: wrap;
+    color: var(--ink-soft); font-size: 14px;
+  }
+  .meta-row span { display: inline-flex; align-items: center; gap: 8px; }
+  .meta-row span::before { content: "•"; color: var(--coral); }
+
+  .app-visual {
+    background: #fffdf6;
+    border: 1px solid #1c1b1a0d;
+    border-radius: 28px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+  }
+  .app-icon {
+    width: 118px;
+    height: 118px;
+    border-radius: 27px;
+    display: block;
+    margin: -58px auto 22px;
+    box-shadow: 0 18px 34px -20px #00000066;
+  }
+  .audio-panel {
+    border: 1px solid #1c1b1a18;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #fcfbf5;
+  }
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 18px;
+    background: #f2ead9;
+    border-bottom: 1px solid #1c1b1a12;
+    font-weight: 700;
+  }
+  .panel-head kbd {
+    color: var(--coral-deep);
+    font: 700 13px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+  }
+  .device-list {
+    list-style: none;
+    margin: 0;
+    padding: 10px;
+    display: grid;
+    gap: 8px;
+  }
+  .device-list li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #1c1b1a0d;
+    border-radius: 14px;
+    background: #fffdf6;
+  }
+  .device-list li.active {
+    background: #fff0e8;
+    border-color: #e2674a40;
+  }
+  .device-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: var(--paper);
+    font-weight: 800;
+  }
+  .device-name { font-weight: 700; line-height: 1.2; }
+  .device-kind {
+    color: var(--ink-soft);
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  .device-key {
+    color: var(--coral-deep);
+    font-weight: 800;
+    font-size: 13px;
+  }
+  .mute-panel {
+    margin-top: 16px;
+    border-radius: 16px;
+    padding: 16px;
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 0 14px 26px -22px #000;
+  }
+  .mute-panel strong {
+    display: block;
+    margin-bottom: 12px;
+    color: #f3b08b;
+  }
+  .mute-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    border: 1px solid #ffffff18;
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .toggle {
+    width: 48px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--coral);
+    position: relative;
+    flex: 0 0 auto;
+  }
+  .toggle::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--paper);
+  }
+
+  section { padding: 46px 0; }
+  .section-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+  .section-head h2 {
+    font-size: clamp(30px, 3.4vw, 48px);
+    letter-spacing: -0.02em; margin: 0; font-weight: 600;
+  }
+  .section-head p { color: var(--ink-soft); margin: 0; max-width: 430px; }
+  .screenshot-band {
+    background: var(--paper-2);
+    border-radius: 28px;
+    padding: 34px;
+    display: grid;
+    gap: 24px;
+  }
+  .screenshot-copy {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+  .screenshot-copy h2 {
+    font-size: clamp(30px, 3.4vw, 48px);
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    margin: 0;
+    font-weight: 600;
+  }
+  .screenshot-copy p {
+    color: var(--ink-soft);
+    margin: 0;
+    max-width: 410px;
+  }
+  .screenshot-frame,
+  .pref-shot {
+    margin: 0;
+  }
+  .screenshot-frame a,
+  .pref-shot a {
+    display: block;
+  }
+  .screenshot-frame a:hover,
+  .pref-shot a:hover {
+    text-decoration: none;
+  }
+  .screenshot-frame img,
+  .pref-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 22px;
+    border: 1px solid #1c1b1a18;
+    box-shadow: 0 28px 58px -34px #1c1b1a80;
+    background: #000;
+  }
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+  .feature {
+    background: #fffdf6;
+    border: 1px solid #1c1b1a0d;
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+  .feature b { display: block; font-size: 20px; margin-bottom: 8px; }
+  .feature p { color: var(--ink-soft); margin: 0; }
+
+  .split-band {
+    background: var(--paper-2);
+    border-radius: 28px;
+    padding: 42px;
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 38px;
+    align-items: start;
+  }
+  .split-band h2,
+  .dark-band h2 {
+    font-size: clamp(30px, 3.4vw, 48px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin: 10px 0 0;
+  }
+  .split-band p,
+  .dark-band p {
+    color: var(--ink-soft);
+    font-size: 18px;
+    margin: 0 0 16px;
+  }
+  .mode-list {
+    display: grid;
+    gap: 12px;
+  }
+  .mode-list div {
+    background: #fffdf680;
+    border: 1px solid #1c1b1a0d;
+    border-radius: 16px;
+    padding: 16px 18px;
+    font-weight: 600;
+  }
+  .mode-list span { color: var(--coral-deep); }
+
+  .dark-band {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 28px;
+    padding: 44px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 36px;
+    align-items: center;
+  }
+  .dark-band .eyebrow { color: #f3b08b; }
+  .dark-band .eyebrow::before { background: #f3b08b; }
+  .dark-band p { color: #f7f1e6c0; }
+  .automation-card {
+    border: 1px solid #f7f1e626;
+    border-radius: 18px;
+    padding: 18px;
+    background: #ffffff08;
+  }
+  .automation-card label {
+    display: block;
+    color: #f3b08b;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .code-block {
+    padding: 12px;
+    border-radius: 12px;
+    background: #00000028;
+    color: #f7f1e6d8;
+    font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    overflow-wrap: anywhere;
+  }
+
+  .link-columns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .link-columns h3 { margin: 0 0 12px; font-size: 18px; }
+  .link-columns ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; }
+  .link-columns li { color: var(--ink-soft); }
+  .preferences-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  .pref-shot {
+    background: #fffdf6;
+    border: 1px solid #1c1b1a0d;
+    border-radius: 22px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .pref-shot img {
+    border-radius: 16px;
+    box-shadow: none;
+  }
+  .pref-shot figcaption {
+    color: var(--ink-soft);
+    font-size: 14px;
+    margin-top: 12px;
+  }
+  .quote-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  blockquote {
+    margin: 0;
+    background: #fffdf6;
+    border: 1px solid #1c1b1a0d;
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+  blockquote p {
+    margin: 0 0 16px;
+    color: var(--ink);
+    font-size: 20px;
+  }
+  blockquote cite {
+    color: var(--ink-soft);
+    font-style: normal;
+    font-size: 14px;
+  }
+  .final-cta {
+    text-align: center;
+    border: 1px solid #1c1b1a18;
+    border-radius: 28px;
+    padding: 42px 28px;
+  }
+  .final-cta h2 {
+    font-size: clamp(30px, 3.4vw, 46px);
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+  }
+  .final-cta p { color: var(--ink-soft); margin: 0 auto 24px; max-width: 560px; }
+
+  footer {
+    margin-top: 60px; padding: 36px 0 56px;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-soft); font-size: 14px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 18px;
+  }
+  footer .links a { color: var(--ink); margin-right: 18px; }
+
+  @media (max-width: 900px) {
+    .product-hero,
+    .split-band,
+    .dark-band {
+      grid-template-columns: 1fr;
+    }
+    .app-visual { margin-top: 30px; }
+    .feature-grid,
+    .link-columns,
+    .preferences-gallery,
+    .quote-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .wrap { padding: 0 20px; }
+    nav.top { align-items: flex-start; gap: 18px; }
+    nav.top ul { gap: 14px; flex-wrap: wrap; justify-content: flex-end; }
+    .product-hero { padding-top: 38px; }
+    .hero-copy h1 { font-size: 44px; }
+    .hero-copy .lede { font-size: 19px; }
+    .screenshot-copy {
+      align-items: start;
+      flex-direction: column;
+    }
+    .screenshot-band {
+      padding: 22px;
+    }
+    .screenshot-frame img {
+      border-radius: 16px;
+    }
+    .feature-grid,
+    .link-columns,
+    .preferences-gallery,
+    .quote-grid {
+      grid-template-columns: 1fr;
+    }
+    .split-band,
+    .dark-band {
+      padding: 28px;
+    }
+  }
+</style>
+<!-- Privacy-friendly analytics by Plausible -->
+<script async src="https://plausible.io/js/pa-TP9F88Nny9ssCZbysiF6Q.js"></script>
+<script>
+  window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+  plausible.init()
+</script>
+</head>
+<body>
+  <div class="wrap">
+
+    <nav class="top">
+      <div class="brand">
+        <span class="dot" aria-hidden="true"></span>
+        <a href="https://retina.studio">retina studio</a>
+        <small>est. 2007</small>
+      </div>
+      <ul>
+        <li><a href="/#about">About</a></li>
+        <li><a href="/do-good/">Do&nbsp;Good</a></li>
+        <li><a href="/support/">Support</a></li>
+      </ul>
+    </nav>
+
+    <header class="product-hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-label">Ears for <span class="case-sensitive">macOS</span></span></div>
+        <h1 class="serif">
+          Change audio<br />
+          without losing <em>focus.</em>
+        </h1>
+        <p class="lede">
+          Ears is the instant audio switcher for macOS. Press a hotkey, choose your
+          speakers or microphone, and keep moving without opening System Settings.
+        </p>
+        <div class="cta-row">
+          <a class="btn" href="https://retina.studio/ears/download/">Free Download</a>
+          <a class="btn ghost paddle_button" data-theme="none" data-product="591998" href="https://buy.paddle.com/product/591998">Purchase Ears</a>
+        </div>
+      </div>
+
+      <div class="app-visual" aria-label="Ears audio switcher preview">
+        <img class="app-icon" src="/images/ears.png" width="118" height="118" alt="Ears app icon" />
+        <div class="audio-panel">
+          <div class="panel-head">
+            <span>Audio Output</span>
+            <kbd>Shift-Command-A</kbd>
+          </div>
+          <ul class="device-list">
+            <li class="active">
+              <span class="device-icon">A</span>
+              <div>
+                <div class="device-name">AirPods Pro</div>
+                <div class="device-kind">Bluetooth output</div>
+              </div>
+              <span class="device-key">1</span>
+            </li>
+            <li>
+              <span class="device-icon">I</span>
+              <div>
+                <div class="device-name">iMac Speakers</div>
+                <div class="device-kind">Built-in output</div>
+              </div>
+              <span class="device-key">2</span>
+            </li>
+            <li>
+              <span class="device-icon">U</span>
+              <div>
+                <div class="device-name">USB Microphone</div>
+                <div class="device-kind">Input favorite</div>
+              </div>
+              <span class="device-key">3</span>
+            </li>
+          </ul>
+        </div>
+        <div class="mute-panel">
+          <strong>Instamute</strong>
+          <div class="mute-row">
+            <span>Push to Talk enabled</span>
+            <span class="toggle" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section>
+      <div class="section-head">
+        <h2 class="serif">Your Mac has too many audio paths for System Settings.</h2>
+        <p>Headphones, speakers, webcams, microphones, meetings, music. Ears gives those switches a direct keyboard path.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <b>Switch instantly</b>
+          <p>Summon Ears with a hotkey, then pick output and input devices with arrow keys or shortcut keys.</p>
+        </article>
+        <article class="feature">
+          <b>Mute globally</b>
+          <p>Instamute gives your microphone one reliable hotkey from any app, even when the meeting app is not focused.</p>
+        </article>
+        <article class="feature">
+          <b>Set volumes</b>
+          <p>Choose default input and output volumes for specific devices so switching does not surprise you.</p>
+        </article>
+        <article class="feature">
+          <b>AutoConnect</b>
+          <p>Mark Bluetooth devices as favorites and connect to them with shortcuts, Dock menus, or the menu bar.</p>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <div class="screenshot-band">
+        <div class="screenshot-copy">
+          <h2 class="serif">Pick output and input without opening System Settings.</h2>
+          <p>The main Ears window keeps outputs, inputs, linked device sets, and shortcut hints visible in one focused place.</p>
+        </div>
+        <figure class="screenshot-frame">
+          <a href="/images/ears-screenshot.png" aria-label="View the Ears main window screenshot full size">
+            <img src="/images/ears-screenshot.png" width="1620" height="1192" alt="Screenshot of the Ears app window showing output devices, input devices, linked devices, and a Select Devices button." />
+          </a>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <div class="split-band">
+        <div>
+          <div class="eyebrow">Instamute</div>
+          <h2 class="serif">One mute key for every meeting app.</h2>
+        </div>
+        <div>
+          <p>
+            Zoom, Slack, Microsoft Teams, Google Meet, and the rest all use different
+            shortcuts. Ears gives your microphone its own global control, independent of
+            whichever app currently has focus.
+          </p>
+          <div class="mode-list">
+            <div><span>Toggle</span> mute on and off like a switch</div>
+            <div><span>Push to Talk</span> stays muted until you hold the hotkey</div>
+            <div><span>Push to Mute</span> works like a cough button</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="dark-band">
+        <div>
+          <div class="eyebrow">Geeks Rejoice</div>
+          <h2 class="serif">Control sound from scripts, launchers, and workflows.</h2>
+          <p>
+            Ears can be controlled from the command line or AppleScript, so you can wire
+            audio changes into launcher actions, shell scripts, and personal automation.
+          </p>
+        </div>
+        <div class="automation-card" aria-label="Ears command line example">
+          <label>Command line</label>
+          <div class="code-block">ears --output "iMac Pro Speakers"<br />ears --input "USB Microphone"<br />ears --mute</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2 class="serif">Small controls that prevent audio surprises.</h2>
+        <p>Ears does one job, but it covers the edge cases that make audio switching annoying.</p>
+      </div>
+      <div class="link-columns">
+        <div>
+          <h3>Switching</h3>
+          <ul>
+            <li>Keyboard-first device picker</li>
+            <li>Input and output selection</li>
+            <li>Menu bar and Dock access</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Meetings</h3>
+          <ul>
+            <li>Global mute hotkey</li>
+            <li>Push to Talk mode</li>
+            <li>Push to Mute mode</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Confidence</h3>
+          <ul>
+            <li>Device-change notifications</li>
+            <li>Spoken announcements</li>
+            <li>Per-device default volumes</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2 class="serif">Preferences for the little details.</h2>
+        <p>Set the global hotkey, choose your mute behavior, and mark favorite Bluetooth devices for quick reconnects.</p>
+      </div>
+      <div class="preferences-gallery">
+        <figure class="pref-shot">
+          <a href="/images/ears-screenshot2.png" aria-label="View the Ears General preferences screenshot full size">
+            <img src="/images/ears-screenshot2.png" width="1224" height="906" alt="Screenshot of Ears Preferences showing general settings for hotkeys, notifications, spoken device changes, login launch, and the CLI utility." />
+          </a>
+          <figcaption>General settings for hotkeys, notifications, spoken changes, login launch, and the CLI utility.</figcaption>
+        </figure>
+        <figure class="pref-shot">
+          <a href="/images/ears-screenshot3.png" aria-label="View the Ears Instamute preferences screenshot full size">
+            <img src="/images/ears-screenshot3.png" width="1224" height="846" alt="Screenshot of Ears Preferences showing Instamute settings for mute mode, shortcut, Dock icon behavior, and status bezel." />
+          </a>
+          <figcaption>Instamute settings for meeting-safe microphone control from anywhere on your Mac.</figcaption>
+        </figure>
+        <figure class="pref-shot">
+          <a href="/images/ears-screenshot4.png" aria-label="View the Ears Favorites preferences screenshot full size">
+            <img src="/images/ears-screenshot4.png" width="1494" height="946" alt="Screenshot of Ears Preferences showing favorite devices and connect shortcuts." />
+          </a>
+          <figcaption>Favorites let Bluetooth devices appear in the menu and attach their own connect shortcuts.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2 class="serif">Built for the audio hops you make all day.</h2>
+        <p>A few common moves Ears makes faster and less fragile.</p>
+      </div>
+      <div class="quote-grid">
+        <blockquote>
+          <p>Send music to speakers, then jump to AirPods when the room gets loud.</p>
+          <cite>Output switching</cite>
+        </blockquote>
+        <blockquote>
+          <p>Use AirPods for listening while a USB microphone handles the meeting.</p>
+          <cite>Input plus output</cite>
+        </blockquote>
+        <blockquote>
+          <p>Mute your mic globally without remembering every app's shortcut.</p>
+          <cite>Meeting control</cite>
+        </blockquote>
+      </div>
+    </section>
+
+    <section>
+      <div class="final-cta">
+        <h2 class="serif">Stop visiting System Settings for sound.</h2>
+        <p>Download Ears for free, then buy a license for one user across multiple Macs when it earns a spot in your menu bar.</p>
+        <div class="cta-row" style="justify-content:center;">
+          <a class="btn" href="https://retina.studio/ears/download/">Free Download</a>
+          <a class="btn ghost paddle_button" data-theme="none" data-product="591998" href="https://buy.paddle.com/product/591998">Purchase Ears</a>
+        </div>
+      </div>
+    </section>
+
+    <footer id="support">
+      <div>© 2007–2026 Retina Studio · Richmond, VA</div>
+      <div class="links">
+        <a href="/support/">Support</a>
+        <a href="/support/license/">License lookup</a>
+      </div>
+    </footer>
+
+  </div>
+<script src="https://cdn.paddle.com/paddle/paddle.js"></script>
+<script>
+  Paddle.Setup({ vendor: 337 });
+</script>
+</body>
+</html>

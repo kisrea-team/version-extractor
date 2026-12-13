@@ -1,0 +1,291 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
+<html xml:lang="en" xmlns="http://www.w3.org/1999/xhtml">
+ <head>
+  <meta content="text/html; charset=UTF-8" http-equiv="Content-Type" />
+  <title>SSLsplit - transparent SSL/TLS interception</title>
+  <meta content="noodp,noydir" name="robots" />
+  <meta content="Daniel Roethlisberger" name="author" />
+  <link href="favicon.ico" rel="shortcut icon" type="image/x-icon" />
+  <link href="css/screen.css" rel="stylesheet" type="text/css" />
+  <link href="css/highlight/default.css" rel="stylesheet" type="text/css" />
+  <script src="js/highlight.pack.js" type="text/javascript"></script>
+  <script type="text/javascript">
+   hljs.initHighlightingOnLoad();
+  </script>
+ </head>
+ <body>
+  <div id="outer">
+   <div id="logo">
+    <a href="/"><img alt="roe" src="img/logo.png" title="roe" /></a>
+   </div>
+   <!--
+   <div id="sidebar">
+    <div class="menu" id="pagemenu">
+     <h6>This Page<sup>&nbsp;</sup></h6>
+     <ul>
+      <li>
+       <a href="/Index">View</a>
+      </li>
+      <li>
+       <a href="/Index/edit">Edit</a>
+      </li>
+      <li>
+       <a href="/Index/rename">Rename</a>
+      </li>
+     </ul>
+    </div>
+    <div class="menu" id="wikimenu">
+     <h6>This Wiki<sup>&nbsp;</sup></h6>
+     <ul>
+      <li>
+       <a href="/">Main Page</a>
+      </li>
+      <li>
+       <a href="/login">Login</a>
+      </li>
+     </ul>
+    </div>
+   </div>
+   -->
+   <div id="page">
+    <div id="content_header">
+    <h6>2025-02-04</h6>
+    </div>
+    <div id="content">
+     <div id="page_content">
+
+     <h1>SSLsplit - transparent SSL/TLS interception</h1>
+<p>Copyright 2009--2019 Daniel Roethlisberger and contributors. All rights reserved.<br />
+Licensed under a <a href="https://github.com/droe/sslsplit/blob/master/LICENSE.md">two-clause BSD license</a>.</p>
+<h2>tl;dr</h2>
+<p>Latest release:
+<a href="https://mirror.roe.ch/rel/sslsplit/sslsplit-0.5.5.tar.bz2">sslsplit-0.5.5.tar.bz2</a>
+(<a href="https://mirror.roe.ch/rel/sslsplit/sslsplit-0.5.5.tar.bz2.asc">.asc</a>)<br />
+Documentation:
+<a href="https://mirror.roe.ch/rel/sslsplit/sslsplit-0.5.5.1.txt">sslsplit(1)</a>
+--- <a href="https://mirror.roe.ch/rel/sslsplit/sslsplit-0.5.5.conf.5.txt">sslsplit.conf(5)</a>
+--- <a href="https://github.com/droe/sslsplit/blob/0.5.5/README.md">README.md</a>
+--- <a href="https://github.com/droe/sslsplit/blob/0.5.5/NEWS.md">NEWS.md</a><br />
+Development:
+<a href="https://github.com/droe/sslsplit">droe/sslsplit</a>
+--- follow <a href="https://infosec.exchange/@droe">@droe</a> for news</p>
+<h2>Overview</h2>
+<p>SSLsplit is a tool for man-in-the-middle attacks against SSL/TLS encrypted
+network connections.  It is intended to be useful for network forensics,
+application security analysis and penetration testing.</p>
+<p>SSLsplit is designed to transparently terminate connections that are redirected
+to it using a network address translation engine.  SSLsplit then terminates
+SSL/TLS and initiates a new SSL/TLS connection to the original destination
+address, while logging all data transmitted.  Besides NAT based operation,
+SSLsplit also supports static destinations and using the server name indicated
+by SNI as upstream destination.  SSLsplit is purely a transparent proxy and
+cannot act as a HTTP or SOCKS proxy configured in a browser.</p>
+<p>SSLsplit supports plain TCP, plain SSL, HTTP and HTTPS connections over both
+IPv4 and IPv6.  It also has the ability to dynamically upgrade plain TCP to SSL
+in order to generically support SMTP STARTTLS and similar upgrade mechanisms.
+SSLsplit fully supports Server Name Indication (SNI) and is able to work with
+RSA, DSA and ECDSA keys and DHE and ECDHE cipher suites.  Depending on the
+version of OpenSSL built against, SSLsplit supports SSL 3.0, TLS 1.0, TLS 1.1
+and TLS 1.2, and optionally SSL 2.0 as well.</p>
+<p>For SSL and HTTPS connections, SSLsplit generates and signs forged X509v3
+certificates on-the-fly, mimicking the original server certificate's subject
+DN, subjectAltName extension and other characteristics.  SSLsplit has the
+ability to use existing certificates of which the private key is available,
+instead of generating forged ones.  SSLsplit supports NULL-prefix CN
+certificates but otherwise does not implement exploits against specific
+certificate verification vulnerabilities in SSL/TLS stacks.</p>
+<p>SSLsplit implements a number of defences against mechanisms which would
+normally prevent MitM attacks or make them more difficult.  SSLsplit can deny
+OCSP requests in a generic way.  For HTTP and HTTPS connections, SSLsplit
+mangles headers to prevent server-instructed public key pinning (HPKP), avoid
+strict transport security restrictions (HSTS), avoid Certificate Transparency
+enforcement (Expect-CT) and prevent switching to QUIC/SPDY, HTTP/2 or WebSockets
+(Upgrade, Alternate Protocols).  HTTP compression, encodings and keep-alive are
+disabled to make the logs more readable.</p>
+<p>Logging options include traditional SSLsplit connect and content log
+files as well as PCAP files and mirroring decrypted traffic to a network
+interface.  Additionally, certificates, master secrets and local process
+information can be logged.</p>
+<h2>Usage</h2>
+<pre><code>% sslsplit -h
+Usage: sslsplit [-D] [-f conffile] [-o opt=val] [options...] [proxyspecs...]
+  -f conffile use conffile to load configuration from
+  -o opt=val  override conffile option opt with value val
+  -c pemfile  use CA cert (and key) from pemfile to sign forged certs
+  -k pemfile  use CA key (and cert) from pemfile to sign forged certs
+  -C pemfile  use CA chain from pemfile (intermediate and root CA certs)
+  -K pemfile  use key from pemfile for leaf certs (default: generate)
+  -q crlurl   use URL as CRL distribution point for all forged certs
+  -t certdir  use cert+chain+key PEM files from certdir to target all sites
+              matching the common names (non-matching: -T or generate if CA)
+  -A pemfile  use cert+chain+key PEM file as fallback leaf cert when none of
+              those given by -t match, instead of generating one on the fly
+  -w gendir   write leaf key and only generated certificates to gendir
+  -W gendir   write leaf key and all certificates to gendir
+  -O          deny all OCSP requests on all proxyspecs
+  -P          passthrough SSL connections if they cannot be split because of
+              client cert auth or no matching cert and no CA (default: drop)
+  -a pemfile  use cert from pemfile when destination requests client certs
+  -b pemfile  use key from pemfile when destination requests client certs
+  -g pemfile  use DH group params from pemfile (default: keyfiles or auto)
+  -G curve    use ECDH named curve (default: prime256v1)
+  -Z          disable SSL/TLS compression on all connections
+  -r proto    only support one of ssl3 tls10 tls11 tls12 (default: all)
+  -R proto    disable one of ssl3 tls10 tls11 tls12 (default: none)
+  -s ciphers  use the given OpenSSL cipher suite spec (default: ALL:-aNULL)
+  -x engine   load OpenSSL engine with the given identifier
+  -e engine   specify default NAT engine to use (default: pf)
+  -E          list available NAT engines and exit
+  -u user     drop privileges to user (default if run as root: nobody)
+  -m group    when using -u, override group (default: primary group of user)
+  -j jaildir  chroot() to jaildir (impacts sni proxyspecs, see manual page)
+  -p pidfile  write pid to pidfile (default: no pid file)
+  -l logfile  connect log: log one line summary per connection to logfile
+  -L logfile  content log: full data to file or named pipe (excludes -S/-F)
+  -S logdir   content log: full data to separate files in dir (excludes -L/-F)
+  -F pathspec content log: full data to sep files with % subst (excl. -L/-S):
+              %T - initial connection time as an ISO 8601 UTC timestamp
+              %d - destination host and port
+              %D - destination host
+              %p - destination port
+              %s - source host and port
+              %S - source host
+              %q - source port
+              %x - base name of local process        (requires -i)
+              %X - full path to local process        (requires -i)
+              %u - user name or id of local process  (requires -i)
+              %g - group name or id of local process (requires -i)
+              %% - literal &#x27;%&#x27;
+      e.g.    &quot;/var/log/sslsplit/%X/%u-%s-%d-%T.log&quot;
+  -X pcapfile pcap log: packets to pcapfile (excludes -Y/-y)
+  -Y pcapdir  pcap log: packets to separate files in dir (excludes -X/-y)
+  -y pathspec pcap log: packets to sep files with % subst (excl. -X/-Y):
+              see option -F for pathspec format
+  -I if       mirror packets to interface
+  -T addr     mirror packets to target address (used with -I)
+  -M logfile  log master keys to logfile in SSLKEYLOGFILE format
+  -i          look up local process owning each connection for logging
+  -d          daemon mode: run in background, log error messages to syslog
+  -D          debug mode: run in foreground, log debug messages on stderr
+  -V          print version information and exit
+  -h          print usage information and exit
+  proxyspec = type listenaddr+port [natengine|targetaddr+port|&quot;sni&quot;+port]
+      e.g.    http 0.0.0.0 8080 www.roe.ch 80  # http/4; static hostname dst
+              https ::1 8443 2001:db8::1 443   # https/6; static address dst
+              https 127.0.0.1 9443 sni 443     # https/4; SNI DNS lookups
+              tcp 127.0.0.1 10025              # tcp/4; default NAT engine
+              ssl 2001:db8::2 9999 pf          # ssl/6; NAT engine &#x27;pf&#x27;
+              autossl ::1 10025                # autossl/6; STARTTLS et al
+Example:
+  sslsplit -k ca.key -c ca.pem -P  https 127.0.0.1 8443  https ::1 8443
+</code></pre>
+<p>See the manual page
+<a href="https://mirror.roe.ch/rel/sslsplit/sslsplit-0.5.5.1.txt">sslsplit(1)</a>
+for details on using SSLsplit and setting up the various NAT engines.</p>
+<h2>Requirements</h2>
+<p>SSLsplit depends on the OpenSSL, libevent 2.x, libpcap and libnet 1.1.x
+libraries by default; libpcap and libnet are not needed if the mirroring feature
+is omitted.  The build depends on GNU make and a POSIX.2 environment in <code>PATH</code>.
+If available, pkg-config is used to locate and configure the dependencies.  The
+optional unit tests depend on the check library.</p>
+<p>SSLsplit currently supports the following operating systems and NAT engines:</p>
+<ul>
+<li>FreeBSD: pf rdr and divert-to, ipfw fwd, ipfilter rdr</li>
+<li>OpenBSD: pf rdr-to and divert-to</li>
+<li>Linux: netfilter REDIRECT and TPROXY</li>
+<li>Mac OS X: ipfw fwd and pf rdr</li>
+</ul>
+<p>Support for local process information (<code>-i</code>) is currently available on Mac OS X and FreeBSD.</p>
+<p>SSL/TLS features and compatibility greatly depend on the version of OpenSSL linked against.  For optimal results, use a recent release of OpenSSL or LibreSSL.</p>
+<h2>Installation</h2>
+<p>SSLsplit is <a href="https://repology.org/metapackage/sslsplit/versions">available as a package or port</a> on the following systems, with varying up-to-dateness:</p>
+<ul>
+<li>FreeBSD: <a href="https://www.freshports.org/security/sslsplit/">security/sslsplit</a></li>
+<li>OpenBSD: <a href="https://cvsweb.openbsd.org/cgi-bin/cvsweb/ports/security/sslsplit/">security/sslsplit</a></li>
+<li>NetBSD: <a href="https://pkgsrc.se/security/sslsplit">security/sslsplit</a></li>
+<li>DragonFly BSD: <a href="https://github.com/DragonFlyBSD/DPorts/tree/master/security/sslsplit">security/sslsplit</a></li>
+<li>Mac OS X Homebrew: <a href="https://github.com/Homebrew/homebrew-core/pull/2401">sslsplit</a></li>
+<li>Arch Linux: <a href="https://www.archlinux.org/packages/sslsplit">sslsplit</a></li>
+<li>ALT Linux autoimports: sslsplit</li>
+<li>Debian: <a href="https://packages.debian.org/sslsplit">sslsplit</a></li>
+<li>Ubuntu: <a href="https://packages.ubuntu.com/sslsplit">sslsplit</a></li>
+<li>Gentoo: <a href="https://packages.gentoo.org/packages/net-analyzer/sslsplit">net-analyzer/sslsplit</a></li>
+<li>Fedora/RHEL/CentOS: <a href="https://apps.fedoraproject.org/packages/sslsplit">sslsplit</a></li>
+<li>OpenSUSE: <a href="https://build.opensuse.org/package/show/security/sslsplit">security/sslsplit</a></li>
+<li>Mageia: <a href="http://mageia.madb.org/package/show/application/0/name/sslsplit">sslsplit</a></li>
+<li><del>ArchAssault: <a href="https://archassault.org/packages/?q=sslsplit">sslsplit</a></del></li>
+<li>BlackArch Linux: <a href="https://github.com/BlackArch/blackarch/tree/master/packages/sslsplit">sslsplit</a></li>
+<li>Kali Linux: <a href="https://gitlab.com/kalilinux/packages/sslsplit/">sslsplit</a></li>
+<li><del>Backtrack: <a href="http://redmine.backtrack-linux.org:8080/issues/916">sslsplit</a></del></li>
+<li>WiFi Pineapple Infusion: <a href="https://wifipineapple.com/?infusions">sslsplit</a></li>
+</ul>
+<p>To install from source:</p>
+<pre><code>make
+make test       # optional unit tests
+make sudotest   # optional unit tests requiring privileges
+make install    # optional install
+</code></pre>
+<p>Dependencies are autoconfigured using pkg-config.  If dependencies are not
+picked up and fixing <code>PKG_CONFIG_PATH</code> does not help, you can specify their
+respective locations manually by setting <code>OPENSSL_BASE</code>, <code>LIBEVENT_BASE</code>,
+<code>LIBPCAP_BASE</code>, <code>LIBNET_BASE</code> and/or <code>CHECK_BASE</code> to the respective prefixes.</p>
+<p>You can override the default install prefix (<code>/usr/local</code>) by setting <code>PREFIX</code>.
+For more build options and build-time defaults see <code>GNUmakefile</code> and <code>defaults.h</code>.</p>
+<h2>Development</h2>
+<p>SSLsplit is being developed on Github.  For bug reports, please use the Github
+issue tracker.  For patch submissions, please send me pull requests.</p>
+<p><a href="https://github.com/droe/sslsplit">https://github.com/droe/sslsplit</a></p>
+<p><a href="https://travis-ci.org/droe/sslsplit"><img src="https://travis-ci.org/droe/sslsplit.png" alt="Build Status" /></a></p>
+<h2>Further Reading and Success Stories</h2>
+<p>These links are provided in the hope that they may be useful, but without implying endorsement of any kind.</p>
+<ul>
+<li><a href="http://blog.philippheckel.com/2013/08/04/use-sslsplit-to-transparently-sniff-tls-ssl-connections/">Use SSLsplit to transparently sniff TLS/SSL connections – including non-HTTP(S) protocols</a> by Philipp C. Heckel</li>
+<li><a href="http://www.claudiodinardo.com/arp-spoofing-mitm-attack-over-ssl-splitted-connections-and-fake-ca-certificate-forging-all-together-against-an-iphone/">ARP spoofing, MITM attack over SSL-splitted connections, and fake CA certificate forging. All together. Against an iPhone</a> by Claudio Di Nardo</li>
+<li><a href="http://www.richardyau.com/?p=300">How to Create a Transparent SSL Forward Proxy using SSLsplit on CentOS 7.x to Capture/Sniff SSL packets</a> by Richard Yau</li>
+<li><a href="https://www.trustwave.com/Resources/SpiderLabs-Blog/Intercepting-SSL-And-HTTPS-Traffic-With-mitmproxy-and-SSLsplit/">Intercepting SSL And HTTPS Traffic With mitmproxy and SSLsplit</a> by Vladimir Zakharevich and Martin Rakhmanov</li>
+<li><a href="http://blog.erratasec.com/2015/02/exploiting-superfish-certificate.html">Exploiting the Superfish certificate</a> by Robert Graham</li>
+<li><a href="http://www.ojscurity.com/2015/03/hljs.html">Exploiting the Superfish certificate, the OpenWRT way</a> by AO Itsuugo</li>
+<li><a href="http://silverskylabs.github.io/yakhak/">Yik Hak: Smashing the Yak</a> by Sanford Moskowitz</li>
+<li><a href="http://www.esev.com/blog/post/2013-10-fun-with-honeypots/">Fun with honeypots</a> by Eric Severance</li>
+<li><a href="https://www.os3.nl/_media/2013-2014/courses/ssn/projects/threema_report.pdf">Threema security assessment</a> by Hristo Dimitrov, Jan Laan and Guido Pineda</li>
+<li><a href="https://www.internetsociety.org/sites/default/files/01-2-UEOP2016.pdf">Experimental Analysis of Popular Anonymous, Ephemeral, and End-to-End Encrypted Apps</a> by Lucky
+Onwuzurike and Emiliano De Cristofaro, University College London</li>
+<li><a href="https://gepard.me/site/sslsplit-on-windows/">sslsplit on Windows</a> by Piotr Hałaczkiewicz</li>
+</ul>
+<p>Foreign language original content:</p>
+<ul>
+<li><a href="http://cryto.org/sslsplit-unter-kali-linux-einrichten/">SSLSplit (sic) unter Kali-Linux einrichten</a> by magnus at cryto dot org</li>
+<li><a href="http://www.foteviken.de/?p=2403">SSL-Traffic mit SSLsplit und Wireshark untersuchen</a> by Andreas Hainke</li>
+<li><a href="http://www.gurudelainformatica.es/2014/01/herramientas-para-realizar-mitm-man-in.html">Herramientas para realizar MITM (man-in-the-middle) en SLL (sic)</a> by Álvaro Paz</li>
+<li><a href="http://www.freebuf.com/tools/48016.html">SSL中间人证书攻击测试演练</a> by xia0k</li>
+<li><a href="http://zhiwei.li/text/2013/10/%E7%94%A8sslsplit%E5%88%86%E6%9E%90ssl%E8%BF%9E%E6%8E%A5-%E5%8C%85%E6%8B%AC%E9%9D%9Ehttps%E5%8D%8F%E8%AE%AE/">用SSLsplit分析SSL连接-包括非https协议</a> by Zhiwei Li</li>
+</ul>
+<p>Videos featuring SSLsplit:</p>
+<ul>
+<li><a href="https://www.youtube.com/watch?v=EyDaTkU2sKY">DetermineSubCAIdentity Bypass (Windows Update Code 80245006)</a> by SuperPhishers</li>
+<li><a href="https://www.youtube.com/watch?v=xlh_4VMoWhI">How to work with SSLSPLIT sslsplit (sic)</a> by Jatin Virmani</li>
+<li><a href="https://www.youtube.com/watch?v=7Ja2MiOSQtQ">Ataque a HSTS con Wifi Pineapple</a> by Juan Pablo Martinez Pulido</li>
+</ul>
+<p>SSLsplit is also mentioned in the following books:</p>
+<ul>
+<li>«<a href="http://books.google.ch/books?id=fQOLBAAAQBAJ&amp;lpg=PA123&amp;ots=sFcpTVFfG4&amp;dq=sslsplit&amp;pg=PA125#v=onepage&amp;q=sslsplit&amp;f=false">Bulletproof SSL and TLS</a>» by Ivan Ristić, the very recommended modern book on SSL/TLS; if you have an early release under the category &quot;SSL Stripping&quot; instead of &quot;MITM Certificate&quot;, which Ivan later fixed in the digital version of the book</li>
+<li>«<a href="https://books.google.ch/books?id=h_CoCwAAQBAJ&amp;pg=PA206&amp;dq=sslsplit&amp;ots=6h7n_RmgMh#v=onepage&amp;q=sslsplit&amp;f=false">Web Penetration Testing with Kali Linux</a>» by Juned Ahmed Ansari</li>
+</ul>
+<p><a href="http://github.com/droe/sslsplit"><img style="position: absolute; top: 0; right: 0; border: 0;" src="img/github-ribbon-red-topright.png" alt="Fork me on GitHub"/></a></p>
+
+
+     </div>
+    </div>
+    <div id="content_footer">
+     <!--
+     <h6>44dd3cf8</h6>
+     -->
+    </div>
+    <div id="footer">
+     <p>Copyright &copy; 1997&ndash;2025 <a href="//daniel.roe.ch/" rel="author">Daniel Roethlisberger</a> and contributors.</p>
+    </div>
+   </div>
+  </div>
+  <div id="bottom"></div>
+ </body>
+</html>

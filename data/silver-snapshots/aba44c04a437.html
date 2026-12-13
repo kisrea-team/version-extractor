@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Lagrange</title>
+<meta name="viewport" content="initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css?family=Roboto:100,400,300i,600,700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" media="screen" href="https://media.skyjake.fi/fonts/noto-emoji.css" type="text/css"/>
+<link rel="stylesheet" media="screen" href="https://media.skyjake.fi/fonts/fira-mono.css" type="text/css"/>
+<link rel="stylesheet" media="screen" href="https://media.skyjake.fi/fonts/symbola.css" type="text/css"/>
+<link rel="apple-touch-icon" sizes="57x57" href="/apple-icon-57x57.png">
+<link rel="apple-touch-icon" sizes="60x60" href="/apple-icon-60x60.png">
+<link rel="apple-touch-icon" sizes="72x72" href="/apple-icon-72x72.png">
+<link rel="apple-touch-icon" sizes="76x76" href="/apple-icon-76x76.png">
+<link rel="apple-touch-icon" sizes="114x114" href="/apple-icon-114x114.png">
+<link rel="apple-touch-icon" sizes="120x120" href="/apple-icon-120x120.png">
+<link rel="apple-touch-icon" sizes="144x144" href="/apple-icon-144x144.png">
+<link rel="apple-touch-icon" sizes="152x152" href="/apple-icon-152x152.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-icon-180x180.png">
+<link rel="icon" type="image/png" sizes="192x192"  href="/android-icon-192x192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="me" href="https://skyjake.fi/@jk">
+
+<style>
+/*
+ * Copyright 2026 Jaakko Keränen <jk@skyjake.fi>
+ * License: CC BY 4.0 -- https://creativecommons.org/licenses/by/4.0/
+ */
+
+body {
+    font-family: Roboto, sans-serif;
+    font-weight: 400;
+    font-size: 15pt;
+    line-height: 140%;
+    padding-left: 1em;
+    padding-right: 1em;
+    margin-top: 2em;
+    margin-bottom: 2em;
+}
+
+#container {
+    margin: auto;
+    max-width: 35em;
+}
+
+#banner {
+    display: none;
+    position: fixed;
+}
+
+#original {
+    font-size: 70%;
+    margin-top: 3em;
+    padding-left: 0.7em;
+    padding-right: 0.7em;
+    line-height: 130%;
+}
+
+h1 {
+    font-size: 200%;
+    font-weight: 700;
+    line-height: 120%;
+    margin-top: 1ex;
+}
+
+h2 {
+    font-size: 167%;
+    font-weight: 400;
+    line-height: 120%;
+    padding-top: 0.75ex;
+}
+
+h3 {
+    font-size: 133%;
+    font-weight: 700;
+    margin-left: 1.1em;
+    margin-bottom: 1ex;;
+}
+
+.site-icon {
+    display: inline-block;
+    font-family: "Noto Emoji";
+    font-size: 400%;
+    padding-top: 1.0ex;
+}
+
+.site-title {
+    font-weight: 100;
+    font-size: 200%;
+    padding-top: 1ex;
+}
+
+.link-icon {
+    display: inline-block;
+    width: 1.5em;
+    font-family: Symbola;
+    text-indent: 0;
+}
+
+.date-link {
+    font-weight: 100;
+}
+
+.tag-icon {
+    /* font-family: Symbola; */
+}
+
+div.link {
+    text-indent: -1.5em;
+    padding-left: 1.5em;
+    margin-top: 0.15em;
+    margin-bottom: 0.15em;
+}
+
+a {
+    text-decoration: none;
+    font-weight: 600;
+}
+
+p, ul {
+    margin-left: 1.5em;
+}
+
+p, ul li {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+p, ul li, blockquote {
+    text-align: justify;
+    hyphens: auto;
+}
+
+p:empty {
+    margin-top: 20pt;
+    margin-bottom: 20pt;
+}
+
+p.lede {
+    font-size: 120%;
+    margin-left: 1.25em;
+    line-height: 140%;
+}
+
+ul {
+    list-style: none;
+    margin-left: 0;
+    padding-left: 3em;
+}
+ul li {
+    margin-top: 5pt;
+    margin-bottom: 5pt;
+}
+ul li::before {
+    content: "•";
+    color: #aaffff;
+    font-weight: bold;
+    display: inline-block;
+    width: 1.1em;
+    margin-left: -1.1em;
+}
+
+blockquote {
+    margin-left: 2.25em;
+    margin-right: 1.25em;
+    font-style: italic;
+    font-weight: 300;
+    padding-left: 0.75em;
+    border-left: 1px solid #597f7d;
+}
+
+pre {
+    font-family: "Fira Mono", monospace;
+    font-size: 75%;
+    margin-left: 2em;
+    max-width: 100%;
+    overflow: auto;
+}
+
+img {
+    max-width: 100%;
+}
+
+/* Colors */
+
+html, body { background: #181714; color: #fff687; }
+p.lede { color: #f9f5c3; }
+blockquote { color: #aaffff; }
+pre { color: #aaffff; }
+h1 { color: #e5fbfb; }
+h2 { color: #c8f7f7; }
+h3 { color: #aaf3f3; }
+.gemini-link .link-icon { color: #00c0ff; }
+a, .gemini-link a { color: #fffcd2; }
+a:hover, .gemini-link a:hover { color: #00c0ff; }
+.web-link .link-icon { color: #ffc000; }
+.web-link a { color: #fffcd2; }
+.web-link a:hover { color: #ffc000; }
+.site-icon, .site-title { color: #806000; }
+#original { color: #806000; }
+#original a { color: #a07410; }
+
+@media (prefers-color-scheme: light) {
+    html, body { background: #fff; color: rgb(26, 24, 0); }
+    p.lede { color: rgb(102, 95, 0); }
+    blockquote { color: #008080; }
+    pre { color: #008080; }
+    h1 { color: rgb(160, 130, 0); }
+    h2 { color: rgb(76, 122, 51); }
+    h3 { color: rgb(0, 102, 102); }
+    ul li::before { color: #008080; }
+    .gemini-link .link-icon { color: rgb(10, 110, 130); }
+    a, .gemini-link a { color: rgb(26, 24, 0); }
+    a:hover, .gemini-link a:hover { color: rgb(24, 118, 137); }
+    .web-link .link-icon { color: rgb(210, 120, 10); }
+    .web-link a { color: rgb(63, 60, 19); }
+    .web-link a:hover { color: rgb(210, 120, 10); }
+    .site-icon, .site-title { color: #db1; }
+    #original { color: #806000; }
+    #original a { color: #a07410; }
+}
+
+/* Responsivity */
+
+@media only screen and (min-width: 1200px) {
+        #banner { display: block; }
+        h1 { padding-top: 1ex; }
+}
+
+@media only screen and (max-width: 1199px) {
+        #banner {
+                display: block;
+                position: static;
+                margin: auto;
+                max-width: 37em;
+                margin-bottom: 2em;
+        }
+        #banner .site-icon, #banner .site-title {
+                display: inline-block;
+        }
+        #banner .site-icon {
+                font-size: 200%;
+                padding-top: 0.5ex;
+        }
+	.site-icon, .site-title { color: #ffc000; }
+
+        @media (prefers-color-scheme: light) {
+            .site-icon, .site-title { color: #db1; }
+        }
+}
+
+@media only screen and (max-width: 499px) and (orientation: portrait) {
+        body {
+                font-size: 12pt; -webkit-text-size-adjust: 100%;
+                padding-left: 0.5em; padding-right: 0.5em;
+        }
+}
+@media only screen and (orientation: landscape) and (max-width: 850px) {
+        body {
+                font-size: 12pt; -webkit-text-size-adjust: 100%;
+                padding-left: 0.5em; padding-right: 0.5em;
+        }
+}
+
+</style>
+</head>
+<body>
+<div id="banner">
+<a href="/">
+<div class="site-icon">🌆</div>
+<div class="site-title">skyjake.fi</div>
+</a>
+</div>
+<div id="container">
+
+<h1 id="lagrange">Lagrange</h1>
+<p></p>
+<p class="lede">Lagrange is a versatile client for browsing Geminispace. It offers modern conveniences familiar from web browsers, such as smooth scrolling, inline image viewing, multiple tabs, visual themes, Unicode fonts, bookmarks, history, and page outlines.</p>
+<p></p>
+<p>Lagrange is designed to be platform-independent. It relies on a small number of essential libraries for complex features like text rendering and cryptography. It is written in C and uses SDL 3 for hardware-accelerated graphics and OpenSSL for secure communications.</p>
+<p></p>
+<img src="/lagrange/lagrange_about.png" title="Screenshot (showing &quot;skyjake.fi/lagrange/&quot;)">
+<p></p>
+<h2 id="features">Features</h2>
+<p></p>
+<ul>
+<li>Beautiful typography with full Unicode support</li>
+<li>Autogenerated page style and symbol for each Gemini domain</li>
+<li>Scrolling and paginated view modes</li>
+<li>Smart suggestions when typing the URL — search bookmarks, history, identities</li>
+<li>Sidebars for page outline, managing bookmarks, viewing history, and other features</li>
+<li>Identity management — create and use TLS client certificates</li>
+<li>Audio playback: built-in MP3, Ogg Vorbis, WAV support</li>
+<li>Sync user data across devices</li>
+<li>Gempub books</li>
+<li>Curses-based TUI as an alternative to the graphical interface</li>
+<li>And more! Open `about:help` in the app, or see help.gmi</li>
+</ul>
+<p></p>
+<div class="link gemini-link"><span class="link-icon">🌐</span><a href="gemini://git.skyjake.fi/lagrange/release/res/about/help.gmi">help.gmi (latest release)</a></div>
+<p></p>
+<h2 id="downloads">Downloads</h2>
+<p></p>
+<p>Prebuilt binaries are available for Windows 64-bit, macOS 10.13 or later (arm64 and x86_64), Linux AppImage (x86_64, aarch64, and armhf), and Android:</p>
+<div class="link web-link"><span class="link-icon">🌐</span><a href="https://git.skyjake.fi/gemini/lagrange/releases">Download Lagrange</a></div>
+<p></p>
+<h3 id="mobile">Mobile</h3>
+<div class="link web-link"><span class="link-icon">🌐</span><a href="https://apps.apple.com/us/app/lagrange-smallnet-browser/id1554714615">Lagrange in Apple App Store (v1.21)</a></div>
+<p></p>
+<p>Beta builds are available for both iOS (TestFlight) and Android (as APKs):</p>
+<div class="link web-link"><span class="link-icon">🌐</span><a href="https://testflight.apple.com/join/UjdtSEhu">iOS: Pre-releases on TestFlight</a></div>
+<div class="link web-link"><span class="link-icon">🌐</span><a href="https://skyjake.github.io/fdroid/repo">Android: F-Droid Repository</a></div>
+<div class="link web-link"><span class="link-icon">🌐</span><a href="https://codeberg.org/skyjake/lagrange/releases/download/v2.0.5/lagrange_v2.0.5_phone.apk">Android: Latest APK (22 MB)</a></div>
+<p></p>
+<h3 id="source">Source</h3>
+<p>You can build from source on POSIX-compatible platforms:</p>
+<div class="link web-link"><span class="link-icon">🌐</span><a href="https://git.skyjake.fi/gemini/lagrange/releases/download/v2.0.5/lagrange-2.0.5.tar.gz">Source code and resources (.tar.gz, 7.3 MB)</a></div>
+<p></p>
+<h2 id="whats-new">What&apos;s new?</h2>
+<p></p>
+<div class="link web-link"><span class="link-icon">➤</span><a rel="me" href="https://skyjake.fi/@lagrange">News and announcements (@lagrange@skyjake.fi)</a></div>
+<div class="link gemini-link"><span class="link-icon">🌐</span><a href="gemini://git.skyjake.fi/lagrange/release/tags/">Git tags Gemini feed</a></div>
+<div class="link web-link"><span class="link-icon">🌐</span><a href="https://etc.skyjake.fi/lagrange/releases.xml">Releases RSS feed</a></div>
+<p></p>
+<h3 id="v2-0">v2.0</h3>
+<div class="link gemini-link"><span class="link-icon">➤</span><a href="/lagrange/../gemlog/2026/11/lagrange-2.0.gmi">Release announcement</a></div>
+<p></p>
+<ul>
+<li>Syncing user data across devices with end-to-end encryption. (Relies on a sync server.)</li>
+<li>Paginated view mode that behaves like an e-reader. Content is presented as pages with up to four columns on screen.</li>
+<li>Enhanced Gempub support with all chapters combined into a single sequence of pages.</li>
+<li>Bookshelf for managing your Gempub book collection. Book metadata is synced across devices (e.g., source URLs, reading positions).</li>
+<li>Any Gemtext page can be saved as a Gempub book to the bookshelf.</li>
+<li>Subscribing to Tinylog feeds.</li>
+<li>Reader tab: feed entries get a dedicated (pinned) tab with entry navigation. Tinylog response link chains are expanded when entry contents are available.</li>
+<li>Bookmark trash: deleted bookmarks go into a trash folder instead of being immediately gone.</li>
+<li>View tools: convenient floating bar for tab-specific actions (identity pinning, auto-reload, paginated mode).</li>
+<li>Per-protocol and per-site theme customization and content settings.</li>
+<li>New document themes: Arboreal, Ember, and Paper.</li>
+<li>Hyphenation for English text (disabled by default).</li>
+<li>Support for system fonts and color Emoji. On macOS, iOS, Android, and Windows, UI icons use system-provided icon fonts.</li>
+<li>Revised UI design: rounded corners, a new slider widget, and improved tab bar appearance.</li>
+<li>Native file open/save dialogs (via SDL3).</li>
+<li>Improved performance of document parsing and layout.</li>
+<li>Support for ECDSA and Ed25519 client certificates. (ECDSA is the new default.)</li>
+<li>TUI: Mouse input is supported.</li>
+<li>Many bug fixes and various smaller enhancements.</li>
+</ul>
+<p></p>
+<h2 id="feedback">Feedback</h2>
+<p></p>
+<p>If you have questions, comments or improvement ideas, you can reach me via:</p>
+<div class="link gemini-link"><span class="link-icon">🌐</span><a href="gemini://bbs.geminispace.org/s/Lagrange">s/Lagrange</a></div>
+<div class="link gemini-link"><span class="link-icon">🌐</span><a href="gemini://bbs.geminispace.org/s/Lagrange-Issues">Bug reports and feature requests</a></div>
+<div class="link web-link"><span class="link-icon">🌐</span><a href="https://github.com/skyjake/lagrange/issues">GitHub issue tracker</a></div>
+<div class="link web-link"><span class="link-icon">🌐</span><a href="https://codeberg.org/skyjake/lagrange">Codeberg: PRs only</a></div>
+<div class="link web-link"><span class="link-icon">🌐</span><a href="https://weblate.skyjake.fi/projects/lagrange/ui">UI translations (Weblate)</a></div>
+<div class="link web-link"><span class="link-icon">➤</span><a rel="me" href="https://skyjake.fi/@jk">@jk@skyjake.fi</a></div>
+<div class="link web-link"><span class="link-icon">📧</span><a href="mailto:jaakko.keranen@iki.fi">Email (plain or encrypted)</a></div>
+<p></p>
+<h2 id="known-issues">Known issues</h2>
+<p></p>
+<h3 id="flatpak">Flatpak</h3>
+<p>Flatpak applications run in a sandbox that limits their access to the rest of the system. At the moment, Lagrange has not been fully adapted to use Flatpak Portal APIs, so the following are known issues:</p>
+<p></p>
+<ul>
+<li>Unable to open HTTP/HTTPS links via the default browser.</li>
+<li>Multiple instances of the application overwrite each other&apos;s data.</li>
+</ul>
+<p></p>
+<h3 id="wayland">Wayland</h3>
+<p>Modern versions of SDL should work well with Lagrange using the "wayland" SDL video driver. This is the default if a Wayland session is detected. On old versions of SDL, setting the `SDL_VIDEODRIVER=x11` environment variable may help.</p>
+<p></p>
+<h2 id="documentation-and-tutorials">Documentation and tutorials</h2>
+<p></p>
+<div class="link gemini-link"><span class="link-icon">➤</span><a href="/lagrange/install.gmi">OS-specific installation instructions</a></div>
+<p></p>
+<div class="link gemini-link"><span class="link-icon">🌐</span><a href="gemini://git.skyjake.fi/lagrange/release/README.md">How to compile (in README.md)</a></div>
+<p>The repository README details the basic build steps, configuration options, and has a few platform-specific notes.</p>
+<p></p>
+<h2 id="see-also">See also</h2>
+<p></p>
+<div class="link gemini-link"><span class="link-icon">➤</span><a href="/gemlog/topic/lagrange.gmi">Gemlog posts about Lagrange</a></div>
+<div class="link gemini-link"><span class="link-icon">➤</span><a href="/fonts/">Font Library</a></div>
+<div class="link gemini-link"><span class="link-icon">🌐</span><a href="gemini://git.skyjake.fi/lagrange/dev/AUTHORS.md">Authors and contributors 🥇</a></div>
+<div class="link gemini-link"><span class="link-icon">➤</span><a href="/lagrange/../smol-emoji/emoji-test.gmi">Emoji test page</a></div>
+<div class="link gemini-link"><span class="link-icon">➤</span><a href="/lagrange/handheld-linux.gmi">Lagrange for handheld Linux consoles</a></div>
+<div class="link gemini-link"><span class="link-icon">➤</span><a href="/lagrange/..">Home</a></div>
+<div id="original">
+<p>The original Gemtext version of this page can be accessed with a Gemini client: <a href="gemini://skyjake.fi/lagrange/">gemini://skyjake.fi/lagrange/</a></p>
+</div>
+</div>
+</body>
+</html>
