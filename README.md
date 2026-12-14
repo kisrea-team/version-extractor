@@ -2,19 +2,28 @@
 
 从软件官网 / 包注册表 / GitHub 提取「最新版本号 + 更新日志」。确定性规则优先（注册表 / 官方端点 / GitHub API / 启发式），LightGBM 筛选候选，49 维 LambdaRank 页面内排序直接出结果，纯文字 LLM 仅对低置信（`margin < 1.0`）长尾做 Top-3 三选一兜底。
 
+## 提取示例
+
+![提取决策可视化示例](docs/assets/example-extraction.png)
+
+> **Case A（高置信直出）**：Typora 下载页经 49 维 LambdaRank 排序后 `margin = 1.55 ≥ 1.0`，跳过 LLM 直接返回 `v1.14.8`（常驻 Worker 热推理 ~60ms）。  
+> **Case B（低 Margin Top-3 路由）**：Python 下载页同时存在维护分支与预发布版本，`margin = 0.15 < 1.0`，自动将排序前 3 名及紧邻上下文交给 LLM 精排，准确锁定最新稳定版 `v3.14.6`。
+
 ## 架构：确定性优先，逐级兜底
 
-```
-① 包注册表（winget / Homebrew / Flathub）   ← 版本是命名字段，命中即确定性
-② GitHub API（release / tag）                ← 权威
-③ 官方 RSS / JSON 更新清单（latest.json 等）
-④ L1 静态 HTML：
-     候选收集（多 scope 上下文）→ LightGBM 过滤 → 49 维 LambdaRank 页内排序
-     （40 维结构 + 6 维泛化归族 + 3 维 TF-IDF 上下文，常驻 Python Worker 推理）
-⑤ LLM 兜底（Margin Top-3 路由：rank margin < 1.0 且有产品名时）：
-     只将排序前 3 名及各自上下文交给 LLM 做三选一
-     NVIDIA diffusiongemma-26b（20s 超时）一次不通立刻换 modelbest MiniCPM-V-4.6-1B
-⑥ L2 Playwright 渲染（JS 站 / 低置信才升级，支持崩溃自动自愈）
+```mermaid
+flowchart TD
+    URL["输入目标 URL"] --> R1["① 包注册表（winget / Homebrew / Flathub）"]
+    R1 -->|命中命名字段| OUT["输出 { version, changelog }"]
+    R1 -->|未命中| R2["② GitHub API（release / tag） / ③ 官方 RSS · JSON 清单"]
+    R2 -->|命中权威源| OUT
+    R2 -->|未命中| L1["④ L1 静态 HTML：多 scope 候选收集 → LightGBM 过滤"]
+    L1 --> RANK["49 维 LambdaRank 页内排序（常驻 Python Worker）"]
+    RANK -->|"margin ≥ 1.0（高置信）"| OUT
+    RANK -->|"margin < 1.0（低置信长尾）"| LLM["⑤ Margin Top-3 路由：前 3 名 + 上下文 → LLM 三选一"]
+    LLM -->|"NVIDIA 20s 超时自动切 ModelBest"| OUT
+    L1 -->|"JS 渲染站 / 无有效候选"| L2["⑥ L2 Playwright 浏览器渲染（崩溃自动自愈）"]
+    L2 --> RANK
 ```
 
 **版本选择**（`LightGBM` 过滤 + 49 维 `LambdaRank` 排序）：
