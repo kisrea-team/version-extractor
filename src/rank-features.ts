@@ -1,5 +1,5 @@
-// 共享排序特征模块：训练与线上推理共用同一套 46 维结构/归族特征与上下文文本构造逻辑，
-// 避免训练-推理特征漂移（+3 维 TF-IDF 由 lgb_predict.py 补齐至 49 维）。
+// 共享排序特征模块：训练与线上推理共用同一套 58 维结构/归族/页内相对特征与上下文文本构造逻辑，
+// 避免训练-推理特征漂移（+3 维脱敏 TF-IDF 由 lgb_predict.py 补齐至 61 维）。
 import { detectVersionSequence } from './version-extract';
 
 export interface RankCandidateInput {
@@ -15,8 +15,11 @@ export interface RankScoredInput {
   prob: number;
 }
 
-export const RANK_STRUCTURAL_DIM = 46;
-export const RANK_TOTAL_DIM = 49;
+export const RANK_STRUCTURAL_DIM = 58;
+export const RANK_TOTAL_DIM = 61;
+
+export const PRERELEASE_CTX_RE = /\b(?:pre-?release|development\s+release|dev\s+release|unstable|alpha|beta|rc\d*|nightly|canary|snapshot|preview|early\s+access|upcoming|in\s+development|release\s+candidate|testing\s+branch|old\s+stable|legacy\s+release)\b/i;
+export const STABLE_CTX_RE = /\b(?:stable\s+release|latest\s+stable|current\s+release|recommended|production\s+release|general\s+availability|\bGA\b|\bLTS\b)\b/i;
 
 export const PREFIX_STOP = new Set([
   'os', 'osx', 'x', 'linux', 'mac', 'macos', 'windows', 'win', 'apple', 'intel', 'amd64', 'x86', 'x86_64', 'arm64', 'arm',
@@ -95,7 +98,7 @@ function locationHrefForRank(html: string): string {
   return html.slice(0, 200000);
 }
 
-// Runtime columns must stay in exactly the same order as scripts/train3_lgb.py (FEATS_40 + FEATS_FAMILY_6).
+// Runtime columns must stay in exactly the same order as scripts/train3_lgb.py (FEATS_40 + FEATS_FAMILY_6 + FEATS_REL_12).
 export function buildRankFeatureRows(
   html: string,
   scored: RankScoredInput[],
@@ -111,6 +114,7 @@ export function buildRankFeatureRows(
   const productRe = product ? new RegExp(escapeRe(product) + '[\\s-]*v?(\\d+(?:\\.\\d+){1,3})', 'gi') : null;
   const sequence = detectVersionSequence(html);
   const candMap = new Map(candidates.map((x) => [x.version, x]));
+  const ctxTexts = buildRankCtxTexts(html, valid, candidates, productName);
   const majorGroups = new Map<number, RankScoredInput[]>();
   for (const s of valid) {
     const major = rankVersionParts(s.version)[0] || 0;
@@ -131,6 +135,37 @@ export function buildRankFeatureRows(
       prefix: extractCandidatePrefix(s.version, c?.contexts || []),
     };
   });
+
+  // Precompute page-level statistics for FEATS_REL_12
+  const nValid = Math.max(valid.length, 1);
+  const probs = valid.map((s) => s.prob);
+  const maxProb = probs.length ? Math.max(...probs) : 0;
+  const occs = valid.map((s) => {
+    const bare = s.version.replace(/^v/i, '');
+    return (html.match(new RegExp('(?<![0-9.])' + escapeRe(bare) + '(?![0-9.])', 'gi')) || []).length;
+  });
+  const maxOcc = Math.max(1, ...(occs.length ? occs : [1]));
+  const poss = valid.map((s) => {
+    const bare = s.version.replace(/^v/i, '');
+    const first = html.toLowerCase().indexOf(bare.toLowerCase());
+    return first >= 0 ? first / Math.max(html.length, 1) : 1;
+  });
+  const minPos = poss.length ? Math.min(...poss) : 0;
+
+  const scopeMaxVersion = (scopeName: string): string | null => {
+    let best: string | null = null;
+    for (const s of valid) {
+      const scs = candMap.get(s.version)?.scopes || [];
+      if (scs.includes(scopeName)) {
+        if (!best || rankVersionCompare(s.version, best) > 0) best = s.version;
+      }
+    }
+    return best;
+  };
+  const dlMaxV = scopeMaxVersion('download-link');
+  const hdMaxV = scopeMaxVersion('heading');
+  const stMaxV = scopeMaxVersion('structured');
+
   return valid.map((s, idx) => {
     const c = candMap.get(s.version);
     const base = s.version.replace(/^v/i, '').split(/[+-]/)[0];
@@ -142,8 +177,8 @@ export function buildRankFeatureRows(
     const scopes = new Set(c?.scopes || []);
     const contexts = c?.contexts || [];
     const bare = s.version.replace(/^v/i, '');
-    const occurrence = (html.match(new RegExp('(?<![0-9.])' + escapeRe(bare) + '(?![0-9.])', 'gi')) || []).length;
-    const first = html.toLowerCase().indexOf(bare.toLowerCase());
+    const occurrence = occs[idx];
+    const firstPosPct = poss[idx];
     const anchor = productRe ? [...html.matchAll(productRe)].some((m) => rankMatches(s.version, 'v' + m[1])) : false;
     const titleAnchor = product ? new RegExp(escapeRe(product) + '[\\s-]*v?' + escapeRe(bare), 'i').test(title) : false;
     const productPresent = product ? contexts.some((x) => new RegExp('\\b' + escapeRe(product) + '\\b', 'i').test(x.text)) : false;
@@ -186,6 +221,20 @@ export function buildRankFeatureRows(
       }
     }
 
+    const probRel = s.prob - maxProb;
+    const probRankPct = probs.filter((x) => x > s.prob).length / nValid;
+    const occRel = occurrence / maxOcc;
+    const occRankPct = occs.filter((x) => x > occurrence).length / nValid;
+    const posRel = firstPosPct - minPos;
+    const posRankPct = poss.filter((x) => x < firstPosPct).length / nValid;
+    const sameMajorShare = group.length / nValid;
+    const ctxLine = ctxTexts[idx] || '';
+    const prereleaseCtx = PRERELEASE_CTX_RE.test(ctxLine) ? 1 : 0;
+    const stableCtx = STABLE_CTX_RE.test(ctxLine) ? 1 : 0;
+    const isDlLatest = scopes.has('download-link') && dlMaxV !== null && rankVersionCompare(s.version, dlMaxV) === 0 ? 1 : 0;
+    const isHeadingLatest = scopes.has('heading') && hdMaxV !== null && rankVersionCompare(s.version, hdMaxV) === 0 ? 1 : 0;
+    const isStructuredLatest = scopes.has('structured') && stMaxV !== null && rankVersionCompare(s.version, stMaxV) === 0 ? 1 : 0;
+
     return [
       s.prob, s.version.startsWith('v') ? 1 : 0, base.split('.').length, (base.match(/\d/g) || []).length,
       nums[0] || 0, nums[1] || 0, nums[2] || 0, /^\d+(\.\d+){0,3}$/.test(base) ? 1 : 0,
@@ -194,7 +243,7 @@ export function buildRankFeatureRows(
       scopes.has('visible') ? 1 : 0, scopes.has('noise') ? 1 : 0,
       valid.length, group.length, higher, valid.length ? higher / valid.length : 0,
       rankMatches(s.version, globalMax) ? 1 : 0, rankMatches(s.version, sameMajorLatest) ? 1 : 0,
-      occurrence, first >= 0 ? first / Math.max(html.length, 1) : 1, contexts.length, scopes.size,
+      occurrence, firstPosPct, contexts.length, scopes.size,
       anchor ? 1 : 0, titleAnchor ? 1 : 0, productPresent ? 1 : 0,
       dominantPath && paths.includes(dominantPath) ? 1 : 0,
       dominantPath && paths.includes(dominantPath) ? (pathCounts.get(dominantPath) || 0) / Math.max(group.length, 1) : 0,
@@ -212,6 +261,18 @@ export function buildRankFeatureRows(
       sameTagCnt,
       samePrefCnt,
       samePrefCnt > 0 && samePrefHigher === 0 ? 1 : 0,
+      probRel,
+      probRankPct,
+      occRel,
+      occRankPct,
+      posRel,
+      posRankPct,
+      sameMajorShare,
+      prereleaseCtx,
+      stableCtx,
+      isDlLatest,
+      isHeadingLatest,
+      isStructuredLatest,
     ];
   });
 }

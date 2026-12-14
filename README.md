@@ -1,12 +1,12 @@
 # 软件更新数据提取（规则化为主，LLM 对长尾兜底）
 
-从软件官网 / 包注册表 / GitHub 提取「最新版本号 + 更新日志」。确定性规则优先（注册表 / 官方端点 / GitHub API / 启发式），LightGBM 筛选候选，49 维 LambdaRank 页面内排序直接出结果，纯文字 LLM 仅对低置信（`margin < 1.0`）长尾做 Top-3 三选一兜底。
+从软件官网 / 包注册表 / GitHub 提取「最新版本号 + 更新日志」。确定性规则优先（注册表 / 官方端点 / GitHub API / 启发式），LightGBM 筛选候选，61 维 LambdaRank（5-seed 集成） 页面内排序直接出结果，纯文字 LLM 仅对低置信（`margin < 1.0`）长尾做 Top-3 三选一兜底。
 
 ## 提取示例
 
 ![提取决策可视化示例](docs/assets/example-extraction.png)
 
-> **Case A（高置信直出）**：Typora 下载页经 49 维 LambdaRank 排序后 `margin = 1.55 ≥ 1.0`，跳过 LLM 直接返回 `v1.14.8`（常驻 Worker 热推理 ~60ms）。  
+> **Case A（高置信直出）**：Typora 下载页经 61 维 LambdaRank（5-seed 集成） 排序后 `margin = 1.55 ≥ 1.0`，跳过 LLM 直接返回 `v1.14.8`（常驻 Worker 热推理 ~60ms）。  
 > **Case B（低 Margin Top-3 路由）**：Python 下载页同时存在维护分支与预发布版本，`margin = 0.15 < 1.0`，自动将排序前 3 名及紧邻上下文交给 LLM 精排，准确锁定最新稳定版 `v3.14.6`。
 
 ## 架构：确定性优先，逐级兜底
@@ -18,7 +18,7 @@ flowchart TD
     R1 -->|未命中| R2["② GitHub API（release / tag） / ③ 官方 RSS · JSON 清单"]
     R2 -->|命中权威源| OUT
     R2 -->|未命中| L1["④ L1 静态 HTML：多 scope 候选收集 → LightGBM 过滤"]
-    L1 --> RANK["49 维 LambdaRank 页内排序（常驻 Python Worker）"]
+    L1 --> RANK["61 维 LambdaRank（5-seed 集成） 页内排序（常驻 Python Worker）"]
     RANK -->|"margin ≥ 1.0（高置信）"| OUT
     RANK -->|"margin < 1.0（低置信长尾）"| LLM["⑤ Margin Top-3 路由：前 3 名 + 上下文 → LLM 三选一"]
     LLM -->|"NVIDIA 20s 超时自动切 ModelBest"| OUT
@@ -27,10 +27,10 @@ flowchart TD
 ```
 
 **版本选择**（`LightGBM` 过滤 + 49 维 `LambdaRank` 排序）：
-- 候选版本先经过滤模型排除垃圾（build / SVG / 时间戳），再由 49 维 LambdaRank 模型在**页面内**综合排序直接输出 Top-1（不再做后置归族强覆写，避免开发版/跨主版本污染；`selectVersionByFamily` 仅在无 Python/模型时作降级兜底）。
-- 49 维特征由 `src/rank-features.ts` 统一构造（训练与线上共用）：包含 40 维基础结构特征、**6 维零固定词的泛化归族特征**（同 scope/同主版本聚集度、下一主版本同路径数、同路径最新、同标签数、同前缀数与同前缀最新），以及 3 维轻量 TF-IDF 上下文特征。
+- 候选版本先经过滤模型排除垃圾（build / SVG / 时间戳），再由 61 维 LambdaRank（5-seed 集成） 模型在**页面内**综合排序直接输出 Top-1（不再做后置归族强覆写，避免开发版/跨主版本污染；`selectVersionByFamily` 仅在无 Python/模型时作降级兜底）。
+- 61 维特征由 `src/rank-features.ts` 统一构造（训练与线上共用）：包含 40 维基础结构特征、**6 维泛化归族特征**、**12 维页内相对排名与发布状态特征**（页内位置/频次/概率相对排名、`prerelease_ctx`/`stable_ctx`、下载链接/标题/结构化最新标记），以及 **3 维脱敏 `<VER>`/`<PROD>` TF-IDF 上下文特征**。
 - 推理通过常驻 Python Worker（`scripts/lgb_predict.py --worker`，NDJSON 协议）执行，模型常驻内存，热推理耗时降至几十毫秒级。
-- 训练数据采用 **192 个人工精标页 + 1,882 个清洗后 Homebrew 银标页**（剔除 92 个单候选零梯度页与 29 个高置信滞后错标页），留出人工验证/测试集 Top-1 均为 **82.1%**（MRR 0.884 / 0.896）。
+- 训练数据采用 **192 个人工精标页 + 1,882 个清洗后 Homebrew 银标页**（剔除 92 个单候选零梯度页与 29 个高置信滞后错标页），5-seed LambdaRank 集成在 192 个人工精标页 5 折 OOF 上达到 **Prod Top-1 88.0%（169/192）**、**Strict Top-1 84.4%（162/192）**、**Top-3 93.2%**、**MRR 0.8945**。
 
 **LLM 兜底（Margin Top-3 路由）**：当 `rank margin < 1.0`（模型在前几名间摇摆）且已知产品名时，只把排序前 3 名候选及其紧邻上下文按序交给纯文字 LLM 做三选一。使用 NVIDIA `google/diffusiongemma-26b-a4b-it` 多 key 轮询（单次超时 20s），一次不通（429/错误/超时）立刻切 modelbest `MiniCPM-V-4.6-1B`，支持仅配置 `MODELBEST_KEY` 单独运行，并行 12。key 从 gitignored 文件 / env 读取，不提交。
 
@@ -44,8 +44,8 @@ flowchart TD
 src/
 ├── registries.ts       包注册表：winget manifest / brew / flathub
 ├── version-extract.ts  版本号提取：启发式 + 版本序列检测 + 置信度
-├── rank-features.ts    共享排序特征模块：46 维结构/归族特征 + ctx_text（训练与线上共用）
-├── lgb-score.ts        常驻 Python Worker + LightGBM 过滤/49 维排序 + Margin Top-3 路由 + 归族兜底
+├── rank-features.ts    共享排序特征模块：58 维结构/归族/页内相对特征 + ctx_text（训练与线上共用）
+├── lgb-score.ts        常驻 Python Worker + LightGBM 过滤/61 维 5-seed 集成排序 + Margin Top-3 路由 + 归族兜底
 ├── llm.ts              LLM 兜底：NVIDIA diffusiongemma 多 key + modelbest 回退，支持 Top-3 精排
 ├── url-guard.ts        URL 安全校验与 SSRF 防护（拦截私网/IPv6 映射/整数与八进制 IP）
 ├── server.ts           HTTP API：并发控制 + inFlight 请求去重 + 短 TTL 缓存 + 审计查询
@@ -73,7 +73,7 @@ d.prepare('SELECT url,finalVersion,llmTriggered,llmAnswer FROM extractions WHERE
 ## 核心思想
 
 1. **真实版本号会反复出现** —— 标题、meta、下载链接、正文多处；垃圾版本（JS 资产/构建号）只出现一次、不在下载链接里。
-2. **归族作为特征，而非硬覆写** —— 把同路径、同标签、同前缀、跨主版本延续等归族信号直接喂给 49 维 LambdaRank 模型综合判断，避免后置“取族内最大”把稳定版覆盖成开发版或跨主版本污染。
+2. **归族作为特征，而非硬覆写** —— 把同路径、同标签、同前缀、跨主版本延续等归族信号直接喂给 61 维 LambdaRank（5-seed 集成） 模型综合判断，避免后置“取族内最大”把稳定版覆盖成开发版或跨主版本污染。
 3. **LLM 只救低 Margin 长尾** —— 仅当 `margin < 1.0` 时把排序 Top-3 候选及紧邻上下文交给 LLM 做三选一，省 Token 且防止模型凭空编造版本号。
 4. **每次提取都带置信度** —— 高置信（`margin ≥ 1.0`）本地毫秒级直出；低置信升级 LLM / 浏览器。
 5. **注册表/结构化源优先** —— 主流软件根本不走 HTML 猜测。
@@ -85,13 +85,13 @@ npm install
 npx playwright install chromium      # 首次（JS 渲染兜底）
 python -m pip install trafilatura     # changelog 正文清洗
 
-# 自动化回归测试（SSRF 防护 + 49 维特征对齐 + 常驻 Worker + 核心页面验证）
+# 自动化回归测试（SSRF 防护 + 61 维特征对齐 + 常驻 Worker + 核心页面验证）
 npm test
 
 # 单 URL：获取版本号 + 最新日志
 npx tsx scripts/probe.ts <url>       # 或 npm run probe -- <url>
 
-# 重训 49 维排序模型（data/human-with-ctx.jsonl + data/silver-with-ctx.jsonl）
+# 重训 61 维 5-seed 集成排序模型（data/human-with-ctx.jsonl + data/silver-with-ctx.jsonl）
 python3 scripts/train3_lgb.py
 
 # 基准测试（80 例真值语料，并行 12，含 LLM 准确性报告）
