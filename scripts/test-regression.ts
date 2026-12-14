@@ -15,6 +15,7 @@ import {
   closeLgbWorker,
 } from '../src/lgb-score';
 import { isBlockedHostname } from '../src/url-guard';
+import { cleanHtmlToMarkdown } from '../src/trafilatura';
 
 function findHtml(pid: string, url: string): string {
   const f1 = join('data/snapshots', pid + '.html');
@@ -47,7 +48,14 @@ async function main() {
   }
   console.log('[PASS] SSRF hostname checks');
 
-  // 2. End-to-end 49-dim persistent worker + feature dim + regression pages
+  // 2. Defuddle + linkedom in-process HTML-to-Markdown cleaning check
+  const typoraHtml = findHtml('4032a0c9e0a9', 'https://typora.io/releases/stable.html');
+  assert.ok(typoraHtml.length > 0, 'Missing Typora snapshot');
+  const cleanedMd = await cleanHtmlToMarkdown(typoraHtml, { url: 'https://typora.io/releases/stable.html' });
+  assert.ok(cleanedMd && cleanedMd.length > 100 && cleanedMd.includes('1.14.8'), 'Expected Defuddle Markdown to contain Typora 1.14.8');
+  console.log(`[PASS] Defuddle + linkedom cleanHtmlToMarkdown (${cleanedMd.length} chars)`);
+
+  // 3. End-to-end 61-dim persistent worker + feature dim + regression pages
   const cases = [
     { pid: '4032a0c9e0a9', url: 'https://typora.io/releases/stable.html', name: 'Typora', expected: 'v1.14.8', mode: 'top1' as const },
     { pid: '', url: 'https://www.python.org/downloads/', name: 'Python', expected: 'v3.14.6', mode: 'top1' as const },
@@ -55,7 +63,6 @@ async function main() {
     { pid: '', url: 'https://www.wireshark.org/download.html', name: 'Wireshark', expected: 'v4.6.7', mode: 'top3' as const },
   ];
 
-  // Resolve pids from canonical/expanded targets
   const targetMeta = new Map<string, string>();
   for (const fn of ['data/canonical-targets.jsonl', 'data/expanded-targets.jsonl']) {
     if (!existsSync(fn)) continue;

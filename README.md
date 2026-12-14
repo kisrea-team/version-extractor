@@ -34,7 +34,7 @@ flowchart TD
 
 **LLM 兜底（Margin Top-3 路由）**：当 `rank margin < 1.0`（模型在前几名间摇摆）且已知产品名时，只把排序前 3 名候选及其紧邻上下文按序交给纯文字 LLM 做三选一。使用 NVIDIA `google/diffusiongemma-26b-a4b-it` 多 key 轮询（单次超时 20s），一次不通（429/错误/超时）立刻切 modelbest `MiniCPM-V-4.6-1B`，支持仅配置 `MODELBEST_KEY` 单独运行，并行 12。key 从 gitignored 文件 / env 读取，不提交。
 
-**更新日志**（版本锚定 + Trafilatura）：用已知版本号定位，`Trafilatura` 整页提取正文转 Markdown。覆盖 GitHub release body、RSS、纯文本（nginx CHANGES）、列表跟随（postgresql）、博客（python/gimp）、JS 渲染（obsidian）。
+**更新日志**（版本锚定 + Defuddle）：用已知版本号定位，`Defuddle + linkedom` 在 Node 进程内直接提取正文转 Markdown（无 Python 子进程冷启动）。覆盖 GitHub release body、RSS、纯文本（nginx CHANGES）、列表跟随（postgresql）、博客（python/gimp）、JS 渲染（obsidian）。
 
 设计文档见 [`docs/three-tier-extractor.md`](docs/three-tier-extractor.md)。
 
@@ -51,7 +51,7 @@ src/
 ├── server.ts           HTTP API：并发控制 + inFlight 请求去重 + 短 TTL 缓存 + 审计查询
 ├── audit.ts            请求级审计：决策过程（页面/候选/rank/LLM/最终）落 SQLite
 ├── changelog.ts        更新日志提取：GitHub / RSS / 纯文本 / 列表跟随 / 质量门控
-├── changelog-lgb.ts    changelog 页主路径：Trafilatura 清洗 + 版本选择
+├── changelog-lgb.ts    changelog 页主路径：Defuddle + linkedom 清洗 + 版本选择
 ├── sources.ts          更新源识别
 ├── pipeline.ts         高层管道：注册表 → HTML → LGB → LLM → 浏览器渲染 → 日志
 ├── crawler.ts          抓取层：UA 轮换 + TLS 指纹 + 重试 + 磁盘缓存 + Playwright 自愈渲染
@@ -83,7 +83,6 @@ d.prepare('SELECT url,finalVersion,llmTriggered,llmAnswer FROM extractions WHERE
 ```bash
 npm install
 npx playwright install chromium      # 首次（JS 渲染兜底）
-python -m pip install trafilatura     # changelog 正文清洗
 
 # 自动化回归测试（SSRF 防护 + 61 维特征对齐 + 常驻 Worker + 核心页面验证）
 npm test
@@ -159,7 +158,7 @@ Docker 镜像构建需 Node 22+（Playwright noble 镜像锁 Node 22，`node:sql
 - **依赖/组件版本压过产品**：页面出现 Chromium/Electron/其他库的更高版本或同时展示稳定版/开发版时，rank 可能选错；低 margin（`< 1.0`）会触发 Top-3 LLM 精排，但极少数高 margin 自信选错页仍不会触发 LLM。
 - 深 JS 渲染站、SPA 站版本常藏在接口/运行时态里 → 由 L2 网络拦截解决；个别站（如 Chrome release-notes 镜像）即使渲染也难提取。
 - changelog 页若版本号只在 JS 接口/下载文件名里（如 notion），需 L2 浏览器 + 下载文件名提取。
-- 非 GitHub/无 RSS 的长尾站日志提取仍是弱环节（浏览器渲染慢、Trafilatura 依赖 Python）。
+- 非 GitHub/无 RSS 的长尾站日志提取仍是弱环节（浏览器渲染慢）。
 
 ## License
 
